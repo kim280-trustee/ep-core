@@ -29,9 +29,9 @@ assert.ok(page.includes("Primary P1–P6 packs remain unavailable here until the
   "The primary curriculum approval gate must remain visible to teachers.");
 assert.ok(page.includes('setRepositoryPackId("");') && page.includes("setParsedLessons([])"),
   "Changing academic scope must clear the selected repository pack and parsed preview.");
-assert.ok(page.includes("setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack();"),
+assert.ok(page.includes('setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack();'),
   "Changing the authorized teacher class must clear a previously loaded pack.");
-assert.ok(page.includes("setCurriculumId(event.target.value); setGradeLevelId(""); setSubjectId(""); clearLoadedPack();"),
+assert.ok(page.includes('setCurriculumId(event.target.value); setGradeLevelId(""); setSubjectId(""); clearLoadedPack();'),
   "Changing curriculum must clear a previously loaded pack.");
 assert.ok(page.includes("setSubjectId(event.target.value); clearLoadedPack();"),
   "Changing subject must clear a previously loaded pack.");
