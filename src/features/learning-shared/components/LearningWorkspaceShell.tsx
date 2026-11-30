@@ -90,9 +90,12 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
 
   const sidebar = (
     <div className="learning-workspace-sidebar flex min-h-full flex-col bg-white">
-      <div className="border-b border-slate-200 px-5 py-5">
-        <p className="text-lg font-bold text-slate-950">E&P Learning</p>
-        <p className="mt-1 text-xs text-slate-500">{ROLE_LABELS[role]}</p>
+      <div className="learning-brand border-b border-slate-200 px-5 py-5">
+        <div className="flex items-center gap-3">
+          <span className="learning-brand-mark flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-lg"><BookOpen size={21} /></span>
+          <span className="min-w-0"><span className="block text-base font-extrabold tracking-tight text-slate-950">E&P Learning</span><span className="mt-0.5 block text-xs text-slate-500">Learn · Teach · Grow</span></span>
+        </div>
+        <div className="mt-4 inline-flex rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">{ROLE_LABELS[role]}</div>
         {portalSelector ? (
           <div className="mt-4">{portalSelector}</div>
         ) : destinationsQuery.isError ? (
@@ -154,8 +157,8 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
                 {mobileOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-950">E&P Learning</p>
-                <p className="truncate text-xs text-slate-500">{ROLE_LABELS[role]}</p>
+                <p className="truncate text-sm font-extrabold tracking-tight text-slate-950">E&P Learning</p>
+                <p className="truncate text-xs text-slate-500">{ROLE_LABELS[role]} · Your learning workspace</p>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -182,8 +185,8 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
               {logoutError}
             </p>
           )}
-          <main className="min-w-0 flex-1">
-            <div className="w-full px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+          <main className="learning-workspace-main min-w-0 flex-1">
+            <div className="mx-auto w-full max-w-[1500px] px-3 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-9">
               {children}
             </div>
           </main>
