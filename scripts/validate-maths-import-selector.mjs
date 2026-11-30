@@ -18,7 +18,7 @@ for (const pack of expectedPacks) {
   assert.match(page, new RegExp('fileName: "' + pack.file + '"'), "Wrong or missing filename for " + pack.id);
   assert.match(page, new RegExp('curriculumCode: "' + pack.curriculum + '"'), "Wrong curriculum gate for " + pack.id);
   assert.match(page, new RegExp('lessonCount: ' + pack.lessons + '(?:,|\\n)'), "Wrong lesson count for " + pack.id);
-  assert.match(page, new RegExp('import .* from ".*' + pack.file.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + '\\?raw"'), "Pack must be bundled as raw Markdown: " + pack.file);
+  assert.ok(page.includes('from "../../../../docs/learning/maths/' + pack.file + '?raw";'), "Pack must be bundled as raw Markdown: " + pack.file);
 }
 
 assert.match(page, /pack\.curriculumCode === activeCurriculumCode && pack\.subjectCode === activeSubjectCode/,
