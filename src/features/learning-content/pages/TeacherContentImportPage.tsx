@@ -1,4 +1,7 @@
 import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
+import mathsM1Pack from "../../../../docs/learning/maths/M1-mathematics-teacher-starter-pack.md?raw";
+import mathsM2M3Pack from "../../../../docs/learning/maths/M2-M3-mathematics-teacher-starter-pack.md?raw";
+import mathsM4M6Pack from "../../../../docs/learning/maths/M4-M6-mathematics-teacher-starter-pack.md?raw";
 import { formatImportChunkFailure, normalizeLearningObjectiveText, planResumableLessonImport, scoreLearningObjectiveText, selectNewImportQuestions } from "@/features/learning-content/utils/learning-pack-import-validation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileUp, Upload } from "lucide-react";
@@ -23,6 +26,33 @@ type ResolvedLesson = LearningPackImportLesson & {
 
 const CHUNK_SIZE = 40;
 
+const repositoryMathsPacks = [
+  {
+    id: "maths-m1",
+    fileName: "M1-mathematics-teacher-starter-pack.md",
+    curriculumCode: "TH-MATH-M1-M6",
+    subjectCode: "MATH",
+    lessonCount: 9,
+    markdown: mathsM1Pack,
+  },
+  {
+    id: "maths-m2-m3",
+    fileName: "M2-M3-mathematics-teacher-starter-pack.md",
+    curriculumCode: "TH-MATH-M1-M6",
+    subjectCode: "MATH",
+    lessonCount: 24,
+    markdown: mathsM2M3Pack,
+  },
+  {
+    id: "maths-m4-m6",
+    fileName: "M4-M6-mathematics-teacher-starter-pack.md",
+    curriculumCode: "TH-MATH-M1-M6",
+    subjectCode: "MATH",
+    lessonCount: 8,
+    markdown: mathsM4M6Pack,
+  },
+] as const;
+
 export default function TeacherContentImportPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -32,6 +62,7 @@ export default function TeacherContentImportPage() {
   const [subjectId, setSubjectId] = useState("");
   const [languageCode, setLanguageCode] = useState<"en" | "th">("en");
   const [parsedLessons, setParsedLessons] = useState<ParsedTeacherPackLesson[]>([]);
+  const [repositoryPackId, setRepositoryPackId] = useState("");
   const [questionsOnly, setQuestionsOnly] = useState(false);
   const [fileName, setFileName] = useState("");
   const [fileError, setFileError] = useState("");
@@ -75,6 +106,11 @@ export default function TeacherContentImportPage() {
     ? subjectId
     : selectedClass?.subjects.find((item) => subjects.data?.some((subject) => subject.id === item.subjectId))?.subjectId
       || subjects.data?.[0]?.id || "";
+  const activeCurriculumCode = curricula.data?.find((item) => item.id === activeCurriculumId)?.code;
+  const activeSubjectCode = subjects.data?.find((item) => item.id === activeSubjectId)?.code;
+  const compatibleRepositoryMathsPacks = repositoryMathsPacks.filter((pack) =>
+    pack.curriculumCode === activeCurriculumCode && pack.subjectCode === activeSubjectCode
+  );
 
   const catalogue = useQuery({
     queryKey: ["learning", "teacher-pack-import", "catalogue", activeSubjectId],
@@ -209,7 +245,34 @@ export default function TeacherContentImportPage() {
     return { rows, errors };
   }, [parsedLessons, catalogue.data, alignments.data, activeCurriculumId, activeGradeLevelId, gradeLevels.data, questionsOnly]);
 
+  function clearLoadedPack() {
+    setRepositoryPackId("");
+    setParsedLessons([]);
+    setFileName("");
+    setFileError("");
+    setMessage("");
+  }
+
+  function loadRepositoryPack(packId: string) {
+    setRepositoryPackId(packId);
+    setParsedLessons([]);
+    setFileName("");
+    setFileError("");
+    setMessage("");
+    setImportProgress({ lessons: 0, questions: 0 });
+    if (!packId) return;
+    const pack = repositoryMathsPacks.find((item) => item.id === packId);
+    if (!pack) return;
+    try {
+      setParsedLessons(parseTeacherPackMarkdown(pack.markdown));
+      setFileName(pack.fileName);
+    } catch (error) {
+      setFileError(error instanceof Error ? error.message : "The repository teacher pack could not be read.");
+    }
+  }
+
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    setRepositoryPackId("");
     const file = event.target.files?.[0];
     setParsedLessons([]);
     setFileName("");
@@ -419,7 +482,7 @@ export default function TeacherContentImportPage() {
         <p className="mt-1 text-sm text-slate-500">The organization is taken from one of your assigned teacher classes. The selected class is not changed and no student or school records are created.</p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <Field label="Organization access (teacher class)">
-            <select value={selectedClassGroupId} onChange={(event) => { setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); }} className="input w-full">
+            <select value={selectedClassGroupId} onChange={(event) => { setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack(); }} className="input w-full">
               {(classes.data ?? []).map((item) => (
                 <option key={item.classGroup.id} value={item.classGroup.id}>
                   {item.classGroup.name} — {item.membership.organizationId.slice(0, 8)}
@@ -428,7 +491,7 @@ export default function TeacherContentImportPage() {
             </select>
           </Field>
           <Field label="Curriculum">
-            <select value={activeCurriculumId} onChange={(event) => { setCurriculumId(event.target.value); setGradeLevelId(""); setSubjectId(""); }} className="input w-full">
+            <select value={activeCurriculumId} onChange={(event) => { setCurriculumId(event.target.value); setGradeLevelId(""); setSubjectId(""); clearLoadedPack(); }} className="input w-full">
               {(curricula.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </Field>
@@ -438,7 +501,7 @@ export default function TeacherContentImportPage() {
             </select>
           </Field>
           <Field label="Subject">
-            <select value={activeSubjectId} onChange={(event) => setSubjectId(event.target.value)} className="input w-full">
+            <select value={activeSubjectId} onChange={(event) => { setSubjectId(event.target.value); clearLoadedPack(); }} className="input w-full">
               {(subjects.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </Field>
@@ -459,6 +522,26 @@ export default function TeacherContentImportPage() {
           <input type="checkbox" checked={questionsOnly} onChange={(event) => setQuestionsOnly(event.target.checked)} className="mt-0.5" />
           <span><strong>Import assessment questions only</strong><span className="mt-1 block text-xs text-slate-500">Use for a separate assessment question pack. This creates question-bank drafts only and does not create duplicate lesson content.</span></span>
         </label>
+        <Field label="Load a prepared Mathematics pack from this repository">
+          <select
+            value={repositoryPackId}
+            onChange={(event) => loadRepositoryPack(event.target.value)}
+            disabled={!compatibleRepositoryMathsPacks.length}
+            className="input w-full"
+          >
+            <option value="">
+              {compatibleRepositoryMathsPacks.length ? "Choose a prepared Mathematics pack" : "Select TH-MATH-M1-M6 and Mathematics above"}
+            </option>
+            {compatibleRepositoryMathsPacks.map((pack) => (
+              <option key={pack.id} value={pack.id}>
+                {pack.fileName} — {pack.lessonCount} lessons / {pack.lessonCount * 3} questions
+              </option>
+            ))}
+          </select>
+        </Field>
+        <p className="mt-2 text-xs text-slate-500">
+          Repository packs are loaded directly into the same validation and draft-import workflow. Primary P1–P6 packs remain unavailable here until their separate curriculum receives academic approval.
+        </p>
         <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-8 text-center hover:bg-slate-50">
           <Upload size={24} className="text-slate-500" />
           <span className="mt-2 text-sm font-semibold text-slate-800">Choose one .md teacher pack</span>
