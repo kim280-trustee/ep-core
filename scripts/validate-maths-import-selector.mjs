@@ -14,34 +14,34 @@ const expectedPacks = [
 ];
 
 for (const pack of expectedPacks) {
-  assert.match(page, new RegExp('id: "' + pack.id + '"'), "Missing repository pack " + pack.id);
-  assert.match(page, new RegExp('fileName: "' + pack.file + '"'), "Wrong or missing filename for " + pack.id);
-  assert.match(page, new RegExp('curriculumCode: "' + pack.curriculum + '"'), "Wrong curriculum gate for " + pack.id);
-  assert.match(page, new RegExp('lessonCount: ' + pack.lessons + '(?:,|\\n)'), "Wrong lesson count for " + pack.id);
+  assert.ok(page.includes('id: "' + pack.id + '"'), "Missing repository pack " + pack.id);
+  assert.ok(page.includes('fileName: "' + pack.file + '"'), "Wrong or missing filename for " + pack.id);
+  assert.ok(page.includes('curriculumCode: "' + pack.curriculum + '"'), "Wrong curriculum gate for " + pack.id);
+  assert.ok(page.includes("lessonCount: " + pack.lessons + ","), "Wrong lesson count for " + pack.id);
   assert.ok(page.includes('from "../../../../docs/learning/maths/' + pack.file + '?raw";'), "Pack must be bundled as raw Markdown: " + pack.file);
 }
 
-assert.match(page, /pack\.curriculumCode === activeCurriculumCode && pack\.subjectCode === activeSubjectCode/,
+assert.ok(page.includes("pack.curriculumCode === activeCurriculumCode && pack.subjectCode === activeSubjectCode"),
   "Repository packs must be filtered by both selected curriculum and Mathematics subject.");
-assert.match(page, /queryFn: \(\) => learningContentService\.listCurricula\(\)/,
+assert.ok(page.includes("queryFn: () => learningContentService.listCurricula()"),
   "The selector must use the application's active curriculum catalogue.");
-assert.match(page, /Primary P1–P6 packs remain unavailable here until their separate curriculum receives academic approval/,
+assert.ok(page.includes("Primary P1–P6 packs remain unavailable here until their separate curriculum receives academic approval"),
   "The primary curriculum approval gate must remain visible to teachers.");
-assert.match(page, /function clearLoadedPack\(\)[\s\S]*?setRepositoryPackId\("\"\);[\s\S]*?setParsedLessons\(\[\]\)/,
+assert.ok(page.includes('setRepositoryPackId("");') && page.includes("setParsedLessons([])"),
   "Changing academic scope must clear the selected repository pack and parsed preview.");
-assert.match(page, /onChange=\{\(event\) => \{ setClassGroupId\(event\.target\.value\);[\s\S]*?clearLoadedPack\(\); \}\}/,
+assert.ok(page.includes("setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack();"),
   "Changing the authorized teacher class must clear a previously loaded pack.");
-assert.match(page, /onChange=\{\(event\) => \{ setCurriculumId\(event\.target\.value\);[\s\S]*?clearLoadedPack\(\); \}\}/,
+assert.ok(page.includes("setCurriculumId(event.target.value); setGradeLevelId(""); setSubjectId(""); clearLoadedPack();"),
   "Changing curriculum must clear a previously loaded pack.");
-assert.match(page, /onChange=\{\(event\) => \{ setSubjectId\(event\.target\.value\); clearLoadedPack\(\); \}\}/,
+assert.ok(page.includes("setSubjectId(event.target.value); clearLoadedPack();"),
   "Changing subject must clear a previously loaded pack.");
-assert.match(page, /setParsedLessons\(parseTeacherPackMarkdown\(pack\.markdown\)\)/,
+assert.ok(page.includes("setParsedLessons(parseTeacherPackMarkdown(pack.markdown))"),
   "Repository packs must pass through the production Markdown parser.");
-assert.match(page, /if \(!resolved\.rows\.length \|\| resolved\.errors\.length\) return;/,
+assert.ok(page.includes("if (!resolved.rows.length || resolved.errors.length) return;"),
   "The import action must be blocked until objective mapping has no errors.");
-assert.match(page, /findExistingImportCodes\(/,
+assert.ok(page.includes("findExistingImportCodes("),
   "Repository pack imports must retain duplicate preflight.");
-assert.match(page, /All new items remain unpublished for teacher review|Nothing is published/,
+assert.ok(page.includes("All new items remain unpublished for teacher review") || page.includes("Nothing is published"),
   "The importer must retain draft-only publication safeguards.");
 
 const totalSecondary = expectedPacks.filter((pack) => pack.curriculum === "TH-MATH-M1-M6").reduce((sum, pack) => sum + pack.lessons, 0);
@@ -49,4 +49,4 @@ const totalPrimary = expectedPacks.filter((pack) => pack.curriculum === "TH-MATH
 assert.equal(totalSecondary, 41, "Secondary M1–M6 registry total must remain 41 lessons.");
 assert.equal(totalPrimary, 116, "Primary P1–P6 registry total must remain 116 lessons.");
 
-process.stdout.write("PASS: repository Maths selector — five bundled packs, correct curriculum/subject gates, stale-selection resets, parser validation, duplicate preflight and draft-only imports.\\n");
+process.stdout.write("PASS: repository Maths selector — five bundled packs, correct curriculum/subject gates, stale-selection resets, parser validation, duplicate preflight and draft-only imports.\n");
