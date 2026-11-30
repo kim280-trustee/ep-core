@@ -16,6 +16,7 @@
     "validate:arts-packs": "node scripts/validate-arts-teacher-packs.mjs",
     "validate:foreign-languages-packs": "node scripts/validate-foreign-languages-packs.mjs",
     "validate:maths-packs": "node scripts/validate-maths-teacher-packs.mjs",
+    "validate:maths-import-selector": "node scripts/validate-maths-import-selector.mjs",
     "validate:thai-career-packs": "node scripts/validate-thai-language-career-packs.mjs",
     "validate:thai-language-packs": "node scripts/validate-thai-language-teacher-packs.mjs",
     "validate:computer-studies-packs": "node scripts/validate-computer-studies-teacher-pack.mjs",
@@ -53,7 +54,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
