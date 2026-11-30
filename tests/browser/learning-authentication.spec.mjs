@@ -130,6 +130,7 @@ test.describe("Learning authentication browser acceptance", () => {
       await expect(page.getByRole("navigation", { name: navNames[role] })).toBeVisible();
       await expect(page.getByRole("button", { name: "Logout" })).toBeVisible();
       await expect(page.getByLabel("Switch portal")).toHaveCount(0);
+      await expect(page.getByText("No additional portals are currently linked to this account.")).toBeVisible();
     });
   }
 
