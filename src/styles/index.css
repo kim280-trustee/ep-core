@@ -35,3 +35,88 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* E&P Learning workspace visual system */
+.learning-workspace-shell {
+  --learning-ink: #172554;
+  --learning-indigo: #4f46e5;
+  --learning-violet: #7c3aed;
+  background:
+    radial-gradient(ellipse at 78% 0%, rgba(224, 231, 255, 0.62), transparent 34rem),
+    #f7f8fc;
+}
+
+.learning-workspace-rail {
+  position: relative;
+  z-index: 31;
+  box-shadow: 8px 0 32px rgba(30, 41, 59, 0.035);
+}
+
+.learning-brand-mark {
+  background: linear-gradient(140deg, #4338ca 0%, #6366f1 55%, #8b5cf6 100%);
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.2);
+}
+
+.learning-workspace-topbar {
+  border-bottom-color: rgba(226, 232, 240, 0.9);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.learning-workspace-main {
+  min-height: calc(100vh - 4rem);
+}
+
+.learning-workspace-shell nav a {
+  border-radius: 0.85rem;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.learning-workspace-shell nav a:hover {
+  transform: translateX(2px);
+}
+
+.learning-workspace-shell nav a[aria-current="page"] {
+  color: #fff !important;
+  background: linear-gradient(110deg, #4338ca 0%, #6366f1 62%, #7c3aed 100%) !important;
+  box-shadow: 0 7px 16px rgba(79, 70, 229, 0.18);
+}
+
+.learning-workspace-shell main section[class*="rounded-"],
+.learning-workspace-shell main article[class*="rounded-"] {
+  box-shadow: 0 8px 24px rgba(30, 41, 59, 0.045);
+}
+
+.learning-workspace-shell main input:not([type="checkbox"]):not([type="radio"]),
+.learning-workspace-shell main select,
+.learning-workspace-shell main textarea {
+  border-radius: 0.75rem;
+}
+
+.learning-workspace-shell main :focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.35);
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  .learning-workspace-main {
+    min-height: calc(100vh - 4rem);
+  }
+
+  .learning-workspace-shell main section[class*="rounded-"],
+  .learning-workspace-shell main article[class*="rounded-"] {
+    border-radius: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learning-workspace-shell nav a {
+    transition: none;
+  }
+
+  .learning-workspace-shell nav a:hover {
+    transform: none;
+  }
+}
