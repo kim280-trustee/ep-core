@@ -1,4 +1,6 @@
 import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
+import mathsPrimaryP1P3Pack from "../../../../docs/learning/maths/PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md?raw";
+import mathsPrimaryP4P6Pack from "../../../../docs/learning/maths/PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md?raw";
 import mathsM1Pack from "../../../../docs/learning/maths/M1-mathematics-teacher-starter-pack.md?raw";
 import mathsM2M3Pack from "../../../../docs/learning/maths/M2-M3-mathematics-teacher-starter-pack.md?raw";
 import mathsM4M6Pack from "../../../../docs/learning/maths/M4-M6-mathematics-teacher-starter-pack.md?raw";
@@ -27,6 +29,22 @@ type ResolvedLesson = LearningPackImportLesson & {
 const CHUNK_SIZE = 40;
 
 const repositoryMathsPacks = [
+  {
+    id: "maths-primary-p1-p3",
+    fileName: "PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-MATH-P1-P6",
+    subjectCode: "MATH",
+    lessonCount: 54,
+    markdown: mathsPrimaryP1P3Pack,
+  },
+  {
+    id: "maths-primary-p4-p6",
+    fileName: "PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-MATH-P1-P6",
+    subjectCode: "MATH",
+    lessonCount: 62,
+    markdown: mathsPrimaryP4P6Pack,
+  },
   {
     id: "maths-m1",
     fileName: "M1-mathematics-teacher-starter-pack.md",
