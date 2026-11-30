@@ -93,7 +93,26 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
       <div className="border-b border-slate-200 px-5 py-5">
         <p className="text-lg font-bold text-slate-950">E&P Learning</p>
         <p className="mt-1 text-xs text-slate-500">{ROLE_LABELS[role]}</p>
-        {portalSelector && <div className="mt-4">{portalSelector}</div>}
+        {portalSelector ? (
+          <div className="mt-4">{portalSelector}</div>
+        ) : destinationsQuery.isError ? (
+          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3" role="alert" aria-live="polite">
+            <p className="text-xs font-semibold text-amber-900">Portal access could not be checked.</p>
+            <p className="mt-1 text-xs text-amber-800">Your current workspace remains protected. Retry to check your other available portals.</p>
+            <button
+              type="button"
+              onClick={() => void destinationsQuery.refetch()}
+              disabled={destinationsQuery.isFetching}
+              className="mt-2 text-xs font-semibold text-amber-950 underline underline-offset-2 disabled:opacity-50"
+            >
+              {destinationsQuery.isFetching ? "Checking..." : "Retry portal check"}
+            </button>
+          </div>
+        ) : destinationsQuery.isPending ? (
+          <p className="mt-3 text-xs text-slate-500" role="status">Checking available portals...</p>
+        ) : (
+          <p className="mt-3 text-xs text-slate-500">No additional portals are currently linked to this account.</p>
+        )}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4" onClick={(event) => {
         if ((event.target as HTMLElement).closest("a")) setMobileOpen(false);
