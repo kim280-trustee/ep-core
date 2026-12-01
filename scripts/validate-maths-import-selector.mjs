@@ -61,4 +61,4 @@ const totalPrimary = expectedPacks.filter((pack) => pack.curriculum === "TH-MATH
 assert.equal(totalSecondary, 41, "Secondary M1–M6 registry total must remain 41 lessons.");
 assert.equal(totalPrimary, 116, "Primary P1–P6 registry total must remain 116 lessons.");
 
-process.stdout.write("PASS: repository Maths selector — five bundled packs, correct curriculum/subject gates, stale-selection resets, parser validation, duplicate preflight and draft-only imports.\n");
+process.stdout.write("PASS: repository Maths selector and batch import — five bundled packs, curriculum/subject isolation, multi-pack loading, explicit grade checks, bounded multi-file uploads, duplicate preflight and draft-only imports.\n");
