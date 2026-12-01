@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { BookOpen, CalendarDays, GraduationCap, School, Users, ClipboardCheck, Megaphone } from "lucide-react";
-import { useTranslation } from "@/core/i18n/useTranslation";
+import { CalendarDays, GraduationCap, School, Users, ClipboardCheck, Megaphone } from "lucide-react";
 import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 import { LearningPortalShell, type LearningPortalNavigationGroup } from "@/features/learning-shared/components/LearningPortalShell";
 
@@ -9,7 +8,6 @@ interface Props {
 }
 
 export function SchoolAdminPortal({ children }: Props) {
-  const { t } = useTranslation();
   const navigationGroups: LearningPortalNavigationGroup[] = [
     {
       items: [
@@ -29,7 +27,7 @@ export function SchoolAdminPortal({ children }: Props) {
 
   return (
     <LearningPortalShell
-      portalTitle={t("learning.schoolAdminWorkspace")}
+      portalTitle="School Administration"
       navigationLabel="School administration navigation"
       navigationGroups={navigationGroups}
       headerExtras={<LearningLanguageSelector compact />}
