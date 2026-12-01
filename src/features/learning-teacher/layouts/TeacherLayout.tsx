@@ -92,7 +92,6 @@ export default function TeacherLayout() {
         { to: "/teacher/interventions", label: t("learning.studentSupport"), icon: Target },
         { to: "/teacher/question-bank", label: t("learning.questionBank"), icon: FileQuestion },
         { to: "/teacher/assessments", label: t("assessmentBuilder.title"), icon: ClipboardCheck },
-        { to: "/teacher/live-games", label: t("liveGames.navigation"), icon: GraduationCap },
       ],
     },
     {
