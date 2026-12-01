@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import {
   getAvailableLearningPortals,
@@ -10,6 +10,7 @@ import {
 
 export function LearningPortalSwitcher() {
   const { user } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const accessQuery = useQuery({
     queryKey: ["learning", "available-portals", user?.id],
@@ -25,16 +26,16 @@ export function LearningPortalSwitcher() {
   if (portals.length < 2) return null;
 
   const currentPortal = portals.find((portal) =>
-    window.location.pathname === learningPortalDestinations[portal] ||
-    window.location.pathname.startsWith(learningPortalDestinations[portal] + "/"),
-  );
+    location.pathname === learningPortalDestinations[portal] ||
+    location.pathname.startsWith(learningPortalDestinations[portal] + "/"),
+  ) ?? (location.pathname === "/student/invite" && portals.includes("school-admin") ? "school-admin" : portals[0]);
 
   return (
     <label className="flex items-center gap-2">
       <span className="sr-only">Switch Learning portal</span>
       <select
         aria-label="Switch Learning portal"
-        value={currentPortal ?? ""}
+        value={currentPortal}
         onChange={(event) => {
           const nextPortal = event.target.value as keyof typeof learningPortalDestinations;
           if (portals.includes(nextPortal)) navigate(learningPortalDestinations[nextPortal]);
