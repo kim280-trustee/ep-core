@@ -21,7 +21,7 @@ const [
 ] = await Promise.all([
   read("../src/features/auth/pages/LoginPage.tsx"),
   read("../src/core/auth/auth.provider.tsx"),
-  read("../src/features/auth/repositories/supabase.auth.repository.ts"),
+  read("../src/core/auth/supabase.auth.repository.ts"),
   read("../src/core/auth/LearningRoleRoute.tsx"),
   read("../src/features/learning-dashboard/routes/learning-dashboard.routes.tsx"),
   read("../src/features/learning-teacher/routes/learning-teacher.routes.tsx"),
