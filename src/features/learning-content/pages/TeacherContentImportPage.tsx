@@ -299,29 +299,75 @@ export default function TeacherContentImportPage() {
     }
   }
 
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    setRepositoryPackId("");
-    const file = event.target.files?.[0];
+  function loadAllCompatibleRepositoryPacks() {
+    if (!compatibleRepositoryMathsPacks.length) return;
+    setRepositoryPackId("__all__");
     setParsedLessons([]);
     setFileName("");
     setFileError("");
     setMessage("");
     setImportProgress({ lessons: 0, questions: 0 });
-    if (!file) return;
-    if (file.size > 5_000_000) {
-      setFileError("Choose a Markdown teacher pack no larger than 5 MB (5,000,000 bytes).");
-      return;
-    }
-    if (!file.name.toLowerCase().endsWith(".md")) {
-      setFileError("Choose a Markdown (.md) teacher pack.");
-      return;
-    }
     try {
-      const parsed = parseTeacherPackMarkdown(await file.text());
-      setParsedLessons(parsed);
-      setFileName(file.name);
+      const lessons = compatibleRepositoryMathsPacks.flatMap((pack) =>
+        parseTeacherPackMarkdown(pack.markdown),
+      );
+      const expectedLessons = compatibleRepositoryMathsPacks.reduce((total, pack) => total + pack.lessonCount, 0);
+      if (lessons.length !== expectedLessons) {
+        throw new Error(`Prepared pack count mismatch: expected ${expectedLessons} lessons but parsed ${lessons.length}.`);
+      }
+      setParsedLessons(lessons);
+      setFileName(`${compatibleRepositoryMathsPacks.length} prepared packs: ${compatibleRepositoryMathsPacks.map((pack) => pack.fileName).join(", ")}`);
     } catch (error) {
-      setFileError(error instanceof Error ? error.message : "The teacher pack could not be read.");
+      setFileError(error instanceof Error ? error.message : "The prepared packs could not be read.");
+    }
+  }
+
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    setRepositoryPackId("");
+    const files = Array.from(event.target.files ?? []);
+    setParsedLessons([]);
+    setFileName("");
+    setFileError("");
+    setMessage("");
+    setImportProgress({ lessons: 0, questions: 0 });
+    if (!files.length) return;
+
+    const invalidFile = files.find((file) => !file.name.toLowerCase().endsWith(".md"));
+    if (invalidFile) {
+      setFileError(`“${invalidFile.name}” is not a Markdown (.md) teacher pack.`);
+      return;
+    }
+    const totalBytes = files.reduce((total, file) => total + file.size, 0);
+    if (totalBytes > 20_000_000) {
+      setFileError("The selected Markdown packs must total no more than 20 MB.");
+      return;
+    }
+
+    try {
+      const parsedPacks = await Promise.all(files.map(async (file) => {
+        try {
+          return { fileName: file.name, lessons: parseTeacherPackMarkdown(await file.text()) };
+        } catch (error) {
+          throw new Error(`${file.name}: ${error instanceof Error ? error.message : "The pack could not be read."}`);
+        }
+      }));
+      if (files.length > 1) {
+        const missingGrade = parsedPacks.flatMap((pack) =>
+          pack.lessons.filter((lesson) => !extractTeacherPackGradeCodes(lesson.objectiveCode).length)
+            .map((lesson) => `${pack.fileName}, section ${lesson.number}: ${lesson.title}`),
+        );
+        if (missingGrade.length) {
+          throw new Error(`A multi-pack import requires explicit grade codes on every lesson. Missing grade codes: ${missingGrade.slice(0, 5).join("; ")}.`);
+        }
+      }
+      const lessons = parsedPacks.flatMap((pack) => pack.lessons);
+      if (!lessons.length) throw new Error("The selected packs contain no lessons.");
+      setParsedLessons(lessons);
+      setFileName(files.length === 1
+        ? files[0].name
+        : `${files.length} packs: ${files.map((file) => file.name).join(", ")}`);
+    } catch (error) {
+      setFileError(error instanceof Error ? error.message : "The teacher packs could not be read.");
     }
   }
 
@@ -543,7 +589,7 @@ export default function TeacherContentImportPage() {
       </section>
 
       <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">2</span><div><h2 className="font-semibold text-slate-900">Choose the teaching pack</h2><p className="mt-1 text-sm text-slate-500">Select a prepared pack from the list. You do not need to download or upload repository packs yourself.</p></div></div>
+        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">2</span><div><h2 className="font-semibold text-slate-900">Choose the teaching pack</h2><p className="mt-1 text-sm text-slate-500">Select one prepared pack or load all compatible packs together. You can also upload multiple Markdown packs for the same subject and curriculum.</p></div></div>
         <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-300 bg-slate-50 p-4 text-sm text-slate-800 shadow-sm hover:border-slate-500 hover:bg-slate-100">
           <input type="checkbox" checked={questionsOnly} onChange={(event) => setQuestionsOnly(event.target.checked)} className="mt-0.5" />
           <span><strong>I am importing a separate question bank</strong><span className="mt-1 block text-xs text-slate-500">Choose this only when you have questions to add without importing lesson content. For a normal lesson pack, leave this unticked.</span></span>
@@ -577,16 +623,25 @@ export default function TeacherContentImportPage() {
               Select the Thai Mathematics M1–M6 curriculum and Mathematics subject above to see the available secondary packs.
             </div>
           )}
+          {compatibleRepositoryMathsPacks.length > 1 && (
+            <button
+              type="button"
+              onClick={loadAllCompatibleRepositoryPacks}
+              className="mt-3 inline-flex min-h-11 items-center rounded-xl border-2 border-blue-700 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-800 hover:bg-blue-100 focus:outline-none focus:ring-4 focus:ring-blue-100"
+            >
+              Load all {compatibleRepositoryMathsPacks.length} compatible packs as one batch
+            </button>
+          )}
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          Choose the grade range that matches the content you want to add. Primary P1–P6 packs are not available until their curriculum has academic approval.
+          Choose packs from the same curriculum and subject. Multiple compatible packs can be validated and imported together. Primary Mathematics remains separate in its own draft curriculum until academic approval.
         </p>
-        {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
+        {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryPackId === "__all__" ? "All compatible prepared packs" : repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryPackId === "__all__" ? compatibleRepositoryMathsPacks.reduce((total, pack) => total + pack.lessonCount, 0) : repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {parsedLessons.length * 3} questions · Will be saved as unpublished drafts.</p></div>}
         <details className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-700">Have your own Markdown pack? Upload a file</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
           <Upload size={24} className="text-slate-500" />
-          <span className="mt-2 text-sm font-semibold text-slate-800">Choose one .md teacher pack</span>
-          <span className="mt-1 text-xs text-slate-500">Maximum file size: 5 MB (5,000,000 bytes)</span>
-          <input type="file" accept=".md,text/markdown,text/plain" onChange={handleFileChange} className="sr-only" />
+          <span className="mt-2 text-sm font-semibold text-slate-800">Choose one or more .md teacher packs</span>
+          <span className="mt-1 text-xs text-slate-500">Same subject and curriculum · 20 MB combined maximum</span>
+          <input type="file" accept=".md,text/markdown,text/plain" multiple onChange={handleFileChange} className="sr-only" />
         </label></details>
         {fileName && <p className="mt-3 text-sm text-slate-700">Selected: <strong>{fileName}</strong></p>}
         {fileError && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{fileError}</p>}

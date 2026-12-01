@@ -25,8 +25,20 @@ assert.ok(page.includes("pack.curriculumCode === activeCurriculumCode && pack.su
   "Repository packs must be filtered by both selected curriculum and Mathematics subject.");
 assert.ok(page.includes("queryFn: () => learningContentService.listCurricula()"),
   "The selector must use the application's active curriculum catalogue.");
-assert.ok(page.includes("Primary P1–P6 packs remain unavailable here until their separate curriculum receives academic approval"),
-  "The primary curriculum approval gate must remain visible to teachers.");
+assert.ok(page.includes("Primary Mathematics remains separate in its own draft curriculum until academic approval."),
+  "Primary Mathematics must remain separate and draft-only until academic approval.");
+assert.ok(page.includes("function loadAllCompatibleRepositoryPacks()"),
+  "Teachers must be able to load every compatible repository pack in one batch.");
+assert.ok(page.includes("compatibleRepositoryMathsPacks.flatMap((pack) =>"),
+  "The bulk repository action must combine only packs already filtered to the selected curriculum and subject.");
+assert.ok(page.includes("Load all {compatibleRepositoryMathsPacks.length} compatible packs as one batch"),
+  "The UI must expose a single action for loading all compatible prepared packs.");
+assert.ok(page.includes('multiple onChange={handleFileChange}'),
+  "The Markdown picker must support selecting multiple packs in one operation.");
+assert.ok(page.includes("A multi-pack import requires explicit grade codes on every lesson"),
+  "Multi-file imports must reject lessons without explicit grade codes rather than applying the fallback grade.");
+assert.ok(page.includes("const totalBytes") && page.includes("20_000_000"),
+  "Multi-file uploads must enforce a combined 20 MB size limit.");
 assert.ok(page.includes('setRepositoryPackId("");') && page.includes("setParsedLessons([])"),
   "Changing academic scope must clear the selected repository pack and parsed preview.");
 assert.ok(page.includes('setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack();'),
@@ -49,4 +61,4 @@ const totalPrimary = expectedPacks.filter((pack) => pack.curriculum === "TH-MATH
 assert.equal(totalSecondary, 41, "Secondary M1–M6 registry total must remain 41 lessons.");
 assert.equal(totalPrimary, 116, "Primary P1–P6 registry total must remain 116 lessons.");
 
-process.stdout.write("PASS: repository Maths selector — five bundled packs, correct curriculum/subject gates, stale-selection resets, parser validation, duplicate preflight and draft-only imports.\n");
+process.stdout.write("PASS: repository Maths selector and batch import — five bundled packs, curriculum/subject isolation, multi-pack loading, explicit grade checks, bounded multi-file uploads, duplicate preflight and draft-only imports.\n");
