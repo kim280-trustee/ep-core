@@ -85,14 +85,23 @@ export async function hasLearningAccess(
 }
 
 export async function getLearningPortalAccess(userId: string): Promise<LearningPortalAccess> {
-  const [student, teacher, parent, schoolAdmin] = await Promise.all([
+  const results = await Promise.allSettled([
     hasLearningAccess(userId, "student"),
     hasLearningAccess(userId, "teacher"),
     hasLearningAccess(userId, "parent"),
     hasLearningAccess(userId, "school-admin"),
   ]);
 
-  return { student, teacher, parent, "school-admin": schoolAdmin };
+  // A failed lookup never grants a portal. Other independently verified roles
+  // remain available, so one restricted membership table cannot hide all roles.
+  const allowed = results.map((result) => result.status === "fulfilled" && result.value);
+
+  return {
+    student: Boolean(allowed[0]),
+    teacher: Boolean(allowed[1]),
+    parent: Boolean(allowed[2]),
+    "school-admin": Boolean(allowed[3]),
+  };
 }
 
 export function getAvailableLearningPortals(access: LearningPortalAccess): LearningAudience[] {
