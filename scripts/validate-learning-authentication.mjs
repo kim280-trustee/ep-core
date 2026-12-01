@@ -55,7 +55,7 @@ const checks = [
   ["all four portal experiences use the shared application shell", studentLayout.includes("LearningPortalShell") && teacherLayout.includes("LearningPortalShell") && parentLayout.includes("LearningPortalShell") && adminLayout.includes("LearningPortalShell")],
   ["the shared shell includes navigation, account identity, sign-out and role switching", portalShell.includes("navigationGroups") && portalShell.includes("user?.name") && portalShell.includes("handleLogout") && portalShell.includes("LearningPortalSwitcher")],
   ["portal switching is based on active database memberships and permission checks", portalAccess.includes('membership_type", role') && portalAccess.includes("learning_parent_student_links") && portalAccess.includes("learning_can_manage_academic_records")],
-  ["portal switching only offers roles whose access checks succeeded", portalAccess.includes("getAvailableLearningPortals") && portalAccess.includes("filter((role) => access[role])")],
+  ["portal switching only offers roles whose access checks succeeded", portalAccess.includes("getAvailableLearningPortals") && portalAccess.includes("filter((role) => access[role])") && portalAccess.includes("Promise.allSettled")],
   ["switching portals navigates without signing out", portalSwitcher.includes("navigate(learningPortalDestinations[nextPortal])") && !portalSwitcher.includes("signOut")],
   ["role guard blocks protected content while access is unresolved, denied or unverifiable", roleRoute.includes('access === "checking"') && roleRoute.includes('access === "denied"') && roleRoute.includes('access === "error"')],
 ];
