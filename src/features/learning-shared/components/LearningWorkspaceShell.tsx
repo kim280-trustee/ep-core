@@ -173,8 +173,12 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
             </div>
           </header>
 
-          {mobileOpen && (
-            <div className="fixed inset-0 z-40 lg:hidden" id="ep-learning-mobile-navigation">
+          <div
+            className="fixed inset-0 z-40 lg:hidden"
+            id="ep-learning-mobile-navigation"
+            hidden={!mobileOpen}
+            aria-hidden={!mobileOpen}
+          >
               <button
                 type="button"
                 aria-label="Close navigation"
@@ -184,8 +188,7 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
               <aside className="ep-learning-mobile-drawer relative z-10 h-dvh w-80 max-w-[88vw] overflow-y-auto shadow-2xl">
                 {sidebar}
               </aside>
-            </div>
-          )}
+          </div>
 
           {logoutError && (
             <p role="alert" aria-live="assertive" className="border-b border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
