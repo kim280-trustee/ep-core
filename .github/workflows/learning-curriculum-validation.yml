@@ -132,6 +132,10 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:maths-packs
 
+      - name: Validate Mathematics repository selector and approval gates
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:maths-import-selector
+
       - name: Validate primary Mathematics P1-P6 teacher packs
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:maths-primary-packs
