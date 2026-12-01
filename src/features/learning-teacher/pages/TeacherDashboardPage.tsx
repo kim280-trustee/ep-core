@@ -5,6 +5,7 @@ import { useAuth } from "@/core/auth";
 import { useAuthorization } from "@/features/auth/authorization/useAuthorization";
 import { learningTeacherService } from "../services/learning-teacher.service";
 import { useTranslation } from "@/core/i18n/useTranslation";
+import { LearningPageHeader, LearningPanel } from "@/features/learning-shared/components/ui";
 
 export default function TeacherDashboardPage() {
   const { t } = useTranslation();
@@ -36,19 +37,17 @@ export default function TeacherDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
-        <p className="text-sm font-medium text-slate-300">{t("teacherDashboard.workspace")}</p>
-        <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{t("teacherDashboard.manageTeaching")}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
-          {t("teacherDashboard.intro")}
-        </p>
-      </section>
+      <LearningPageHeader
+        eyebrow={t("teacherDashboard.workspace")}
+        title={t("teacherDashboard.manageTeaching")}
+        description={t("teacherDashboard.intro")}
+      />
 
-      <section>
-        <div className="mb-4">
-          <h2 className="text-xl font-bold text-slate-950">{t("teacherDashboard.yourClasses")}</h2>
-          <p className="mt-1 text-sm text-slate-500">{t("teacherDashboard.chooseClass")}</p>
-        </div>
+      <LearningPanel
+        title={t("teacherDashboard.yourClasses")}
+        description={t("teacherDashboard.chooseClass")}
+        bodyClassName="pt-5"
+      >
 
         {classes.length ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -82,13 +81,13 @@ export default function TeacherDashboardPage() {
             {t("teacherDashboard.noClasses")}
           </div>
         )}
-      </section>
+      </LearningPanel>
 
-      <section>
-        <div className="mb-4">
-          <h2 className="text-xl font-bold text-slate-950">{t("teacherDashboard.workflow")}</h2>
-          <p className="mt-1 text-sm text-slate-500">{t("teacherDashboard.workflowHelp")}</p>
-        </div>
+      <LearningPanel
+        title={t("teacherDashboard.workflow")}
+        description={t("teacherDashboard.workflowHelp")}
+        bodyClassName="pt-5"
+      >
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <DashboardTool
@@ -143,7 +142,7 @@ export default function TeacherDashboardPage() {
             />
           )}
         </div>
-      </section>
+      </LearningPanel>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
