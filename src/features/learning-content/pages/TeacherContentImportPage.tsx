@@ -548,23 +548,36 @@ export default function TeacherContentImportPage() {
           <input type="checkbox" checked={questionsOnly} onChange={(event) => setQuestionsOnly(event.target.checked)} className="mt-0.5" />
           <span><strong>I am importing a separate question bank</strong><span className="mt-1 block text-xs text-slate-500">Choose this only when you have questions to add without importing lesson content. For a normal lesson pack, leave this unticked.</span></span>
         </label>
-        <Field label="Prepared Mathematics pack">
-          <select
-            value={repositoryPackId}
-            onChange={(event) => loadRepositoryPack(event.target.value)}
-            disabled={!compatibleRepositoryMathsPacks.length}
-            className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100"
-          >
-            <option value="">
-              {compatibleRepositoryMathsPacks.length ? "Choose a prepared Mathematics pack" : "Select TH-MATH-M1-M6 and Mathematics above"}
-            </option>
-            {compatibleRepositoryMathsPacks.map((pack) => (
-              <option key={pack.id} value={pack.id}>
-                {pack.title} ({pack.gradeRange}) — {pack.lessonCount} lessons
-              </option>
-            ))}
-          </select>
-        </Field>
+        <div className="mt-4">
+          <p className="mb-2 text-sm font-bold text-slate-800">Choose a prepared Mathematics pack</p>
+          {compatibleRepositoryMathsPacks.length > 0 ? (
+            <div className="grid gap-3 md:grid-cols-2">
+              {compatibleRepositoryMathsPacks.map((pack) => {
+                const selected = repositoryPackId === pack.id;
+                return (
+                  <button
+                    key={pack.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => loadRepositoryPack(pack.id)}
+                    className={`flex min-h-28 w-full items-start gap-3 rounded-xl border-2 p-4 text-left shadow-sm transition focus:outline-none focus:ring-4 focus:ring-blue-100 ${selected ? "border-blue-700 bg-blue-50 ring-2 ring-blue-100" : "border-slate-300 bg-white hover:border-blue-500 hover:bg-slate-50"}`}
+                  >
+                    <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold ${selected ? "border-blue-700 bg-blue-700 text-white" : "border-slate-400 bg-white text-transparent"}`}>✓</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-base font-bold text-slate-900">{pack.title}</span>
+                      <span className="mt-1 block text-sm text-slate-600">{pack.gradeRange}</span>
+                      <span className="mt-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{pack.lessonCount} lessons · {pack.lessonCount * 3} questions</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-sm font-medium text-slate-600">
+              Select the Thai Mathematics M1–M6 curriculum and Mathematics subject above to see the available secondary packs.
+            </div>
+          )}
+        </div>
         <p className="mt-2 text-xs text-slate-500">
           Choose the grade range that matches the content you want to add. Primary P1–P6 packs are not available until their curriculum has academic approval.
         </p>
