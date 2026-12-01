@@ -6,3 +6,4 @@ export * from "./LearningRoleRoute";
 export * from "./auth.repository";
 export * from "./supabase.auth.repository";
 export * from "./auth.service";
+export * from "./learning-portal-access";
