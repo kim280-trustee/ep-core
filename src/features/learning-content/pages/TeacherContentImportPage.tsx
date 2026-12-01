@@ -47,6 +47,8 @@ const repositoryMathsPacks = [
   },
   {
     id: "maths-m1",
+    title: "Mathematics — M1",
+    gradeRange: "Grade 7 / M1",
     fileName: "M1-mathematics-teacher-starter-pack.md",
     curriculumCode: "TH-MATH-M1-M6",
     subjectCode: "MATH",
@@ -55,6 +57,8 @@ const repositoryMathsPacks = [
   },
   {
     id: "maths-m2-m3",
+    title: "Mathematics — M2 to M3",
+    gradeRange: "Grades 8–9 / M2–M3",
     fileName: "M2-M3-mathematics-teacher-starter-pack.md",
     curriculumCode: "TH-MATH-M1-M6",
     subjectCode: "MATH",
@@ -63,6 +67,8 @@ const repositoryMathsPacks = [
   },
   {
     id: "maths-m4-m6",
+    title: "Mathematics — M4 to M6",
+    gradeRange: "Grades 10–12 / M4–M6",
     fileName: "M4-M6-mathematics-teacher-starter-pack.md",
     curriculumCode: "TH-MATH-M1-M6",
     subjectCode: "MATH",
@@ -491,15 +497,14 @@ export default function TeacherContentImportPage() {
         <div>
           <div className="flex items-center gap-2 text-sm font-medium text-slate-500"><FileUp size={18} />Teacher Content Library</div>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">Import a teacher pack</h1>
-          <p className="mt-1 text-sm text-slate-500">Import curriculum lesson packs or add a separate, objective-aligned assessment question pack without duplicating existing lessons.</p>
+          <p className="mt-1 text-sm text-slate-500">Follow the steps below to add teaching materials to your school library. You can review everything before anything is saved.</p>
         </div>
       </header>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">1. Choose the authorized organization and academic scope</h2>
-        <p className="mt-1 text-sm text-slate-500">The organization is taken from one of your assigned teacher classes. The selected class is not changed and no student or school records are created.</p>
+        <div className="flex items-start gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">1</span><div><h2 className="font-semibold text-slate-900">Choose your school and curriculum</h2><p className="mt-1 text-sm text-slate-500">Choose the school access and curriculum where these drafts belong. This does not change your class or its students.</p></div></div>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label="Organization access (teacher class)">
+          <Field label="School access (your assigned class)">
             <select value={selectedClassGroupId} onChange={(event) => { setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack(); }} className="input w-full">
               {(classes.data ?? []).map((item) => (
                 <option key={item.classGroup.id} value={item.classGroup.id}>
@@ -513,7 +518,7 @@ export default function TeacherContentImportPage() {
               {(curricula.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </Field>
-          <Field label="Fallback grade for packs without objective codes">
+          <Field label="Fallback grade (only used if a pack has no grade codes)">
             <select value={activeGradeLevelId} onChange={(event) => setGradeLevelId(event.target.value)} className="input w-full">
               {(gradeLevels.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
@@ -534,13 +539,12 @@ export default function TeacherContentImportPage() {
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">2. Select the Markdown teacher pack</h2>
-        <p className="mt-1 text-sm text-slate-500">The importer recognises Lesson and Outcome sections, objective codes or grade-scoped outcome numbers, teaching notes, and three answer-keyed questions per lesson.</p>
+        <div className="flex items-start gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">2</span><div><h2 className="font-semibold text-slate-900">Choose the teaching pack</h2><p className="mt-1 text-sm text-slate-500">Select a prepared pack from the list. You do not need to download or upload repository packs yourself.</p></div></div>
         <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm text-slate-700">
           <input type="checkbox" checked={questionsOnly} onChange={(event) => setQuestionsOnly(event.target.checked)} className="mt-0.5" />
-          <span><strong>Import assessment questions only</strong><span className="mt-1 block text-xs text-slate-500">Use for a separate assessment question pack. This creates question-bank drafts only and does not create duplicate lesson content.</span></span>
+          <span><strong>I am importing a separate question bank</strong><span className="mt-1 block text-xs text-slate-500">Choose this only when you have questions to add without importing lesson content. For a normal lesson pack, leave this unticked.</span></span>
         </label>
-        <Field label="Load a prepared Mathematics pack from this repository">
+        <Field label="Prepared Mathematics pack">
           <select
             value={repositoryPackId}
             onChange={(event) => loadRepositoryPack(event.target.value)}
@@ -552,27 +556,29 @@ export default function TeacherContentImportPage() {
             </option>
             {compatibleRepositoryMathsPacks.map((pack) => (
               <option key={pack.id} value={pack.id}>
-                {pack.fileName} — {pack.lessonCount} lessons / {pack.lessonCount * 3} questions
+                {pack.title} ({pack.gradeRange}) — {pack.lessonCount} lessons
               </option>
             ))}
           </select>
         </Field>
         <p className="mt-2 text-xs text-slate-500">
-          Repository packs are loaded directly into the same validation and draft-import workflow. Primary P1–P6 packs remain unavailable here until their separate curriculum receives academic approval.
+          Choose the grade range that matches the content you want to add. Primary P1–P6 packs are not available until their curriculum has academic approval.
         </p>
-        <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-8 text-center hover:bg-slate-50">
+        {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
+        <details className="mt-4 rounded-xl border border-slate-200 p-3"><summary className="cursor-pointer text-sm font-medium text-slate-700">Have your own Markdown pack? Upload a file</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
           <Upload size={24} className="text-slate-500" />
           <span className="mt-2 text-sm font-semibold text-slate-800">Choose one .md teacher pack</span>
           <span className="mt-1 text-xs text-slate-500">Maximum file size: 5 MB (5,000,000 bytes)</span>
           <input type="file" accept=".md,text/markdown,text/plain" onChange={handleFileChange} className="sr-only" />
-        </label>
+        </label></details>
         {fileName && <p className="mt-3 text-sm text-slate-700">Selected: <strong>{fileName}</strong></p>}
         {fileError && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{fileError}</p>}
       </section>
 
+      {parsedLessons.length === 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-start gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-bold text-slate-700">3</span><div><h2 className="font-semibold text-slate-900">Review your pack</h2><p className="mt-1 text-sm text-slate-500">After you choose a pack, we will check its lessons and match each one to the correct curriculum objective here.</p></div></div></section>}
       {parsedLessons.length > 0 && (
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="font-semibold text-slate-900">3. Validate the objective mappings</h2>
+          <div className="flex items-start gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">3</span><div><h2 className="font-semibold text-slate-900">Review your pack and objective matches</h2><p className="mt-1 text-sm text-slate-500">Check the lesson and question totals, then review any objective-matching issues before importing.</p></div></div>
           <div className="mt-3 flex flex-wrap gap-4 text-sm text-slate-600">
             <span>{parsedLessons.length} lessons detected</span>
             <span>{parsedLessons.length * 3} questions detected</span>
@@ -603,10 +609,12 @@ export default function TeacherContentImportPage() {
       )}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">4. Import as drafts</h2>
-        <p className="mt-1 text-sm text-slate-500">{questionsOnly ? "Each question is linked to its exact grade-level objective and saved as a manual-review question. Answer keys remain protected. No lessons are created and nothing is published." : "Each lesson is linked to its exact objective. Its three questions are created as manual-review short answers, and answer keys remain in the protected evaluation-key table. Nothing is published."}</p>
+        <div className="flex items-start gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">4</span><div><h2 className="font-semibold text-slate-900">Save the materials as drafts</h2><p className="mt-1 text-sm text-slate-500">Nothing is published. Your imported content stays in the teacher library for review.</p></div></div>
+        <p className="mt-3 text-sm text-slate-500">{questionsOnly ? "Each question is linked to its exact grade-level objective and saved as a manual-review question. Answer keys remain protected. No lessons are created and nothing is published." : "Each lesson is linked to its exact objective. Its three questions are created as manual-review short answers, and answer keys remain in the protected evaluation-key table. Nothing is published."}</p>
         {(importProgress.lessons > 0 || importProgress.questions > 0) && <p className="mt-3 text-sm text-slate-700">Saved so far: {importProgress.lessons} lessons and {importProgress.questions} questions.</p>}
         {message && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{message}</p>}
+        {!fileName && <p className="mt-3 text-sm text-slate-500">Choose a pack above to enable the review and import steps.</p>}
+        {fileName && !ready && <p className="mt-3 text-sm text-amber-700">Your pack is being checked. Import becomes available when all curriculum and objective checks pass.</p>}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <Link to="/teacher/content" className="text-sm font-medium text-slate-600 hover:text-slate-900">Cancel</Link>
           <button type="button" onClick={importPack} disabled={!ready || importing} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
