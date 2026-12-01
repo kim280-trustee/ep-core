@@ -1,6 +1,8 @@
 /* eslint-disable react-refresh/only-export-components -- Route config modules intentionally define lazy page components and export route objects. */
+import type { ReactNode } from "react";
 import type { RouteObject } from "react-router-dom";
 import { LearningRoleRoute } from "@/core/auth";
+import { SchoolAdminPortal } from "../layouts/SchoolAdminPortal";
 
 import { lazy } from "react";
 
@@ -15,15 +17,23 @@ const SchoolAttendanceReportPage = lazy(() => import("../pages/SchoolAttendanceR
 const SchoolAnnouncementsPage = lazy(() => import("../pages/SchoolAnnouncementsPage"));
 const SchoolTeacherLeaveManagementPage = lazy(() => import("../pages/SchoolTeacherLeaveManagementPage"));
 
+function protectedSchoolAdminPage(page: ReactNode) {
+  return (
+    <LearningRoleRoute role="school-admin">
+      <SchoolAdminPortal>{page}</SchoolAdminPortal>
+    </LearningRoleRoute>
+  );
+}
+
 export const learningSchoolAdminRoutes: RouteObject[] = [
-  { path: "school-admin", element: <LearningRoleRoute role="school-admin"><SchoolAdministrationPage /></LearningRoleRoute> },
-  { path: "school-admin/analytics", element: <LearningRoleRoute role="school-admin"><SchoolAnalyticsPage /></LearningRoleRoute> },
-  { path: "school-admin/parents", element: <LearningRoleRoute role="school-admin"><SchoolParentLinksPage /></LearningRoleRoute> },
-  { path: "school-admin/admissions", element: <LearningRoleRoute role="school-admin"><SchoolStudentAdmissionsPage /></LearningRoleRoute> },
-  { path: "student/invite", element: <LearningRoleRoute role="school-admin"><StudentInvitationPage /></LearningRoleRoute> },
-  { path: "school-admin/timetable", element: <LearningRoleRoute role="school-admin"><SchoolTimetablePage /></LearningRoleRoute> },
-  { path: "school-admin/staff", element: <LearningRoleRoute role="school-admin"><SchoolStaffAdministrationPage /></LearningRoleRoute> },
-  { path: "school-admin/attendance-report", element: <LearningRoleRoute role="school-admin"><SchoolAttendanceReportPage /></LearningRoleRoute> },
-  { path: "school-admin/announcements", element: <LearningRoleRoute role="school-admin"><SchoolAnnouncementsPage /></LearningRoleRoute> },
-  { path: "school-admin/teacher-leave", element: <LearningRoleRoute role="school-admin"><SchoolTeacherLeaveManagementPage /></LearningRoleRoute> },
+  { path: "school-admin", element: protectedSchoolAdminPage(<SchoolAdministrationPage />) },
+  { path: "school-admin/analytics", element: protectedSchoolAdminPage(<SchoolAnalyticsPage />) },
+  { path: "school-admin/parents", element: protectedSchoolAdminPage(<SchoolParentLinksPage />) },
+  { path: "school-admin/admissions", element: protectedSchoolAdminPage(<SchoolStudentAdmissionsPage />) },
+  { path: "student/invite", element: protectedSchoolAdminPage(<StudentInvitationPage />) },
+  { path: "school-admin/timetable", element: protectedSchoolAdminPage(<SchoolTimetablePage />) },
+  { path: "school-admin/staff", element: protectedSchoolAdminPage(<SchoolStaffAdministrationPage />) },
+  { path: "school-admin/attendance-report", element: protectedSchoolAdminPage(<SchoolAttendanceReportPage />) },
+  { path: "school-admin/announcements", element: protectedSchoolAdminPage(<SchoolAnnouncementsPage />) },
+  { path: "school-admin/teacher-leave", element: protectedSchoolAdminPage(<SchoolTeacherLeaveManagementPage />) },
 ];
