@@ -76,9 +76,9 @@ Audit and pack: `thai-primary-2025/THAI-PRIMARY-2025-CURRICULUM-AUDIT.md` and `t
 
 ## 4. Source-pack and automated validation
 
-The eight 2008/2017 learning areas have 39 teacher-pack files covering 2,056 unique official objective codes. The cross-curriculum validator checks expected pack counts, grade-section or indicator-list coverage, one unique objective code per lesson where the pack is lesson-structured, and cross-pack duplicates.
+The eight 2008/2017 learning areas have 41 teacher-pack files covering 2,056 unique official objective codes. The cross-curriculum validator checks expected pack counts, grade-section or indicator-list coverage, one unique objective code per lesson where the pack is lesson-structured, and cross-pack duplicates.
 
-- `npm run validate:national-curriculum-packs` — all 39 source packs across the eight learning areas, 2,056 unique official objective codes.
+- `npm run validate:national-curriculum-packs` — all 41 source packs across the eight learning areas, 2,056 unique official objective codes.
 - `npm run validate:thai-career-packs` — actual TypeScript importer-parser checks for Thai Language (319 lessons / 957 tasks) and Career (54 / 162), including shared-grade expansion.
 - `npm run validate:thai-language-packs` — dedicated Thai Language validation of all 319 objective codes, exact official Thai indicator wording in every task and all 957 answer-keyed tasks.
 - `npm run validate:maths-packs` and `npm run validate:maths-primary-packs` — actual parser validation of all 157 Mathematics lessons (116 primary and 41 secondary) and 471 answer-keyed questions.
