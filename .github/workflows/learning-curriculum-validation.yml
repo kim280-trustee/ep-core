@@ -56,7 +56,7 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:national-curriculum-packs
 
-      - name: Preflight all 39 national packs through importer parser and shared-grade expansion
+      - name: Preflight all 41 national packs through importer parser and shared-grade expansion
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:national-curriculum-batch-preflight
 
