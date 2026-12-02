@@ -129,10 +129,42 @@ export const learningContentRepository: LearningContentRepository = {
     }
     return rows.map(mapAlignment);
   },
-  async listContent(organizationId){let q=supabase.from("learning_content_items").select("*").order("updated_at",{ascending:false});if(organizationId)q=q.eq("organization_id",organizationId);const{data,error}=await q;if(error)throw error;return(data??[]).map(mapContentItem);},
-  async getContent(id,organizationId){let q=supabase.from("learning_content_items").select("*").eq("id",id);if(organizationId)q=q.eq("organization_id",organizationId);const{data,error}=await q.maybeSingle();if(error)throw error;if(!data)throw new Error("Content item not found.");return mapContentItem(data);},
+  async listContent(organizationId){
+    let q=supabase.from("learning_content_items").select("*").order("updated_at",{ascending:false});
+    if(organizationId){
+      // School-owned materials plus centrally published curriculum. RLS remains the authority.
+      q=q.or(`organization_id.eq.${organizationId},and(organization_id.is.null,status.eq.published)`);
+    }else{
+      q=q.is("organization_id",null).eq("status","published");
+    }
+    const{data,error}=await q;
+    if(error)throw error;
+    return(data??[]).map(mapContentItem);
+  },
+  async getContent(id,organizationId){
+    let q=supabase.from("learning_content_items").select("*").eq("id",id);
+    if(organizationId){
+      q=q.or(`organization_id.eq.${organizationId},and(organization_id.is.null,status.eq.published)`);
+    }else{
+      q=q.is("organization_id",null).eq("status","published");
+    }
+    const{data,error}=await q.maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error("Content item not found.");
+    return mapContentItem(data);
+  },
   async deleteContent(id){const{error}=await supabase.from("learning_content_items").delete().eq("id",id);if(error)throw error;},
-  async listContentVersions(contentItemId){const{data,error}=await supabase.from("learning_content_versions").select("*").eq("content_item_id",contentItemId).order("version_no",{ascending:false});if(error)throw error;return(data??[]).map(mapContentVersion);},
+  async listContentVersions(contentItemId){
+    const{data:item,error:itemError}=await supabase.from("learning_content_items").select("organization_id,status").eq("id",contentItemId).maybeSingle();
+    if(itemError)throw itemError;
+    if(!item)throw new Error("Content item not found.");
+    let q=supabase.from("learning_content_versions").select("*").eq("content_item_id",contentItemId).order("version_no",{ascending:false});
+    // Shared catalogue readers receive published versions only, never a central editor's drafts.
+    if(item.organization_id===null)q=q.eq("status","published");
+    const{data,error}=await q;
+    if(error)throw error;
+    return(data??[]).map(mapContentVersion);
+  },
   async listContentObjectives(contentItemId){const{data,error}=await supabase.from("learning_content_objectives").select("*").eq("content_item_id",contentItemId).order("sequence_no");if(error)throw error;return(data??[]).map(mapContentObjective);},
   async createContent(input){
     const code=input.code.trim().toUpperCase();
