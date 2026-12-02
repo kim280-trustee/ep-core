@@ -73,7 +73,7 @@ const generatedQuestionCodes = new Set();
 const totals = Object.fromEntries(Object.keys(expected).map((area) => [area, { source: 0, shared: 0, expanded: 0, questions: 0 }]));
 const failures = [];
 
-assert.equal(packs.length, 39, "National source manifest must contain exactly 39 teacher packs.");
+assert.equal(packs.length, 41, "National source manifest must contain exactly 41 teacher packs.");
 
 for (const [area, path, expectedLessons] of packs) {
   const markdown = await readFile(resolve(root, path), "utf8");
@@ -148,6 +148,6 @@ if (failures.length) {
   for (const failure of failures) process.stderr.write("- " + failure + "\n");
   process.exitCode = 1;
 } else {
-  process.stdout.write("\nPASS: all 39 national teacher packs parse through the production TypeScript importer parser; 2,056 unique source objectives expand to 2,450 grade-specific lesson rows and 7,350 collision-free question codes.\n");
+  process.stdout.write("\nPASS: all 41 national teacher packs parse through the production TypeScript importer parser; 2,056 unique source objectives expand to 2,450 grade-specific lesson rows and 7,350 collision-free question codes.\n");
   process.stdout.write("This is a repository-only preflight. It does not resolve live catalogue UUIDs or write, approve or publish database content.\n");
 }
