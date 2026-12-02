@@ -1722,6 +1722,39 @@ export type Database = {
           },
         ]
       }
+      learning_platform_curriculum_import_chunks: {
+        Row: {
+          import_key: string
+          curriculum_id: string
+          subject_id: string
+          payload_hash: string
+          lesson_count: number
+          question_count: number
+          imported_by: string
+          created_at: string
+        }
+        Insert: {
+          import_key: string
+          curriculum_id: string
+          subject_id: string
+          payload_hash: string
+          lesson_count: number
+          question_count: number
+          imported_by: string
+          created_at?: string
+        }
+        Update: {
+          import_key?: string
+          curriculum_id?: string
+          subject_id?: string
+          payload_hash?: string
+          lesson_count?: number
+          question_count?: number
+          imported_by?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       learning_content_items: {
         Row: {
           code: string
@@ -5138,7 +5171,7 @@ export type Database = {
         Returns: boolean
       }
       import_global_learning_pack_chunk: {
-        Args: { p_curriculum_id: string; p_subject_id: string; p_lessons: Json }
+        Args: { p_curriculum_id: string; p_subject_id: string; p_import_key: string; p_lessons: Json }
         Returns: Json
       }
       transition_global_learning_content_status: {
