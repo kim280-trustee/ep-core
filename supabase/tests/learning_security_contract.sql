@@ -246,5 +246,32 @@ begin
   ) then
     raise exception 'A critical SECURITY DEFINER function does not pin search_path';
   end if;
+
+  -- Central import batches must be resumable without exposing the registry or
+  -- allowing callers to bypass the idempotent wrapper.
+  if to_regclass('public.learning_platform_curriculum_import_chunks') is null
+     or not (select relrowsecurity from pg_class where oid = 'public.learning_platform_curriculum_import_chunks'::regclass) then
+    raise exception 'Central import chunk registry is missing or does not enforce RLS';
+  end if;
+  if has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'SELECT')
+     or has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'INSERT')
+     or has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'UPDATE')
+     or has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'DELETE') then
+    raise exception 'Authenticated users have direct access to the central import chunk registry';
+  end if;
+  if has_function_privilege('authenticated', 'public.import_global_learning_pack_chunk(uuid,uuid,jsonb)', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.import_global_learning_pack_chunk(uuid,uuid,text,jsonb)', 'EXECUTE') then
+    raise exception 'Central import RPC is not restricted to the idempotent entry point';
+  end if;
+  if has_table_privilege('authenticated', 'public.learning_question_evaluation_keys', 'SELECT') then
+    raise exception 'Authenticated users can directly read protected evaluation keys';
+  end if;
+  select lower(pg_get_functiondef('public.import_global_learning_pack_chunk(uuid,uuid,text,jsonb)'::regprocedure))
+    into v_definition;
+  if position('pg_advisory_xact_lock' in v_definition) = 0
+     or position('payload_hash' in v_definition) = 0
+     or position('learning_platform_curriculum_import_chunks' in v_definition) = 0 then
+    raise exception 'Central import RPC is missing locking, payload verification or chunk recording';
+  end if;
 end;
 $learning_security_contract$;

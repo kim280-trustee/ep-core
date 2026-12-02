@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - paul/integrate-edna-content
+      - paul/platform-curriculum-pipeline
       - 'edna/**'
   pull_request:
     branches:
       - paul/integrate-edna-content
       - paul/parent-attendance-summary
+      - paul/shared-curriculum-access
 
 concurrency:
   group: learning-branch-validation-${{ github.ref }}
@@ -33,6 +35,8 @@ jobs:
       - name: Dependency security audit
         run: npm audit
       - name: TypeScript and production build
+        if: always()
         run: npm run build
       - name: Repository-wide lint
+        if: always()
         run: npm run lint

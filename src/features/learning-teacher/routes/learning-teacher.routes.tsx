@@ -26,6 +26,8 @@ const TeacherContentLibraryPage = lazy(() => import("../../learning-content/page
 const TeacherContentCreatePage = lazy(() => import("../../learning-content/pages/TeacherContentCreatePage"));
 const TeacherContentDetailPage = lazy(() => import("../../learning-content/pages/TeacherContentDetailPage"));
 const TeacherContentImportPage = lazy(() => import("../../learning-content/pages/TeacherContentImportPage"));
+const PlatformCurriculumImportPage = lazy(() => import("../../learning-content/pages/PlatformCurriculumImportPage"));
+const PlatformCurriculumReviewPage = lazy(() => import("../../learning-content/pages/PlatformCurriculumReviewPage"));
 const TeacherContentResponsesPage = lazy(() => import("../../learning-content/pages/TeacherContentResponsesPage"));
 const TeacherClassGamificationPage = lazy(() => import("../pages/TeacherClassGamificationPage"));
 const LearningVocabularyPage = lazy(() => import("@/features/learning-vocabulary").then(({ LearningVocabularyPage }) => ({ default: LearningVocabularyPage })));
@@ -49,6 +51,8 @@ export const learningTeacherRoutes: RouteObject[] = [
       { path: "vocabulary/assignments/new", element: <TeacherVocabularyAssignmentPage /> },
       { path: "content/new", element: <TeacherContentCreatePage /> },
       { path: "content/import", element: <TeacherContentImportPage /> },
+      { path: "platform-curriculum/import", element: <PlatformCurriculumImportPage /> },
+      { path: "platform-curriculum/review", element: <PlatformCurriculumReviewPage /> },
       { path: "content/:id", element: <TeacherContentDetailPage /> },
       { path: "question-bank", element: <QuestionBankPage /> },
       { path: "assessments", element: <TeacherAssessmentBuilderPage /> },

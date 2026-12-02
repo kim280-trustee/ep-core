@@ -1722,6 +1722,39 @@ export type Database = {
           },
         ]
       }
+      learning_platform_curriculum_import_chunks: {
+        Row: {
+          import_key: string
+          curriculum_id: string
+          subject_id: string
+          payload_hash: string
+          lesson_count: number
+          question_count: number
+          imported_by: string
+          created_at: string
+        }
+        Insert: {
+          import_key: string
+          curriculum_id: string
+          subject_id: string
+          payload_hash: string
+          lesson_count: number
+          question_count: number
+          imported_by: string
+          created_at?: string
+        }
+        Update: {
+          import_key?: string
+          curriculum_id?: string
+          subject_id?: string
+          payload_hash?: string
+          lesson_count?: number
+          question_count?: number
+          imported_by?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       learning_content_items: {
         Row: {
           code: string
@@ -5133,6 +5166,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      is_learning_platform_curriculum_admin: {
+        Args: Record<string, never>
+        Returns: boolean
+      }
+      import_global_learning_pack_chunk: {
+        Args: { p_curriculum_id: string; p_subject_id: string; p_import_key: string; p_lessons: Json }
+        Returns: Json
+      }
+      transition_global_learning_content_status: {
+        Args: { p_content_item_id: string; p_status: string }
+        Returns: { id: string; organization_id: string | null; code: string; title: string; content_type: string; language_code: string; status: string; created_by: string; updated_by: string | null; reviewed_by: string | null; reviewed_at: string | null; metadata: Json; created_at: string; updated_at: string }
+      }
+      transition_global_learning_question_status: {
+        Args: { p_question_id: string; p_status: string }
+        Returns: { id: string; organization_id: string | null; code: string; question_type: string; language_code: string; status: string; created_by: string; updated_by: string | null; reviewed_by: string | null; reviewed_at: string | null; created_at: string; updated_at: string }
+      }
       reserve_learning_ai_generation: {
         Args: { p_model: string; p_organization_id: string }
         Returns: {

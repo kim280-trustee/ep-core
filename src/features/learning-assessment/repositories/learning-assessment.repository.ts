@@ -16,7 +16,14 @@ export const learningAssessmentRepository:LearningAssessmentRepository={
  async getAssessment(id){const{data,error}=await supabase.from("learning_assessments").select("*").eq("id",id).single();if(error)throw error;return ma(data);},
  async getQuestion(id){const{data,error}=await supabase.from("learning_questions").select("*").eq("id",id).single();if(error)throw error;return mq(data);},
  async getQuestionVersion(id){const{data,error}=await supabase.from("learning_question_versions").select("*").eq("id",id).single();if(error)throw error;return mqv(data);},
- async listQuestions(org){let q=supabase.from("learning_questions").select("*").order("updated_at",{ascending:false});if(org)q=q.eq("organization_id",org);const{data,error}=await q;if(error)throw error;return(data??[]).map(mq);},
+ async listQuestions(org){
+   let q=supabase.from("learning_questions").select("*").order("updated_at",{ascending:false});
+   if(org)q=q.or(`organization_id.eq.${org},and(organization_id.is.null,status.eq.published)`);
+   else q=q.is("organization_id",null);
+   const{data,error}=await q;
+   if(error)throw error;
+   return(data??[]).map(mq);
+  },
  async listQuestionVersions(id){const{data,error}=await supabase.from("learning_question_versions").select("*").eq("question_id",id).order("version_no",{ascending:false});if(error)throw error;return(data??[]).map(mqv);},
  async listQuestionObjectives(id){const{data,error}=await supabase.from("learning_question_objectives").select("*").eq("question_version_id",id);if(error)throw error;return(data??[]).map(mqo);},
  async saveQuestionEvaluationKey(input){const{error}=await supabase.rpc("save_learning_question_evaluation_key",{p_question_version_id:input.questionVersionId,p_evaluation_key:input.evaluationKey as Json,p_scoring_rules:input.scoringRules as Json});if(error)throw error;},

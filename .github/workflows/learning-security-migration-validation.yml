@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - paul/integrate-edna-content
+      - paul/shared-curriculum-access
   workflow_dispatch:
 
 permissions:
@@ -89,6 +90,8 @@ jobs:
             20261031061000
             20261031062000
             20261031063000
+            20261202000100
+            20261202000200
           )
           for file in "$migrations"/*.sql; do
             [ -f "$file" ] || continue
@@ -177,7 +180,9 @@ jobs:
               '20261031060000',
               '20261031061000',
               '20261031062000',
-              '20261031063000'
+              '20261031063000',
+              '20261202000100',
+              '20261202000200'
             ];
             missing text[];
           BEGIN
@@ -252,6 +257,65 @@ jobs:
             IF has_function_privilege('anon', 'public.get_current_user_permissions()', 'EXECUTE')
                OR NOT has_function_privilege('authenticated', 'public.get_current_user_permissions()', 'EXECUTE') THEN
               RAISE EXCEPTION 'Core current-user permission helper privileges are not restricted to authenticated users';
+            END IF;
+
+            IF to_regclass('public.learning_platform_curriculum_admins') IS NULL
+               OR NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.learning_platform_curriculum_admins'::regclass) THEN
+              RAISE EXCEPTION 'Platform curriculum administrator registry or RLS is missing';
+            END IF;
+
+            IF has_table_privilege('authenticated', 'public.learning_platform_curriculum_admins', 'SELECT')
+               OR has_table_privilege('authenticated', 'public.learning_platform_curriculum_admins', 'INSERT')
+               OR has_table_privilege('authenticated', 'public.learning_platform_curriculum_admins', 'UPDATE')
+               OR has_table_privilege('authenticated', 'public.learning_platform_curriculum_admins', 'DELETE') THEN
+              RAISE EXCEPTION 'Authenticated users have direct access to the platform administrator registry';
+            END IF;
+
+            IF to_regprocedure('public.is_learning_platform_curriculum_admin()') IS NULL
+               OR to_regprocedure('public.import_global_learning_pack_chunk(uuid,uuid,text,jsonb)') IS NULL
+               OR to_regprocedure('public.transition_global_learning_content_status(uuid,text)') IS NULL
+               OR to_regprocedure('public.transition_global_learning_question_status(uuid,text)') IS NULL THEN
+              RAISE EXCEPTION 'One or more central curriculum RPCs are missing';
+            END IF;
+
+            IF has_function_privilege('anon', 'public.import_global_learning_pack_chunk(uuid,uuid,text,jsonb)', 'EXECUTE')
+               OR has_function_privilege('anon', 'public.transition_global_learning_content_status(uuid,text)', 'EXECUTE')
+               OR has_function_privilege('anon', 'public.transition_global_learning_question_status(uuid,text)', 'EXECUTE')
+               OR NOT has_function_privilege('authenticated', 'public.import_global_learning_pack_chunk(uuid,uuid,text,jsonb)', 'EXECUTE') THEN
+              RAISE EXCEPTION 'Central curriculum RPC privileges are not correctly restricted';
+            END IF;
+
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_policies
+              WHERE schemaname='public' AND tablename='learning_content_items'
+                AND policyname='learning_platform_admin_read_global_content'
+            ) OR NOT EXISTS (
+              SELECT 1 FROM pg_policies
+              WHERE schemaname='public' AND tablename='learning_questions'
+                AND policyname='learning_platform_admin_read_global_questions'
+            ) THEN
+              RAISE EXCEPTION 'Central curriculum draft-read policies are missing';
+            END IF;
+
+            IF to_regclass('public.learning_platform_curriculum_import_chunks') IS NULL
+               OR NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.learning_platform_curriculum_import_chunks'::regclass) THEN
+              RAISE EXCEPTION 'Resumable curriculum import registry or RLS is missing';
+            END IF;
+
+            IF has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'SELECT')
+               OR has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'INSERT')
+               OR has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'UPDATE')
+               OR has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'DELETE') THEN
+              RAISE EXCEPTION 'Authenticated users have direct access to the curriculum import registry';
+            END IF;
+
+            IF has_function_privilege('authenticated', 'public.import_global_learning_pack_chunk(uuid,uuid,jsonb)', 'EXECUTE')
+               OR NOT has_function_privilege('authenticated', 'public.import_global_learning_pack_chunk(uuid,uuid,text,jsonb)', 'EXECUTE') THEN
+              RAISE EXCEPTION 'Only the idempotent curriculum import RPC may be executed by authenticated users';
+            END IF;
+
+            IF has_table_privilege('authenticated', 'public.learning_question_evaluation_keys', 'SELECT') THEN
+              RAISE EXCEPTION 'Protected question evaluation keys are directly readable';
             END IF;
           END;
           $verify$;
