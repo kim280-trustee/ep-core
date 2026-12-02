@@ -33,6 +33,7 @@ These totals include the grade-specific expansion of 197 shared M4–M6 outcomes
 - This is a count reconciliation gate, not proof of academic quality or completeness of every source field.
 - The query counts centrally imported records by curriculum and subject, regardless of draft/review/published/retired status.
 - The grade-level report derives expected counts from the selected curriculum's required objective alignments, rather than inventing fixed per-grade numbers. It assumes three questions for each required objective-grade alignment.
+- Question counts are limited to central-import question codes prefixed by `EP-` and the corresponding official objective code, preventing unrelated question-bank records linked to the same objective from inflating totals.
 - The report is read-only. It does not import, repair, approve, or publish content.
 - No production or pilot database should be used for this gate.
 
