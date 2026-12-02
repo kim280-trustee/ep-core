@@ -6,6 +6,7 @@ on:
       - paul/integrate-edna-content
       - paul/platform-curriculum-pipeline
       - paul/platform-curriculum-batch-import
+      - paul/platform-curriculum-batch-import
       - 'edna/**'
   pull_request:
     branches:
