@@ -44,6 +44,10 @@ jobs:
         if: always()
         run: npm run validate:platform-curriculum-shared-grade-expansion
 
+      - name: Validate national curriculum reconciliation SQL
+        if: always()
+        run: npm run validate:national-curriculum-reconciliation-sql
+
       - name: TypeScript and production build
         if: always()
         run: npm run build
