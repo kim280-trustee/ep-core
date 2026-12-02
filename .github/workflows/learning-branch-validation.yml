@@ -6,7 +6,6 @@ on:
       - paul/integrate-edna-content
       - paul/platform-curriculum-pipeline
       - paul/platform-curriculum-batch-import
-      - paul/platform-curriculum-batch-import
       - 'edna/**'
   pull_request:
     branches:
@@ -14,6 +13,7 @@ on:
       - paul/parent-attendance-summary
       - paul/shared-curriculum-access
       - paul/platform-curriculum-pipeline
+      - paul/platform-curriculum-batch-import
 
 concurrency:
   group: learning-branch-validation-${{ github.ref }}
