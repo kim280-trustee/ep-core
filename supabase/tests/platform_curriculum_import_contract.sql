@@ -123,6 +123,7 @@ do $implementation_contract$
 declare
   v_definition text;
   v_question_columns text[];
+  v_resume_definition text;
   v_expected_lessons integer;
   v_expected_questions integer;
 begin
@@ -133,8 +134,20 @@ begin
   if position('grade_level_id' in lower(v_definition)) = 0
      or position('grade_code' in lower(v_definition)) = 0
      or position('v_question_count_for_grade <> 3' in lower(v_definition)) = 0
-     or position('a.required = true' in lower(v_definition)) = 0 then
+     or position('a.required = true' in lower(v_definition)) = 0
+     or position("v_objective_code ~ '(^|[-_])m46([-_]|$)'" in lower(v_definition)) = 0 then
     raise exception 'Grade expansion, required alignment or exact three-question guard is missing';
+  end if;
+
+  select pg_get_functiondef(
+    'public.import_global_learning_pack_chunk(uuid,uuid,text,jsonb)'::regprocedure
+  ) into v_resume_definition;
+
+  if position('md5(p_lessons::text)' in lower(v_resume_definition)) = 0
+     or position('pg_advisory_xact_lock' in lower(v_resume_definition)) = 0
+     or position('payload' in lower(v_resume_definition)) = 0
+     or position('resumed' in lower(v_resume_definition)) = 0 then
+    raise exception 'Resumable importer is missing payload hashing, serialization or retry acknowledgement';
   end if;
 
   select array_agg(column_name order by column_name)
