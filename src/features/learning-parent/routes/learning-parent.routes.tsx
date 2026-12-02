@@ -13,9 +13,9 @@ export const learningParentRoutes: RouteObject[] = [
   {
     path: "parent",
     element: (
-      <ProtectedRoute>
+      <LearningRoleRoute role="parent">
         <ParentLayout />
-      </ProtectedRoute>
+      </LearningRoleRoute>
     ),
     children: [
       { index: true, element: <ParentProgressPage /> },
