@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "validate:science-packs": "node scripts/validate-science-teacher-packs.mjs",
     "validate:national-curriculum-packs": "node scripts/validate-national-curriculum-packs.mjs",
+    "validate:national-curriculum-batch-preflight": "node scripts/validate-national-curriculum-batch-preflight.mjs",
     "validate:thai-2025-packs": "node scripts/validate-thai-2025-competency-pack.mjs",
     "validate:social-studies-packs": "node scripts/validate-social-studies-teacher-packs.mjs",
     "validate:health-pe-packs": "node scripts/validate-health-pe-teacher-packs.mjs",
