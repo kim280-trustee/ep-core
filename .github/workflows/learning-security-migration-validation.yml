@@ -141,7 +141,7 @@ jobs:
             -e 's/port = 54327/port = 57427/' \
             -e 's/port = 54329/port = 57429/' \
             supabase/config.toml
-          grep -nE 'port = 55[0-9]{3}' supabase/config.toml
+          grep -nE 'port = 574[0-9]{2}' supabase/config.toml
 
       - name: Start isolated local Supabase stack
         run: supabase start --yes
