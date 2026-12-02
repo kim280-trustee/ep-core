@@ -75,7 +75,7 @@ begin
       raise exception 'Lesson grade is not part of the selected curriculum';
     end if;
     v_content_code := 'EP-' || regexp_replace(v_objective_code, '[^A-Z0-9]+', '-', 'g')
-      || case when v_objective_code ~ '(^|[-_])M46([-_]|$)' then '-' || upper(v_lesson_grade_code) else '' end
+      || case when v_objective_code ~ '(^|[-_])M(46|4-6)([-_]|$)' then '-' || upper(v_lesson_grade_code) else '' end
       || '-LESSON';
 
     if v_objective_id is null or v_objective_code = '' or v_lesson_grade_id is null

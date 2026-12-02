@@ -6,6 +6,7 @@ on:
       - paul/integrate-edna-content
       - paul/platform-curriculum-pipeline
       - paul/platform-curriculum-batch-import
+      - paul/platform-import-shared-grade-fix
       - 'edna/**'
   pull_request:
     branches:
@@ -15,6 +16,7 @@ on:
       - paul/platform-curriculum-pipeline
       - paul/platform-curriculum-batch-import
       - paul/curriculum-shared-grade-lessons
+      - paul/platform-import-shared-grade-fix
 
 concurrency:
   group: learning-branch-validation-${{ github.ref }}
@@ -38,6 +40,10 @@ jobs:
         run: npm ci
       - name: Dependency security audit
         run: npm audit
+      - name: Validate central curriculum shared-grade expansion
+        if: always()
+        run: npm run validate:platform-curriculum-shared-grade-expansion
+
       - name: TypeScript and production build
         if: always()
         run: npm run build

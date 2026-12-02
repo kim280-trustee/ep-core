@@ -1,3 +1,19 @@
+export function extractTeacherPackGradeCode(objectiveCode: string | null | undefined): string | null {
+  if (!objectiveCode) return null;
+  if (/(?:^|[-_])M(?:46|4-6)(?:[-_])/i.test(objectiveCode)) return null;
+
+  const directGrade = objectiveCode.match(/^([PM][1-6])[-_]/i)?.[1];
+  if (directGrade) return directGrade.toUpperCase();
+
+  return objectiveCode.match(/(?:^|[-_])([PM][1-6])(?:[-_])/i)?.[1]?.toUpperCase() ?? null;
+}
+
+export function extractTeacherPackGradeCodes(objectiveCode: string | null | undefined): string[] {
+  if (objectiveCode?.match(/(?:^|[-_])M(?:46|4-6)(?:[-_])/i)) return ["M4", "M5", "M6"];
+  const gradeCode = extractTeacherPackGradeCode(objectiveCode);
+  return gradeCode ? [gradeCode] : [];
+}
+
 export type ParsedTeacherPackQuestion = {
   number: number;
   prompt: string;

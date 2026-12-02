@@ -8,6 +8,7 @@ on:
       - paul/platform-curriculum-pipeline
       - paul/platform-curriculum-batch-import
       - paul/curriculum-shared-grade-lessons
+      - paul/platform-import-shared-grade-fix
   workflow_dispatch:
 
 permissions:
