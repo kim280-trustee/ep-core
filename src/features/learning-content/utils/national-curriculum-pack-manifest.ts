@@ -1,6 +1,7 @@
 export type NationalCurriculumPackManifestEntry = {
   subject: string;
   fileName: string;
+  path: string;
   sourceLessons: number;
 };
 
@@ -8,206 +9,247 @@ export const NATIONAL_CURRICULUM_PACK_MANIFEST: NationalCurriculumPackManifestEn
   {
     "subject": "Thai Language",
     "fileName": "THAI-LANGUAGE-P1-P3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/thai-language/THAI-LANGUAGE-P1-P3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 80
   },
   {
     "subject": "Thai Language",
     "fileName": "THAI-LANGUAGE-P4-P6-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/thai-language/THAI-LANGUAGE-P4-P6-TEACHER-STARTER-PACK.md",
     "sourceLessons": 100
   },
   {
     "subject": "Thai Language",
     "fileName": "THAI-LANGUAGE-M1-M3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/thai-language/THAI-LANGUAGE-M1-M3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 103
   },
   {
     "subject": "Thai Language",
     "fileName": "THAI-LANGUAGE-M4-M6-SHARED-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/thai-language/THAI-LANGUAGE-M4-M6-SHARED-TEACHER-STARTER-PACK.md",
     "sourceLessons": 36
   },
   {
     "subject": "Mathematics",
     "fileName": "M1-mathematics-teacher-starter-pack.md",
+    "path": "docs/learning/maths/M1-mathematics-teacher-starter-pack.md",
     "sourceLessons": 9
   },
   {
     "subject": "Mathematics",
     "fileName": "M2-M3-mathematics-teacher-starter-pack.md",
+    "path": "docs/learning/maths/M2-M3-mathematics-teacher-starter-pack.md",
     "sourceLessons": 24
   },
   {
     "subject": "Mathematics",
     "fileName": "M4-M6-mathematics-teacher-starter-pack.md",
+    "path": "docs/learning/maths/M4-M6-mathematics-teacher-starter-pack.md",
     "sourceLessons": 8
   },
   {
     "subject": "Mathematics",
     "fileName": "PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/maths/PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 54
   },
   {
     "subject": "Mathematics",
     "fileName": "PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/maths/PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md",
     "sourceLessons": 62
   },
   {
     "subject": "Science and Technology",
     "fileName": "P1-P3-science-w1-w3-teacher-starter-pack.md",
+    "path": "docs/learning/science/P1-P3-science-w1-w3-teacher-starter-pack.md",
     "sourceLessons": 42
   },
   {
     "subject": "Science and Technology",
     "fileName": "P4-P6-science-w1-w3-teacher-starter-pack.md",
+    "path": "docs/learning/science/P4-P6-science-w1-w3-teacher-starter-pack.md",
     "sourceLessons": 69
   },
   {
     "subject": "Science and Technology",
     "fileName": "SCIENCE-TECHNOLOGY-W4.2-P1-P6-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/science/SCIENCE-TECHNOLOGY-W4.2-P1-P6-TEACHER-STARTER-PACK.md",
     "sourceLessons": 28
   },
   {
     "subject": "Science and Technology",
     "fileName": "SCIENCE-M1-M3-COMPLETE-IMPORT.md",
+    "path": "docs/learning/science/SCIENCE-M1-M3-COMPLETE-IMPORT.md",
     "sourceLessons": 174
   },
   {
     "subject": "Science and Technology",
     "fileName": "SCIENCE-M4-M6-COMPLETE-IMPORT.md",
+    "path": "docs/learning/science/SCIENCE-M4-M6-COMPLETE-IMPORT.md",
     "sourceLessons": 102
   },
   {
     "subject": "Social Studies",
     "fileName": "SOCIAL-STUDIES-P1-P3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/social-studies/SOCIAL-STUDIES-P1-P3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 104
   },
   {
     "subject": "Social Studies",
     "fileName": "SOCIAL-STUDIES-P4-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/social-studies/SOCIAL-STUDIES-P4-TEACHER-STARTER-PACK.md",
     "sourceLessons": 38
   },
   {
     "subject": "Social Studies",
     "fileName": "SOCIAL-STUDIES-P5-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/social-studies/SOCIAL-STUDIES-P5-TEACHER-STARTER-PACK.md",
     "sourceLessons": 36
   },
   {
     "subject": "Social Studies",
     "fileName": "SOCIAL-STUDIES-P6-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/social-studies/SOCIAL-STUDIES-P6-TEACHER-STARTER-PACK.md",
     "sourceLessons": 39
   },
   {
     "subject": "Social Studies",
     "fileName": "SOCIAL-STUDIES-M1-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/social-studies/SOCIAL-STUDIES-M1-TEACHER-STARTER-PACK.md",
     "sourceLessons": 45
   },
   {
     "subject": "Social Studies",
     "fileName": "SOCIAL-STUDIES-M2-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/social-studies/SOCIAL-STUDIES-M2-TEACHER-STARTER-PACK.md",
     "sourceLessons": 45
   },
   {
     "subject": "Social Studies",
     "fileName": "SOCIAL-STUDIES-M3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/social-studies/SOCIAL-STUDIES-M3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 50
   },
   {
     "subject": "Social Studies",
     "fileName": "SOCIAL-STUDIES-M4-M6-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/social-studies/SOCIAL-STUDIES-M4-M6-TEACHER-STARTER-PACK.md",
     "sourceLessons": 61
   },
   {
     "subject": "Health and Physical Education",
     "fileName": "HEALTH-PE-P1-P3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/health-pe/HEALTH-PE-P1-P3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 54
   },
   {
     "subject": "Health and Physical Education",
     "fileName": "HEALTH-PE-P4-P6-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/health-pe/HEALTH-PE-P4-P6-TEACHER-STARTER-PACK.md",
     "sourceLessons": 66
   },
   {
     "subject": "Health and Physical Education",
     "fileName": "HEALTH-PE-M1-M3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/health-pe/HEALTH-PE-M1-M3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 72
   },
   {
     "subject": "Health and Physical Education",
     "fileName": "HEALTH-PE-M4-M6-SHARED-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/health-pe/HEALTH-PE-M4-M6-SHARED-TEACHER-STARTER-PACK.md",
     "sourceLessons": 29
   },
   {
     "subject": "Arts",
     "fileName": "ARTS-P1-P3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/arts/ARTS-P1-P3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 72
   },
   {
     "subject": "Arts",
     "fileName": "ARTS-P4-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/arts/ARTS-P4-TEACHER-STARTER-PACK.md",
     "sourceLessons": 29
   },
   {
     "subject": "Arts",
     "fileName": "ARTS-P5-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/arts/ARTS-P5-TEACHER-STARTER-PACK.md",
     "sourceLessons": 26
   },
   {
     "subject": "Arts",
     "fileName": "ARTS-P6-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/arts/ARTS-P6-TEACHER-STARTER-PACK.md",
     "sourceLessons": 27
   },
   {
     "subject": "Arts",
     "fileName": "ARTS-M1-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/arts/ARTS-M1-TEACHER-STARTER-PACK.md",
     "sourceLessons": 27
   },
   {
     "subject": "Arts",
     "fileName": "ARTS-M2-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/arts/ARTS-M2-TEACHER-STARTER-PACK.md",
     "sourceLessons": 27
   },
   {
     "subject": "Arts",
     "fileName": "ARTS-M3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/arts/ARTS-M3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 32
   },
   {
     "subject": "Arts",
     "fileName": "ARTS-M4-M6-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/arts/ARTS-M4-M6-TEACHER-STARTER-PACK.md",
     "sourceLessons": 39
   },
   {
     "subject": "Occupations and Career",
     "fileName": "CAREER-P1-P3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/career/CAREER-P1-P3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 9
   },
   {
     "subject": "Occupations and Career",
     "fileName": "CAREER-P4-P5-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/career/CAREER-P4-P5-TEACHER-STARTER-PACK.md",
     "sourceLessons": 11
   },
   {
     "subject": "Occupations and Career",
     "fileName": "CAREER-P6-M6-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/career/CAREER-P6-M6-TEACHER-STARTER-PACK.md",
     "sourceLessons": 34
   },
   {
     "subject": "Foreign Languages",
     "fileName": "FOREIGN-LANGUAGES-P1-P3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/foreign-languages/FOREIGN-LANGUAGES-P1-P3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 50
   },
   {
     "subject": "Foreign Languages",
     "fileName": "FOREIGN-LANGUAGES-P4-P6-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/foreign-languages/FOREIGN-LANGUAGES-P4-P6-TEACHER-STARTER-PACK.md",
     "sourceLessons": 60
   },
   {
     "subject": "Foreign Languages",
     "fileName": "FOREIGN-LANGUAGES-M1-M3-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/foreign-languages/FOREIGN-LANGUAGES-M1-M3-TEACHER-STARTER-PACK.md",
     "sourceLessons": 62
   },
   {
     "subject": "Foreign Languages",
     "fileName": "FOREIGN-LANGUAGES-M4-M6-SHARED-TEACHER-STARTER-PACK.md",
+    "path": "docs/learning/foreign-languages/FOREIGN-LANGUAGES-M4-M6-SHARED-TEACHER-STARTER-PACK.md",
     "sourceLessons": 21
   }
 ];
