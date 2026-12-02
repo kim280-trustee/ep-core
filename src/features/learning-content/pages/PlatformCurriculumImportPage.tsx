@@ -164,9 +164,12 @@ export default function PlatformCurriculumImportPage() {
     let savedQuestions = 0;
     try {
       for (let offset = 0; offset < resolved.rows.length; offset += CHUNK_SIZE) {
+        const chunkIndex = Math.floor(offset / CHUNK_SIZE);
+        const importKey = `platform-curriculum-v1:${activeCurriculumId}:${activeSubjectId}:${fileName}:${chunkIndex}`;
         const result = await platformCurriculumService.importChunk({
           curriculumId: activeCurriculumId,
           subjectId: activeSubjectId,
+          importKey,
           lessons: resolved.rows.slice(offset, offset + CHUNK_SIZE),
         });
         savedLessons += result.lessons;
