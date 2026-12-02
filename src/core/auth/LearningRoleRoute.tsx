@@ -13,7 +13,8 @@ interface Props {
 const roleLabels: Record<LearningAudience, string> = {
   student: "an active student membership",
   teacher: "an active teacher membership",
-  parent: "an active parent link",\n  "school-admin": "the school administration permission",
+  parent: "an active parent link",
+  "school-admin": "the school administration permission",
 };
 
 export function LearningRoleRoute({ children, role }: Props) {
