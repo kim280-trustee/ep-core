@@ -48,25 +48,27 @@ export const platformCurriculumRepository = {
   async importChunk(input: {
     curriculumId: string;
     subjectId: string;
+    importKey: string;
     lessons: LearningPackImportLesson[];
-  }): Promise<{ lessons: number; questions: number; status: "draft" }> {
-    if (!input.curriculumId || !input.subjectId || !input.lessons.length) {
+  }): Promise<{ lessons: number; questions: number; status: "draft"; resumed: boolean }> {
+    if (!input.curriculumId || !input.subjectId || !input.importKey.trim() || !input.lessons.length) {
       throw new Error("Choose a curriculum, subject and at least one validated lesson.");
     }
     const { data, error } = await supabase.rpc("import_global_learning_pack_chunk", {
       p_curriculum_id: input.curriculumId,
       p_subject_id: input.subjectId,
+      p_import_key: input.importKey,
       p_lessons: input.lessons as unknown as Json,
     });
     if (error) throw error;
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       throw new Error("The central import did not return a valid acknowledgement.");
     }
-    const result = data as { lessons?: unknown; questions?: unknown; status?: unknown };
-    if (typeof result.lessons !== "number" || typeof result.questions !== "number" || result.status !== "draft") {
+    const result = data as { lessons?: unknown; questions?: unknown; status?: unknown; resumed?: unknown };
+    if (typeof result.lessons !== "number" || typeof result.questions !== "number" || result.status !== "draft" || typeof result.resumed !== "boolean") {
       throw new Error("The central import acknowledgement was incomplete.");
     }
-    return { lessons: result.lessons, questions: result.questions, status: "draft" };
+    return { lessons: result.lessons, questions: result.questions, status: "draft", resumed: result.resumed };
   },
 
   async transitionContent(contentItemId: string, status: "draft" | "review" | "published" | "retired") {
