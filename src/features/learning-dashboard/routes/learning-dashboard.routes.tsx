@@ -21,9 +21,9 @@ export const learningDashboardRoutes: RouteObject[] = [
   {
     path: "learning",
     element: (
-      <ProtectedRoute>
+      <LearningRoleRoute role="student">
         <StudentLayout />
-      </ProtectedRoute>
+      </LearningRoleRoute>
     ),
     children: [
       { index: true, element: <LearningDashboardPage /> },
