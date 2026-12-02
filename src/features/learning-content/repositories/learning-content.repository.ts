@@ -135,7 +135,8 @@ export const learningContentRepository: LearningContentRepository = {
       // School-owned materials plus centrally published curriculum. RLS remains the authority.
       q=q.or(`organization_id.eq.${organizationId},and(organization_id.is.null,status.eq.published)`);
     }else{
-      q=q.is("organization_id",null).eq("status","published");
+      // RLS exposes published global records to schools and unpublished records only to platform admins.
+      q=q.is("organization_id",null);
     }
     const{data,error}=await q;
     if(error)throw error;
@@ -159,8 +160,8 @@ export const learningContentRepository: LearningContentRepository = {
     if(itemError)throw itemError;
     if(!item)throw new Error("Content item not found.");
     let q=supabase.from("learning_content_versions").select("*").eq("content_item_id",contentItemId).order("version_no",{ascending:false});
-    // Shared catalogue readers receive published versions only, never a central editor's drafts.
-    if(item.organization_id===null)q=q.eq("status","published");
+    // RLS exposes unpublished global versions only to explicitly provisioned platform admins.
+    // Do not add a client-side status filter that would hide central review drafts from them.
     const{data,error}=await q;
     if(error)throw error;
     return(data??[]).map(mapContentVersion);
