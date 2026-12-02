@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Upload, Files } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
+import { buildNationalCurriculumPreflight } from "../utils/national-curriculum-pack-manifest";
 import {
   learningContentService,
   parseTeacherPackMarkdown,
@@ -25,6 +26,7 @@ export default function PlatformCurriculumBatchImportPage() {
   const [importing, setImporting] = useState(false);
   const [progress, setProgress] = useState({ lessons: 0, questions: 0, chunks: 0 });
   const [message, setMessage] = useState("");
+  const [requireNationalSet, setRequireNationalSet] = useState(false);
 
   const access = useQuery({
     queryKey: ["learning", "platform-curriculum-admin", user?.id],
@@ -154,6 +156,21 @@ export default function PlatformCurriculumBatchImportPage() {
     return { chunks, errors };
   }, [packs, subjectCatalogues.data, grades.data, alignments.data, activeCurriculumId]);
 
+  const nationalPreflight = useMemo(() => buildNationalCurriculumPreflight(
+    packs.map((pack) => {
+      const gradeCounts = pack.lessons.map((lesson) => extractTeacherPackGradeCodes(lesson.objectiveCode));
+      return {
+        name: pack.name,
+        lessonCount: pack.lessons.length,
+        expandedLessonCount: gradeCounts.reduce((sum, gradesForLesson) => sum + gradesForLesson.length, 0),
+        questionCount: pack.lessons.reduce((sum, lesson, index) => sum + lesson.questions.length * gradeCounts[index].length, 0),
+        sharedOutcomeCount: gradeCounts.filter((gradesForLesson) => gradesForLesson.length === 3).length,
+      };
+    }),
+    requireNationalSet,
+  ), [packs, requireNationalSet]);
+  const validationErrors = [...prepared.errors, ...nationalPreflight.issues];
+
   async function onFilesChange(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
     setPacks([]);
@@ -224,7 +241,7 @@ export default function PlatformCurriculumBatchImportPage() {
   const ready = Boolean(
     packs.length > 0 &&
     prepared.chunks.length > 0 &&
-    prepared.errors.length === 0 &&
+    validationErrors.length === 0 &&
     !subjectCatalogues.isPending &&
     !alignments.isPending &&
     !subjectCatalogues.isError &&
@@ -268,15 +285,30 @@ export default function PlatformCurriculumBatchImportPage() {
           <input type="file" accept=".md,text/markdown,text/plain" multiple onChange={onFilesChange} className="sr-only" />
         </label>
         {packs.length > 0 && <div className="mt-3 space-y-1 text-sm text-slate-700"><p><strong>{packs.length} packs</strong> · {totalLessons} lesson sections selected</p>{packs.map((pack) => <p key={pack.name} className="text-xs text-slate-500">{pack.name} · {pack.lessons.length} lessons</p>)}</div>}
+        <label className="mt-4 flex items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm text-slate-700">
+          <input type="checkbox" checked={requireNationalSet} onChange={(event) => setRequireNationalSet(event.target.checked)} className="mt-1" />
+          <span><strong>Require the complete 41-pack national batch</strong><span className="mt-1 block text-xs text-slate-500">Enforces the official pack manifest and all eight subject totals: 2,056 source lessons, 2,450 grade-specific lessons and 7,350 questions. Leave unchecked for partial subject imports or separate curricula.</span></span>
+        </label>
         {fileError && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{fileError}</p>}
       </section>
 
       {packs.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5">
         <h2 className="font-semibold text-slate-900">3. Whole-batch validation</h2>
         <p className="mt-2 text-sm text-slate-600">{prepared.chunks.reduce((sum, chunk) => sum + chunk.lessons.length, 0)} lessons mapped into {prepared.chunks.length} resumable chunks · {prepared.chunks.reduce((sum, chunk) => sum + chunk.lessons.reduce((n, lesson) => n + lesson.questions.length, 0), 0)} grade-scoped questions prepared</p>
+        <div className="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+          <p className="font-semibold">{nationalPreflight.complete ? "Complete national manifest detected" : "National manifest not yet complete"}</p>
+          <p className="mt-1 text-xs text-slate-600">{nationalPreflight.selectedPacks} of {nationalPreflight.expectedPacks} expected packs · {nationalPreflight.sourceLessons.toLocaleString()} source lessons · {nationalPreflight.expandedLessons.toLocaleString()} grade-specific lessons · {nationalPreflight.questions.toLocaleString()} questions · {nationalPreflight.sharedOutcomes} shared outcomes</p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[620px] text-left text-xs">
+              <thead><tr className="border-b border-slate-200 text-slate-500"><th className="py-2 pr-3">Learning area</th><th className="py-2 pr-3">Source</th><th className="py-2 pr-3">Expanded lessons</th><th className="py-2">Questions</th></tr></thead>
+              <tbody>{nationalPreflight.subjects.map((row) => <tr key={row.subject} className="border-b border-slate-100"><td className="py-2 pr-3">{row.subject}</td><td className="py-2 pr-3">{row.sourceLessons.toLocaleString()} / {row.expectedSourceLessons.toLocaleString()}</td><td className="py-2 pr-3">{row.expandedLessons.toLocaleString()} / {row.expectedExpandedLessons.toLocaleString()}</td><td className="py-2">{row.questions.toLocaleString()} / {row.expectedQuestions.toLocaleString()}</td></tr>)}</tbody>
+            </table>
+          </div>
+          {!requireNationalSet && <p className="mt-2 text-xs text-slate-500">Full-national totals are informational until the complete-batch requirement is selected.</p>}
+        </div>
         {subjectCatalogues.isPending || alignments.isPending ? <p className="mt-3 text-sm text-slate-500">Loading all subject objectives and grade alignments…</p> : null}
         {(subjectCatalogues.isError || alignments.isError || grades.isError) && <p className="mt-3 text-sm text-red-700">Academic catalogue lookup failed. Import is disabled.</p>}
-        {prepared.errors.length > 0 && <ul className="mt-3 max-h-64 list-disc space-y-1 overflow-y-auto pl-5 text-sm text-red-700">{prepared.errors.map((error) => <li key={error}>{error}</li>)}</ul>}
+        {validationErrors.length > 0 && <ul className="mt-3 max-h-64 list-disc space-y-1 overflow-y-auto pl-5 text-sm text-red-700">{validationErrors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
         {prepared.chunks.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{Array.from(new Set(prepared.chunks.map((chunk) => chunk.subjectName))).map((name) => <span key={name} className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">{name}</span>)}</div>}
       </section>}
 

@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "validate:platform-curriculum-shared-grade-expansion": "node scripts/validate-platform-curriculum-shared-grade-expansion.mjs",
     "validate:national-curriculum-reconciliation-sql": "node scripts/validate-national-curriculum-reconciliation-sql.mjs",
+    "validate:national-curriculum-import-preview": "node scripts/validate-national-curriculum-import-preview.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
