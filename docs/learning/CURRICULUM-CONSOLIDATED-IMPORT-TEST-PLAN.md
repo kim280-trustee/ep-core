@@ -7,7 +7,7 @@
 
 ## 1. National 2008/2017 curriculum — source and import totals
 
-The national master contains 2,056 unique required indicators across the eight learning areas and 2,450 required grade alignments. The 39 source packs contain 2,056 unique lesson sections and 6,168 source formative questions. Shared M4–M6 outcomes expand during import, so the expected grade-specific draft total is 2,450 lessons and 7,350 questions.
+The national master contains 2,056 unique required indicators across the eight learning areas and 2,450 required grade alignments. The 41 source packs contain 2,056 unique lesson sections and 6,168 source formative questions. Shared M4–M6 outcomes expand during import, so the expected grade-specific draft total is 2,450 lessons and 7,350 questions.
 
 | Learning area | Unique source indicators / lessons | Shared M4–M6 outcomes | Expected grade-specific draft lessons | Expected question drafts |
 |---|---:|---:|---:|---:|
@@ -49,7 +49,7 @@ These steps describe a separate future authenticated acceptance pass; they are n
 
 ### B. Pack preview and grade mapping
 
-- Preview the 39 national source packs and the separate 2025, specialist Science and Computer Studies packs.
+- Preview the 41 national source packs and the separate 2025, specialist Science and Computer Studies packs.
 - Compare source lesson counts and question counts with the tables above.
 - Confirm all 197 shared M4–M6 source outcomes each expand to exactly three grade-specific records (591 grade-scoped records in total), with no cross-grade code collisions.
 - Confirm grade-specific outcomes resolve to exactly one grade.
@@ -90,7 +90,7 @@ These steps describe a separate future authenticated acceptance pass; they are n
 | Gate | Required result |
 |---|---|
 | Catalogue coverage | 2,056 unique required indicators / 2,450 required alignments; zero unclassified required rows |
-| Source packs | All 39 national packs and all separate packs pass their dedicated parser/structure validators |
+| Source packs | All 41 national packs and all separate packs pass their dedicated parser/structure validators |
 | Shared-grade expansion | 197 shared outcomes expand to 591 grade-specific lesson rows; no code collisions |
 | National draft import | Deferred: no staging import is performed in this repository-only completion |
 | Separate curriculum boundaries | 2025, specialist Science and Computer Studies totals remain separate |
@@ -100,7 +100,7 @@ These steps describe a separate future authenticated acceptance pass; they are n
 
 ## 5. Automated checks already run during implementation
 
-The GitHub Actions workflow runs the 39-pack national validator, the Thai Language/Career parser checks, the 2025 competency validator, consolidated Science and specialist Science validators, secondary and primary Mathematics validators, Computer Studies validator, and parser validators for Social Studies, Health/PE, Arts, Foreign Languages and Thai Language. It then runs the production build and ESLint.
+The GitHub Actions workflow runs the 41-pack national validator, the Thai Language/Career parser checks, the 2025 competency validator, consolidated Science and specialist Science validators, secondary and primary Mathematics validators, Computer Studies validator, and parser validators for Social Studies, Health/PE, Arts, Foreign Languages and Thai Language. It then runs the production build and ESLint.
 
 These automated checks validate source structure, parser compatibility, objective-code uniqueness, answer-key presence and grade mapping. The shared parser also has a regression fixture for Social Studies packs where a Thai-only official-indicator line precedes the explicit objective-code line. All curriculum source validators, production build and ESLint passed in PR workflow `45140943548` on commit `6a259f6b92b70fe2adb5ab248d894d400065f0c9`. The workflow completed successfully. These checks do not claim that authenticated database import or teacher/student application acceptance has occurred.
 
