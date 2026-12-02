@@ -6,9 +6,11 @@ import ts from "typescript";
 const root = process.cwd();
 const parserPath = resolve(root, "src/features/learning-content/utils/teacher-pack-parser.ts");
 const pagePath = resolve(root, "src/features/learning-content/pages/PlatformCurriculumBatchImportPage.tsx");
-const [parserSource, pageSource] = await Promise.all([
+const migrationPath = resolve(root, "supabase/migrations/20261202000300_expand_shared_curriculum_lessons_by_grade.sql");
+const [parserSource, pageSource, migrationSource] = await Promise.all([
   readFile(parserPath, "utf8"),
   readFile(pagePath, "utf8"),
+  readFile(migrationPath, "utf8"),
 ]);
 const compiled = ts.transpileModule(parserSource, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
@@ -49,5 +51,7 @@ assert.match(pageSource, /shared \? `\$\{grade\.code\}-` : ""/,
   "Shared question codes must include the specific grade to prevent collisions.");
 assert.doesNotMatch(pageSource, /const shared = \/\(\?:\^\|\[-_\]\)M46/,
   "The importer must not use the former M46-only shared-grade detector.");
+assert.ok(migrationSource.includes("M(46|4-6)"),
+  "The SQL importer must add grade-specific lesson-code suffixes for both M46 and M4-6 objectives.");
 
 process.stdout.write("PASS: central batch importer resolves both M46 and M4-6 shared codes into separate M4/M5/M6 lessons and grade-scoped questions.\n");
