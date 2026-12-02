@@ -375,9 +375,16 @@ begin
   end if;
   if exists (
     select 1 from public.learning_platform_curriculum_import_chunks
-    where import_key like 'simulation:%'
+    where import_key in (
+      'simulation:anonymous',
+      'simulation:not-admin',
+      'simulation:oversized',
+      'simulation:empty',
+      'simulation:non-required',
+      'simulation:split-grade-invalid'
+    )
   ) then
-    raise exception 'Guard simulation unexpectedly registered an import chunk';
+    raise exception 'A rejected import unexpectedly registered an import chunk';
   end if;
 end;
 $no_writes$;
