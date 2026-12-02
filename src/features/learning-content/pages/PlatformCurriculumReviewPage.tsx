@@ -13,6 +13,9 @@ export default function PlatformCurriculumReviewPage() {
   const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState("");
   const [message, setMessage] = useState("");
+  const [questionPage, setQuestionPage] = useState(0);
+  const [questionStatus, setQuestionStatus] = useState<"pending" | "all" | "draft" | "review" | "published" | "retired">("pending");
+  const questionPageSize = 25;
   const access = useQuery({
     queryKey: ["learning", "platform-curriculum-admin", user?.id],
     queryFn: () => platformCurriculumService.isAdministrator(),
@@ -31,8 +34,12 @@ export default function PlatformCurriculumReviewPage() {
     enabled: access.data === true,
   });
   const questionReview = useQuery({
-    queryKey: ["learning", "platform-curriculum-question-review"],
-    queryFn: () => platformCurriculumService.listGlobalQuestionsForReview(),
+    queryKey: ["learning", "platform-curriculum-question-review", questionStatus, questionPage],
+    queryFn: () => platformCurriculumService.listGlobalQuestionsForReview({
+      page: questionPage,
+      pageSize: questionPageSize,
+      status: questionStatus,
+    }),
     enabled: access.data === true,
   });
 
@@ -74,8 +81,9 @@ export default function PlatformCurriculumReviewPage() {
   const items = review.data ?? [];
   const pending = items.filter(({ item }) => item.status === "draft" || item.status === "review");
   const published = items.filter(({ item }) => item.status === "published");
-  const questions = questionReview.data ?? [];
-  const pendingQuestions = questions.filter((question) => question.status === "draft" || question.status === "review");
+  const questions = questionReview.data?.items ?? [];
+  const questionTotal = questionReview.data?.total ?? 0;
+  const questionPageCount = Math.max(1, Math.ceil(questionTotal / questionPageSize));
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -114,8 +122,26 @@ export default function PlatformCurriculumReviewPage() {
           <h2 className="text-lg font-semibold text-slate-900">Central assessment question review</h2>
           {questionReview.isPending && <div className="h-24 animate-pulse rounded-xl bg-slate-200" />}
           {questionReview.isError && <Panel>Central question drafts could not be loaded.</Panel>}
-          {!questionReview.isPending && !questionReview.isError && !pendingQuestions.length && <Panel>No central questions are waiting for review.</Panel>}
-          {pendingQuestions.map((question) => {
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="flex items-center gap-2 text-sm text-slate-600">
+              <span>Show</span>
+              <select
+                value={questionStatus}
+                onChange={(event) => { setQuestionStatus(event.target.value as typeof questionStatus); setQuestionPage(0); }}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="pending">Needs review</option>
+                <option value="draft">Draft</option>
+                <option value="review">In review</option>
+                <option value="published">Published</option>
+                <option value="retired">Retired</option>
+                <option value="all">All questions</option>
+              </select>
+            </label>
+            <p className="text-sm text-slate-500">{questionTotal.toLocaleString()} questions · Page {questionPage + 1} of {questionPageCount}</p>
+          </div>
+          {!questionReview.isPending && !questionReview.isError && !questions.length && <Panel>No questions match this review filter.</Panel>}
+          {questions.map((question) => {
             const promptValue = question.latestVersion?.prompt;
             const prompt = promptValue && typeof promptValue === "object" && !Array.isArray(promptValue)
               ? String((promptValue as Record<string, unknown>).text ?? "")
@@ -128,6 +154,13 @@ export default function PlatformCurriculumReviewPage() {
               </div>
             </article>;
           })}
+          {!questionReview.isPending && !questionReview.isError && questionTotal > questionPageSize && (
+            <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+              <button type="button" disabled={questionPage === 0} onClick={() => setQuestionPage((page) => Math.max(0, page - 1))} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-40">Previous</button>
+              <span className="text-xs text-slate-500">Showing {questionPage * questionPageSize + 1}–{Math.min((questionPage + 1) * questionPageSize, questionTotal)} of {questionTotal.toLocaleString()}</span>
+              <button type="button" disabled={questionPage + 1 >= questionPageCount} onClick={() => setQuestionPage((page) => Math.min(questionPageCount - 1, page + 1))} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-40">Next</button>
+            </div>
+          )}
         </section>
         <section className="space-y-3"><h2 className="text-lg font-semibold text-slate-900">Published central lessons</h2>{published.length ? published.map(({item}) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4"><div><p className="font-medium text-slate-900">{item.title}</p><p className="text-xs text-slate-500">{item.code}</p></div><button type="button" disabled={busyId === item.id} onClick={() => void transition(item.id,"retired")} className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 disabled:opacity-50"><Archive size={15} />Retire</button></div>) : <Panel>No lessons have been published yet.</Panel>}</section>
       </>}
