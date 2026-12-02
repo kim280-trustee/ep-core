@@ -84,8 +84,7 @@ begin
     raise exception 'Select an active subject in the selected curriculum';
   end if;
   if jsonb_typeof(p_lessons) is distinct from 'array'
-     or jsonb_array_length(p_lessons) < 1
-     or jsonb_array_length(p_lessons) > 40 then
+     or case when jsonb_typeof(p_lessons) = 'array' then jsonb_array_length(p_lessons) < 1 or jsonb_array_length(p_lessons) > 40 else true end then
     raise exception 'A pack chunk must contain between 1 and 40 lessons';
   end if;
 
@@ -101,7 +100,7 @@ begin
        or nullif(btrim(v_lesson->>'learningOutcome'),'') is null
        or nullif(btrim(v_lesson->>'activity'),'') is null
        or jsonb_typeof(v_lesson->'questions') is distinct from 'array'
-       or jsonb_array_length(v_lesson->'questions') < 3 then
+       or case when jsonb_typeof(v_lesson->'questions') = 'array' then jsonb_array_length(v_lesson->'questions') < 3 else true end then
       raise exception 'Every lesson requires an objective, grade, title, outcome, activity and at least three questions';
     end if;
 
@@ -279,7 +278,7 @@ begin
   where id = p_content_item_id and organization_id is null
   for update;
   if not found then raise exception 'Global curriculum content was not found'; end if;
-  if p_status not in ('draft','review','published','retired') then
+  if p_status is null or p_status not in ('draft','review','published','retired') then
     raise exception 'Unsupported content status';
   end if;
   if v_item.status = p_status then return v_item; end if;
