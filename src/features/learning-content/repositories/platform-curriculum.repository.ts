@@ -4,27 +4,39 @@ import type { LearningPackImportLesson } from "./learning-pack-import.repository
 
 export const platformCurriculumRepository = {
   async listGlobalQuestionsForReview() {
-    const { data: questions, error: questionError } = await supabase
-      .from("learning_questions")
-      .select("id,code,status")
-      .is("organization_id", null)
-      .order("code");
-    if (questionError) throw questionError;
-    if (!questions?.length) return [];
-    const { data: versions, error: versionError } = await supabase
-      .from("learning_question_versions")
-      .select("id,question_id,version_no,prompt,published_at")
-      .in("question_id", questions.map((question) => question.id))
-      .order("version_no", { ascending: false });
-    if (versionError) throw versionError;
-    const latest = new Map<string, NonNullable<typeof versions>[number]>();
-    for (const version of versions ?? []) {
-      if (!latest.has(version.question_id)) latest.set(version.question_id, version);
+    const pageSize = 500;
+    const results: Array<{
+      id: string;
+      code: string;
+      status: string;
+      latestVersion: { id: string; question_id: string; version_no: number; prompt: Json; published_at: string | null } | null;
+    }> = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const { data: questions, error: questionError } = await supabase
+        .from("learning_questions")
+        .select("id,code,status")
+        .is("organization_id", null)
+        .order("code")
+        .range(offset, offset + pageSize - 1);
+      if (questionError) throw questionError;
+      if (!questions?.length) break;
+      const { data: versions, error: versionError } = await supabase
+        .from("learning_question_versions")
+        .select("id,question_id,version_no,prompt,published_at")
+        .in("question_id", questions.map((question) => question.id))
+        .order("version_no", { ascending: false });
+      if (versionError) throw versionError;
+      const latest = new Map<string, NonNullable<typeof versions>[number]>();
+      for (const version of versions ?? []) {
+        if (!latest.has(version.question_id)) latest.set(version.question_id, version);
+      }
+      results.push(...questions.map((question) => ({
+        ...question,
+        latestVersion: latest.get(question.id) ?? null,
+      })));
+      if (questions.length < pageSize) break;
     }
-    return questions.map((question) => ({
-      ...question,
-      latestVersion: latest.get(question.id) ?? null,
-    }));
+    return results;
   },
 
   async isAdministrator(): Promise<boolean> {
