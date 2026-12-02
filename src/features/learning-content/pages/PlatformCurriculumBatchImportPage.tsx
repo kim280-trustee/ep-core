@@ -89,7 +89,7 @@ export default function PlatformCurriculumBatchImportPage() {
         }
         const match = matches[0];
         const shared = /(?:^|[-_])M46(?:[-_]|$)/i.test(code);
-        const gradeCode = code.match(/(?:^|[-_])(M[1-6])(?:[-_]|$)/i)?.[1]?.toUpperCase();
+        const gradeCode = code.match(/(?:^|[-_])([PM][1-6])(?:[-_]|$)/i)?.[1]?.toUpperCase();
         const targetGrade = shared
           ? gradeRows.find((grade) => grade.code.toUpperCase() === "M4")
           : gradeCode
