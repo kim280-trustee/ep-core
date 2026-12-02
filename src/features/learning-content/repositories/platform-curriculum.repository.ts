@@ -3,6 +3,30 @@ import { supabase } from "@/core/infrastructure/supabase/client";
 import type { LearningPackImportLesson } from "./learning-pack-import.repository";
 
 export const platformCurriculumRepository = {
+  async listGlobalQuestionsForReview() {
+    const { data: questions, error: questionError } = await supabase
+      .from("learning_questions")
+      .select("id,code,status")
+      .is("organization_id", null)
+      .order("code");
+    if (questionError) throw questionError;
+    if (!questions?.length) return [];
+    const { data: versions, error: versionError } = await supabase
+      .from("learning_question_versions")
+      .select("id,question_id,version_no,prompt,published_at")
+      .in("question_id", questions.map((question) => question.id))
+      .order("version_no", { ascending: false });
+    if (versionError) throw versionError;
+    const latest = new Map<string, (typeof versions)[number]>();
+    for (const version of versions ?? []) {
+      if (!latest.has(version.question_id)) latest.set(version.question_id, version);
+    }
+    return questions.map((question) => ({
+      ...question,
+      latestVersion: latest.get(question.id) ?? null,
+    }));
+  },
+
   async isAdministrator(): Promise<boolean> {
     const { data, error } = await supabase.rpc("is_learning_platform_curriculum_admin", {});
     if (error) throw error;
