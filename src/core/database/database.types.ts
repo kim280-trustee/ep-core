@@ -5143,11 +5143,11 @@ export type Database = {
       }
       transition_global_learning_content_status: {
         Args: { p_content_item_id: string; p_status: string }
-        Returns: Database["public"]["Tables"]["learning_content_items"]["Row"]
+        Returns: { id: string; organization_id: string | null; code: string; title: string; content_type: string; language_code: string; status: string; created_by: string; updated_by: string | null; reviewed_by: string | null; reviewed_at: string | null; metadata: Json; created_at: string; updated_at: string }
       }
       transition_global_learning_question_status: {
         Args: { p_question_id: string; p_status: string }
-        Returns: Database["public"]["Tables"]["learning_questions"]["Row"]
+        Returns: { id: string; organization_id: string | null; code: string; question_type: string; language_code: string; status: string; created_by: string; updated_by: string | null; reviewed_by: string | null; reviewed_at: string | null; created_at: string; updated_at: string }
       }
       reserve_learning_ai_generation: {
         Args: { p_model: string; p_organization_id: string }
