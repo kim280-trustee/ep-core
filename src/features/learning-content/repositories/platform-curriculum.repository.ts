@@ -3,40 +3,60 @@ import { supabase } from "@/core/infrastructure/supabase/client";
 import type { LearningPackImportLesson } from "./learning-pack-import.repository";
 
 export const platformCurriculumRepository = {
-  async listGlobalQuestionsForReview() {
-    const pageSize = 500;
-    const results: Array<{
-      id: string;
-      code: string;
-      status: string;
-      latestVersion: { id: string; question_id: string; version_no: number; prompt: Json; published_at: string | null } | null;
-    }> = [];
-    for (let offset = 0; ; offset += pageSize) {
-      const { data: questions, error: questionError } = await supabase
-        .from("learning_questions")
-        .select("id,code,status")
-        .is("organization_id", null)
-        .order("code")
-        .range(offset, offset + pageSize - 1);
-      if (questionError) throw questionError;
-      if (!questions?.length) break;
-      const { data: versions, error: versionError } = await supabase
-        .from("learning_question_versions")
-        .select("id,question_id,version_no,prompt,published_at")
-        .in("question_id", questions.map((question) => question.id))
-        .order("version_no", { ascending: false });
-      if (versionError) throw versionError;
-      const latest = new Map<string, NonNullable<typeof versions>[number]>();
-      for (const version of versions ?? []) {
-        if (!latest.has(version.question_id)) latest.set(version.question_id, version);
-      }
-      results.push(...questions.map((question) => ({
+  async listGlobalQuestionsForReview(input: {
+    page: number;
+    pageSize: number;
+    status: "pending" | "all" | "draft" | "review" | "published" | "retired";
+  }) {
+    const page = Math.max(0, Math.floor(input.page));
+    const pageSize = Math.min(100, Math.max(1, Math.floor(input.pageSize)));
+    let countQuery = supabase
+      .from("learning_questions")
+      .select("id", { count: "exact", head: true })
+      .is("organization_id", null);
+    let pageQuery = supabase
+      .from("learning_questions")
+      .select("id,code,status")
+      .is("organization_id", null);
+
+    if (input.status === "pending") {
+      countQuery = countQuery.in("status", ["draft", "review"]);
+      pageQuery = pageQuery.in("status", ["draft", "review"]);
+    } else if (input.status !== "all") {
+      countQuery = countQuery.eq("status", input.status);
+      pageQuery = pageQuery.eq("status", input.status);
+    }
+
+    const [{ count, error: countError }, { data: questions, error: questionError }] = await Promise.all([
+      countQuery,
+      pageQuery.order("code").range(page * pageSize, (page + 1) * pageSize - 1),
+    ]);
+    if (countError) throw countError;
+    if (questionError) throw questionError;
+
+    const rows = questions ?? [];
+    if (!rows.length) return { items: [], total: count ?? 0, page, pageSize };
+
+    const { data: versions, error: versionError } = await supabase
+      .from("learning_question_versions")
+      .select("id,question_id,version_no,prompt,published_at")
+      .in("question_id", rows.map((question) => question.id))
+      .order("version_no", { ascending: false });
+    if (versionError) throw versionError;
+
+    const latest = new Map<string, NonNullable<typeof versions>[number]>();
+    for (const version of versions ?? []) {
+      if (!latest.has(version.question_id)) latest.set(version.question_id, version);
+    }
+    return {
+      items: rows.map((question) => ({
         ...question,
         latestVersion: latest.get(question.id) ?? null,
-      })));
-      if (questions.length < pageSize) break;
-    }
-    return results;
+      })),
+      total: count ?? 0,
+      page,
+      pageSize,
+    };
   },
 
   async isAdministrator(): Promise<boolean> {
