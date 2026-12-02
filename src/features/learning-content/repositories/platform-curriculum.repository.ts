@@ -17,7 +17,7 @@ export const platformCurriculumRepository = {
       .in("question_id", questions.map((question) => question.id))
       .order("version_no", { ascending: false });
     if (versionError) throw versionError;
-    const latest = new Map<string, (typeof versions)[number]>();
+    const latest = new Map<string, NonNullable<typeof versions>[number]>();
     for (const version of versions ?? []) {
       if (!latest.has(version.question_id)) latest.set(version.question_id, version);
     }
