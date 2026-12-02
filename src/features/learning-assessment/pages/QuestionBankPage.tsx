@@ -208,11 +208,11 @@ export default function QuestionBankPage() {
           <div className="mt-4 space-y-2">
             {filteredQuestions.map((question) => (
               <div key={question.id} className="rounded-xl border border-slate-200 p-3">
-                <div className="flex items-start justify-between gap-3"><div><p className="font-semibold text-slate-900">{question.code}</p><p className="text-xs text-slate-500">{question.questionType} · {question.status}</p></div><span className="text-xs text-slate-400">{question.languageCode}</span></div>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="flex items-start justify-between gap-3"><div><p className="font-semibold text-slate-900">{question.code}</p><p className="text-xs text-slate-500">{question.questionType} · {question.status}</p></div><div className="flex items-center gap-2">{question.organizationId === null && <span className="rounded-full bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700">Shared curriculum</span>}<span className="text-xs text-slate-400">{question.languageCode}</span></div></div>
+                {question.organizationId !== null && <div className="mt-3 flex flex-wrap gap-2">
                   {question.status !== "published" && <button type="button" onClick={() => publishMutation.mutate(question.id)} className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">Publish</button>}
                   <button type="button" onClick={() => prepareNewVersion.mutate(question.id)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold">New version</button>
-                </div>
+                </div>}
               </div>
             ))}
             {!filteredQuestions.length && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No questions match the current filters.</p>}
