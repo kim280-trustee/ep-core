@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, Send, Archive } from "lucide-react";
+import { ArrowLeft, Send, Archive } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { learningContentService, platformCurriculumService } from "@/features/learning-content";
