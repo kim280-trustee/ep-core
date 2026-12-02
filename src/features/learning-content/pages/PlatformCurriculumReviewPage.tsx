@@ -30,6 +30,25 @@ export default function PlatformCurriculumReviewPage() {
     },
     enabled: access.data === true,
   });
+  const questionReview = useQuery({
+    queryKey: ["learning", "platform-curriculum-question-review"],
+    queryFn: () => platformCurriculumService.listGlobalQuestionsForReview(),
+    enabled: access.data === true,
+  });
+
+  async function transitionQuestion(id: string, status: "review" | "draft" | "published" | "retired") {
+    setBusyId(id);
+    setMessage("");
+    try {
+      await platformCurriculumService.transitionQuestion(id, status);
+      await queryClient.invalidateQueries({ queryKey: ["learning", "platform-curriculum-question-review"] });
+      setMessage("Question status changed to " + status + ".");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "The question status could not be changed.");
+    } finally {
+      setBusyId("");
+    }
+  }
 
   async function transition(id: string, status: "review" | "draft" | "published" | "retired") {
     setBusyId(id);
@@ -55,6 +74,8 @@ export default function PlatformCurriculumReviewPage() {
   const items = review.data ?? [];
   const pending = items.filter(({ item }) => item.status === "draft" || item.status === "review");
   const published = items.filter(({ item }) => item.status === "published");
+  const questions = questionReview.data ?? [];
+  const pendingQuestions = questions.filter((question) => question.status === "draft" || question.status === "review");
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -85,6 +106,25 @@ export default function PlatformCurriculumReviewPage() {
               <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
                 {item.status === "draft" && <button type="button" disabled={busyId === item.id || !version} onClick={() => void transition(item.id,"review")} className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"><Send size={15} />Submit for review</button>}
                 {item.status === "review" && <><button type="button" disabled={busyId === item.id} onClick={() => void transition(item.id,"published")} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Publish to all schools</button><button type="button" disabled={busyId === item.id} onClick={() => void transition(item.id,"draft")} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50">Return to draft</button></>}
+              </div>
+            </article>;
+          })}
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-slate-900">Central assessment question review</h2>
+          {questionReview.isPending && <div className="h-24 animate-pulse rounded-xl bg-slate-200" />}
+          {questionReview.isError && <Panel>Central question drafts could not be loaded.</Panel>}
+          {!questionReview.isPending && !questionReview.isError && !pendingQuestions.length && <Panel>No central questions are waiting for review.</Panel>}
+          {pendingQuestions.map((question) => {
+            const promptValue = question.latestVersion?.prompt;
+            const prompt = promptValue && typeof promptValue === "object" && !Array.isArray(promptValue)
+              ? String((promptValue as Record<string, unknown>).text ?? "")
+              : "";
+            return <article key={question.id} className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold text-slate-900">{question.code}</p><p className="mt-1 text-sm text-slate-700">{prompt || "Missing question prompt"}</p></div><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{question.status}</span></div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {question.status === "draft" && <button type="button" disabled={busyId === question.id || !question.latestVersion} onClick={() => void transitionQuestion(question.id,"review")} className="rounded-lg bg-amber-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Submit for review</button>}
+                {question.status === "review" && <><button type="button" disabled={busyId === question.id} onClick={() => void transitionQuestion(question.id,"published")} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Publish question</button><button type="button" disabled={busyId === question.id} onClick={() => void transitionQuestion(question.id,"draft")} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50">Return to draft</button></>}
               </div>
             </article>;
           })}
