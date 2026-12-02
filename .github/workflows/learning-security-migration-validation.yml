@@ -6,6 +6,7 @@ on:
       - paul/integrate-edna-content
       - paul/shared-curriculum-access
       - paul/platform-curriculum-pipeline
+      - paul/platform-curriculum-batch-import
   workflow_dispatch:
 
 permissions:
@@ -93,6 +94,7 @@ jobs:
             20261031063000
             20261202000100
             20261202000200
+            20261202000300
           )
           for file in "$migrations"/*.sql; do
             [ -f "$file" ] || continue
@@ -183,7 +185,8 @@ jobs:
               '20261031062000',
               '20261031063000',
               '20261202000100',
-              '20261202000200'
+              '20261202000200',
+              '20261202000300'
             ];
             missing text[];
           BEGIN
