@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 tsc -b && vite build",
     "lint": "eslint .",
+    "validate:platform-curriculum-shared-grade-expansion": "node scripts/validate-platform-curriculum-shared-grade-expansion.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
