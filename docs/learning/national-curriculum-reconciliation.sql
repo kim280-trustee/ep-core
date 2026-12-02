@@ -32,6 +32,7 @@ lesson_coverage as (
    and ci.organization_id is null
    and ci.metadata->>'source' = 'central_teacher_pack'
    and (ci.metadata->>'curriculum_id')::uuid = (select id from selected_curriculum)
+   and (ci.metadata->>'grade_level_id')::uuid = ra.grade_id
   group by ra.subject_id, ra.grade_id, ra.objective_id
 ),
 question_coverage as (
