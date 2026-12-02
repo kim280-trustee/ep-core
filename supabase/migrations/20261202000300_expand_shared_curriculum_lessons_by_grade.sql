@@ -191,10 +191,12 @@ begin
       ) values (null,v_question_code,'short_answer','en','draft',v_actor_id)
       returning id into v_question_id;
 
+      -- Question grade/curriculum identity is encoded in the collision-safe question code.
+      -- learning_question_versions has no curriculum/grade/subject columns in the core schema.
       insert into public.learning_question_versions (
-        question_id,version_no,curriculum_id,grade_level_id,subject_id,prompt,configuration,created_by
+        question_id,version_no,prompt,configuration,created_by
       ) values (
-        v_question_id,1,p_curriculum_id,v_question_grade_id,p_subject_id,
+        v_question_id,1,
         jsonb_build_object('text',btrim(v_question->>'prompt')),
         jsonb_build_object('response_mode','manual_review'),v_actor_id
       ) returning id into v_question_version_id;
