@@ -6,6 +6,7 @@ import { useAuth } from "@/core/auth";
 import {
   learningContentService,
   parseTeacherPackMarkdown,
+  extractTeacherPackGradeCodes,
   platformCurriculumService,
   type LearningPackImportLesson,
   type ParsedTeacherPackLesson,
@@ -88,20 +89,19 @@ export default function PlatformCurriculumBatchImportPage() {
           continue;
         }
         const match = matches[0];
-        const shared = /(?:^|[-_])M46(?:[-_]|$)/i.test(code);
-        const gradeCode = code.match(/(?:^|[-_])([PM][1-6])(?:[-_]|$)/i)?.[1]?.toUpperCase();
-        const targetGrade = shared
-          ? gradeRows.find((grade) => grade.code.toUpperCase() === "M4")
-          : gradeCode
-            ? gradeRows.find((grade) => grade.code.toUpperCase() === gradeCode)
-            : undefined;
-        if (!targetGrade) {
-          errors.push(`${pack.name}, lesson ${lesson.number}: grade could not be resolved from objective ${code}.`);
+        const targetGradeCodes = extractTeacherPackGradeCodes(code);
+        if (targetGradeCodes.length !== 1 && targetGradeCodes.length !== 3) {
+          errors.push(`${pack.name}, lesson ${lesson.number}: objective ${code} does not resolve to one grade or the shared M4-M6 grade set.`);
           continue;
         }
-        const targetGrades = shared
-          ? ["M4", "M5", "M6"].map((gradeCodeValue) => gradeRows.find((grade) => grade.code.toUpperCase() === gradeCodeValue))
-          : [targetGrade];
+        const shared = targetGradeCodes.length === 3;
+        const targetGrades = targetGradeCodes.map((gradeCodeValue) =>
+          gradeRows.find((grade) => grade.code.toUpperCase() === gradeCodeValue)
+        );
+        if (targetGrades.some((grade) => !grade)) {
+          errors.push(`${pack.name}, lesson ${lesson.number}: one or more grades for objective ${code} are missing from the selected curriculum.`);
+          continue;
+        }
         const aligned = targetGrades.every((grade) => grade && mappings.some((row) =>
           row.objectiveId === match.objective.id &&
           row.curriculumId === activeCurriculumId &&
