@@ -3,7 +3,7 @@ import { BookOpen, ExternalLink, Plus, RefreshCw, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/core/auth";
-import { learningContentService } from "@/features/learning-content";
+import { learningContentService, platformCurriculumService } from "@/features/learning-content";
 import { learningTeacherService } from "@/features/learning-teacher";
 import type { LearningContentStatus, LearningContentType } from "@/features/learning-content";
 
@@ -24,6 +24,7 @@ const statusClasses: Record<LearningContentStatus, string> = {
 
 export default function TeacherContentLibraryPage() {
   const { user } = useAuth();
+  const platformAdmin = useQuery({ queryKey: ["learning", "platform-curriculum-admin", user?.id], queryFn: () => platformCurriculumService.isAdministrator(), enabled: Boolean(user?.id), retry: false });
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<LearningContentStatus | "all">("all");
   const [contentType, setContentType] = useState<LearningContentType | "all">("all");
@@ -43,7 +44,7 @@ export default function TeacherContentLibraryPage() {
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div><div className="flex items-center gap-2 text-sm font-medium text-slate-500"><BookOpen size={18} />Teacher Content</div><h1 className="mt-1 text-2xl font-bold text-slate-900">Content Library</h1><p className="mt-2 max-w-2xl text-sm text-slate-500">Browse your school's materials and centrally approved curriculum resources.</p></div>
-          <div className="flex flex-wrap gap-2"><Link to="/teacher/content/import" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Import teacher pack</Link><Link to="/teacher/content/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"><Plus size={17} />Create content</Link></div>
+          <div className="flex flex-wrap gap-2">{platformAdmin.data === true && <Link to="/teacher/platform-curriculum/import" className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-300 px-4 py-2.5 text-sm font-semibold text-indigo-800 hover:bg-indigo-50">Central curriculum import</Link>}<Link to="/teacher/content/import" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Import teacher pack</Link><Link to="/teacher/content/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"><Plus size={17} />Create content</Link></div>
         </div>
       </section>
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
