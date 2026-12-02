@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - paul/integrate-edna-content
+      - paul/shared-curriculum-access
   workflow_dispatch:
 
 permissions:
@@ -89,6 +90,7 @@ jobs:
             20261031061000
             20261031062000
             20261031063000
+            20261202000100
           )
           for file in "$migrations"/*.sql; do
             [ -f "$file" ] || continue
