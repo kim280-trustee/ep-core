@@ -1,7 +1,8 @@
 import { platformCurriculumRepository } from "../repositories/platform-curriculum.repository";
 
 export const platformCurriculumService = {
-  listGlobalQuestionsForReview: () => platformCurriculumRepository.listGlobalQuestionsForReview(),
+  listGlobalQuestionsForReview: (input: Parameters<typeof platformCurriculumRepository.listGlobalQuestionsForReview>[0]) =>
+    platformCurriculumRepository.listGlobalQuestionsForReview(input),
   isAdministrator: () => platformCurriculumRepository.isAdministrator(),
   importChunk: (input: Parameters<typeof platformCurriculumRepository.importChunk>[0]) =>
     platformCurriculumRepository.importChunk(input),
