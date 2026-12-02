@@ -1,0 +1,237 @@
+-- Correct shared M4-M6 expansion: one central lesson draft per required grade alignment.
+-- The resumable wrapper keeps its stable API and delegates to this updated atomic importer.
+create or replace function public.import_global_learning_pack_chunk(
+  p_curriculum_id uuid,
+  p_subject_id uuid,
+  p_lessons jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_auth_user_id uuid := (select auth.uid());
+  v_actor_id uuid;
+  v_lesson jsonb;
+  v_question jsonb;
+  v_item_id uuid;
+  v_version_id uuid;
+  v_question_id uuid;
+  v_question_version_id uuid;
+  v_objective_id uuid;
+  v_objective_code text;
+  v_content_code text;
+  v_question_code text;
+  v_lesson_grade_id uuid;
+  v_lesson_grade_code text;
+  v_question_grade_id uuid;
+  v_lesson_count integer := 0;
+  v_question_count integer := 0;
+  v_question_count_for_grade integer;
+  v_body jsonb;
+begin
+  if v_auth_user_id is null then
+    raise exception 'Authentication is required';
+  end if;
+  if not exists (
+    select 1 from public.learning_platform_curriculum_admins a
+    where a.auth_user_id = v_auth_user_id
+  ) then
+    raise exception 'Platform curriculum administrator permission is required';
+  end if;
+
+  select u.id into v_actor_id
+  from public.users u
+  where u.auth_user_id = v_auth_user_id;
+
+  if v_actor_id is null then
+    raise exception 'The platform administrator is not linked to a Learning user profile';
+  end if;
+  if p_curriculum_id is null or p_subject_id is null
+     or not exists (
+       select 1
+       from public.learning_curriculum_subjects cs
+       where cs.curriculum_id = p_curriculum_id
+         and cs.subject_id = p_subject_id
+         and cs.status = 'active'
+     ) then
+    raise exception 'Select an active subject in the selected curriculum';
+  end if;
+  if jsonb_typeof(p_lessons) is distinct from 'array'
+     or (case when jsonb_typeof(p_lessons) = 'array' then jsonb_array_length(p_lessons) < 1 or jsonb_array_length(p_lessons) > 40 else true end) then
+    raise exception 'A pack chunk must contain between 1 and 40 lessons';
+  end if;
+
+  for v_lesson in select value from jsonb_array_elements(p_lessons)
+  loop
+    v_objective_id := nullif(v_lesson->>'objectiveId','')::uuid;
+    v_objective_code := upper(btrim(coalesce(v_lesson->>'objectiveCode','')));
+    v_lesson_grade_id := nullif(v_lesson->>'gradeLevelId','')::uuid;
+    select g.code into v_lesson_grade_code
+    from public.learning_grade_levels g
+    where g.id = v_lesson_grade_id and g.curriculum_id = p_curriculum_id;
+    if v_lesson_grade_code is null then
+      raise exception 'Lesson grade is not part of the selected curriculum';
+    end if;
+    v_content_code := 'EP-' || regexp_replace(v_objective_code, '[^A-Z0-9]+', '-', 'g')
+      || case when v_objective_code ~ '(^|[-_])M46([-_]|$)' then '-' || upper(v_lesson_grade_code) else '' end
+      || '-LESSON';
+
+    if v_objective_id is null or v_objective_code = '' or v_lesson_grade_id is null
+       or nullif(btrim(v_lesson->>'title'),'') is null
+       or nullif(btrim(v_lesson->>'learningOutcome'),'') is null
+       or nullif(btrim(v_lesson->>'activity'),'') is null
+       or jsonb_typeof(v_lesson->'questions') is distinct from 'array'
+       or (case when jsonb_typeof(v_lesson->'questions') = 'array' then jsonb_array_length(v_lesson->'questions') < 3 else true end) then
+      raise exception 'Every lesson requires an objective, grade, title, outcome, activity and at least three questions';
+    end if;
+
+    if not exists (
+      select 1
+      from public.learning_objectives o
+      join public.learning_topics t on t.id = o.topic_id
+      join public.learning_skills s on s.id = t.skill_id
+      join public.learning_objective_alignments a on a.objective_id = o.id
+      join public.learning_grade_levels g on g.id = a.grade_level_id
+      where o.id = v_objective_id
+        and upper(o.code) = v_objective_code
+        and s.subject_id = p_subject_id
+        and a.curriculum_id = p_curriculum_id
+        and a.grade_level_id = v_lesson_grade_id
+        and a.required = true
+        and g.curriculum_id = p_curriculum_id
+        and o.status = 'active'
+    ) then
+      raise exception 'Objective % is not active and aligned to the selected subject, curriculum and lesson grade', v_objective_code;
+    end if;
+
+    perform pg_advisory_xact_lock(hashtextextended(v_content_code, 0));
+    if exists (
+      select 1 from public.learning_content_items ci
+      where ci.organization_id is null and ci.code = v_content_code
+    ) then
+      raise exception 'Global lesson code % already exists; no records were imported', v_content_code;
+    end if;
+    if exists (
+      select 1 from public.learning_content_items ci
+      where ci.organization_id is null
+        and ci.metadata->>'objective_code' = v_objective_code
+        and ci.metadata->>'grade_level_id' = v_lesson_grade_id::text
+    ) then
+      raise exception 'A global lesson for objective % already exists; no records were imported', v_objective_code;
+    end if;
+
+    v_body := jsonb_build_object(
+      'sections',
+      jsonb_build_array(
+        jsonb_build_object('type','text','title','Learning outcome','body',v_lesson->>'learningOutcome'),
+        jsonb_build_object('type','text','title','Teaching activity','body',v_lesson->>'activity')
+      ) ||
+      case when nullif(btrim(v_lesson->>'teacherGuidance'),'') is not null
+        then jsonb_build_array(jsonb_build_object('type','teacher_only','audience','teacher','title','Safety and teaching guidance','body',v_lesson->>'teacherGuidance'))
+        else '[]'::jsonb end ||
+      jsonb_build_array(jsonb_build_object(
+        'type','text','title','Practice questions',
+        'body',(select string_agg(q.ordinality::text || '. ' || (q.value->>'prompt'), E'\n' order by q.ordinality)
+               from jsonb_array_elements(v_lesson->'questions') with ordinality q(value,ordinality))
+      )),
+      'source',jsonb_build_object('type','central_teacher_pack','objective_code',v_objective_code)
+    );
+
+    insert into public.learning_content_items (
+      organization_id,code,title,content_type,language_code,status,created_by,metadata
+    ) values (
+      null,v_content_code,btrim(v_lesson->>'title'),'lesson','en','draft',v_actor_id,
+      jsonb_build_object('source','central_teacher_pack','objective_code',v_objective_code,
+        'curriculum_id',p_curriculum_id,'subject_id',p_subject_id,
+        'grade_level_id',v_lesson_grade_id,'grade_code',v_lesson_grade_code)
+    ) returning id into v_item_id;
+
+    insert into public.learning_content_versions (
+      content_item_id,version_no,body,change_summary,status,created_by
+    ) values (
+      v_item_id,1,v_body,'Imported into the central curriculum catalogue for academic review.','draft',v_actor_id
+    ) returning id into v_version_id;
+
+    insert into public.learning_content_objectives(content_item_id,objective_id,sequence_no)
+    values (v_item_id,v_objective_id,1);
+
+    for v_question in select value from jsonb_array_elements(v_lesson->'questions')
+    loop
+      v_question_code := upper(regexp_replace(btrim(coalesce(v_question->>'code','')), '[^A-Z0-9]+', '-', 'g'));
+      v_question_grade_id := coalesce(nullif(v_question->>'gradeLevelId','')::uuid,v_lesson_grade_id);
+
+      if v_question_code = '' or nullif(btrim(v_question->>'prompt'),'') is null
+         or nullif(btrim(v_question->>'expectedAnswer'),'') is null then
+        raise exception 'Every question requires a unique code, prompt and protected answer key';
+      end if;
+      if not exists (
+        select 1
+        from public.learning_objective_alignments a
+        join public.learning_grade_levels g on g.id = a.grade_level_id
+        where a.objective_id = v_objective_id
+          and a.curriculum_id = p_curriculum_id
+          and a.grade_level_id = v_question_grade_id
+          and a.required = true
+          and g.curriculum_id = p_curriculum_id
+      ) then
+        raise exception 'Question % is not aligned to the lesson objective and its curriculum grade',v_question_code;
+      end if;
+      perform pg_advisory_xact_lock(hashtextextended(v_question_code, 0));
+      if exists (
+        select 1 from public.learning_questions q
+        where q.organization_id is null and q.code = v_question_code
+      ) then
+        raise exception 'Global question code % already exists; no records were imported',v_question_code;
+      end if;
+
+      insert into public.learning_questions (
+        organization_id,code,question_type,language_code,status,created_by
+      ) values (null,v_question_code,'short_answer','en','draft',v_actor_id)
+      returning id into v_question_id;
+
+      -- Question grade/curriculum identity is encoded in the collision-safe question code.
+      -- learning_question_versions has no curriculum/grade/subject columns in the core schema.
+      insert into public.learning_question_versions (
+        question_id,version_no,prompt,configuration,created_by
+      ) values (
+        v_question_id,1,
+        jsonb_build_object('text',btrim(v_question->>'prompt')),
+        jsonb_build_object('response_mode','manual_review'),v_actor_id
+      ) returning id into v_question_version_id;
+
+      insert into public.learning_question_evaluation_keys (
+        question_version_id,evaluation_key,scoring_rules
+      ) values (
+        v_question_version_id,
+        jsonb_build_object('expected_answer',v_question->>'expectedAnswer'),
+        jsonb_build_object('method','manual_review')
+      );
+
+      insert into public.learning_question_objectives(question_version_id,objective_id,weight)
+      values (v_question_version_id,v_objective_id,1);
+
+      v_question_count := v_question_count + 1;
+    end loop;
+
+    for v_question_grade_id in
+      select distinct coalesce(nullif(q.value->>'gradeLevelId','')::uuid,v_lesson_grade_id)
+      from jsonb_array_elements(v_lesson->'questions') q(value)
+    loop
+      select count(*) into v_question_count_for_grade
+      from jsonb_array_elements(v_lesson->'questions') q(value)
+      where coalesce(nullif(q.value->>'gradeLevelId','')::uuid,v_lesson_grade_id) = v_question_grade_id;
+      if v_question_count_for_grade <> 3 then
+        raise exception 'Each grade-level objective question set must contain exactly three questions';
+      end if;
+    end loop;
+
+    v_lesson_count := v_lesson_count + 1;
+  end loop;
+
+  return jsonb_build_object('lessons',v_lesson_count,'questions',v_question_count,'status','draft');
+end;
+$function$;
+
+revoke all on function public.import_global_learning_pack_chunk(uuid,uuid,jsonb) from public, anon, authenticated;

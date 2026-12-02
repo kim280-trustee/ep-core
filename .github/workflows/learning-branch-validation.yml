@@ -13,6 +13,8 @@ on:
       - paul/parent-attendance-summary
       - paul/shared-curriculum-access
       - paul/platform-curriculum-pipeline
+      - paul/platform-curriculum-batch-import
+      - paul/curriculum-shared-grade-lessons
 
 concurrency:
   group: learning-branch-validation-${{ github.ref }}
