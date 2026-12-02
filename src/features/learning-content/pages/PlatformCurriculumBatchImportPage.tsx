@@ -13,7 +13,7 @@ import {
 
 const CHUNK_SIZE = 40;
 type Pack = { name: string; lessons: ParsedTeacherPackLesson[] };
-type PreparedChunk = { subjectId: string; subjectName: string; lessons: LearningPackImportLesson[]; chunkIndex: number };
+type PreparedChunk = { packName: string; subjectId: string; subjectName: string; lessons: LearningPackImportLesson[]; chunkIndex: number };
 
 export default function PlatformCurriculumBatchImportPage() {
   const { user } = useAuth();
@@ -66,7 +66,7 @@ export default function PlatformCurriculumBatchImportPage() {
   const prepared = useMemo(() => {
     const errors: string[] = [];
     const chunks: PreparedChunk[] = [];
-    const seenCodes = new Set<string>();
+    const seenObjectiveCodes = new Set<string>();
     const catalogue = subjectCatalogues.data ?? [];
     const gradeRows = grades.data ?? [];
     const mappings = alignments.data ?? [];
@@ -111,34 +111,37 @@ export default function PlatformCurriculumBatchImportPage() {
           errors.push(`${pack.name}, lesson ${lesson.number}: objective ${code} is not aligned to every required grade.`);
           continue;
         }
-        const uniqueCode = `EP-${code}-LESSON`.replace(/[^A-Z0-9]+/gi, "-").replace(/^-|-$/g, "").toUpperCase();
-        if (seenCodes.has(uniqueCode)) {
+        if (seenObjectiveCodes.has(code)) {
           errors.push(`${pack.name}, lesson ${lesson.number}: duplicate objective ${code} appears across selected packs.`);
           continue;
         }
-        seenCodes.add(uniqueCode);
-        const row: LearningPackImportLesson = {
-          objectiveId: match.objective.id,
-          objectiveCode: match.objective.code,
-          gradeLevelId: targetGrade.id,
-          title: lesson.title,
-          learningOutcome: lesson.learningOutcome,
-          activity: lesson.activity,
-          teacherGuidance: lesson.packGuidance,
-          questions: lesson.questions.flatMap((question) => targetGrades.map((grade) => ({
-            code: `EP-${code}-${shared ? `${grade!.code}-` : ""}Q${String(question.number).padStart(2, "0")}`,
-            gradeLevelId: grade!.id,
-            prompt: question.prompt,
-            expectedAnswer: question.expectedAnswer,
-          }))),
-        };
+        seenObjectiveCodes.add(code);
         const group = bySubject.get(match.subjectId) ?? { name: match.subjectName, rows: [] };
-        group.rows.push(row);
+        for (const grade of targetGrades) {
+          if (!grade) continue;
+          const row: LearningPackImportLesson = {
+            objectiveId: match.objective.id,
+            objectiveCode: match.objective.code,
+            gradeLevelId: grade.id,
+            title: lesson.title,
+            learningOutcome: lesson.learningOutcome,
+            activity: lesson.activity,
+            teacherGuidance: lesson.packGuidance,
+            questions: lesson.questions.map((question) => ({
+              code: `EP-${code}-${shared ? `${grade.code}-` : ""}Q${String(question.number).padStart(2, "0")}`,
+              gradeLevelId: grade.id,
+              prompt: question.prompt,
+              expectedAnswer: question.expectedAnswer,
+            })),
+          };
+          group.rows.push(row);
+        }
         bySubject.set(match.subjectId, group);
       }
       for (const [subjectId, group] of bySubject) {
         for (let offset = 0; offset < group.rows.length; offset += CHUNK_SIZE) {
           chunks.push({
+            packName: pack.name,
             subjectId,
             subjectName: group.name,
             lessons: group.rows.slice(offset, offset + CHUNK_SIZE),
@@ -191,15 +194,7 @@ export default function PlatformCurriculumBatchImportPage() {
     let savedChunks = 0;
     try {
       for (const chunk of prepared.chunks) {
-        const pack = packs.find((candidate) => {
-          const hasObjective = candidate.lessons.some((lesson) => {
-            const code = lesson.objectiveCode?.toUpperCase();
-            return code && chunk.lessons.some((row) => row.objectiveCode.toUpperCase() === code);
-          });
-          return hasObjective;
-        });
-        if (!pack) throw new Error("Could not resolve the source pack for a prepared chunk.");
-        const importKey = `platform-curriculum-batch-v1:${activeCurriculumId}:${chunk.subjectId}:${pack.name}:${chunk.chunkIndex}`;
+        const importKey = `platform-curriculum-batch-v2:${activeCurriculumId}:${chunk.subjectId}:${chunk.packName}:${chunk.chunkIndex}`;
         const result = await platformCurriculumService.importChunk({
           curriculumId: activeCurriculumId,
           subjectId: chunk.subjectId,
