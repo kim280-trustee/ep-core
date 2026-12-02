@@ -91,6 +91,7 @@ jobs:
             20261031062000
             20261031063000
             20261202000100
+            20261202000200
           )
           for file in "$migrations"/*.sql; do
             [ -f "$file" ] || continue
@@ -269,16 +270,16 @@ jobs:
             END IF;
 
             IF to_regprocedure('public.is_learning_platform_curriculum_admin()') IS NULL
-               OR to_regprocedure('public.import_global_learning_pack_chunk(uuid,uuid,jsonb)') IS NULL
+               OR to_regprocedure('public.import_global_learning_pack_chunk(uuid,uuid,text,jsonb)') IS NULL
                OR to_regprocedure('public.transition_global_learning_content_status(uuid,text)') IS NULL
                OR to_regprocedure('public.transition_global_learning_question_status(uuid,text)') IS NULL THEN
               RAISE EXCEPTION 'One or more central curriculum RPCs are missing';
             END IF;
 
-            IF has_function_privilege('anon', 'public.import_global_learning_pack_chunk(uuid,uuid,jsonb)', 'EXECUTE')
+            IF has_function_privilege('anon', 'public.import_global_learning_pack_chunk(uuid,uuid,text,jsonb)', 'EXECUTE')
                OR has_function_privilege('anon', 'public.transition_global_learning_content_status(uuid,text)', 'EXECUTE')
                OR has_function_privilege('anon', 'public.transition_global_learning_question_status(uuid,text)', 'EXECUTE')
-               OR NOT has_function_privilege('authenticated', 'public.import_global_learning_pack_chunk(uuid,uuid,jsonb)', 'EXECUTE') THEN
+               OR NOT has_function_privilege('authenticated', 'public.import_global_learning_pack_chunk(uuid,uuid,text,jsonb)', 'EXECUTE') THEN
               RAISE EXCEPTION 'Central curriculum RPC privileges are not correctly restricted';
             END IF;
 
@@ -292,6 +293,23 @@ jobs:
                 AND policyname='learning_platform_admin_read_global_questions'
             ) THEN
               RAISE EXCEPTION 'Central curriculum draft-read policies are missing';
+            END IF;
+
+            IF to_regclass('public.learning_platform_curriculum_import_chunks') IS NULL
+               OR NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.learning_platform_curriculum_import_chunks'::regclass) THEN
+              RAISE EXCEPTION 'Resumable curriculum import registry or RLS is missing';
+            END IF;
+
+            IF has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'SELECT')
+               OR has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'INSERT')
+               OR has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'UPDATE')
+               OR has_table_privilege('authenticated', 'public.learning_platform_curriculum_import_chunks', 'DELETE') THEN
+              RAISE EXCEPTION 'Authenticated users have direct access to the curriculum import registry';
+            END IF;
+
+            IF has_function_privilege('authenticated', 'public.import_global_learning_pack_chunk(uuid,uuid,jsonb)', 'EXECUTE')
+               OR NOT has_function_privilege('authenticated', 'public.import_global_learning_pack_chunk(uuid,uuid,text,jsonb)', 'EXECUTE') THEN
+              RAISE EXCEPTION 'Only the idempotent curriculum import RPC may be executed by authenticated users';
             END IF;
 
             IF has_table_privilege('authenticated', 'public.learning_question_evaluation_keys', 'SELECT') THEN
