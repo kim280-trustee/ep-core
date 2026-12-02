@@ -105,7 +105,8 @@ export default function PlatformCurriculumBatchImportPage() {
         const aligned = targetGrades.every((grade) => grade && mappings.some((row) =>
           row.objectiveId === match.objective.id &&
           row.curriculumId === activeCurriculumId &&
-          row.gradeLevelId === grade.id
+          row.gradeLevelId === grade.id &&
+          row.required
         ));
         if (!aligned) {
           errors.push(`${pack.name}, lesson ${lesson.number}: objective ${code} is not aligned to every required grade.`);
