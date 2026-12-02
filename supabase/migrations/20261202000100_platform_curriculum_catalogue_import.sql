@@ -148,7 +148,7 @@ begin
         else '[]'::jsonb end ||
       jsonb_build_array(jsonb_build_object(
         'type','text','title','Practice questions',
-        'body',(select string_agg((row_number() over ())::text || '. ' || (q.value->>'prompt'), E'\n' order by q.ordinality)
+        'body',(select string_agg(q.ordinality::text || '. ' || (q.value->>'prompt'), E'\n' order by q.ordinality)
                from jsonb_array_elements(v_lesson->'questions') with ordinality q(value,ordinality))
       )),
       'source',jsonb_build_object('type','central_teacher_pack','objective_code',v_objective_code)
