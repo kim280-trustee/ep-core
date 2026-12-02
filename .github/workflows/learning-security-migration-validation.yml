@@ -1,6 +1,9 @@
 name: Learning Security Migration Validation
 
 on:
+  push:
+    branches:
+      - paul/curriculum-import-simulation
   pull_request:
     branches:
       - paul/integrate-edna-content
