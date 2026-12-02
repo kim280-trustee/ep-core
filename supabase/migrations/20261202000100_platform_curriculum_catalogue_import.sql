@@ -122,6 +122,7 @@ begin
       raise exception 'Objective % is not active and aligned to the selected subject, curriculum and lesson grade', v_objective_code;
     end if;
 
+    perform pg_advisory_xact_lock(hashtextextended(v_content_code, 0));
     if exists (
       select 1 from public.learning_content_items ci
       where ci.organization_id is null and ci.code = v_content_code
@@ -190,6 +191,7 @@ begin
       ) then
         raise exception 'Question % is not aligned to the lesson objective and its curriculum grade',v_question_code;
       end if;
+      perform pg_advisory_xact_lock(hashtextextended(v_question_code, 0));
       if exists (
         select 1 from public.learning_questions q
         where q.organization_id is null and q.code = v_question_code
@@ -419,3 +421,58 @@ revoke all on function public.transition_global_learning_content_status(uuid,tex
 revoke all on function public.transition_global_learning_question_status(uuid,text) from public,anon;
 grant execute on function public.transition_global_learning_content_status(uuid,text) to authenticated;
 grant execute on function public.transition_global_learning_question_status(uuid,text) to authenticated;
+
+
+-- Central curriculum administrators may review unpublished global records.
+-- Evaluation keys deliberately remain unreadable through direct table access.
+drop policy if exists learning_platform_admin_read_global_content on public.learning_content_items;
+create policy learning_platform_admin_read_global_content
+on public.learning_content_items for select to authenticated
+using (organization_id is null and public.is_learning_platform_curriculum_admin());
+
+drop policy if exists learning_platform_admin_read_global_content_versions on public.learning_content_versions;
+create policy learning_platform_admin_read_global_content_versions
+on public.learning_content_versions for select to authenticated
+using (exists (
+  select 1 from public.learning_content_items ci
+  where ci.id = learning_content_versions.content_item_id
+    and ci.organization_id is null
+    and public.is_learning_platform_curriculum_admin()
+));
+
+drop policy if exists learning_platform_admin_read_global_content_objectives on public.learning_content_objectives;
+create policy learning_platform_admin_read_global_content_objectives
+on public.learning_content_objectives for select to authenticated
+using (exists (
+  select 1 from public.learning_content_items ci
+  where ci.id = learning_content_objectives.content_item_id
+    and ci.organization_id is null
+    and public.is_learning_platform_curriculum_admin()
+));
+
+drop policy if exists learning_platform_admin_read_global_questions on public.learning_questions;
+create policy learning_platform_admin_read_global_questions
+on public.learning_questions for select to authenticated
+using (organization_id is null and public.is_learning_platform_curriculum_admin());
+
+drop policy if exists learning_platform_admin_read_global_question_versions on public.learning_question_versions;
+create policy learning_platform_admin_read_global_question_versions
+on public.learning_question_versions for select to authenticated
+using (exists (
+  select 1 from public.learning_questions q
+  where q.id = learning_question_versions.question_id
+    and q.organization_id is null
+    and public.is_learning_platform_curriculum_admin()
+));
+
+drop policy if exists learning_platform_admin_read_global_question_objectives on public.learning_question_objectives;
+create policy learning_platform_admin_read_global_question_objectives
+on public.learning_question_objectives for select to authenticated
+using (exists (
+  select 1
+  from public.learning_question_versions qv
+  join public.learning_questions q on q.id = qv.question_id
+  where qv.id = learning_question_objectives.question_version_id
+    and q.organization_id is null
+    and public.is_learning_platform_curriculum_admin()
+));
