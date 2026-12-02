@@ -35,6 +35,8 @@ jobs:
       - name: Dependency security audit
         run: npm audit
       - name: TypeScript and production build
+        if: always()
         run: npm run build
       - name: Repository-wide lint
+        if: always()
         run: npm run lint
