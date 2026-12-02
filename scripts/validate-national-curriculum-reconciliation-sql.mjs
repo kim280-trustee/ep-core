@@ -17,13 +17,13 @@ assert.match(sql, /ci\.metadata->>'curriculum_id'/,
   "Lesson counts must be scoped to the selected curriculum.");
 assert.match(sql, /ci\.metadata->>'grade_level_id'/,
   "Grade-level lesson counts must be scoped to the alignment grade.");
-assert.match(sql, /left\(q\.code, length\('EP-' \|\| ra\.objective_code \|\| '- '\)\)/,
+assert.ok(sql.includes("left(q.code, length('EP-' || ra.objective_code || '-'))"),
   "Question coverage must be scoped to the imported objective code.");
-assert.match(sql, /q\.code ~ '-M\[4-6\]-Q\[0-9\]\+\$'/,
+assert.ok(sql.includes("q.code ~ '-M[4-6]-Q[0-9]+$'"),
   "Shared M4-M6 questions must be counted only against their matching grade suffix.");
-assert.match(sql, /q\.code ~ \('-' \|\| ra\.grade_code \|\| '-Q\[0-9\]\+\$'\)/,
+assert.ok(sql.includes("q.code ~ ('-' || ra.grade_code || '-Q[0-9]+$')"),
   "Shared question codes must match the current required grade.");
-assert.match(sql, /left\(q\.code, length\('EP-' \|\| upper\(o\.code\) \|\| '- '\)\)/,
+assert.ok(sql.includes("left(q.code, length('EP-' || upper(o.code) || '-'))"),
   "Subject-level question totals must exclude unrelated questions linked to the same objective.");
 for (const [subject, lessons, questions] of [
   ["Thai Language",391,1173],
