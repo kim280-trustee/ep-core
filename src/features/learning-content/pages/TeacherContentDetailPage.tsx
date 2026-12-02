@@ -79,6 +79,7 @@ export default function TeacherContentDetailPage() {
 
   const currentBody = bodyEdited ? body : latestBody;
   const item = content.data;
+  const isShared = item?.organizationId === null;
   const isRetired = item?.status === "retired";
   const isPublished = item?.status === "published";
   const isReview = item?.status === "review";
@@ -298,6 +299,15 @@ export default function TeacherContentDetailPage() {
         </section>
       )}
 
+      {isShared ? (
+        <section className="rounded-2xl border border-indigo-200 bg-indigo-50 p-6 shadow-sm">
+          <h2 className="font-semibold text-indigo-950">Shared curriculum content</h2>
+          <p className="mt-1 text-sm text-indigo-900">This centrally managed resource is read-only for schools. You can use it in your own class assignments without importing or editing another copy.</p>
+          <div className="mt-4 whitespace-pre-wrap rounded-xl bg-white p-5 text-sm leading-7 text-slate-800">
+            {latestBody || "No published content is available for this version."}
+          </div>
+        </section>
+      ) : (
       <form onSubmit={saveVersion} className="space-y-6">
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -430,6 +440,7 @@ export default function TeacherContentDetailPage() {
           </div>
         )}
       </form>
+      )}
 
       <button type="button" onClick={() => navigate("/teacher/content")} className="text-sm font-medium text-slate-500 hover:text-slate-900">
         Return to Content Library
