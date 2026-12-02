@@ -48,7 +48,7 @@ question_coverage as (
    and q.organization_id is null
    and left(q.code, length('EP-' || ra.objective_code || '-')) = 'EP-' || ra.objective_code || '-'
    and (
-     (q.code ~ '-M[4-6]-Q[0-9]+ and q.code ~ ('-' || ra.grade_code || '-Q[0-9]+$'))
+     (q.code ~ '-M[4-6]-Q[0-9]+$' and q.code ~ ('-' || ra.grade_code || '-Q[0-9]+$'))
      or
      (q.code !~ '-M[4-6]-Q[0-9]+$' and q.code ~ '-Q[0-9]+$')
    )
