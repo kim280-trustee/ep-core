@@ -135,7 +135,7 @@ begin
      or position('grade_code' in lower(v_definition)) = 0
      or position('v_question_count_for_grade <> 3' in lower(v_definition)) = 0
      or position('a.required = true' in lower(v_definition)) = 0
-     or position("v_objective_code ~ '(^|[-_])m46([-_]|$)'" in lower(v_definition)) = 0 then
+     or position('v_objective_code ~ ''(^|[-_])m46([-_]|$)''' in lower(v_definition)) = 0 then
     raise exception 'Grade expansion, required alignment or exact three-question guard is missing';
   end if;
 
