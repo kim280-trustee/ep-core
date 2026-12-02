@@ -1,0 +1,47 @@
+name: Learning Branch Validation
+
+on:
+  push:
+    branches:
+      - paul/integrate-edna-content
+      - paul/platform-curriculum-pipeline
+      - paul/platform-curriculum-batch-import
+      - paul/curriculum-import-simulation
+      - 'edna/**'
+  pull_request:
+    branches:
+      - paul/integrate-edna-content
+      - paul/parent-attendance-summary
+      - paul/shared-curriculum-access
+      - paul/platform-curriculum-pipeline
+      - paul/platform-curriculum-batch-import
+      - paul/curriculum-import-simulation
+
+concurrency:
+  group: learning-branch-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Dependency security audit
+        run: npm audit
+      - name: TypeScript and production build
+        if: always()
+        run: npm run build
+      - name: Repository-wide lint
+        if: always()
+        run: npm run lint
