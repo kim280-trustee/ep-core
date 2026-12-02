@@ -147,7 +147,7 @@ export const learningContentRepository: LearningContentRepository = {
     if(organizationId){
       q=q.or(`organization_id.eq.${organizationId},and(organization_id.is.null,status.eq.published)`);
     }else{
-      q=q.is("organization_id",null).eq("status","published");
+      q=q.is("organization_id",null);
     }
     const{data,error}=await q.maybeSingle();
     if(error)throw error;
@@ -156,10 +156,10 @@ export const learningContentRepository: LearningContentRepository = {
   },
   async deleteContent(id){const{error}=await supabase.from("learning_content_items").delete().eq("id",id);if(error)throw error;},
   async listContentVersions(contentItemId){
-    const{data:item,error:itemError}=await supabase.from("learning_content_items").select("organization_id,status").eq("id",contentItemId).maybeSingle();
+    const{data:item,error:itemError}=await supabase.from("learning_content_items").select("organization_id").eq("id",contentItemId).maybeSingle();
     if(itemError)throw itemError;
     if(!item)throw new Error("Content item not found.");
-    let q=supabase.from("learning_content_versions").select("*").eq("content_item_id",contentItemId).order("version_no",{ascending:false});
+    const q=supabase.from("learning_content_versions").select("*").eq("content_item_id",contentItemId).order("version_no",{ascending:false});
     // RLS exposes unpublished global versions only to explicitly provisioned platform admins.
     // Do not add a client-side status filter that would hide central review drafts from them.
     const{data,error}=await q;
