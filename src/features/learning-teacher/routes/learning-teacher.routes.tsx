@@ -27,6 +27,7 @@ const TeacherContentCreatePage = lazy(() => import("../../learning-content/pages
 const TeacherContentDetailPage = lazy(() => import("../../learning-content/pages/TeacherContentDetailPage"));
 const TeacherContentImportPage = lazy(() => import("../../learning-content/pages/TeacherContentImportPage"));
 const PlatformCurriculumImportPage = lazy(() => import("../../learning-content/pages/PlatformCurriculumImportPage"));
+const PlatformCurriculumBatchImportPage = lazy(() => import("../../learning-content/pages/PlatformCurriculumBatchImportPage"));
 const PlatformCurriculumReviewPage = lazy(() => import("../../learning-content/pages/PlatformCurriculumReviewPage"));
 const TeacherContentResponsesPage = lazy(() => import("../../learning-content/pages/TeacherContentResponsesPage"));
 const TeacherClassGamificationPage = lazy(() => import("../pages/TeacherClassGamificationPage"));
@@ -52,6 +53,7 @@ export const learningTeacherRoutes: RouteObject[] = [
       { path: "content/new", element: <TeacherContentCreatePage /> },
       { path: "content/import", element: <TeacherContentImportPage /> },
       { path: "platform-curriculum/import", element: <PlatformCurriculumImportPage /> },
+      { path: "platform-curriculum/batch-import", element: <PlatformCurriculumBatchImportPage /> },
       { path: "platform-curriculum/review", element: <PlatformCurriculumReviewPage /> },
       { path: "content/:id", element: <TeacherContentDetailPage /> },
       { path: "question-bank", element: <QuestionBankPage /> },

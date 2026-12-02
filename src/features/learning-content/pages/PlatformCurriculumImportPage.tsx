@@ -204,7 +204,7 @@ export default function PlatformCurriculumImportPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <header className="flex items-center gap-3">
         <Link to="/teacher/content" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Back to content library"><ArrowLeft size={19} /></Link>
-        <div><p className="text-sm font-medium text-slate-500">Platform academic management</p><h1 className="text-2xl font-bold text-slate-900">Central curriculum import</h1><p className="mt-1 text-sm text-slate-600">Import validated packs once into the shared catalogue. Every record is saved as a draft for central review.</p><Link to="/teacher/platform-curriculum/review" className="mt-2 inline-block text-sm font-semibold text-indigo-700 underline">Open central review queue</Link></div>
+        <div><p className="text-sm font-medium text-slate-500">Platform academic management</p><h1 className="text-2xl font-bold text-slate-900">Central curriculum import</h1><p className="mt-1 text-sm text-slate-600">Import validated packs once into the shared catalogue. Every record is saved as a draft for central review.</p><div className="mt-2 flex flex-wrap gap-4"><Link to="/teacher/platform-curriculum/batch-import" className="text-sm font-semibold text-indigo-700 underline">Open multi-subject batch importer</Link><Link to="/teacher/platform-curriculum/review" className="text-sm font-semibold text-indigo-700 underline">Open central review queue</Link></div></div>
       </header>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">

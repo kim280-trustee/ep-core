@@ -5,6 +5,7 @@ on:
     branches:
       - paul/integrate-edna-content
       - paul/shared-curriculum-access
+      - paul/platform-curriculum-pipeline
   workflow_dispatch:
 
 permissions:
