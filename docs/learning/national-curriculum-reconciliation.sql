@@ -75,6 +75,65 @@ select
 from grade_subject_report
 order by subject_name, grade_code;
 
+
+-- Unique source-record totals by subject (do not sum the grade-expanded report above).
+with selected_curriculum as (
+  select id from public.learning_curricula
+  where id = '00000000-0000-0000-0000-000000000000'::uuid
+),
+expected(subject_name, expected_lessons, expected_questions) as (
+  values
+    ('Thai Language',391,1173),
+    ('Mathematics',157,471),
+    ('Science and Technology',415,1245),
+    ('Social Studies',540,1620),
+    ('Health and Physical Education',279,837),
+    ('Arts',357,1071),
+    ('Occupations and Career',76,228),
+    ('Foreign Languages',235,705)
+),
+lesson_totals as (
+  select s.name as subject_name, count(distinct ci.id)::integer as actual_lessons
+  from public.learning_content_items ci
+  join public.learning_content_objectives co on co.content_item_id=ci.id
+  join public.learning_objectives o on o.id=co.objective_id
+  join public.learning_topics t on t.id=o.topic_id
+  join public.learning_skills sk on sk.id=t.skill_id
+  join public.learning_subjects s on s.id=sk.subject_id
+  join selected_curriculum c on c.id=(ci.metadata->>'curriculum_id')::uuid
+  where ci.organization_id is null
+    and ci.metadata->>'source'='central_teacher_pack'
+  group by s.name
+),
+question_totals as (
+  select s.name as subject_name, count(distinct q.id)::integer as actual_questions
+  from public.learning_questions q
+  join public.learning_question_versions qv on qv.question_id=q.id
+  join public.learning_question_objectives qo on qo.question_version_id=qv.id
+  join public.learning_objectives o on o.id=qo.objective_id
+  join public.learning_topics t on t.id=o.topic_id
+  join public.learning_skills sk on sk.id=t.skill_id
+  join public.learning_subjects s on s.id=sk.subject_id
+  where q.organization_id is null
+    and exists (
+      select 1 from public.learning_objective_alignments a
+      join selected_curriculum c on c.id=a.curriculum_id
+      where a.objective_id=o.id and a.required=true
+    )
+  group by s.name
+)
+select e.subject_name, e.expected_lessons,
+       coalesce(l.actual_lessons,0) as actual_lessons,
+       e.expected_questions, coalesce(q.actual_questions,0) as actual_questions,
+       coalesce(l.actual_lessons,0)-e.expected_lessons as lesson_delta,
+       coalesce(q.actual_questions,0)-e.expected_questions as question_delta,
+       (coalesce(l.actual_lessons,0)=e.expected_lessons
+        and coalesce(q.actual_questions,0)=e.expected_questions) as subject_pass
+from expected e
+left join lesson_totals l using(subject_name)
+left join question_totals q using(subject_name)
+order by e.subject_name;
+
 -- This report assumes the selected curriculum's required alignments are the authoritative
 -- grade-level manifest and that each required alignment receives exactly three questions.
 -- Shared M4-M6 outcomes are counted once in each aligned grade.
