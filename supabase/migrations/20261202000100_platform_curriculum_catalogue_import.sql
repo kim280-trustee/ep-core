@@ -246,3 +246,177 @@ $function$;
 
 revoke all on function public.import_global_learning_pack_chunk(uuid,uuid,jsonb) from public, anon;
 grant execute on function public.import_global_learning_pack_chunk(uuid,uuid,jsonb) to authenticated;
+
+
+create or replace function public.transition_global_learning_content_status(
+  p_content_item_id uuid,
+  p_status text
+)
+returns public.learning_content_items
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_actor_id uuid;
+  v_item public.learning_content_items%rowtype;
+  v_version public.learning_content_versions%rowtype;
+  v_sections jsonb;
+  v_now timestamptz := now();
+begin
+  if (select auth.uid()) is null
+     or not exists (
+       select 1 from public.learning_platform_curriculum_admins a
+       where a.auth_user_id = (select auth.uid())
+     ) then
+    raise exception 'Platform curriculum administrator permission is required';
+  end if;
+  select u.id into v_actor_id from public.users u
+  where u.auth_user_id = (select auth.uid());
+  if v_actor_id is null then raise exception 'Learning user profile was not found'; end if;
+
+  select * into v_item from public.learning_content_items
+  where id = p_content_item_id and organization_id is null
+  for update;
+  if not found then raise exception 'Global curriculum content was not found'; end if;
+  if p_status not in ('draft','review','published','retired') then
+    raise exception 'Unsupported content status';
+  end if;
+  if v_item.status = p_status then return v_item; end if;
+  if not (
+    (v_item.status = 'draft' and p_status = 'review')
+    or (v_item.status = 'review' and p_status in ('draft','published'))
+    or (v_item.status = 'published' and p_status = 'retired')
+  ) then
+    raise exception 'Invalid global content status transition: % -> %',v_item.status,p_status;
+  end if;
+
+  select * into v_version from public.learning_content_versions
+  where content_item_id = v_item.id
+  order by version_no desc limit 1 for update;
+  if not found then raise exception 'Content needs a version before status can change'; end if;
+
+  if p_status in ('review','published') then
+    if not exists (select 1 from public.learning_content_objectives co where co.content_item_id=v_item.id) then
+      raise exception 'Content needs at least one learning objective before review or publication';
+    end if;
+    v_sections := v_version.body->'sections';
+    if jsonb_typeof(v_sections) is distinct from 'array'
+       or not exists (
+         select 1 from jsonb_array_elements(
+           case when jsonb_typeof(v_sections)='array' then v_sections else '[]'::jsonb end
+         ) s
+         where jsonb_typeof(s)='object' and nullif(btrim(s->>'body'),'') is not null
+       ) then
+      raise exception 'The latest content version cannot be empty';
+    end if;
+  end if;
+
+  if p_status='review' then
+    if v_version.status<>'draft' then raise exception 'Only a draft version can be submitted for review'; end if;
+    update public.learning_content_versions set status='review',reviewed_by=null,reviewed_at=null,published_at=null,updated_at=v_now where id=v_version.id;
+    update public.learning_content_items set status='review',reviewed_by=null,reviewed_at=null,updated_by=v_actor_id,updated_at=v_now where id=v_item.id;
+  elsif p_status='draft' then
+    if v_version.status<>'review' then raise exception 'Only content in review can return to draft'; end if;
+    update public.learning_content_versions set status='draft',reviewed_by=null,reviewed_at=null,published_at=null,updated_at=v_now where id=v_version.id;
+    update public.learning_content_items set status='draft',reviewed_by=null,reviewed_at=null,updated_by=v_actor_id,updated_at=v_now where id=v_item.id;
+  elsif p_status='published' then
+    if v_item.status<>'review' or v_version.status<>'review' then
+      raise exception 'Content and its latest version must both be in review before publication';
+    end if;
+    update public.learning_content_versions set status='published',reviewed_by=v_actor_id,reviewed_at=v_now,published_at=v_now,updated_at=v_now where id=v_version.id;
+    update public.learning_content_items set status='published',reviewed_by=v_actor_id,reviewed_at=v_now,updated_by=v_actor_id,updated_at=v_now where id=v_item.id;
+  elsif p_status='retired' then
+    if v_version.status<>'published' then raise exception 'The latest published version was not found'; end if;
+    update public.learning_content_versions set status='retired',updated_at=v_now where id=v_version.id;
+    update public.learning_content_items set status='retired',updated_by=v_actor_id,updated_at=v_now where id=v_item.id;
+  end if;
+
+  select * into v_item from public.learning_content_items where id=p_content_item_id;
+  return v_item;
+end;
+$function$;
+
+create or replace function public.transition_global_learning_question_status(
+  p_question_id uuid,
+  p_status text
+)
+returns public.learning_questions
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_actor_id uuid;
+  v_question public.learning_questions%rowtype;
+  v_version public.learning_question_versions%rowtype;
+  v_now timestamptz := now();
+begin
+  if (select auth.uid()) is null
+     or not exists (
+       select 1 from public.learning_platform_curriculum_admins a
+       where a.auth_user_id = (select auth.uid())
+     ) then
+    raise exception 'Platform curriculum administrator permission is required';
+  end if;
+  select u.id into v_actor_id from public.users u
+  where u.auth_user_id = (select auth.uid());
+  if v_actor_id is null then raise exception 'Learning user profile was not found'; end if;
+
+  select * into v_question from public.learning_questions
+  where id=p_question_id and organization_id is null
+  for update;
+  if not found then raise exception 'Global curriculum question was not found'; end if;
+  if p_status not in ('draft','review','published','retired') then
+    raise exception 'Unsupported question status';
+  end if;
+  if v_question.status=p_status then return v_question; end if;
+  if not (
+    (v_question.status='draft' and p_status='review')
+    or (v_question.status='review' and p_status in ('draft','published'))
+    or (v_question.status='published' and p_status='retired')
+  ) then
+    raise exception 'Invalid global question status transition: % -> %',v_question.status,p_status;
+  end if;
+
+  select * into v_version from public.learning_question_versions
+  where question_id=v_question.id
+  order by version_no desc limit 1 for update;
+  if not found then raise exception 'Question needs a version before status can change'; end if;
+
+  if p_status in ('review','published') then
+    if not exists (select 1 from public.learning_question_evaluation_keys k where k.question_version_id=v_version.id) then
+      raise exception 'Question is missing its protected evaluation key';
+    end if;
+    if not exists (select 1 from public.learning_question_objectives qo where qo.question_version_id=v_version.id) then
+      raise exception 'Question needs an objective mapping before review or publication';
+    end if;
+    if nullif(btrim(v_version.prompt->>'text'),'') is null then
+      raise exception 'Question prompt cannot be empty';
+    end if;
+  end if;
+
+  if p_status='review' then
+    if v_version.published_at is not null then raise exception 'Published question versions are immutable'; end if;
+    update public.learning_questions set status='review',reviewed_by=null,reviewed_at=null,updated_by=v_actor_id,updated_at=v_now where id=v_question.id;
+  elsif p_status='draft' then
+    update public.learning_questions set status='draft',reviewed_by=null,reviewed_at=null,updated_by=v_actor_id,updated_at=v_now where id=v_question.id;
+  elsif p_status='published' then
+    if v_question.status<>'review' then raise exception 'Question must be in review before publication'; end if;
+    update public.learning_question_versions set reviewed_by=v_actor_id,reviewed_at=v_now,published_at=v_now,updated_at=v_now where id=v_version.id;
+    update public.learning_questions set status='published',reviewed_by=v_actor_id,reviewed_at=v_now,updated_by=v_actor_id,updated_at=v_now where id=v_question.id;
+  elsif p_status='retired' then
+    if v_version.published_at is null then raise exception 'The published question version was not found'; end if;
+    update public.learning_question_versions set published_at=null,updated_at=v_now where id=v_version.id;
+    update public.learning_questions set status='retired',updated_by=v_actor_id,updated_at=v_now where id=v_question.id;
+  end if;
+
+  select * into v_question from public.learning_questions where id=p_question_id;
+  return v_question;
+end;
+$function$;
+
+revoke all on function public.transition_global_learning_content_status(uuid,text) from public,anon;
+revoke all on function public.transition_global_learning_question_status(uuid,text) from public,anon;
+grant execute on function public.transition_global_learning_content_status(uuid,text) to authenticated;
+grant execute on function public.transition_global_learning_question_status(uuid,text) to authenticated;
