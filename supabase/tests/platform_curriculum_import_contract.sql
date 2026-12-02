@@ -127,6 +127,7 @@ declare
   v_m5 uuid := 'd6c7a9f1-0000-4000-8000-000000000005';
   v_m6 uuid := 'd6c7a9f1-0000-4000-8000-000000000006';
   v_shared uuid := 'd6c7a9f1-1000-4000-8000-000000000001';
+  v_shared_m4_6 uuid := 'd6c7a9f1-1000-4000-8000-000000000004';
   v_nonrequired uuid := 'd6c7a9f1-1000-4000-8000-000000000002';
   v_split uuid := 'd6c7a9f1-1000-4000-8000-000000000003';
   v_topic uuid;
@@ -156,6 +157,7 @@ begin
   insert into public.learning_objectives(id,topic_id,code,name,description,sequence_no,status)
   values
     (v_shared,v_topic,'EN-M46-TEST-01','Shared upper-secondary test outcome','Disposable M4-M6 importer fixture.',90,'active'),
+    (v_shared_m4_6,v_topic,'EN-M4-6-TEST-01','Shared upper-secondary test outcome in hyphenated format','Disposable M4-6 importer fixture.',93,'active'),
     (v_nonrequired,v_topic,'EN-M1-NONREQ-TEST','Non-required alignment test','Disposable negative-path fixture.',91,'active'),
     (v_split,v_topic,'EN-M1-SPLIT-TEST','Split question-grade test','Disposable atomic rollback fixture.',92,'active')
   on conflict (id) do nothing;
@@ -165,6 +167,9 @@ begin
     (v_shared,v_curriculum,v_m4,1,true),
     (v_shared,v_curriculum,v_m5,2,true),
     (v_shared,v_curriculum,v_m6,3,true),
+    (v_shared_m4_6,v_curriculum,v_m4,4,true),
+    (v_shared_m4_6,v_curriculum,v_m5,5,true),
+    (v_shared_m4_6,v_curriculum,v_m6,6,true),
     (v_nonrequired,v_curriculum,v_m1,1,false),
     (v_split,v_curriculum,v_m1,1,true),
     (v_split,v_curriculum,v_m4,2,true)
@@ -255,6 +260,50 @@ begin
     raise exception 'Shared M4-M6 retry did not resume: %',v_result;
   end if;
 
+  -- The Thai Language source packs use M4-6 rather than M46. Both forms must
+  -- create distinct grade-suffixed lesson codes and grade-scoped question codes.
+  v_shared_payload := '[]'::jsonb;
+  for v_grade,v_grade_code in
+    select v_m4,'M4' union all select v_m5,'M5' union all select v_m6,'M6'
+  loop
+    v_shared_payload := v_shared_payload || jsonb_build_array(jsonb_build_object(
+      'objectiveId',v_shared_m4_6,'objectiveCode','EN-M4-6-TEST-01','gradeLevelId',v_grade,
+      'title','Hyphenated shared outcome '||v_grade_code,
+      'learningOutcome','Learners apply the hyphenated shared outcome at '||v_grade_code||'.',
+      'activity','Learners complete a grade-specific practice task.',
+      'questions',jsonb_build_array(
+        jsonb_build_object('code','SIM-M4-6-'||v_grade_code||'-Q1','gradeLevelId',v_grade,'prompt','Hyphenated shared question one for '||v_grade_code,'expectedAnswer','Answer one'),
+        jsonb_build_object('code','SIM-M4-6-'||v_grade_code||'-Q2','gradeLevelId',v_grade,'prompt','Hyphenated shared question two for '||v_grade_code,'expectedAnswer','Answer two'),
+        jsonb_build_object('code','SIM-M4-6-'||v_grade_code||'-Q3','gradeLevelId',v_grade,'prompt','Hyphenated shared question three for '||v_grade_code,'expectedAnswer','Answer three')
+      )
+    ));
+  end loop;
+
+  v_result := public.import_global_learning_pack_chunk(v_curriculum,v_subject,'simulation:shared-m4-6:v1',v_shared_payload);
+  if v_result->>'lessons'<>'3' or v_result->>'questions'<>'9' or v_result->>'resumed'<>'false' then
+    raise exception 'Hyphenated M4-6 shared import returned unexpected counts or status: %',v_result;
+  end if;
+  select count(*) into v_count from public.learning_content_items ci
+  where ci.organization_id is null
+    and ci.metadata->>'objective_code'='EN-M4-6-TEST-01'
+    and ci.code in (
+      'EP-EN-M4-6-TEST-01-M4-LESSON',
+      'EP-EN-M4-6-TEST-01-M5-LESSON',
+      'EP-EN-M4-6-TEST-01-M6-LESSON'
+    );
+  if v_count<>3 then raise exception 'M4-6 shared lessons did not receive three distinct grade-suffixed content codes'; end if;
+  select count(*) into v_count
+  from public.learning_questions q
+  join public.learning_question_versions qv on qv.question_id=q.id
+  join public.learning_question_evaluation_keys ek on ek.question_version_id=qv.id
+  where q.organization_id is null and q.code like 'SIM-M4-6-%';
+  if v_count<>9 then raise exception 'M4-6 shared import did not create nine protected answer keys'; end if;
+
+  v_result := public.import_global_learning_pack_chunk(v_curriculum,v_subject,'simulation:shared-m4-6:v1',v_shared_payload);
+  if v_result->>'resumed'<>'true' or v_result->>'lessons'<>'3' or v_result->>'questions'<>'9' then
+    raise exception 'M4-6 shared retry did not resume: %',v_result;
+  end if;
+
   v_payload := jsonb_build_array(jsonb_build_object(
     'objectiveId',v_nonrequired,'objectiveCode','EN-M1-NONREQ-TEST','gradeLevelId',v_m1,
     'title','Should not import','learningOutcome','This objective is deliberately not required.',
@@ -322,7 +371,7 @@ begin
      or position('grade_code' in lower(v_definition)) = 0
      or position('v_question_count_for_grade <> 3' in lower(v_definition)) = 0
      or position('a.required = true' in lower(v_definition)) = 0
-     or position('v_objective_code ~ ''(^|[-_])m46([-_]|$)''' in lower(v_definition)) = 0 then
+     or position('v_objective_code ~ ''(^|[-_])m(46|4-6)([-_]|$)''' in lower(v_definition)) = 0 then
     raise exception 'Grade expansion, required alignment or exact three-question guard is missing';
   end if;
 
