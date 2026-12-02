@@ -52,7 +52,7 @@ export default function CreateTeacherAssignmentPage() {
         throw new Error("Enter a valid assignment due date and time.");
       }
       if (contentId && !contentReady) {
-        throw new Error("The selected learning content must be found in this organization and published before it can be reused.");
+        throw new Error("The selected learning content must be available to this school and published before it can be reused.");
       }
 
       const assignment = await learningAssignmentsService.createAssignment({
@@ -227,7 +227,7 @@ export default function CreateTeacherAssignmentPage() {
                   <BookOpen size={21} className="mt-0.5 shrink-0 text-emerald-700" />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-slate-900">{selectedContent.title}</p>
-                    <p className="mt-1 text-sm text-slate-600">{selectedContent.code} · {selectedContent.contentType}</p>
+                    <p className="mt-1 text-sm text-slate-600">{selectedContent.code} · {selectedContent.contentType}{selectedContent.organizationId === null ? " · Shared curriculum" : ""}</p>
                     <p className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-emerald-800">
                       <CheckCircle2 size={16} />
                       {contentReady ? "Published · will be attached" : `Status: ${selectedContent.status} · must be published first`}
@@ -239,7 +239,7 @@ export default function CreateTeacherAssignmentPage() {
               {selectedClass && !contentQuery.isPending && !contentQuery.isError && !selectedContent && (
                 <div role="alert" className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                   <AlertCircle size={20} className="mt-0.5 shrink-0" />
-                  <p>The selected lesson was not found in this organization. Go back to the Content Library and choose a lesson available to this class.</p>
+                  <p>The selected lesson is not available to this school. Go back to the Content Library and choose a school-owned lesson or a published shared curriculum lesson.</p>
                 </div>
               )}
             </section>
