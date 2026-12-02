@@ -5133,6 +5133,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      is_learning_platform_curriculum_admin: {
+        Args: Record<string, never>
+        Returns: boolean
+      }
+      import_global_learning_pack_chunk: {
+        Args: { p_curriculum_id: string; p_subject_id: string; p_lessons: Json }
+        Returns: Json
+      }
+      transition_global_learning_content_status: {
+        Args: { p_content_item_id: string; p_status: string }
+        Returns: Database["public"]["Tables"]["learning_content_items"]["Row"]
+      }
+      transition_global_learning_question_status: {
+        Args: { p_question_id: string; p_status: string }
+        Returns: Database["public"]["Tables"]["learning_questions"]["Row"]
+      }
       reserve_learning_ai_generation: {
         Args: { p_model: string; p_organization_id: string }
         Returns: {
