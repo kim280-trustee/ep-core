@@ -51,8 +51,10 @@ export type LearningPackImportPlan<T> = {
 
 /**
  * Plan a safe lesson-pack retry from one organization-scoped preflight snapshot.
- * A lesson is skipped only when its parent and every expected question exist.
- * Any partial group is a hard stop; the importer never guesses how to repair it.
+ * A lesson is skipped when its parent and every expected question exist.
+ * If only the complete question set exists, the missing lesson parent may be
+ * created after the repository re-verifies every protected answer key.
+ * Any partial question set is a hard stop; the importer never guesses.
  */
 export function planResumableLessonImport<T extends ResumableImportLesson>(
   lessons: T[],
