@@ -119,7 +119,22 @@ export const learningContentRepository: LearningContentRepository = {
   async listPrerequisites(objectiveId){let q=supabase.from("learning_objective_prerequisites").select("*");if(objectiveId)q=q.eq("objective_id",objectiveId);const{data,error}=await q;if(error)throw error;return(data??[]).map(mapPrerequisite);},
   async addPrerequisite(input){if(input.objectiveId===input.prerequisiteObjectiveId)throw new Error("An objective cannot be its own prerequisite.");const{data,error}=await supabase.from("learning_objective_prerequisites").insert({objective_id:input.objectiveId,prerequisite_objective_id:input.prerequisiteObjectiveId}).select("*").single();if(error){if(error.code==="23505")throw new Error("That prerequisite is already linked.");if(error.code==="23514")throw new Error(error.message);throw error;}return mapPrerequisite(data);},
   async removePrerequisite(objectiveId,prerequisiteObjectiveId){const{error}=await supabase.from("learning_objective_prerequisites").delete().eq("objective_id",objectiveId).eq("prerequisite_objective_id",prerequisiteObjectiveId);if(error)throw error;},
-  async listAlignments(objectiveId,curriculumId,gradeLevelId){let q=supabase.from("learning_objective_alignments").select("*").order("sequence_no");if(objectiveId)q=q.eq("objective_id",objectiveId);if(curriculumId)q=q.eq("curriculum_id",curriculumId);if(gradeLevelId)q=q.eq("grade_level_id",gradeLevelId);const{data,error}=await q;if(error)throw error;return(data??[]).map(mapAlignment);},
+  async listAlignments(objectiveId,curriculumId,gradeLevelId){
+    const pageSize=1000;
+    const rows:AlignmentRow[]=[];
+    for(let from=0;;from+=pageSize){
+      let q=supabase.from("learning_objective_alignments").select("*").order("sequence_no").order("id").range(from,from+pageSize-1);
+      if(objectiveId)q=q.eq("objective_id",objectiveId);
+      if(curriculumId)q=q.eq("curriculum_id",curriculumId);
+      if(gradeLevelId)q=q.eq("grade_level_id",gradeLevelId);
+      const{data,error}=await q;
+      if(error)throw error;
+      const page=data??[];
+      rows.push(...page);
+      if(page.length<pageSize)break;
+    }
+    return rows.map(mapAlignment);
+  },
   async createAlignment(input){
     if(!Number.isInteger(input.sequenceNo)||input.sequenceNo<1)throw new Error("Alignment sequence must be a positive whole number.");
     const{data,error}=await supabase.from("learning_objective_alignments").insert({objective_id:input.objectiveId,curriculum_id:input.curriculumId,grade_level_id:input.gradeLevelId,sequence_no:input.sequenceNo,required:input.required,notes:input.notes?.trim()||null}).select("*").single();
