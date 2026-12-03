@@ -56,10 +56,18 @@ assert.match(repository, /const batchSize = 100/,
   "Question integrity RPC requests must remain bounded.");
 assert.match(repository, /findIncompleteExistingContentCodes/,
   "The repository must inspect existing lesson versions and objective links.");
-assert.match(repository, /hasSection\("Learning outcome"/,
-  "Existing lesson versions must be checked against the expected learning outcome.");
-assert.match(repository, /hasSection\("Practice questions"/,
-  "Existing lesson versions must be checked against their expected questions.");
+assert.match(repository, /hasSection\("Learning outcome"\)/,
+  "Existing lesson versions must contain a non-empty learning outcome section.");
+assert.match(repository, /hasSection\("Teaching activity"\)/,
+  "Existing lesson versions must contain a non-empty teaching activity section.");
+assert.match(repository, /hasSection\("Practice questions"\)/,
+  "Existing lesson versions must contain a non-empty practice questions section.");
+assert.match(repository, /Existing drafts are protected user content/,
+  "Existing draft prose must be preserved rather than rewritten to match a newer pack byte-for-byte.");
+assert.match(repository, /verifyExistingQuestionImports\([\s\S]*?existingQuestionInputs/,
+  "Existing questions must be verified against prompt, protected answer key and academic links before reuse.");
+assert.match(repository, /const newQuestionInputs = questionInputs\.filter/,
+  "A retry must insert only missing question records.");
 assert.match(repository, /objectives\.length === 1/,
   "Existing lessons must have exactly one expected objective link.");
 
