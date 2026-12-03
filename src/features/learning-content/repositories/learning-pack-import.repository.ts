@@ -514,6 +514,7 @@ export const learningPackImportRepository = {
         "lesson objective links",
       );
 
+      if (newQuestionInputs.length) {
       const questionRows: Database["public"]["Tables"]["learning_questions"]["Insert"][] =
         newQuestionInputs.map((question) => ({
           organization_id: input.organizationId,
@@ -571,6 +572,7 @@ export const learningPackImportRepository = {
         .insert(questionObjectiveRows)
         .select("question_version_id,objective_id");
       if (questionObjectiveError) throw questionObjectiveError;
+      }
       assertExactUniqueValues(
         (insertedLessonQuestionObjectives ?? []).map((row) => `${row.question_version_id}:${row.objective_id}`),
         questionInputs.map((question) => `${versionByQuestionId.get(questionByCode.get(question.code)!)!}:${question.objectiveId}`),
