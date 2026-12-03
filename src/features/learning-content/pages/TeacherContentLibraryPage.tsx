@@ -111,6 +111,15 @@ export default function TeacherContentLibraryPage() {
     return result;
   }, [academicCatalog.data, contentObjectiveMap.data]);
 
+  const subjectMaterialCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const subject of subjects.data ?? []) counts.set(subject.id, 0);
+    for (const subjectIds of academicSubjectIdsByContent.values()) {
+      for (const id of subjectIds) counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    return counts;
+  }, [subjects.data, academicSubjectIdsByContent]);
+
   const curriculumObjectiveIds = useMemo(
     () => new Set((objectiveAlignments.data ?? []).map((alignment) => alignment.objectiveId)),
     [objectiveAlignments.data],
@@ -189,6 +198,55 @@ export default function TeacherContentLibraryPage() {
             <Link to="/teacher/content/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"><Plus size={17} />{t("contentLibrary.create")}</Link>
           </div>
         </div>
+      </section>
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="font-semibold text-slate-900">Subjects</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              {(curriculumId ? curricula.data?.find((item) => item.id === curriculumId)?.name : "All available curricula") ?? "Selected curriculum"} · {(subjects.data ?? []).length} subjects available
+            </p>
+          </div>
+          <p className="text-xs text-slate-500">Select a subject to view its learning materials</p>
+        </div>
+        {subjects.isPending ? (
+          <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
+        ) : subjects.isError ? (
+          <p role="alert" className="text-sm text-red-700">Subjects could not be loaded. Refresh the page and try again.</p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => setSubjectId("")}
+              aria-pressed={!subjectId}
+              className={`rounded-xl border p-4 text-left transition ${!subjectId ? "border-slate-900 bg-slate-50 ring-1 ring-slate-900" : "border-slate-200 hover:border-slate-400 hover:bg-slate-50"}`}
+            >
+              <span className="block text-sm font-semibold text-slate-900">All subjects</span>
+              <span className="mt-1 block text-xs text-slate-500">{(content.data ?? []).length} learning materials</span>
+            </button>
+            {(subjects.data ?? []).map((subject) => {
+              const selected = subjectId === subject.id;
+              const count = subjectMaterialCounts.get(subject.id) ?? 0;
+              return (
+                <button
+                  key={subject.id}
+                  type="button"
+                  onClick={() => setSubjectId(selected ? "" : subject.id)}
+                  aria-pressed={selected}
+                  className={`rounded-xl border p-4 text-left transition ${selected ? "border-slate-900 bg-slate-50 ring-1 ring-slate-900" : "border-slate-200 hover:border-slate-400 hover:bg-slate-50"}`}
+                >
+                  <span className="block text-sm font-semibold text-slate-900">{subject.name}</span>
+                  <span className="mt-1 block text-xs text-slate-500">{count} linked learning materials</span>
+                </button>
+              );
+            })}
+            {(subjects.data ?? []).length === 0 && (
+              <p className="col-span-full rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+                No subjects are registered for this curriculum yet.
+              </p>
+            )}
+          </div>
+        )}
       </section>
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
