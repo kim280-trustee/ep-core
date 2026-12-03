@@ -4,6 +4,7 @@ import mathsPrimaryP4P6Pack from "../../../../docs/learning/maths/PRIMARY-MATHEM
 import mathsM1Pack from "../../../../docs/learning/maths/M1-mathematics-teacher-starter-pack.md?raw";
 import mathsM2M3Pack from "../../../../docs/learning/maths/M2-M3-mathematics-teacher-starter-pack.md?raw";
 import mathsM4M6Pack from "../../../../docs/learning/maths/M4-M6-mathematics-teacher-starter-pack.md?raw";
+import artsP1M6Pack from "../../../../docs/learning/arts/ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md?raw";
 import { formatImportChunkFailure, normalizeLearningObjectiveText, planResumableLessonImport, scoreLearningObjectiveText, selectNewImportQuestions } from "@/features/learning-content/utils/learning-pack-import-validation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileUp, Upload } from "lucide-react";
@@ -28,7 +29,7 @@ type ResolvedLesson = LearningPackImportLesson & {
 
 const CHUNK_SIZE = 40;
 
-const repositoryMathsPacks = [
+const repositoryTeacherPacks = [
   {
     id: "maths-primary-p1-p3",
     fileName: "PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md",
@@ -68,6 +69,14 @@ const repositoryMathsPacks = [
     subjectCode: "MATH",
     lessonCount: 8,
     markdown: mathsM4M6Pack,
+  },
+  {
+    id: "arts-p1-m6",
+    fileName: "ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "ARTS",
+    lessonCount: 279,
+    markdown: artsP1M6Pack,
   },
 ] as const;
 
@@ -126,7 +135,7 @@ export default function TeacherContentImportPage() {
       || subjects.data?.[0]?.id || "";
   const activeCurriculumCode = curricula.data?.find((item) => item.id === activeCurriculumId)?.code;
   const activeSubjectCode = subjects.data?.find((item) => item.id === activeSubjectId)?.code;
-  const compatibleRepositoryMathsPacks = repositoryMathsPacks.filter((pack) =>
+  const compatibleRepositoryPacks = repositoryTeacherPacks.filter((pack) =>
     pack.curriculumCode === activeCurriculumCode && pack.subjectCode === activeSubjectCode
   );
 
@@ -279,7 +288,7 @@ export default function TeacherContentImportPage() {
     setMessage("");
     setImportProgress({ lessons: 0, questions: 0 });
     if (!packId) return;
-    const pack = repositoryMathsPacks.find((item) => item.id === packId);
+    const pack = repositoryTeacherPacks.find((item) => item.id === packId);
     if (!pack) return;
     try {
       setParsedLessons(parseTeacherPackMarkdown(pack.markdown));
@@ -541,17 +550,17 @@ export default function TeacherContentImportPage() {
           <input type="checkbox" checked={questionsOnly} onChange={(event) => setQuestionsOnly(event.target.checked)} className="mt-0.5" />
           <span><strong>Import assessment questions only</strong><span className="mt-1 block text-xs text-slate-500">Use for a separate assessment question pack. This creates question-bank drafts only and does not create duplicate lesson content.</span></span>
         </label>
-        <Field label="Load a prepared Mathematics pack from this repository">
+        <Field label="Load a prepared teacher pack from this repository">
           <select
             value={repositoryPackId}
             onChange={(event) => loadRepositoryPack(event.target.value)}
-            disabled={!compatibleRepositoryMathsPacks.length}
+            disabled={!compatibleRepositoryPacks.length}
             className="input w-full"
           >
             <option value="">
-              {compatibleRepositoryMathsPacks.length ? "Choose a prepared Mathematics pack" : "Select TH-MATH-M1-M6 and Mathematics above"}
+              {compatibleRepositoryPacks.length ? "Choose a prepared teacher pack" : "Select the curriculum and subject matching a prepared pack above"}
             </option>
-            {compatibleRepositoryMathsPacks.map((pack) => (
+            {compatibleRepositoryPacks.map((pack) => (
               <option key={pack.id} value={pack.id}>
                 {pack.fileName} — {pack.lessonCount} lessons / {pack.lessonCount * 3} questions
               </option>
@@ -559,7 +568,7 @@ export default function TeacherContentImportPage() {
           </select>
         </Field>
         <p className="mt-2 text-xs text-slate-500">
-          Repository packs are loaded directly into the same validation and draft-import workflow. Primary P1–P6 packs remain unavailable here until their separate curriculum receives academic approval.
+          Repository packs are loaded into the same objective-alignment checks and resumable draft-import workflow. Primary P1–P6 packs remain unavailable here until their separate curriculum receives academic approval. Shared M4–M6 Arts outcomes expand into separate grade-specific lesson and question codes.
         </p>
         <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-8 text-center hover:bg-slate-50">
           <Upload size={24} className="text-slate-500" />
