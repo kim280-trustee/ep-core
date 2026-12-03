@@ -568,7 +568,7 @@ export default function TeacherContentImportPage() {
           </select>
         </Field>
         <p className="mt-2 text-xs text-slate-500">
-          Repository packs are loaded into the same objective-alignment checks and resumable draft-import workflow. Shared M4–M6 Arts outcomes expand into separate grade-specific lesson and question codes.
+          Repository packs are loaded into the same objective-alignment checks and resumable draft-import workflow. Primary P1–P6 packs remain unavailable here until their separate curriculum receives academic approval. Shared M4–M6 Arts outcomes expand into separate grade-specific lesson and question codes.
         </p>
         <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-8 text-center hover:bg-slate-50">
           <Upload size={24} className="text-slate-500" />
