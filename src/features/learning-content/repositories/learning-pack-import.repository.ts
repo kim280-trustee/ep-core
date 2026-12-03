@@ -514,74 +514,72 @@ export const learningPackImportRepository = {
         "lesson objective links",
       );
 
+      let questionCount = 0;
       if (newQuestionInputs.length) {
-      const questionRows: Database["public"]["Tables"]["learning_questions"]["Insert"][] =
-        newQuestionInputs.map((question) => ({
-          organization_id: input.organizationId,
-          code: question.code,
-          question_type: "short_answer",
-          language_code: input.languageCode,
-          created_by: input.createdBy,
-        }));
-      let questions: Array<{ id: string; code: string }> = [];
-      if (questionRows.length) {
-        const { data, error: questionError } = await supabase
+        const questionRows: Database["public"]["Tables"]["learning_questions"]["Insert"][] =
+          newQuestionInputs.map((question) => ({
+            organization_id: input.organizationId,
+            code: question.code,
+            question_type: "short_answer",
+            language_code: input.languageCode,
+            created_by: input.createdBy,
+          }));
+        const { data: questions, error: questionError } = await supabase
           .from("learning_questions")
           .insert(questionRows)
           .select("id,code");
         if (questionError) throw questionError;
-        questions = data ?? [];
+        const questionByCode = new Map((questions ?? []).map((question) => [question.code, question.id]));
+        createdQuestionIds.push(...(questions ?? []).map((question) => question.id));
+        assertExactUniqueValues([...questionByCode.keys()], newQuestionInputs.map((question) => question.code), "question parents");
+
+        const questionVersionRows: Database["public"]["Tables"]["learning_question_versions"]["Insert"][] =
+          newQuestionInputs.map((question) => ({
+            question_id: questionByCode.get(question.code)!,
+            version_no: 1,
+            curriculum_id: input.curriculumId,
+            grade_level_id: question.curriculumGradeLevelId,
+            subject_id: input.subjectId,
+            prompt: { text: question.prompt } as unknown as Json,
+            configuration: { response_mode: "manual_review" } as unknown as Json,
+            explanation: null,
+            created_by: input.createdBy,
+          }));
+        const { data: versions, error: questionVersionError } = await supabase
+          .from("learning_question_versions")
+          .insert(questionVersionRows)
+          .select("id,question_id");
+        if (questionVersionError) throw questionVersionError;
+        const versionByQuestionId = new Map((versions ?? []).map((version) => [version.question_id, version.id]));
+        assertExactUniqueValues([...versionByQuestionId.keys()], [...questionByCode.values()], "question versions");
+
+        await saveEvaluationKeys(newQuestionInputs.map((question) => ({
+          questionVersionId: versionByQuestionId.get(questionByCode.get(question.code)!)!,
+          expectedAnswer: question.expectedAnswer,
+        })));
+
+        const questionObjectiveRows: Database["public"]["Tables"]["learning_question_objectives"]["Insert"][] =
+          newQuestionInputs.map((question) => ({
+            question_version_id: versionByQuestionId.get(questionByCode.get(question.code)!)!,
+            objective_id: question.objectiveId,
+            weight: 1,
+          }));
+        const { data: insertedLessonQuestionObjectives, error: questionObjectiveError } = await supabase
+          .from("learning_question_objectives")
+          .insert(questionObjectiveRows)
+          .select("question_version_id,objective_id");
+        if (questionObjectiveError) throw questionObjectiveError;
+        assertExactUniqueValues(
+          (insertedLessonQuestionObjectives ?? []).map((row) => `${row.question_version_id}:${row.objective_id}`),
+          newQuestionInputs.map((question) => `${versionByQuestionId.get(questionByCode.get(question.code)!)!}:${question.objectiveId}`),
+          "question objective links",
+        );
+        questionCount = questions?.length ?? 0;
       }
-      const questionByCode = new Map(questions.map((question) => [question.code, question.id]));
-      createdQuestionIds.push(...questions.map((question) => question.id));
-      assertExactUniqueValues([...questionByCode.keys()], newQuestionInputs.map((question) => question.code), "question parents");
-
-      const questionVersionRows: Database["public"]["Tables"]["learning_question_versions"]["Insert"][] =
-        newQuestionInputs.map((question) => ({
-          question_id: questionByCode.get(question.code)!,
-          version_no: 1,
-          curriculum_id: input.curriculumId,
-          grade_level_id: question.curriculumGradeLevelId,
-          subject_id: input.subjectId,
-          prompt: { text: question.prompt } as unknown as Json,
-          configuration: { response_mode: "manual_review" } as unknown as Json,
-          explanation: null,
-          created_by: input.createdBy,
-        }));
-      const { data: versions, error: questionVersionError } = await supabase
-        .from("learning_question_versions")
-        .insert(questionVersionRows)
-        .select("id,question_id");
-      if (questionVersionError) throw questionVersionError;
-      const versionByQuestionId = new Map((versions ?? []).map((version) => [version.question_id, version.id]));
-      assertExactUniqueValues([...versionByQuestionId.keys()], [...questionByCode.values()], "question versions");
-
-      await saveEvaluationKeys(newQuestionInputs.map((question) => ({
-        questionVersionId: versionByQuestionId.get(questionByCode.get(question.code)!)!,
-        expectedAnswer: question.expectedAnswer,
-      })));
-
-      const questionObjectiveRows: Database["public"]["Tables"]["learning_question_objectives"]["Insert"][] =
-        newQuestionInputs.map((question) => ({
-          question_version_id: versionByQuestionId.get(questionByCode.get(question.code)!)!,
-          objective_id: question.objectiveId,
-          weight: 1,
-        }));
-      const { data: insertedLessonQuestionObjectives, error: questionObjectiveError } = await supabase
-        .from("learning_question_objectives")
-        .insert(questionObjectiveRows)
-        .select("question_version_id,objective_id");
-      if (questionObjectiveError) throw questionObjectiveError;
-      }
-      assertExactUniqueValues(
-        (insertedLessonQuestionObjectives ?? []).map((row) => `${row.question_version_id}:${row.objective_id}`),
-        questionInputs.map((question) => `${versionByQuestionId.get(questionByCode.get(question.code)!)!}:${question.objectiveId}`),
-        "question objective links",
-      );
 
       return {
         lessons: contentItems?.length ?? 0,
-        questions: questions?.length ?? 0,
+        questions: questionCount,
       };
     } catch (error) {
       const cleanupErrors: string[] = [];
