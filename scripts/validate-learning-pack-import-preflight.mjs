@@ -77,6 +77,25 @@ assert.throws(
   /existing questions: 2\/3/,
   "A partially-created lesson group must stop the retry.",
 );
+
+assert.deepEqual(
+  planResumableLessonImport(
+    [fresh],
+    new Set(),
+    new Set(fresh.questions.map((question) => question.code)),
+  ),
+  { lessonsToImport: [fresh], skippedLessons: 0 },
+  "A missing lesson parent may be created when all three existing questions are present; the repository verifies and reuses those questions.",
+);
+assert.deepEqual(
+  planResumableLessonImport(
+    [fresh],
+    new Set([fresh.contentImportCode]),
+    new Set(fresh.questions.map((question) => question.code)),
+  ),
+  { lessonsToImport: [], skippedLessons: 1 },
+  "A complete existing lesson and question group must be skipped without rewriting any saved draft.",
+);
 const questionCandidates = [
   { code: "NEW-Q-01" },
   { code: "OLD-Q-02" },
