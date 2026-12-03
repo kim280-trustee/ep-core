@@ -136,6 +136,10 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:maths-import-selector
 
+      - name: Validate teacher subject catalogue and material counts
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:teacher-subject-catalogue
+
       - name: Validate all eight national subject repository pack selectors
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:national-subject-pack-library
