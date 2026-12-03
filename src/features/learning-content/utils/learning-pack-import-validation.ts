@@ -70,14 +70,22 @@ export function planResumableLessonImport<T extends ResumableImportLesson>(
       questionCodes.has(normalizeLearningImportCode(question.code)),
     ).length;
 
-    if (contentExists && existingQuestionCount === lesson.questions.length) {
-      skippedLessons += 1;
-      continue;
+    if (contentExists) {
+      if (existingQuestionCount === lesson.questions.length) {
+        skippedLessons += 1;
+        continue;
+      }
+      throw new Error(
+        `The saved records for ${lesson.objectiveCode} are incomplete (lesson record: yes; existing questions: ${existingQuestionCount}/${lesson.questions.length}). No records were overwritten. Inspect this objective's drafts before retrying.`,
+      );
     }
 
-    if (contentExists || existingQuestionCount > 0) {
+    // A previous attempt may have created the complete question set before
+    // failing to create its lesson parent. The repository verifies every
+    // existing question (including its protected answer key) before reusing it.
+    if (existingQuestionCount > 0 && existingQuestionCount !== lesson.questions.length) {
       throw new Error(
-        `The saved records for ${lesson.objectiveCode} are incomplete (lesson record: ${contentExists ? "yes" : "no"}; existing questions: ${existingQuestionCount}/${lesson.questions.length}). No records were overwritten. Inspect this objective's drafts before retrying.`,
+        `The saved records for ${lesson.objectiveCode} are incomplete (lesson record: no; existing questions: ${existingQuestionCount}/${lesson.questions.length}). No records were overwritten. Inspect this objective's drafts before retrying.`,
       );
     }
 
