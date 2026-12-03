@@ -432,6 +432,7 @@ export default function TeacherContentImportPage() {
           const chunk = newLessons.slice(offset, offset + CHUNK_SIZE);
           const result = await learningPackImportService.importChunk({
             organizationId,
+            classGroupId: selectedClassGroupId,
             createdBy: user.id,
             curriculumId: activeCurriculumId,
             subjectId: activeSubjectId,
