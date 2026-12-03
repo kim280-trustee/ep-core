@@ -56,6 +56,12 @@ assert.match(questionOnly, /findExistingImportCodeConflicts\(/,
   "Question-only imports must block normalized existing-code collisions.");
 assert.match(lessonChunk, /findExistingImportCodeConflicts\(/,
   "Lesson imports must block normalized existing-code collisions.");
+assert.match(lessonChunk, /verifyExistingQuestionImports\([\s\S]*?existingQuestionInputs/,
+  "Existing question codes must pass trusted completeness verification before they can be reused.");
+assert.match(lessonChunk, /const newQuestionInputs = questionInputs\.filter/,
+  "Lesson retry writes must include only question codes absent from the preflight snapshot.");
+assert.match(lessonChunk, /classGroupId: input\.classGroupId/,
+  "Existing question verification must be scoped to the authenticated teacher's selected class.");
 assert.match(source, /const lookupBatchSize = 100/,
   "Existing-code lookups must remain bounded to batches of 100.");
 assert.match(source, /const MAX_IMPORT_CHUNK_ITEMS = 40/,
