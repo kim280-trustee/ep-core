@@ -29,7 +29,7 @@ assert.ok(page.includes("loadRepositoryTeacherPack("),
   "Selected repository packs must load through the shared repository pack loader.");
 assert.ok(page.includes("queryFn: () => learningContentService.listCurricula()"),
   "The selector must use the application's active curriculum catalogue.");
-assert.ok(page.includes("setRepositoryPackId("");") && page.includes("setParsedLessons([])"),
+assert.ok(page.includes('setRepositoryPackId("")') && page.includes("setParsedLessons([])"),
   "Changing academic scope must clear the selected repository pack and parsed preview.");
 assert.ok(page.includes("clearLoadedPack();"),
   "Changing class, curriculum or subject must clear a previously loaded pack.");
