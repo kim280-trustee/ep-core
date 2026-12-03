@@ -1,4 +1,4 @@
-import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { formatImportChunkFailure, normalizeLearningObjectiveText, planResumableLessonImport, scoreLearningObjectiveText, selectNewImportQuestions } from "@/features/learning-content/utils/learning-pack-import-validation";
 import { loadRepositoryTeacherPack, repositoryTeacherPacks } from "@/features/learning-content/utils/repository-teacher-packs";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,6 +36,7 @@ export default function TeacherContentImportPage() {
   const [languageCode, setLanguageCode] = useState<"en" | "th">("en");
   const [parsedLessons, setParsedLessons] = useState<ParsedTeacherPackLesson[]>([]);
   const [repositoryPackId, setRepositoryPackId] = useState("");
+  const repositoryPackRequestRef = useRef(0);
   const [loadingRepositoryPack, setLoadingRepositoryPack] = useState(false);
   const [questionsOnly, setQuestionsOnly] = useState(false);
   const [fileName, setFileName] = useState("");
@@ -220,6 +221,7 @@ export default function TeacherContentImportPage() {
   }, [parsedLessons, catalogue.data, alignments.data, activeCurriculumId, activeGradeLevelId, gradeLevels.data, questionsOnly]);
 
   function clearLoadedPack() {
+    repositoryPackRequestRef.current += 1;
     setRepositoryPackId("");
     setLoadingRepositoryPack(false);
     setParsedLessons([]);
@@ -229,6 +231,7 @@ export default function TeacherContentImportPage() {
   }
 
   async function loadRepositoryPack(packId: string) {
+    const requestId = ++repositoryPackRequestRef.current;
     setRepositoryPackId(packId);
     setParsedLessons([]);
     setFileName("");
@@ -239,6 +242,7 @@ export default function TeacherContentImportPage() {
     setLoadingRepositoryPack(true);
     try {
       const { pack, markdown } = await loadRepositoryTeacherPack(packId);
+      if (requestId !== repositoryPackRequestRef.current) return;
       const parsed = parseTeacherPackMarkdown(markdown);
       if (parsed.length !== pack.lessonCount) {
         throw new Error(`Expected ${pack.lessonCount} source lessons but the parser found ${parsed.length}. No import is allowed.`);
@@ -249,11 +253,13 @@ export default function TeacherContentImportPage() {
     } catch (error) {
       setFileError(error instanceof Error ? error.message : "The repository teacher pack could not be read.");
     } finally {
-      setLoadingRepositoryPack(false);
+      if (requestId === repositoryPackRequestRef.current) setLoadingRepositoryPack(false);
     }
   }
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    repositoryPackRequestRef.current += 1;
+    setLoadingRepositoryPack(false);
     setRepositoryPackId("");
     const file = event.target.files?.[0];
     setParsedLessons([]);
