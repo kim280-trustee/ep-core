@@ -24,8 +24,6 @@ type ResolvedLesson = LearningPackImportLesson & {
 
 const CHUNK_SIZE = 40;
 
-;
-
 export default function TeacherContentImportPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
