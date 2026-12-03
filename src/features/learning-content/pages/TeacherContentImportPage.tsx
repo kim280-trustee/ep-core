@@ -432,6 +432,7 @@ export default function TeacherContentImportPage() {
           const chunk = newLessons.slice(offset, offset + CHUNK_SIZE);
           const result = await learningPackImportService.importChunk({
             organizationId,
+            classGroupId: selectedClassGroupId,
             createdBy: user.id,
             curriculumId: activeCurriculumId,
             subjectId: activeSubjectId,
@@ -443,7 +444,7 @@ export default function TeacherContentImportPage() {
           failedChunk = null;
           setImportProgress({ lessons: importedLessons, questions: importedQuestions });
         }
-        setMessage(`Imported ${importedLessons} new lesson drafts and ${importedQuestions} new question drafts; safely skipped ${skippedLessons} complete lessons from an earlier run. All new items remain unpublished for teacher review.`);
+        setMessage(`Imported ${importedLessons} new lesson drafts and ${importedQuestions} new question drafts; safely skipped ${skippedLessons} complete lessons and reused any existing question drafts only after integrity verification. All new items remain unpublished for teacher review.`);
       }
       await invalidateImportQueries();
     } catch (error) {
