@@ -123,6 +123,8 @@ assert.match(source, /Cleanup also failed|Cleanup also reported/,
 
 assert.match(pageSource, /planResumableLessonImport/,
   "The import page must use the shared, tested lesson retry planner.");
+assert.match(pageSource, /classGroupId: selectedClassGroupId/,
+  "Lesson import writes must carry the teacher-selected class context for trusted verification.");
 assert.match(pageSource, /selectNewImportQuestions/,
   "The import page must use the shared, tested question-only retry planner.");
 assert.doesNotMatch(pageSource, /const newLessons: ResolvedLesson/,
