@@ -35,5 +35,11 @@ jobs:
         run: npm audit
       - name: TypeScript and production build
         run: npm run build
+      - name: Teacher-pack import preflight validation
+        run: node scripts/validate-learning-pack-import-preflight.mjs
+      - name: Teacher-pack import repository contract validation
+        run: node scripts/validate-learning-pack-import-repository-contract.mjs
+      - name: Teacher-pack import integrity validation
+        run: node scripts/validate-learning-pack-import-integrity.mjs
       - name: Repository-wide lint
         run: npm run lint
