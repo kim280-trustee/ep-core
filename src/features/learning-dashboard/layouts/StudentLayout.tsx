@@ -1,4 +1,4 @@
-import { Award, BookOpen, CalendarDays, Compass, Languages, LayoutDashboard, TrendingUp, Sparkles, Bell, Gamepad2, GraduationCap } from "lucide-react";
+import { Award, BookOpen, CalendarDays, Compass, Languages, LayoutDashboard, TrendingUp, Sparkles, Bell, GraduationCap } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { LearningWorkspaceShell } from "@/features/learning-shared/components/LearningWorkspaceShell";
 
@@ -7,7 +7,6 @@ type StudentNavigationItem = { to: string; label: string; icon: typeof LayoutDas
 const items: StudentNavigationItem[] = [
   { to: "/learning", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/learning/today", label: "Daily Hub", icon: CalendarDays },
-  { to: "/learning/live-games", label: "Live Games", icon: Gamepad2 },
   { to: "/learning/coach", label: "AI Coach", icon: Sparkles },
   { to: "/learning/assignments", label: "Assignments", icon: BookOpen },
   { to: "/learning/progress", label: "Progress", icon: TrendingUp },
