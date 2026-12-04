@@ -61,8 +61,11 @@ export interface LearningContentRepository {
   listSkills(subjectId?: string): Promise<LearningSkill[]>;
   listTopics(skillId?: string): Promise<LearningTopic[]>;
   listObjectives(topicId?: string): Promise<LearningObjective[]>;
-  listPrerequisites(objectiveId: string): Promise<LearningObjectivePrerequisite[]>;
+  listPrerequisites(objectiveId?: string): Promise<LearningObjectivePrerequisite[]>;
+  addPrerequisite(input: { objectiveId: string; prerequisiteObjectiveId: string }): Promise<LearningObjectivePrerequisite>;
+  removePrerequisite(objectiveId: string, prerequisiteObjectiveId: string): Promise<void>;
   listAlignments(objectiveId?: string, curriculumId?: string, gradeLevelId?: string): Promise<LearningObjectiveAlignment[]>;
+  createAlignment(input: import("../types/learning-content.types").LearningObjectiveAlignmentInput): Promise<LearningObjectiveAlignment>;
   listContent(organizationId?: string): Promise<LearningContentItem[]>;
   getContent(id: string, organizationId?: string): Promise<LearningContentItem>;
   deleteContent(id: string): Promise<void>;
@@ -71,6 +74,7 @@ export interface LearningContentRepository {
   createContent(input: { organizationId: string; code: string; title: string; contentType: LearningContentType; languageCode: string; createdBy: string }): Promise<LearningContentItem>;
   createVersion(input: { contentItemId: string; versionNo: number; body: Record<string, unknown>; changeSummary?: string | null; createdBy: string }): Promise<LearningContentVersion>;
   addObjective(input: { contentItemId: string; objectiveId: string; sequenceNo: number }): Promise<LearningContentObjective>;
+  removeObjective(contentItemId: string, objectiveId: string): Promise<void>;
   updateContentStatus(id: string, status: LearningContentStatus, reviewerId?: string): Promise<LearningContentItem>;
   updateVersionStatus(id: string, status: LearningContentStatus, reviewerId?: string): Promise<LearningContentVersion>;
   getStudentResponse(assignmentId: string, contentItemId: string, studentUserId: string): Promise<LearningContentResponse | null>;
@@ -112,8 +116,16 @@ export const learningContentRepository: LearningContentRepository = {
   async listSkills(subjectId){let q=supabase.from("learning_skills").select("*").eq("status","active").order("name");if(subjectId)q=q.eq("subject_id",subjectId);const{data,error}=await q;if(error)throw error;return(data??[]).map(mapSkill);},
   async listTopics(skillId){let q=supabase.from("learning_topics").select("*").eq("status","active").order("sequence_no");if(skillId)q=q.eq("skill_id",skillId);const{data,error}=await q;if(error)throw error;return(data??[]).map(mapTopic);},
   async listObjectives(topicId){let q=supabase.from("learning_objectives").select("*").eq("status","active").order("sequence_no");if(topicId)q=q.eq("topic_id",topicId);const{data,error}=await q;if(error)throw error;return(data??[]).map(mapObjective);},
-  async listPrerequisites(objectiveId){const{data,error}=await supabase.from("learning_objective_prerequisites").select("*").eq("objective_id",objectiveId);if(error)throw error;return(data??[]).map(mapPrerequisite);},
+  async listPrerequisites(objectiveId){let q=supabase.from("learning_objective_prerequisites").select("*");if(objectiveId)q=q.eq("objective_id",objectiveId);const{data,error}=await q;if(error)throw error;return(data??[]).map(mapPrerequisite);},
+  async addPrerequisite(input){if(input.objectiveId===input.prerequisiteObjectiveId)throw new Error("An objective cannot be its own prerequisite.");const{data,error}=await supabase.from("learning_objective_prerequisites").insert({objective_id:input.objectiveId,prerequisite_objective_id:input.prerequisiteObjectiveId}).select("*").single();if(error){if(error.code==="23505")throw new Error("That prerequisite is already linked.");if(error.code==="23514")throw new Error(error.message);throw error;}return mapPrerequisite(data);},
+  async removePrerequisite(objectiveId,prerequisiteObjectiveId){const{error}=await supabase.from("learning_objective_prerequisites").delete().eq("objective_id",objectiveId).eq("prerequisite_objective_id",prerequisiteObjectiveId);if(error)throw error;},
   async listAlignments(objectiveId,curriculumId,gradeLevelId){let q=supabase.from("learning_objective_alignments").select("*").order("sequence_no");if(objectiveId)q=q.eq("objective_id",objectiveId);if(curriculumId)q=q.eq("curriculum_id",curriculumId);if(gradeLevelId)q=q.eq("grade_level_id",gradeLevelId);const{data,error}=await q;if(error)throw error;return(data??[]).map(mapAlignment);},
+  async createAlignment(input){
+    if(!Number.isInteger(input.sequenceNo)||input.sequenceNo<1)throw new Error("Alignment sequence must be a positive whole number.");
+    const{data,error}=await supabase.from("learning_objective_alignments").insert({objective_id:input.objectiveId,curriculum_id:input.curriculumId,grade_level_id:input.gradeLevelId,sequence_no:input.sequenceNo,required:input.required,notes:input.notes?.trim()||null}).select("*").single();
+    if(error){if(error.code==="23505")throw new Error("This learning objective is already aligned to that curriculum grade.");throw error;}
+    return mapAlignment(data);
+  },
   async listContent(organizationId){let q=supabase.from("learning_content_items").select("*").order("updated_at",{ascending:false});if(organizationId)q=q.eq("organization_id",organizationId);const{data,error}=await q;if(error)throw error;return(data??[]).map(mapContentItem);},
   async getContent(id,organizationId){let q=supabase.from("learning_content_items").select("*").eq("id",id);if(organizationId)q=q.eq("organization_id",organizationId);const{data,error}=await q.maybeSingle();if(error)throw error;if(!data)throw new Error("Content item not found.");return mapContentItem(data);},
   async deleteContent(id){const{error}=await supabase.from("learning_content_items").delete().eq("id",id);if(error)throw error;},
@@ -156,7 +168,8 @@ export const learningContentRepository: LearningContentRepository = {
     }
     return mapContentVersion(data);
   },
-  async addObjective(input){const{data,error}=await supabase.from("learning_content_objectives").insert({content_item_id:input.contentItemId,objective_id:input.objectiveId,sequence_no:input.sequenceNo}).select("*").single();if(error)throw error;return mapContentObjective(data);},
+  async addObjective(input){const{data,error}=await supabase.from("learning_content_objectives").insert({content_item_id:input.contentItemId,objective_id:input.objectiveId,sequence_no:input.sequenceNo}).select("*").single();if(error){if(error.code==="23505")throw new Error("This learning objective is already linked to the content.");throw error;}return mapContentObjective(data);},
+  async removeObjective(contentItemId,objectiveId){const{error}=await supabase.from("learning_content_objectives").delete().eq("content_item_id",contentItemId).eq("objective_id",objectiveId);if(error)throw error;},
   async updateContentStatus(id,status,_reviewerId){
     // The database RPC derives the reviewer from auth.uid(); caller-supplied identity is not trusted.
     void _reviewerId;

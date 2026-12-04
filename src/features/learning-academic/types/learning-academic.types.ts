@@ -46,6 +46,9 @@ export interface LearningSubject {
   updatedAt: string;
 }
 
+export type LearningSubjectInput = { code: string; name: string; description?: string | null };
+export type LearningCurriculumSubjectInput = { curriculumId: string; subjectId: string; code?: string | null; name?: string | null };
+
 export interface LearningCurriculumSubject {
   id: string;
   curriculumId: string;
@@ -56,6 +59,8 @@ export interface LearningCurriculumSubject {
   createdAt: string;
   updatedAt: string;
 }
+
+export type LearningGradeLevelInput = { curriculumId: string; code: string; name: string; sequenceNo: number; description?: string | null };
 
 export interface LearningGradeLevel {
   id: string;
@@ -72,7 +77,7 @@ export interface LearningGradeLevel {
 export interface LearningAcademicYear {
   id: string;
   organizationId: string;
-  curriculumId: string;
+  curriculumId: string | null;
   name: string;
   code: string;
   startsOn: string;
@@ -119,7 +124,7 @@ export interface LearningClassSubject {
   updatedAt: string;
 }
 
-export type LearningAcademicYearInput = Omit<LearningAcademicYear, "id" | "createdAt" | "updatedAt">;
+export type LearningAcademicYearInput = Omit<LearningAcademicYear, "id" | "createdAt" | "updatedAt" | "curriculumId"> & { curriculumId?: string | null };
 export type LearningAcademicYearUpdate = Partial<Omit<LearningAcademicYear, "id" | "organizationId" | "createdAt" | "updatedAt">>;
 export type LearningTermInput = Omit<LearningTerm, "id" | "createdAt" | "updatedAt">;
 export type LearningTermUpdate = Partial<Omit<LearningTerm, "id" | "organizationId" | "academicYearId" | "createdAt" | "updatedAt">>;

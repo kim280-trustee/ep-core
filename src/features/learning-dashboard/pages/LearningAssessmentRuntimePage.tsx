@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, CheckCircle2, Clock3, Send } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
@@ -53,8 +53,10 @@ function optionsFromConfiguration(value: Record<string, unknown>) {
   });
 }
 
-function answerPayload(value: string) {
-  return { option_id: value };
+function answerPayload(value: string, questionType: string) {
+  return questionType === "short_answer"
+    ? { text_response: value }
+    : { option_id: value };
 }
 
 export default function LearningAssessmentRuntimePage() {
@@ -70,6 +72,8 @@ export default function LearningAssessmentRuntimePage() {
   const [started, setStarted] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [pendingAnswerSaves, setPendingAnswerSaves] = useState(0);
+  // Serialize writes so a slower earlier request cannot overwrite a newer answer.
+  const answerSaveQueue = useRef<Promise<void>>(Promise.resolve());
 
   const id = assignmentId ?? "";
   const assessment = assessmentId ?? "";
@@ -114,7 +118,7 @@ export default function LearningAssessmentRuntimePage() {
           if (!question) {
             throw new Error("A question could not be loaded.");
           }
-          if (question.questionType !== "single_choice" && question.questionType !== "true_false") {
+          if (question.questionType !== "single_choice" && question.questionType !== "true_false" && question.questionType !== "short_answer") {
             throw new Error("This assessment contains a question type that is not supported yet. Please contact your teacher.");
           }
 
@@ -172,8 +176,8 @@ export default function LearningAssessmentRuntimePage() {
   const answers = useMemo(() => {
     const restoredAnswers = Object.fromEntries(
       (attemptAnswersQuery.data ?? []).flatMap((answer) => {
-        const optionId = answer.answer.option_id;
-        return typeof optionId === "string" ? [[answer.assessmentQuestionId, optionId]] : [];
+        const savedValue = answer.answer.text_response ?? answer.answer.option_id;
+        return typeof savedValue === "string" ? [[answer.assessmentQuestionId, savedValue]] : [];
       }),
     );
     return { ...restoredAnswers, ...answerDrafts };
@@ -246,26 +250,34 @@ export default function LearningAssessmentRuntimePage() {
     mutationFn: async ({
       questionId,
       value,
+      questionType,
     }: {
       questionId: string;
       value: string;
+      questionType: string;
     }) => {
       if (!attemptId) throw new Error("Assessment attempt has not started.");
 
       return learningAssessmentService.saveAnswer({
         attemptId,
         assessmentQuestionId: questionId,
-        answer: answerPayload(value),
+        answer: answerPayload(value, questionType),
       });
     },
   });
 
-  const persistAnswer = async (questionId: string, value: string) => {
+  const persistAnswer = async (questionId: string, value: string, questionType: string) => {
     setPendingAnswerSaves((count) => count + 1);
+    const queuedSave = answerSaveQueue.current
+      .catch(() => undefined)
+      .then(async () => {
+        await saveAnswerMutation.mutateAsync({ questionId, value, questionType });
+      });
+    answerSaveQueue.current = queuedSave;
     try {
-      await saveAnswerMutation.mutateAsync({ questionId, value });
+      await queuedSave;
     } catch {
-      // The mutation error is shown below; keep the rejection handled here.
+      // Keep the rejection handled; the mutation error is shown below.
     } finally {
       setPendingAnswerSaves((count) => Math.max(0, count - 1));
     }
@@ -280,15 +292,15 @@ export default function LearningAssessmentRuntimePage() {
       for (const question of questions) {
         const value = answers[question.assessmentQuestionId];
 
-        if (question.required && !value) {
+        if (question.required && !value?.trim()) {
           throw new Error(`Please answer question ${questions.indexOf(question) + 1}.`);
         }
 
-        if (value) {
+        if (value?.trim()) {
           await learningAssessmentService.saveAnswer({
             attemptId,
             assessmentQuestionId: question.assessmentQuestionId,
-            answer: answerPayload(value),
+            answer: answerPayload(value, question.questionType),
           });
         }
       }
@@ -318,6 +330,13 @@ export default function LearningAssessmentRuntimePage() {
           // Submission has succeeded; telemetry failures must not hide the result.
         }
       }
+      if (attempt.status !== "evaluated") {
+        await queryClient.invalidateQueries({
+          queryKey: ["learning", "assessment-attempts", assessment, user?.id],
+        });
+        return;
+      }
+
       const wasCompleted = assignmentQuery.data?.progress?.status === "completed";
       let progress: Awaited<ReturnType<typeof learningAssignmentsService.refreshProgressForStudent>> | null = null;
       try {
@@ -454,24 +473,33 @@ export default function LearningAssessmentRuntimePage() {
           <CheckCircle2 size={28} />
           <h1 className="mt-3 text-2xl font-bold">Assessment submitted</h1>
           <p className="mt-2 text-sm text-slate-300">
-            Your answers were submitted and evaluated.
+            {submittedAttempt.status === "evaluated" ? "Your answers were marked and evaluated." : "Your answers were submitted. Your teacher will review the written responses."}
           </p>
         </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6">
           <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <p className="text-sm text-slate-500">Score</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
-                {submittedAttempt.score ?? 0} / {submittedAttempt.maxScore ?? 0}
-              </p>
-            </div>
-            <div>
-              <p className="text-sm text-slate-500">Percentage</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
-                {submittedAttempt.percentage ?? 0}%
-              </p>
-            </div>
+            {submittedAttempt.status === "evaluated" ? (
+              <>
+                <div>
+                  <p className="text-sm text-slate-500">Score</p>
+                  <p className="mt-1 text-2xl font-bold text-slate-900">
+                    {submittedAttempt.score ?? 0} / {submittedAttempt.maxScore ?? 0}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Percentage</p>
+                  <p className="mt-1 text-2xl font-bold text-slate-900">
+                    {submittedAttempt.percentage ?? 0}%
+                  </p>
+                </div>
+              </>
+            ) : (
+              <div className="sm:col-span-2">
+                <p className="text-sm text-slate-500">Result</p>
+                <p className="mt-1 text-lg font-semibold text-amber-700">Awaiting teacher review</p>
+              </div>
+            )}
             <div>
               <p className="text-sm text-slate-500">Status</p>
               <p className="mt-1 text-2xl font-bold capitalize text-slate-900">
@@ -675,7 +703,7 @@ export default function LearningAssessmentRuntimePage() {
                           ...current,
                           [question.assessmentQuestionId]: value,
                         }));
-                        void persistAnswer(question.assessmentQuestionId, value);
+                        void persistAnswer(question.assessmentQuestionId, value, question.questionType);
                       }}
                     />
                     <span className="text-sm text-slate-700">
@@ -684,6 +712,28 @@ export default function LearningAssessmentRuntimePage() {
                   </label>
                 ))}
               </div>
+            )}
+
+            {question.questionType === "short_answer" && (
+              <label className="mt-5 block">
+                <span className="mb-2 block text-sm font-medium text-slate-700">Your written answer</span>
+                <textarea
+                  value={answers[question.assessmentQuestionId] ?? ""}
+                  disabled={submitMutation.isPending || Boolean(submittedAttempt)}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setAnswerDrafts((current) => ({
+                      ...current,
+                      [question.assessmentQuestionId]: value,
+                    }));
+                  }}
+                  rows={4}
+                  maxLength={10000}
+                  className="input min-h-28 w-full resize-y"
+                  placeholder="Write your answer here…"
+                />
+                <span className="mt-1 block text-xs text-slate-500">Your teacher will mark this written response.</span>
+              </label>
             )}
 
           </section>
@@ -698,7 +748,7 @@ export default function LearningAssessmentRuntimePage() {
           className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Send size={17} />
-          {submitMutation.isPending ? "Submitting..." : "Submit assessment"}
+          {submitMutation.isPending ? "Submitting..." : pendingAnswerSaves > 0 ? "Saving answers..." : "Submit assessment"}
         </button>
 
         {attemptAnswersQuery.isError && (
