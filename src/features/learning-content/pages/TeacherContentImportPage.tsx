@@ -29,7 +29,7 @@ type ResolvedLesson = LearningPackImportLesson & {
 
 const CHUNK_SIZE = 40;
 
-const repositoryMathsPacks = [
+const repositoryTeacherPacks = [
   {
     id: "maths-primary-p1-p3",
     title: "Mathematics — Primary P1 to P3",
@@ -147,7 +147,7 @@ export default function TeacherContentImportPage() {
       || subjects.data?.[0]?.id || "";
   const activeCurriculumCode = curricula.data?.find((item) => item.id === activeCurriculumId)?.code;
   const activeSubjectCode = subjects.data?.find((item) => item.id === activeSubjectId)?.code;
-  const compatibleRepositoryMathsPacks = repositoryMathsPacks.filter((pack) =>
+  const compatibleRepositoryPacks = repositoryTeacherPacks.filter((pack) =>
     pack.curriculumCode === activeCurriculumCode && pack.subjectCode === activeSubjectCode
   );
 
@@ -300,7 +300,7 @@ export default function TeacherContentImportPage() {
     setMessage("");
     setImportProgress({ lessons: 0, questions: 0 });
     if (!packId) return;
-    const pack = repositoryMathsPacks.find((item) => item.id === packId);
+    const pack = repositoryTeacherPacks.find((item) => item.id === packId);
     if (!pack) return;
     try {
       setParsedLessons(parseTeacherPackMarkdown(pack.markdown));
@@ -562,9 +562,9 @@ export default function TeacherContentImportPage() {
         </label>
         <div className="mt-4">
           <p className="mb-2 text-sm font-bold text-slate-800">Choose a prepared curriculum pack</p>
-          {compatibleRepositoryMathsPacks.length > 0 ? (
+          {compatibleRepositoryPacks.length > 0 ? (
             <div className="grid gap-3 md:grid-cols-2">
-              {compatibleRepositoryMathsPacks.map((pack) => {
+              {compatibleRepositoryPacks.map((pack) => {
                 const selected = repositoryPackId === pack.id;
                 return (
                   <button
@@ -593,7 +593,7 @@ export default function TeacherContentImportPage() {
         <p className="mt-2 text-xs text-slate-500">
           Choose the grade range that matches the content you want to add. Primary P1–P6 packs are not available until their curriculum has academic approval.
         </p>
-        {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
+        {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
         <details className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-700">Have your own Markdown pack? Upload a file</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
           <Upload size={24} className="text-slate-500" />
           <span className="mt-2 text-sm font-semibold text-slate-800">Choose one .md teacher pack</span>
