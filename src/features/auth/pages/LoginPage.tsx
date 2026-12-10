@@ -45,6 +45,7 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [availablePortals, setAvailablePortals] = useState<LoginDestination[]>([]);
 
   async function handleLogin(event: React.FormEvent) {
@@ -59,6 +60,7 @@ export function LoginPage() {
 
     setLoading(true);
     setError("");
+    setNotice("");
     let sessionEstablished = false;
 
     try {
@@ -107,6 +109,30 @@ export function LoginPage() {
           ? err.message
           : "Sign-in failed. Please check your details and try again.",
       );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleInvitationSignInLink() {
+    const invitedEmail = email.trim();
+    if (!invitedEmail) {
+      setError("Enter the invited email address first.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setNotice("");
+    try {
+      const { error: linkError } = await authService.requestInvitationSignInLink(
+        invitedEmail,
+        `${window.location.origin}/parent/invite`,
+      );
+      if (linkError) throw linkError;
+      setNotice(`A sign-in link was sent to ${invitedEmail}. Open it on this computer while E&P Learning is running.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The sign-in link could not be sent. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -177,6 +203,7 @@ export function LoginPage() {
               {error}
             </div>
           )}
+          {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
 
           <button
             type="button"
@@ -245,6 +272,10 @@ export function LoginPage() {
             className="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign In"}
+          </button>
+
+          <button type="button" onClick={handleInvitationSignInLink} disabled={loading} className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 disabled:opacity-50">
+            {loading ? "Sending link..." : "Trouble opening a parent invitation? Email me a sign-in link"}
           </button>
 
           <p className="text-center text-sm leading-5 text-slate-500">

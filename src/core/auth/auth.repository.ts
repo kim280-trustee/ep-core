@@ -1,4 +1,5 @@
 import type {
+  AuthError,
   AuthResponse,
   Session,
 } from "@supabase/supabase-js";
@@ -10,6 +11,11 @@ export interface AuthRepository {
     email: string,
     password: string,
   ): Promise<AuthResponse>;
+
+  requestInvitationSignInLink(
+    email: string,
+    redirectTo: string,
+  ): Promise<{ error: AuthError | null }>;
 
   signUp(
     email: string,

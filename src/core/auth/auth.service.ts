@@ -17,6 +17,10 @@ class AuthService {
     );
   }
 
+  requestInvitationSignInLink(email: string, redirectTo: string) {
+    return this.repository.requestInvitationSignInLink(email, redirectTo);
+  }
+
   signUp(
     email: string,
     password: string,
