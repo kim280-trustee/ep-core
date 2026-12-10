@@ -4,6 +4,7 @@ import mathsPrimaryP4P6Pack from "../../../../docs/learning/maths/PRIMARY-MATHEM
 import mathsM1Pack from "../../../../docs/learning/maths/M1-mathematics-teacher-starter-pack.md?raw";
 import mathsM2M3Pack from "../../../../docs/learning/maths/M2-M3-mathematics-teacher-starter-pack.md?raw";
 import mathsM4M6Pack from "../../../../docs/learning/maths/M4-M6-mathematics-teacher-starter-pack.md?raw";
+import artsP1M6Pack from "../../../../docs/learning/arts/ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md?raw";
 import { formatImportChunkFailure, normalizeLearningObjectiveText, planResumableLessonImport, scoreLearningObjectiveText, selectNewImportQuestions } from "@/features/learning-content/utils/learning-pack-import-validation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileUp, Upload } from "lucide-react";
@@ -28,7 +29,7 @@ type ResolvedLesson = LearningPackImportLesson & {
 
 const CHUNK_SIZE = 40;
 
-const repositoryMathsPacks = [
+const repositoryTeacherPacks = [
   {
     id: "maths-primary-p1-p3",
     title: "Mathematics — Primary P1 to P3",
@@ -78,6 +79,16 @@ const repositoryMathsPacks = [
     subjectCode: "MATH",
     lessonCount: 8,
     markdown: mathsM4M6Pack,
+  },
+  {
+    id: "arts-p1-m6",
+    title: "Arts — Primary to M6",
+    gradeRange: "Primary Grades 1–6 and Secondary M1–M6",
+    fileName: "ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "ARTS",
+    lessonCount: 279,
+    markdown: artsP1M6Pack,
   },
 ] as const;
 
@@ -136,7 +147,7 @@ export default function TeacherContentImportPage() {
       || subjects.data?.[0]?.id || "";
   const activeCurriculumCode = curricula.data?.find((item) => item.id === activeCurriculumId)?.code;
   const activeSubjectCode = subjects.data?.find((item) => item.id === activeSubjectId)?.code;
-  const compatibleRepositoryMathsPacks = repositoryMathsPacks.filter((pack) =>
+  const compatibleRepositoryPacks = repositoryTeacherPacks.filter((pack) =>
     pack.curriculumCode === activeCurriculumCode && pack.subjectCode === activeSubjectCode
   );
 
@@ -289,7 +300,7 @@ export default function TeacherContentImportPage() {
     setMessage("");
     setImportProgress({ lessons: 0, questions: 0 });
     if (!packId) return;
-    const pack = repositoryMathsPacks.find((item) => item.id === packId);
+    const pack = repositoryTeacherPacks.find((item) => item.id === packId);
     if (!pack) return;
     try {
       setParsedLessons(parseTeacherPackMarkdown(pack.markdown));
@@ -442,6 +453,7 @@ export default function TeacherContentImportPage() {
           const chunk = newLessons.slice(offset, offset + CHUNK_SIZE);
           const result = await learningPackImportService.importChunk({
             organizationId,
+            classGroupId: selectedClassGroupId,
             createdBy: user.id,
             curriculumId: activeCurriculumId,
             subjectId: activeSubjectId,
@@ -453,7 +465,7 @@ export default function TeacherContentImportPage() {
           failedChunk = null;
           setImportProgress({ lessons: importedLessons, questions: importedQuestions });
         }
-        setMessage(`Imported ${importedLessons} new lesson drafts and ${importedQuestions} new question drafts; safely skipped ${skippedLessons} complete lessons from an earlier run. All new items remain unpublished for teacher review.`);
+        setMessage(`Imported ${importedLessons} new lesson drafts and ${importedQuestions} new question drafts; safely skipped ${skippedLessons} complete lessons and reused any existing question drafts only after integrity verification. All new items remain unpublished for teacher review.`);
       }
       await invalidateImportQueries();
     } catch (error) {
@@ -549,10 +561,10 @@ export default function TeacherContentImportPage() {
           <span><strong>I am importing a separate question bank</strong><span className="mt-1 block text-xs text-slate-500">Choose this only when you have questions to add without importing lesson content. For a normal lesson pack, leave this unticked.</span></span>
         </label>
         <div className="mt-4">
-          <p className="mb-2 text-sm font-bold text-slate-800">Choose a prepared Mathematics pack</p>
-          {compatibleRepositoryMathsPacks.length > 0 ? (
+          <p className="mb-2 text-sm font-bold text-slate-800">Choose a prepared curriculum pack</p>
+          {compatibleRepositoryPacks.length > 0 ? (
             <div className="grid gap-3 md:grid-cols-2">
-              {compatibleRepositoryMathsPacks.map((pack) => {
+              {compatibleRepositoryPacks.map((pack) => {
                 const selected = repositoryPackId === pack.id;
                 return (
                   <button
@@ -574,14 +586,14 @@ export default function TeacherContentImportPage() {
             </div>
           ) : (
             <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-sm font-medium text-slate-600">
-              Select the Thai Mathematics M1–M6 curriculum and Mathematics subject above to see the available secondary packs.
+              Select the matching curriculum and subject above to see available prepared packs.
             </div>
           )}
         </div>
         <p className="mt-2 text-xs text-slate-500">
           Choose the grade range that matches the content you want to add. Primary P1–P6 packs are not available until their curriculum has academic approval.
         </p>
-        {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
+        {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
         <details className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-700">Have your own Markdown pack? Upload a file</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
           <Upload size={24} className="text-slate-500" />
           <span className="mt-2 text-sm font-semibold text-slate-800">Choose one .md teacher pack</span>
