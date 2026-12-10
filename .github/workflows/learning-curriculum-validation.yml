@@ -83,6 +83,9 @@ jobs:
       - name: Validate assessment answer persistence and submission ordering
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:learning-assessment-runtime
+      - name: Run assessment submission utility regression tests
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: node --test tests/assessment-submission.test.mjs
 
       - name: Validate teacher assessment review and grading safeguards
         if: ${{ always() && steps.install.outcome == 'success' }}

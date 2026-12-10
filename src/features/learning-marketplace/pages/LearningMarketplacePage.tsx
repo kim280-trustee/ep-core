@@ -30,11 +30,17 @@ export default function LearningMarketplacePage() {
   const [status, setStatus] = useState<"draft" | "published" | "archived">("published");
   const offerings = useQuery({ queryKey: ["marketplace","offerings"], queryFn: () => learningMarketplaceService.listOfferings(), enabled: Boolean(user?.id) });
   const orgs = useQuery({ queryKey: ["marketplace","orgs",user?.id], queryFn: () => learningMarketplaceService.listTeacherOrganizations(), enabled: Boolean(user?.id) });
+  const selectedOrganizationId = orgs.data?.some((organization) => organization.organization_id === orgId)
+    ? orgId
+    : orgs.data?.[0]?.organization_id ?? "";
   const mine = useQuery({ queryKey: ["marketplace","mine",user?.id], queryFn: () => learningMarketplaceService.listTeacherOfferings(), enabled: Boolean(user?.id) });
   const students = useQuery({ queryKey: ["marketplace","students",user?.id], queryFn: () => learningMarketplaceService.listEligibleStudents(), enabled: Boolean(user?.id) });
   const requests = useQuery({ queryKey: ["marketplace","requests",user?.id], queryFn: () => learningMarketplaceService.listBookingRequests(), enabled: Boolean(user?.id) });
   const refresh = async () => { await Promise.all([qc.invalidateQueries({queryKey:["marketplace","offerings"]}),qc.invalidateQueries({queryKey:["marketplace","mine",user?.id]}),qc.invalidateQueries({queryKey:["marketplace","requests",user?.id]})]); };
-  const save = useMutation({ mutationFn: () => learningMarketplaceService.saveOffering({offeringId:editId,organizationId:orgId,title:title.trim(),subject:subject.trim(),description:description.trim(),deliveryMode:mode,lessonType,durationMinutes:Number(duration),priceAmount:Number(price),currencyCode:currency,packageLessons:Number(packageLessons),gradeLevels:grades.split(",").map(x=>x.trim()).filter(Boolean),status}), onSuccess: async () => { await refresh(); reset(); } });
+  const save = useMutation({ mutationFn: () => {
+    if (!selectedOrganizationId) throw new TypeError("Choose a school before saving the offer.");
+    return learningMarketplaceService.saveOffering({offeringId:editId,organizationId:selectedOrganizationId,title:title.trim(),subject:subject.trim(),description:description.trim(),deliveryMode:mode,lessonType,durationMinutes:Number(duration),priceAmount:Number(price),currencyCode:currency,packageLessons:Number(packageLessons),gradeLevels:grades.split(",").map(x=>x.trim()).filter(Boolean),status});
+  }, onSuccess: async () => { await refresh(); reset(); } });
   const book = useMutation({ mutationFn: learningMarketplaceService.createBookingRequest, onSuccess: refresh });
   const respond = useMutation({ mutationFn: learningMarketplaceService.respondToRequest, onSuccess: refresh });
   const cancel = useMutation({ mutationFn: learningMarketplaceService.cancelBookingRequest, onSuccess: refresh });
@@ -55,7 +61,7 @@ export default function LearningMarketplacePage() {
     {orgs.data && orgs.data.length > 0 && <section className="rounded-2xl border bg-white p-5">
       <h2 className="text-xl font-bold">{editId ? "Edit tutoring offer" : "Offer extra classes"}</h2><p className="mt-1 text-sm text-slate-500">Only active teachers assigned to the selected school can manage listings.</p>
       <form className="mt-4 grid gap-4 md:grid-cols-2" onSubmit={e=>{e.preventDefault();save.mutate();}}>
-        <label className={label}>School<select className={field} value={orgId} onChange={e=>setOrgId(e.target.value)} required>{orgs.data.map(o=><option key={o.organization_id} value={o.organization_id}>{o.organization_name}</option>)}</select></label>
+        <label className={label}>School<select className={field} value={selectedOrganizationId} onChange={e=>setOrgId(e.target.value)} required><option value="" disabled>Select a school</option>{orgs.data.map(o=><option key={o.organization_id} value={o.organization_id}>{o.organization_name}</option>)}</select></label>
         <label className={label}>Offer title<input className={field} value={title} onChange={e=>setTitle(e.target.value)} minLength={5} maxLength={120} required/></label>
         <label className={label}>Subject<input className={field} value={subject} onChange={e=>setSubject(e.target.value)} minLength={2} maxLength={80} required/></label>
         <label className={label}>Grade / levels<input className={field} value={grades} onChange={e=>setGrades(e.target.value)} placeholder="M1, Grade 10"/></label>
@@ -66,7 +72,7 @@ export default function LearningMarketplacePage() {
         <label className={label}>Lessons per package<input className={field} type="number" min="1" max="100" value={packageLessons} onChange={e=>setPackageLessons(e.target.value)} required/></label>
         <label className={label}>Status<select className={field} value={status} onChange={e=>setStatus(e.target.value as "draft"|"published"|"archived")}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
         <label className={label + " md:col-span-2"}>Description<textarea className={field} rows={4} value={description} onChange={e=>setDescription(e.target.value)} minLength={20} maxLength={3000} required/></label>
-        <div className="flex gap-2 md:col-span-2"><button disabled={save.isPending} className="rounded-xl bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{save.isPending?"Saving…":editId?"Save changes":"Save offer"}</button>{editId && <button type="button" onClick={reset} className="rounded-xl border px-4 py-2.5 text-sm">Cancel</button>}</div>
+        <div className="flex gap-2 md:col-span-2"><button disabled={save.isPending||!selectedOrganizationId} className="rounded-xl bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{save.isPending?"Saving…":editId?"Save changes":"Save offer"}</button>{editId && <button type="button" onClick={reset} className="rounded-xl border px-4 py-2.5 text-sm">Cancel</button>}</div>
       </form>
       {mine.isError && <Error message="Your listings could not be loaded."/>}
       {own.length>0 && <div className="mt-5 border-t pt-4"><h3 className="font-semibold">Your offers</h3><div className="mt-3 grid gap-3 md:grid-cols-2">{own.map(o=><article key={o.id} className="rounded-xl border p-3"><p className="font-semibold">{o.title}</p><p className="text-xs text-slate-500">{o.organization_name} · {o.status}</p><button type="button" onClick={()=>edit(o)} className="mt-2 rounded-lg border px-3 py-1.5 text-xs font-semibold">Edit</button></article>)}</div></div>}

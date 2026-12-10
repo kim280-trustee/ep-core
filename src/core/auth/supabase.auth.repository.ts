@@ -6,6 +6,7 @@ import type {
 } from "./auth.repository";
 
 import type {
+  AuthError,
   AuthResponse,
   Session,
 } from "@supabase/supabase-js";
@@ -13,6 +14,17 @@ import type {
 export class SupabaseAuthRepository implements AuthRepository {
   async signIn(email: string, password: string): Promise<AuthResponse> {
     return await supabase.auth.signInWithPassword({ email, password });
+  }
+
+  async requestInvitationSignInLink(
+    email: string,
+    redirectTo: string,
+  ): Promise<{ error: AuthError | null }> {
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: redirectTo, shouldCreateUser: false },
+    });
+    return { error };
   }
 
   async signUp(email: string, password: string): Promise<AuthResponse> {
