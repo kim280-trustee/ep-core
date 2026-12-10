@@ -38,7 +38,7 @@ export default function LearningMarketplacePage() {
   const requests = useQuery({ queryKey: ["marketplace","requests",user?.id], queryFn: () => learningMarketplaceService.listBookingRequests(), enabled: Boolean(user?.id) });
   const refresh = async () => { await Promise.all([qc.invalidateQueries({queryKey:["marketplace","offerings"]}),qc.invalidateQueries({queryKey:["marketplace","mine",user?.id]}),qc.invalidateQueries({queryKey:["marketplace","requests",user?.id]})]); };
   const save = useMutation({ mutationFn: () => {
-    if (!selectedOrganizationId) throw new Error("Choose a school before saving the offer.");
+    if (!selectedOrganizationId) throw new TypeError("Choose a school before saving the offer.");
     return learningMarketplaceService.saveOffering({offeringId:editId,organizationId:selectedOrganizationId,title:title.trim(),subject:subject.trim(),description:description.trim(),deliveryMode:mode,lessonType,durationMinutes:Number(duration),priceAmount:Number(price),currencyCode:currency,packageLessons:Number(packageLessons),gradeLevels:grades.split(",").map(x=>x.trim()).filter(Boolean),status});
   }, onSuccess: async () => { await refresh(); reset(); } });
   const book = useMutation({ mutationFn: learningMarketplaceService.createBookingRequest, onSuccess: refresh });
