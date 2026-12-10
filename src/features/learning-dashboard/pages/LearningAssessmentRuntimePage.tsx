@@ -6,6 +6,7 @@ import { useAuth } from "@/core/auth";
 import { learningAssignmentsService } from "@/features/learning-assignments";
 import { learningActivityService } from "@/features/learning-activity";
 import { learningAssessmentService } from "@/features/learning-assessment";
+import { getAssessmentErrorMessage, isAssessmentSubmitDisabled } from "@/features/learning-dashboard/utils/assessmentSubmission";
 
 type QuestionDisplay = {
   id: string;
@@ -693,7 +694,11 @@ export default function LearningAssessmentRuntimePage() {
       <section className="sticky bottom-4 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-lg backdrop-blur">
         <button
           type="button"
-          disabled={submitMutation.isPending || pendingAnswerSaves > 0 || saveAnswerMutation.isError || attemptAnswersQuery.isPending || attemptAnswersQuery.isError}
+          disabled={isAssessmentSubmitDisabled({
+            isSubmitting: submitMutation.isPending,
+            pendingAnswerSaves,
+            isRestoringAnswers: attemptAnswersQuery.isPending || attemptAnswersQuery.isError,
+          })}
           onClick={() => submitMutation.mutate()}
           className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -712,22 +717,15 @@ export default function LearningAssessmentRuntimePage() {
         )}
         {saveAnswerMutation.isError && (
           <p className="mt-3 text-sm text-red-600">
-            {saveAnswerMutation.error instanceof Error ? saveAnswerMutation.error.message : "Your latest answer could not be saved. Change or reselect the answer to try again."}
+            {getAssessmentErrorMessage(saveAnswerMutation.error, "Your latest answer could not be saved. Change or reselect the answer to try again.")}
           </p>
         )}
         {submitMutation.isError && (
           <p className="mt-3 text-sm text-red-600">
-            {submitMutation.error instanceof Error
-              ? submitMutation.error.message
-              : "Could not submit the assessment."}
+            {getAssessmentErrorMessage(submitMutation.error, "Could not submit the assessment.")}
           </p>
         )}
       </section>
     </div>
   );
 }
-
-
-
-
-

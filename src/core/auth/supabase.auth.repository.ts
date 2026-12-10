@@ -8,6 +8,7 @@ import type {
 } from "./auth.repository";
 
 import type {
+  AuthError,
   AuthResponse,
   Session,
 } from "@supabase/supabase-js";
@@ -23,6 +24,21 @@ export class SupabaseAuthRepository
       email,
       password,
     });
+  }
+
+  async requestInvitationSignInLink(
+    email: string,
+    redirectTo: string,
+  ): Promise<{ error: AuthError | null }> {
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: redirectTo,
+        shouldCreateUser: false,
+      },
+    });
+
+    return { error };
   }
 
   async signUp(

@@ -11,6 +11,10 @@ const ParentAnnouncementsPage = lazy(() => import("../pages/ParentAnnouncementsP
 
 export const learningParentRoutes: RouteObject[] = [
   {
+    path: "parent/invite",
+    element: <ParentInvitationPage />,
+  },
+  {
     path: "parent",
     element: (
       <ProtectedRoute>
@@ -19,7 +23,6 @@ export const learningParentRoutes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <ParentProgressPage /> },
-      { path: "invite", element: <ParentInvitationPage /> },
       { path: "announcements", element: <ParentAnnouncementsPage /> },
     ],
   },
