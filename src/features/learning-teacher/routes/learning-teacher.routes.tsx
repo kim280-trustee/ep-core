@@ -1,10 +1,15 @@
 /* eslint-disable react-refresh/only-export-components -- Route config modules intentionally define lazy page components and export route objects. */
 import type { RouteObject } from "react-router-dom";
+import { LearningRoleRoute } from "@/core/auth";
 import TeacherLayout from "../layouts/TeacherLayout";
 
 import { lazy } from "react";
 
 const TeacherDashboardPage = lazy(() => import("../pages/TeacherDashboardPage"));
+const TeacherWorkloadAssistantPage = lazy(() => import("../pages/TeacherWorkloadAssistantPage"));
+const TeacherAttendanceRegisterPage = lazy(() => import("../pages/TeacherAttendanceRegisterPage"));
+const TeacherLeavePage = lazy(() => import("../pages/TeacherLeavePage"));
+const TeacherLiveGamesPage = lazy(() => import("@/features/learning-live-games/pages/TeacherLiveGamesPage"));
 const TeacherClassPage = lazy(() => import("../pages/TeacherClassPage"));
 const TeacherStudentProfilePage = lazy(() => import("../pages/TeacherStudentProfilePage"));
 const CreateTeacherAssignmentPage = lazy(() => import("../pages/CreateTeacherAssignmentPage"));
@@ -14,6 +19,7 @@ const TeacherInterventionsPage = lazy(() => import("../pages/TeacherIntervention
 const TeacherAIAssistantPage = lazy(() => import("../pages/TeacherAIAssistantPage"));
 const QuestionBankPage = lazy(() => import("../../learning-assessment/pages/QuestionBankPage"));
 const TeacherAssessmentBuilderPage = lazy(() => import("../../learning-assessment/pages/TeacherAssessmentBuilderPage"));
+const TeacherAssessmentReviewPage = lazy(() => import("../../learning-assessment/pages/TeacherAssessmentReviewPage"));
 const TeacherGradebookPage = lazy(() => import("../../learning-gradebook/pages/TeacherGradebookPage"));
 const TeacherStudentPerformancePage = lazy(() => import("../../learning-gradebook/pages/TeacherStudentPerformancePage"));
 const TeacherGradebookSettingsPage = lazy(() => import("../../learning-gradebook/pages/TeacherGradebookSettingsPage"));
@@ -24,6 +30,7 @@ const TeacherAssignmentHistoryPage = lazy(() => import("../pages/TeacherAssignme
 const TeacherParentLinksPage = lazy(() => import("../pages/TeacherParentLinksPage"));
 const TeacherContentLibraryPage = lazy(() => import("../../learning-content/pages/TeacherContentLibraryPage"));
 const TeacherContentCreatePage = lazy(() => import("../../learning-content/pages/TeacherContentCreatePage"));
+const TeacherContentImportPage = lazy(() => import("../../learning-content/pages/TeacherContentImportPage"));
 const TeacherContentDetailPage = lazy(() => import("../../learning-content/pages/TeacherContentDetailPage"));
 const TeacherContentResponsesPage = lazy(() => import("../../learning-content/pages/TeacherContentResponsesPage"));
 const TeacherClassGamificationPage = lazy(() => import("../pages/TeacherClassGamificationPage"));
@@ -33,9 +40,12 @@ const TeacherVocabularyAssignmentPage = lazy(() => import("@/features/learning-v
 export const learningTeacherRoutes: RouteObject[] = [
   {
     path: "teacher",
-    element: <TeacherLayout />,
+    element: <LearningRoleRoute role="teacher"><TeacherLayout /></LearningRoleRoute>,
     children: [
       { index: true, element: <TeacherDashboardPage /> },
+      { path: "workload", element: <TeacherWorkloadAssistantPage /> },
+      { path: "leave", element: <TeacherLeavePage /> },
+      { path: "classes/:classGroupId/attendance", element: <TeacherAttendanceRegisterPage /> },
       { path: "classes/:classGroupId", element: <TeacherClassPage /> },
       { path: "classes/:classGroupId/students/:studentUserId", element: <TeacherStudentProfilePage /> },
       { path: "assignments/new", element: <CreateTeacherAssignmentPage /> },
@@ -47,9 +57,11 @@ export const learningTeacherRoutes: RouteObject[] = [
       { path: "vocabulary", element: <LearningVocabularyPage audience="teacher" /> },
       { path: "vocabulary/assignments/new", element: <TeacherVocabularyAssignmentPage /> },
       { path: "content/new", element: <TeacherContentCreatePage /> },
+      { path: "content/import", element: <TeacherContentImportPage /> },
       { path: "content/:id", element: <TeacherContentDetailPage /> },
       { path: "question-bank", element: <QuestionBankPage /> },
       { path: "assessments", element: <TeacherAssessmentBuilderPage /> },
+      { path: "assessments/:assessmentId/review", element: <TeacherAssessmentReviewPage /> },
       { path: "classes/:classGroupId/assignments/history", element: <TeacherAssignmentHistoryPage /> },
       { path: "classes/:classGroupId/parents", element: <TeacherParentLinksPage /> },
       { path: "classes/:classGroupId/gradebook", element: <TeacherGradebookPage /> },
@@ -58,6 +70,7 @@ export const learningTeacherRoutes: RouteObject[] = [
       { path: "classes/:classGroupId/analytics", element: <TeacherLearningAnalyticsPage /> },
       { path: "classes/:classGroupId/diagnostics", element: <TeacherDiagnosticReportPage /> },
       { path: "classes/:classGroupId/gamification", element: <TeacherClassGamificationPage /> },
+      { path: "classes/:classGroupId/live-games", element: <TeacherLiveGamesPage /> },
       { path: "classes/:classGroupId/gradebook/:studentUserId", element: <TeacherStudentPerformancePage /> },
       { path: "assignments/:assignmentId/responses", element: <TeacherContentResponsesPage /> },
     ],

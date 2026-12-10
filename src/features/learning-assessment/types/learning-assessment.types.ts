@@ -17,7 +17,7 @@ export interface LearningQuestion {
   reviewedBy: string | null; reviewedAt: string | null; createdAt: string; updatedAt: string;
 }
 export interface LearningQuestionVersion {
-  id: string; questionId: string; versionNo: number; prompt: Record<string, unknown>;
+  id: string; questionId: string; versionNo: number; curriculumId: string | null; gradeLevelId: string | null; subjectId: string | null; prompt: Record<string, unknown>;
   configuration: Record<string, unknown>; explanation: Record<string, unknown> | null;
   createdBy: string; reviewedBy: string | null; reviewedAt: string | null; publishedAt: string | null;
   createdAt: string; updatedAt: string;
@@ -32,7 +32,7 @@ export interface LearningQuestionObjective {
 export interface LearningAssessment {
   id: string; organizationId: string | null; code: string; title: string; description: string | null;
   assessmentType: LearningAssessmentType; languageCode: string; curriculumId: string | null;
-  gradeLevelId: string | null; status: LearningAssessmentStatus; createdBy: string; updatedBy: string | null;
+  gradeLevelId: string | null; subjectId: string | null; status: LearningAssessmentStatus; createdBy: string; updatedBy: string | null;
   reviewedBy: string | null; reviewedAt: string | null; publishedAt: string | null;
   createdAt: string; updatedAt: string;
 }
@@ -62,9 +62,26 @@ export type LearningQuestionInsert = {
 export type LearningAssessmentInsert = {
   organizationId: string; code: string; title: string; description?: string | null;
   assessmentType: LearningAssessmentType; languageCode?: string; curriculumId?: string | null;
-  gradeLevelId?: string | null;
+  gradeLevelId?: string | null; subjectId?: string | null;
 };
 export type LearningAttemptAnswerInput = {
   attemptId: string; assessmentQuestionId: string; answer: Record<string, unknown>;
 };
 export type LearningJson = Json;
+
+export type LearningQuestionBundleInput = {
+  organizationId: string;
+  questionId?: string | null;
+  code: string;
+  questionType: Extract<LearningQuestionType, "single_choice" | "true_false" | "short_answer">;
+  curriculumId: string;
+  gradeLevelId: string;
+  subjectId: string;
+  prompt: Record<string, unknown>;
+  configuration: Record<string, unknown>;
+  explanation?: Record<string, unknown> | null;
+  evaluationKey: Record<string, unknown>;
+  scoringRules: Record<string, unknown>;
+  objectiveId: string;
+  languageCode?: string;
+};
