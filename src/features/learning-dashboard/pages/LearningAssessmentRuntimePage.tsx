@@ -6,7 +6,7 @@ import { useAuth } from "@/core/auth";
 import { learningAssignmentsService } from "@/features/learning-assignments";
 import { learningActivityService } from "@/features/learning-activity";
 import { learningAssessmentService } from "@/features/learning-assessment";
-import { getAssessmentErrorMessage, isAssessmentSubmitDisabled } from "@/features/learning-dashboard/utils/assessmentSubmission";
+import { getAssessmentErrorMessage, isAssessmentSubmitDisabled } from "@/features/learning-dashboard/utils/assessmentSubmission.mjs";
 
 type QuestionDisplay = {
   id: string;
