@@ -4,6 +4,7 @@ import mathsPrimaryP4P6Pack from "../../../../docs/learning/maths/PRIMARY-MATHEM
 import mathsM1Pack from "../../../../docs/learning/maths/M1-mathematics-teacher-starter-pack.md?raw";
 import mathsM2M3Pack from "../../../../docs/learning/maths/M2-M3-mathematics-teacher-starter-pack.md?raw";
 import mathsM4M6Pack from "../../../../docs/learning/maths/M4-M6-mathematics-teacher-starter-pack.md?raw";
+import artsP1M6Pack from "../../../../docs/learning/arts/ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md?raw";
 import { formatImportChunkFailure, normalizeLearningObjectiveText, planResumableLessonImport, scoreLearningObjectiveText, selectNewImportQuestions } from "@/features/learning-content/utils/learning-pack-import-validation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileUp, Upload } from "lucide-react";
@@ -78,6 +79,16 @@ const repositoryMathsPacks = [
     subjectCode: "MATH",
     lessonCount: 8,
     markdown: mathsM4M6Pack,
+  },
+  {
+    id: "arts-p1-m6",
+    title: "Arts — Primary to M6",
+    gradeRange: "Primary Grades 1–6 and Secondary M1–M6",
+    fileName: "ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "ARTS",
+    lessonCount: 279,
+    markdown: artsP1M6Pack,
   },
 ] as const;
 
@@ -442,6 +453,7 @@ export default function TeacherContentImportPage() {
           const chunk = newLessons.slice(offset, offset + CHUNK_SIZE);
           const result = await learningPackImportService.importChunk({
             organizationId,
+            classGroupId: selectedClassGroupId,
             createdBy: user.id,
             curriculumId: activeCurriculumId,
             subjectId: activeSubjectId,
@@ -453,7 +465,7 @@ export default function TeacherContentImportPage() {
           failedChunk = null;
           setImportProgress({ lessons: importedLessons, questions: importedQuestions });
         }
-        setMessage(`Imported ${importedLessons} new lesson drafts and ${importedQuestions} new question drafts; safely skipped ${skippedLessons} complete lessons from an earlier run. All new items remain unpublished for teacher review.`);
+        setMessage(`Imported ${importedLessons} new lesson drafts and ${importedQuestions} new question drafts; safely skipped ${skippedLessons} complete lessons and reused any existing question drafts only after integrity verification. All new items remain unpublished for teacher review.`);
       }
       await invalidateImportQueries();
     } catch (error) {
@@ -549,7 +561,7 @@ export default function TeacherContentImportPage() {
           <span><strong>I am importing a separate question bank</strong><span className="mt-1 block text-xs text-slate-500">Choose this only when you have questions to add without importing lesson content. For a normal lesson pack, leave this unticked.</span></span>
         </label>
         <div className="mt-4">
-          <p className="mb-2 text-sm font-bold text-slate-800">Choose a prepared Mathematics pack</p>
+          <p className="mb-2 text-sm font-bold text-slate-800">Choose a prepared curriculum pack</p>
           {compatibleRepositoryMathsPacks.length > 0 ? (
             <div className="grid gap-3 md:grid-cols-2">
               {compatibleRepositoryMathsPacks.map((pack) => {
@@ -574,7 +586,7 @@ export default function TeacherContentImportPage() {
             </div>
           ) : (
             <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-sm font-medium text-slate-600">
-              Select the Thai Mathematics M1–M6 curriculum and Mathematics subject above to see the available secondary packs.
+              Select the matching curriculum and subject above to see available prepared packs.
             </div>
           )}
         </div>
