@@ -1,8 +1,10 @@
-﻿import { Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { ProtectedRoute } from "@/core/auth";
 import { LearningNavigation } from "../components/LearningNavigation";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 export default function LearningLayout() {
+  const { t } = useTranslation();
   return (
     <ProtectedRoute>
       <div className="min-h-screen bg-slate-50">
@@ -11,7 +13,7 @@ export default function LearningLayout() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-lg font-bold text-slate-900">E&P Learning</p>
-                <p className="text-xs text-slate-500">Student workspace</p>
+                <p className="text-xs text-slate-500">{t("learning.navigation.studentWorkspace")}</p>
               </div>
               <LearningNavigation />
             </div>

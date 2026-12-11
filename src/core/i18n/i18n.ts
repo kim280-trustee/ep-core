@@ -1,10 +1,25 @@
-﻿import { en } from "./locales/en";
+import { en } from "./locales/en";
 import { th } from "./locales/th";
 
 export const languages = { en, th };
 export type Language = keyof typeof languages;
 
-let currentLanguage: Language = "en";
+const LANGUAGE_STORAGE_KEY = "ep-learning-language";
+
+function readStoredLanguage(): Language {
+  if (typeof window === "undefined") return "en";
+  try {
+    return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) === "th" ? "th" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+let currentLanguage: Language = readStoredLanguage();
+
+if (typeof document !== "undefined") {
+  document.documentElement.lang = currentLanguage;
+}
 const listeners = new Set<() => void>();
 
 const supplementalTranslations: Partial<Record<Language, Record<string, string>>> = {
@@ -3756,6 +3771,14 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
 
 export function setLanguage(language: Language) {
   currentLanguage = language;
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch {
+    // Continue when browser storage is unavailable.
+  }
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = language;
+  }
   listeners.forEach((listener) => listener());
 }
 
