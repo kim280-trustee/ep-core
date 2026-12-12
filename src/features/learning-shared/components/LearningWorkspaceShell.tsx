@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { LogOut, Menu, X } from "lucide-react";
+import { BookOpen, LogOut, Menu, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { authService, useAuth, type LoginDestination } from "@/core/auth";
@@ -89,10 +89,13 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
   ) : null;
 
   const sidebar = (
-    <div className="flex min-h-full flex-col bg-white">
-      <div className="border-b border-slate-200 px-5 py-5">
-        <p className="text-lg font-bold text-slate-950">E&P Learning</p>
-        <p className="mt-1 text-xs text-slate-500">{ROLE_LABELS[role]}</p>
+    <div className="learning-workspace-sidebar flex min-h-full flex-col bg-white">
+      <div className="learning-brand border-b border-slate-200 px-5 py-5">
+        <div className="flex items-center gap-3">
+          <span className="learning-brand-mark flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-lg"><BookOpen size={21} /></span>
+          <span className="min-w-0"><span className="block text-base font-extrabold tracking-tight text-slate-950">E&P Learning</span><span className="mt-0.5 block text-xs text-slate-500">Learn · Teach · Grow</span></span>
+        </div>
+        <div className="mt-4 inline-flex rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">{ROLE_LABELS[role]}</div>
         {portalSelector ? (
           <div className="mt-4">{portalSelector}</div>
         ) : destinationsQuery.isError ? (
@@ -136,13 +139,13 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="learning-workspace-shell min-h-screen bg-slate-50 text-slate-900">
       <div className="mx-auto flex min-h-screen max-w-[1800px]">
-        <aside className="hidden w-72 shrink-0 border-r border-slate-200 bg-white lg:block">
+        <aside className="learning-workspace-rail hidden w-72 shrink-0 border-r border-slate-200 bg-white lg:block">
           {sidebar}
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6">
+          <header className="learning-workspace-topbar sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
@@ -154,8 +157,8 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
                 {mobileOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-950">E&P Learning</p>
-                <p className="truncate text-xs text-slate-500">{ROLE_LABELS[role]}</p>
+                <p className="truncate text-sm font-extrabold tracking-tight text-slate-950">E&P Learning</p>
+                <p className="truncate text-xs text-slate-500">{ROLE_LABELS[role]} · Your learning workspace</p>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -182,8 +185,8 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
               {logoutError}
             </p>
           )}
-          <main className="min-w-0 flex-1">
-            <div className="w-full px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+          <main className="learning-workspace-main min-w-0 flex-1">
+            <div className="mx-auto w-full max-w-[1500px] px-3 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-9">
               {children}
             </div>
           </main>
