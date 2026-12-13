@@ -27,7 +27,6 @@ function getPortalLabel(path: LoginDestination, t: (key: string) => string) {
     "/teacher": t("learning.teacherWorkspace"),
     "/parent": t("learning.parentPortal"),
     "/school-admin": t("learning.schoolAdminPortal"),
-    "/login": "Login",
   };
   return labels[path];
 }
