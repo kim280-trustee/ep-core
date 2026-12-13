@@ -1031,8 +1031,8 @@ export default function TeacherContentImportPage() {
         <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
           <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">3</span><div><h2 className="font-semibold text-slate-900">Review your pack and objective matches</h2><p className="mt-1 text-sm text-slate-500">Check the lesson and question totals, then review any objective-matching issues before importing.</p></div></div>
           <div className="mt-3 flex flex-wrap gap-4 text-sm text-slate-600">
-            <span>{parsedLessons.length} lessons detected</span>
-            <span>{parsedLessons.length * 3} questions detected</span>
+            <span>{resolved.rows.length} grade-specific lessons detected</span>
+            <span>{resolved.rows.reduce((total, lesson) => total + lesson.questions.length, 0)} questions detected</span>
             <span>{resolved.rows.length} grade-specific outcomes matched</span>
           </div>
           {gradeLevels.isPending || catalogue.isPending || alignments.isPending ? <p className="mt-4 text-sm text-slate-500">Checking active curriculum grades and objective alignments…</p> : null}
