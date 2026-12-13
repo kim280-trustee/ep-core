@@ -44,7 +44,9 @@ export default function ParentInvitationPage() {
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
   const { changeLanguage } = useTranslation();
-  const [status, setStatus] = useState(copy.en.accepting);
+  const [language, setPreferredLanguage] = useState<"en" | "th">("en");
+  const t = copy[language];
+  const [status, setStatus] = useState<string>(copy.en.accepting);
   const [error, setError] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [password, setPassword] = useState("");
@@ -60,12 +62,12 @@ export default function ParentInvitationPage() {
       try {
         const savedLanguage = await learningParentService.getLanguagePreference();
         preferredLanguage = savedLanguage === "th" ? "th" : "en";
+        setPreferredLanguage(preferredLanguage);
         changeLanguage(preferredLanguage);
       } catch {
         // Keep English when no parent language preference is available yet.
       }
-      const t = copy[preferredLanguage];
-      setStatus(t.accepting);
+      setStatus(copy[preferredLanguage].accepting);
       try {
         const { data, error: sessionError } = await supabase.auth.getSession();
         if (sessionError) throw sessionError;
