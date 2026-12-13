@@ -18,7 +18,7 @@ function rows<T>(value: unknown): T[] {
 
 export const learningSchoolAnnouncementsRepository = {
   async listManageable(organizationId: string): Promise<ManageableSchoolAnnouncement[]> {
-    return rows(await rpc<unknown>("list_manageable_learning_school_announcements", {
+    return rows(await rpc<unknown>("list_manageable_learning_school_announcements_bilingual", {
       p_organization_id: organizationId,
     }));
   },
@@ -27,12 +27,16 @@ export const learningSchoolAnnouncementsRepository = {
     classGroupId: string | null;
     title: string;
     body: string;
+    titleTh: string | null;
+    bodyTh: string | null;
   }): Promise<string> {
-    const id = await rpc<unknown>("create_learning_school_announcement", {
+    const id = await rpc<unknown>("create_learning_school_announcement_bilingual", {
       p_organization_id: input.organizationId,
       p_class_group_id: input.classGroupId,
-      p_title: input.title,
-      p_body: input.body,
+      p_title_en: input.title,
+      p_body_en: input.body,
+      p_title_th: input.titleTh,
+      p_body_th: input.bodyTh,
     });
     if (typeof id !== "string" || !id) throw new Error("The draft announcement was not saved.");
     return id;
@@ -43,7 +47,7 @@ export const learningSchoolAnnouncementsRepository = {
     });
   },
   async listForParent(limit = 50): Promise<ParentSchoolAnnouncement[]> {
-    return rows(await rpc<unknown>("list_learning_parent_school_announcements", {
+    return rows(await rpc<unknown>("list_learning_parent_school_announcements_bilingual", {
       p_limit: limit,
     }));
   },
