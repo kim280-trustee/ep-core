@@ -88,6 +88,25 @@ assert.match(page, /curriculumCode: "TH-BASIC-CORE-2008-2017"[\s\S]*?subjectCode
   "The Arts source pack must be registered against the exact national curriculum, Arts subject and 357 grade-specific import lessons (279 unique source indicators).");
 assert.match(page, /const compatibleRepositoryPacks = repositoryTeacherPacks\.filter/,
   "Prepared pack selection must support subject-specific repository packs, not only Mathematics.");
+const requiredCurriculumPacks = [
+  ["thaiLanguageP1P3Pack", "THAI-LANGUAGE-P1-P3-TEACHER-STARTER-PACK.md", "thai-language-p1-p3", "THAI-LANGUAGE", 80],
+  ["thaiLanguageP4P6Pack", "THAI-LANGUAGE-P4-P6-TEACHER-STARTER-PACK.md", "thai-language-p4-p6", "THAI-LANGUAGE", 100],
+  ["thaiLanguageM1M3Pack", "THAI-LANGUAGE-M1-M3-TEACHER-STARTER-PACK.md", "thai-language-m1-m3", "THAI-LANGUAGE", 103],
+  ["thaiLanguageM4M6Pack", "THAI-LANGUAGE-M4-M6-SHARED-TEACHER-STARTER-PACK.md", "thai-language-m4-m6", "THAI-LANGUAGE", 108],
+  ["careerP1P3Pack", "CAREER-P1-P3-TEACHER-STARTER-PACK.md", "career-p1-p3", "CAREER", 9],
+  ["careerP4P5Pack", "CAREER-P4-P5-TEACHER-STARTER-PACK.md", "career-p4-p5", "CAREER", 11],
+  ["careerP6M6Pack", "CAREER-P6-M6-TEACHER-STARTER-PACK.md", "career-p6-m6", "CAREER", 56],
+  ["foreignLanguagesP1P3Pack", "FOREIGN-LANGUAGES-P1-P3-TEACHER-STARTER-PACK.md", "foreign-languages-p1-p3", "FOREIGN-LANGUAGES", 50],
+  ["foreignLanguagesP4P6Pack", "FOREIGN-LANGUAGES-P4-P6-TEACHER-STARTER-PACK.md", "foreign-languages-p4-p6", "FOREIGN-LANGUAGES", 60],
+  ["foreignLanguagesM1M3Pack", "FOREIGN-LANGUAGES-M1-M3-TEACHER-STARTER-PACK.md", "foreign-languages-m1-m3", "FOREIGN-LANGUAGES", 62],
+  ["foreignLanguagesM4M6Pack", "FOREIGN-LANGUAGES-M4-M6-SHARED-TEACHER-STARTER-PACK.md", "foreign-languages-m4-m6", "FOREIGN-LANGUAGES", 63],
+];
+for (const [variable, filename, id, subjectCode, lessonCount] of requiredCurriculumPacks) {
+  assert.ok(page.includes(`import ${variable} from "`) && page.includes(filename),
+    `Missing repository source import: ${filename}`);
+  assert.match(page, new RegExp(`id: "${id}"[\\s\\S]*?subjectCode: "${subjectCode}"[\\s\\S]*?lessonCount: ${lessonCount}[\\s\\S]*?markdown: ${variable}`),
+    `Repository pack ${id} must use the correct subject, grade-expanded count and source markdown.`);
+}
 assert.match(types, /verify_learning_pack_import_questions:/,
   "Generated database types must include the verification RPC.");
 
