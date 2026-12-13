@@ -642,14 +642,14 @@ export default function TeacherContentImportPage() {
       <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
         <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">4</span><div><h2 className="font-semibold text-slate-900">{t("teacherPackImport.saveDrafts")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherPackImport.draftHelp")}</p></div></div>
         <p className="mt-3 text-sm text-slate-500">{questionsOnly ? "Each question is linked to its exact grade-level objective and saved as a manual-review question. Answer keys remain protected. No lessons are created and nothing is published." : "Each lesson is linked to its exact objective. Its three questions are created as manual-review short answers, and answer keys remain in the protected evaluation-key table. Nothing is published."}</p>
-        {(importProgress.lessons > 0 || importProgress.questions > 0) && <p className="mt-3 text-sm text-slate-700">Saved so far: {importProgress.lessons} lessons and {importProgress.questions} questions.</p>}
+        {(importProgress.lessons > 0 || importProgress.questions > 0) && <p className="mt-3 text-sm text-slate-700">{t("teacherPackImport.savedProgress")} {importProgress.lessons} {t("teacherPackImport.lessons")} {t("common.and")} {importProgress.questions} {t("teacherPackImport.questions")}.</p>}
         {message && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{message}</p>}
         {!fileName && <p className="mt-3 text-sm text-slate-500">{t("teacherPackImport.choosePack")}</p>}
         {fileName && !ready && <p className="mt-3 text-sm text-amber-700">{t("teacherPackImport.waiting")}</p>}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <Link to="/teacher/content" className="text-sm font-medium text-slate-600 hover:text-slate-900">Cancel</Link>
+          <Link to="/teacher/content" className="text-sm font-medium text-slate-600 hover:text-slate-900">{t("common.cancel")}</Link>
           <button type="button" onClick={importPack} disabled={!ready || importing} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-base font-bold text-white shadow-md transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none">
-            <Upload size={16} />{importing ? "Importing…" : "Import validated drafts"}
+            <Upload size={16} />{importing ? t("teacherPackImport.importing") : t("teacherPackImport.importValidated")}
           </button>
         </div>
       </section>
