@@ -726,7 +726,7 @@ Each lesson maps to one official indicator and includes three practice questions
 **Teaching activity:** Use labelled diagrams, models, guided data tasks or evidence cards. Ask learners to explain their reasoning and connect the concept to safe, responsible everyday decisions.
 
 **Independent practice**
-1. What happens to the diaphragm during inhalation?  
+1. For the learning objective "Explain breathing and gas exchange": What happens to the diaphragm during inhalation?  
    **Answer:** It contracts and moves downward.
 2. Which gas moves from alveoli into blood?  
    **Answer:** Oxygen.
@@ -788,7 +788,7 @@ Each lesson maps to one official indicator and includes three practice questions
 **Independent practice**
 1. What is the heart's main function?  
    **Answer:** To pump blood around the body.
-2. Which vessels carry blood away from the heart?  
+2. For the learning objective "Describe heart, blood vessels and blood": Which vessels carry blood away from the heart?  
    **Answer:** Arteries.
 3. What do red blood cells transport?  
    **Answer:** Oxygen, using haemoglobin.
@@ -973,7 +973,7 @@ Each lesson maps to one official indicator and includes three practice questions
    **Answer:** DNA.
 2. Where are chromosomes found in most human cells?  
    **Answer:** In the nucleus.
-3. What is a gene?  
+3. For the learning objective "Relate genes, DNA and chromosomes": What is a gene?  
    **Answer:** A section of DNA with information for a functional product or inherited characteristic.
 
 ## Lesson 62 — [M3] Explain dominant and recessive inheritance
@@ -1014,7 +1014,7 @@ Each lesson maps to one official indicator and includes three practice questions
 **Teaching activity:** Use labelled diagrams, models, guided data tasks or evidence cards. Ask learners to explain their reasoning and connect the concept to safe, responsible everyday decisions.
 
 **Independent practice**
-1. How many daughter cells usually result from mitosis?  
+1. For the learning objective "Compare mitosis and meiosis": How many daughter cells usually result from mitosis?  
    **Answer:** Two.
 2. How many cells usually result from meiosis?  
    **Answer:** Four haploid cells.
@@ -1971,7 +1971,7 @@ Each lesson maps to one official indicator and includes three practice questions
 **Teaching activity:** Use diagrams, models, supplied datasets and safe teacher-supervised demonstrations. Ask learners to show working, explain evidence and connect concepts to local examples.
 
 **Independent practice**
-1. What is refraction?  
+1. For the learning objective "Explain refraction and dispersion": What is refraction?  
    **Answer:** A change in direction as light changes speed between media.
 2. What happens to white light in a prism?  
    **Answer:** It disperses into a spectrum of colours.
@@ -2396,7 +2396,7 @@ Each lesson maps to one official indicator and includes three practice questions
 **Activity:** Plan steps for sorting classroom records or finding the shortest route; represent decisions and repetition.
 
 **Formative questions**
-1. What is computational thinking? **Answer:** Solving problems using logical steps and useful representations.
+1. For the learning objective "Design a computational algorithm": What is computational thinking? **Answer:** Solving problems using logical steps and useful representations.
 2. What does a loop do? **Answer:** Repeats instructions.
 3. What is a decision in a flowchart? **Answer:** A point where a condition selects a path.
 
