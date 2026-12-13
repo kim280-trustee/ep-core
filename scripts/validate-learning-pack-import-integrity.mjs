@@ -129,8 +129,8 @@ const requiredCurriculumPacks = [
   ["earthSpaceM5Pack", "EARTH-SPACE-M5-IMPORT.md", "earth-space-m5", "EARTH_SPACE", 13],
   ["earthSpaceM6Pack", "EARTH-SPACE-M6-IMPORT.md", "earth-space-m6", "EARTH_SPACE", 19],
 ];
-assert.ok(page.includes('"arts-p1-m6": "th"') && page.includes('"thai-language-p1-p3": "th"') && page.includes('"science-w4-2-primary-p1-p6": "th"'),
-  "Arts, Thai-language and primary Thai curriculum packs must default to Thai content language.");
+assert.ok(page.includes('"arts-p1-m6": "th"') && page.includes('"career-p1-p3": "th"') && page.includes('"thai-language-p1-p3": "th"') && page.includes('"science-w4-2-primary-p1-p6": "th"'),
+  "Arts, Career P1-P3, Thai-language and primary Thai curriculum packs must default to Thai content language.");
 for (const [variable, filename, id, subjectCode, lessonCount] of requiredCurriculumPacks) {
   assert.ok(page.includes(`import ${variable} from "`) && page.includes(filename),
     `Missing repository source import: ${filename}`);
