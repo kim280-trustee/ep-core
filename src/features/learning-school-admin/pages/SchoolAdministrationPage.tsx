@@ -84,7 +84,7 @@ function SchoolDateInput({ value, onChange, language, className, required = fals
   max?: string;
 }) {
   const toThaiDisplay = (iso: string) => {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)) return "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
     const [year, month, day] = iso.split("-").map(Number);
     return `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year + 543}`;
   };
@@ -98,7 +98,7 @@ function SchoolDateInput({ value, onChange, language, className, required = fals
   const updateThaiDate = (next: string) => {
     setDraft(next);
     if (!next.trim()) { onChange(""); return; }
-    const match = next.trim().match(/^(\\d{1,2})[/.\\-](\\d{1,2})[/.\\-](\\d{4})$/);
+    const match = next.trim().match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
     if (!match) return;
     const day = Number(match[1]);
     const month = Number(match[2]);
