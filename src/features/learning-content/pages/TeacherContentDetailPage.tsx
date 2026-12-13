@@ -21,7 +21,6 @@ export default function TeacherContentDetailPage() {
   const { user } = useAuth();
   const { t, language } = useTranslation();
   const tx = (en: string, th: string) => language === "th" ? th : en;
-  const tx = (en: string, th: string) => language === "th" ? th : en;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [body, setBody] = useState("");
