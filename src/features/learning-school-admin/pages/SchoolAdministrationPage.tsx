@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, CalendarDays, GraduationCap, School, Users } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -72,6 +72,44 @@ function Section({ title, description, children }: { title: string; description:
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="block text-sm font-medium text-slate-700">{label}{children}</label>;
+}
+
+function SchoolDateInput({ value, onChange, language, className, required = false, min, max }: {
+  value: string;
+  onChange: (value: string) => void;
+  language: string;
+  className: string;
+  required?: boolean;
+  min?: string;
+  max?: string;
+}) {
+  const toThaiDisplay = (iso: string) => {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)) return "";
+    const [year, month, day] = iso.split("-").map(Number);
+    return `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year + 543}`;
+  };
+  const [draft, setDraft] = useState(language === "th" ? toThaiDisplay(value) : value);
+  useEffect(() => {
+    setDraft(language === "th" ? toThaiDisplay(value) : value);
+  }, [value, language]);
+  if (language !== "th") {
+    return <input className={className} type="date" required={required} value={value} min={min} max={max} onChange={(event) => onChange(event.target.value)} />;
+  }
+  const updateThaiDate = (next: string) => {
+    setDraft(next);
+    if (!next.trim()) { onChange(""); return; }
+    const match = next.trim().match(/^(\\d{1,2})[/.\\-](\\d{1,2})[/.\\-](\\d{4})$/);
+    if (!match) return;
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    let year = Number(match[3]);
+    if (year >= 2400) year -= 543;
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return;
+    const iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    if ((!min || iso >= min) && (!max || iso <= max)) onChange(iso);
+  };
+  return <input className={className} type="text" inputMode="numeric" autoComplete="off" placeholder="วว/ดด/ปปปป" aria-label="วันที่ รูปแบบ วัน/เดือน/ปี พ.ศ." required={required} value={draft} onChange={(event) => updateThaiDate(event.target.value)} onBlur={() => setDraft(toThaiDisplay(value))} />;
 }
 
 export default function SchoolAdministrationPage() {
@@ -901,8 +939,8 @@ export default function SchoolAdministrationPage() {
                   <Field label={t("schoolSetup.yearName")}><input className={fieldClass} required maxLength={100} value={yearForm.name} onChange={(event) => setYearForm((form) => ({ ...form, name: event.target.value }))} placeholder={t("schoolSetup.yearNamePlaceholder")} /></Field>
                   <Field label={t("schoolSetup.yearCode")}><input className={fieldClass} required maxLength={40} value={yearForm.code} onChange={(event) => setYearForm((form) => ({ ...form, code: event.target.value }))} placeholder="AY-2026" /></Field>
                   <Field label={t("schoolAdmin.status")}><select className={fieldClass} value={yearForm.status} onChange={(event) => setYearForm((form) => ({ ...form, status: event.target.value as AcademicPeriodStatus }))}><option value="planned">{t("schoolSetup.planned")}</option><option value="active">{t("schoolAdmin.active")}</option><option value="closed">{t("schoolSetup.closed")}</option></select></Field>
-                  <Field label={t("schoolSetup.startsOn")}><input className={fieldClass} type="date" lang={language === "th" ? "th-TH" : "en-US"} required value={yearForm.startsOn} onChange={(event) => setYearForm((form) => ({ ...form, startsOn: event.target.value }))} /></Field>
-                  <Field label={t("schoolSetup.endsOn")}><input className={fieldClass} type="date" lang={language === "th" ? "th-TH" : "en-US"} required value={yearForm.endsOn} onChange={(event) => setYearForm((form) => ({ ...form, endsOn: event.target.value }))} /></Field>
+                  <Field label={t("schoolSetup.startsOn")}><SchoolDateInput className={fieldClass} language={language} required value={yearForm.startsOn} onChange={(value) => setYearForm((form) => ({ ...form, startsOn: value }))} /></Field>
+                  <Field label={t("schoolSetup.endsOn")}><SchoolDateInput className={fieldClass} language={language} required value={yearForm.endsOn} onChange={(value) => setYearForm((form) => ({ ...form, endsOn: value }))} /></Field>
                   <div className="flex items-end gap-2 md:col-span-2"><button className={buttonClass} type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? t("schoolAdmin.saving") : editingYearId ? t("schoolSetup.saveAcademicYear") : t("schoolSetup.createAcademicYear")}</button>{editingYearId && <button className={secondaryButtonClass} type="button" onClick={() => { setEditingYearId(""); setYearForm(emptyYearForm); }}>{t("schoolSetup.cancelEdit")}</button>}</div>
                 </form>
                 <div className="mt-5 overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">{t("schoolSetup.year")}</th><th className="px-3 py-3">{t("schoolSetup.dates")}</th><th className="px-3 py-3">{t("schoolAdmin.status")}</th><th className="px-3 py-3">{t("schoolAdmin.actions")}</th></tr></thead><tbody className="divide-y divide-slate-100">{academicYears.map((year) => <tr key={year.id} className={year.id === academicYearId ? "bg-slate-50" : ""}><td className="px-3 py-3"><p className="font-semibold text-slate-900">{academicDisplayName(year.name)}</p><p className="text-xs text-slate-500">{year.code}</p></td><td className="px-3 py-3 text-slate-600">{formatSchoolDate(year.startsOn)} – {formatSchoolDate(year.endsOn)}</td><td className="px-3 py-3"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">{translateAcademicStatus(year.status)}</span></td><td className="px-3 py-3"><div className="flex flex-wrap gap-2"><button type="button" className={secondaryButtonClass} onClick={() => { setSelectedAcademicYearId(year.id); setSelectedClassGroupId(""); setSelectedUserIds([]); setEditingTermId(""); setTermForm(emptyTermForm); setEditingClassId(""); setClassForm(emptyClassForm); setSubjectToAdd(""); setUserToAdd(""); }}>{t("schoolSetup.select")}</button><button type="button" className={secondaryButtonClass} onClick={() => editYear(year)}>{t("schoolSetup.edit")}</button></div></td></tr>)}</tbody></table>{!academicYears.length && <p className="py-4 text-sm text-slate-500">{t("schoolSetup.noAcademicYears")}</p>}</div>
@@ -915,8 +953,8 @@ export default function SchoolAdministrationPage() {
                     <Field label={t("schoolSetup.termCode")}><input className={fieldClass} required maxLength={40} value={termForm.code} onChange={(event) => setTermForm((form) => ({ ...form, code: event.target.value }))} placeholder="T1" /></Field>
                     <Field label={t("schoolSetup.sequence")}><input className={fieldClass} type="number" min={1} step={1} required value={termForm.sequenceNo} onChange={(event) => setTermForm((form) => ({ ...form, sequenceNo: event.target.value }))} /></Field>
                     <Field label={t("schoolAdmin.status")}><select className={fieldClass} value={termForm.status} onChange={(event) => setTermForm((form) => ({ ...form, status: event.target.value as AcademicPeriodStatus }))}><option value="planned">{t("schoolSetup.planned")}</option><option value="active">{t("schoolAdmin.active")}</option><option value="closed">{t("schoolSetup.closed")}</option></select></Field>
-                    <Field label={t("schoolSetup.startsOn")}><input className={fieldClass} type="date" lang={language === "th" ? "th-TH" : "en-US"} required value={termForm.startsOn} onChange={(event) => setTermForm((form) => ({ ...form, startsOn: event.target.value }))} /></Field>
-                    <Field label={t("schoolSetup.endsOn")}><input className={fieldClass} type="date" lang={language === "th" ? "th-TH" : "en-US"} required value={termForm.endsOn} onChange={(event) => setTermForm((form) => ({ ...form, endsOn: event.target.value }))} /></Field>
+                    <Field label={t("schoolSetup.startsOn")}><SchoolDateInput className={fieldClass} language={language} required value={termForm.startsOn} onChange={(value) => setTermForm((form) => ({ ...form, startsOn: value }))} /></Field>
+                    <Field label={t("schoolSetup.endsOn")}><SchoolDateInput className={fieldClass} language={language} required value={termForm.endsOn} onChange={(value) => setTermForm((form) => ({ ...form, endsOn: value }))} /></Field>
                     <div className="flex items-end gap-2 md:col-span-2"><button className={buttonClass} type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? t("schoolAdmin.saving") : editingTermId ? t("schoolSetup.saveTerm") : t("schoolSetup.createTerm")}</button>{editingTermId && <button className={secondaryButtonClass} type="button" onClick={() => { setEditingTermId(""); setTermForm(emptyTermForm); }}>{t("schoolSetup.cancelEdit")}</button>}</div>
                   </form>
                   {termsQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.loadingTerms")}</p> : <div className="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-200">{terms.map((term) => <div key={term.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold text-slate-900">{term.sequenceNo}. {academicDisplayName(term.name)} <span className="text-xs font-normal text-slate-500">({term.code})</span></p><p className="mt-1 text-xs text-slate-500">{formatSchoolDate(term.startsOn)} – {formatSchoolDate(term.endsOn)} · {translateAcademicStatus(term.status)}</p></div><button type="button" className={secondaryButtonClass} onClick={() => editTerm(term)}>{t("schoolSetup.edit")}</button></div>)}{!termsQuery.isPending && !termsQuery.isError && !terms.length && <p className="p-4 text-sm text-slate-500">{t("schoolSetup.noTerms")}</p>}</div>}
@@ -1002,7 +1040,7 @@ export default function SchoolAdministrationPage() {
               <Section title={t("schoolSetup.attendanceRegisterSection")} description={t("schoolSetup.attendanceRegisterDescription")}>
                 {!classGroupId ? <p className="text-sm text-slate-500">{t("schoolSetup.selectClassFirst")}</p> : <>
                   <div className="flex flex-wrap items-end gap-3">
-                    <Field label={t("schoolSetup.attendanceDate")}><input className={fieldClass} type="date" lang={language === "th" ? "th-TH" : "en-US"} required value={attendanceDate} onChange={(event) => setAttendanceDate(event.target.value)} /></Field>
+                    <Field label={t("schoolSetup.attendanceDate")}><SchoolDateInput className={fieldClass} language={language} required value={attendanceDate} onChange={setAttendanceDate} /></Field>
                     <button type="button" className={secondaryButtonClass} disabled={!activeStudents.length || saveMutation.isPending} onClick={() => setAttendanceDraft((current) => ({ contextKey: attendanceContextKey, statuses: { ...(current.contextKey === attendanceContextKey ? current.statuses : {}), ...Object.fromEntries(activeStudents.map((student) => [student.userId, "present" as const])) }, notes: current.contextKey === attendanceContextKey ? current.notes : {} }))}>{t("schoolSetup.markAllPresent")}</button>
                     <button type="button" className={secondaryButtonClass} disabled={!activeStudents.length || attendanceQuery.isPending} onClick={exportAttendance}>{t("schoolAdmin.exportCsv")}</button>
                     <button type="button" className={buttonClass} disabled={!activeStudents.length || attendanceQuery.isPending || saveMutation.isPending} onClick={() => {
@@ -1056,8 +1094,8 @@ export default function SchoolAdministrationPage() {
               </Section>
             <Section title={t("schoolSetup.attendanceHistory")} description={t("schoolSetup.attendanceHistoryDescription")}>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  <Field label={t("schoolSetup.fromDate")}><input type="date" lang={language === "th" ? "th-TH" : "en-US"} className={fieldClass} value={historyStartDate} max={historyEndDate || undefined} onChange={(event) => setHistoryStartDate(event.target.value)} /></Field>
-                  <Field label={t("schoolSetup.toDate")}><input type="date" lang={language === "th" ? "th-TH" : "en-US"} className={fieldClass} value={historyEndDate} min={historyStartDate || undefined} onChange={(event) => setHistoryEndDate(event.target.value)} /></Field>
+                  <Field label={t("schoolSetup.fromDate")}><SchoolDateInput className={fieldClass} language={language} value={historyStartDate} max={historyEndDate || undefined} onChange={setHistoryStartDate} /></Field>
+                  <Field label={t("schoolSetup.toDate")}><SchoolDateInput className={fieldClass} language={language} value={historyEndDate} min={historyStartDate || undefined} onChange={setHistoryEndDate} /></Field>
                   <div className="flex items-end"><button type="button" className={secondaryButtonClass} disabled={!attendanceHistoryQuery.data?.length} onClick={() => exportAttendanceHistory(attendanceHistoryQuery.data ?? [])}>{t("schoolSetup.exportHistoryCsv")}</button></div>
                 </div>
                 {historyStartDate > historyEndDate ? <p role="alert" className="mt-4 text-sm text-red-700">{t("schoolSetup.dateRangeInvalid")}</p> : attendanceHistoryQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.loadingAttendanceHistory")}</p> : attendanceHistoryQuery.isError ? <p role="alert" className="mt-4 text-sm text-red-700">{t("schoolSetup.attendanceHistoryLoadError")} {errorText(attendanceHistoryQuery.error)}</p> : !(attendanceHistoryQuery.data ?? []).length ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.noSavedAttendanceHistory")}</p> : <div className="mt-4 overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">{t("schoolAdmin.date")}</th><th className="px-3 py-3">{ui("Present", "มาเรียน")}</th><th className="px-3 py-3">{ui("Absent", "ขาดเรียน")}</th><th className="px-3 py-3">{ui("Late", "มาสาย")}</th><th className="px-3 py-3">{ui("Excused", "ลา")}</th><th className="px-3 py-3">{t("schoolAdmin.marked")}</th></tr></thead><tbody className="divide-y divide-slate-100">{(attendanceHistoryQuery.data ?? []).map((row) => <tr key={row.date}><td className="px-3 py-3 font-medium text-slate-900">{formatSchoolDate(row.date)}</td><td className="px-3 py-3 tabular-nums">{row.present}</td><td className="px-3 py-3 tabular-nums">{row.absent}</td><td className="px-3 py-3 tabular-nums">{row.late}</td><td className="px-3 py-3 tabular-nums">{row.excused}</td><td className="px-3 py-3 tabular-nums">{row.marked}</td></tr>)}</tbody></table><p className="mt-3 text-xs text-slate-500">{t("schoolSetup.attendanceHistoryNote")}</p></div>}
