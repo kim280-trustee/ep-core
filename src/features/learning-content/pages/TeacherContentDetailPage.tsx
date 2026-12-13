@@ -21,6 +21,7 @@ export default function TeacherContentDetailPage() {
   const { user } = useAuth();
   const { t, language } = useTranslation();
   const tx = (en: string, th: string) => language === "th" ? th : en;
+  const tx = (en: string, th: string) => language === "th" ? th : en;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [body, setBody] = useState("");
@@ -592,7 +593,7 @@ export default function TeacherContentDetailPage() {
             </label>
             {(mappingGradeLevels.isError || mappingSubjects.isError || mappingSkills.isError || mappingTopics.isError || mappingObjectives.isError || mappingAlignments.isError) && <p role="alert" className="text-sm text-red-700 md:col-span-2">{t("learningAudit.academicOptionsError")}</p>}
             {objectiveAcademicContext.isError && <p role="alert" className="text-sm text-red-700 md:col-span-2">{t("learningAudit.subjectAssignmentError")}</p>}
-            {currentContentSubjectId && <p className="text-xs text-slate-500 md:col-span-2">{t("learningAudit.contentAssignedTo")} {objectiveAcademicDetails.find((entry) => entry.subject?.id === currentContentSubjectId)?.subject?.name}. เลือกวิชานั้นเพื่อเพิ่มจุดประสงค์ หากต้องการเปลี่ยนเนื้อหาไปยังวิชาอื่น โปรดลบจุดประสงค์เดิมทั้งหมดก่อน</p>}
+            {currentContentSubjectId && <p className="text-xs text-slate-500 md:col-span-2">{t("learningAudit.contentAssignedTo")} {objectiveAcademicDetails.find((entry) => entry.subject?.id === currentContentSubjectId)?.subject?.name}. {tx("Select that subject for additional objectives. Remove all existing objectives before changing the content to another subject.","เลือกวิชานั้นเพื่อเพิ่มจุดประสงค์ หากต้องการเปลี่ยนเนื้อหาไปยังวิชาอื่น โปรดลบจุดประสงค์เดิมทั้งหมดก่อน)}</p>}
             <div className="md:col-span-2">
               <button type="submit" disabled={savingMapping || !mappingObjectiveId || objectiveAcademicContext.isError || objectiveAcademicContext.isPending || mappingGradeLevels.isError || mappingSubjects.isError || mappingSkills.isError || mappingTopics.isError || mappingObjectives.isError || mappingAlignments.isError || mappingAlignments.isPending} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
                 <Plus size={16} />{savingMapping ? "Saving…" : "Add objective"}
