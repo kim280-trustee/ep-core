@@ -16,7 +16,8 @@ const contentTypes: LearningContentType[] = [
 
 export default function TeacherContentCreatePage() {
   const { user } = useAuth();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const tx = (en: string, th: string) => language === "th" ? th : en;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [curriculumId, setCurriculumId] = useState("");
@@ -350,15 +351,15 @@ export default function TeacherContentCreatePage() {
         <Section number="3" title={t("contentCreate.contentBody")} description={t("contentCreate.contentBodyHelp")} full>
           <Field label="Activity format">
             <select value={activityMode} onChange={(event) => { const nextMode = event.target.value as "lesson" | "coding" | "project"; setActivityMode(nextMode); if (nextMode !== "lesson") setContentType("interactive"); }} className="input w-full">
-              <option value="lesson">Lesson / reading activity</option>
-              <option value="coding">Student coding activity (JavaScript)</option>
-              <option value="project">Practical project (link + reflection)</option>
+              <option value="lesson">{tx("Lesson / reading activity","บทเรียน / กิจกรรมการอ่าน")}</option>
+              <option value="coding">{tx("Student coding activity (JavaScript)","กิจกรรมเขียนโค้ดสำหรับนักเรียน (JavaScript)")}</option>
+              <option value="project">{tx("Practical project (link + reflection)","โครงงานภาคปฏิบัติ (ลิงก์ + การสะท้อนคิด)")}</option>
             </select>
           </Field>
           {activityMode === "coding" ? (
             <>
               <Field label="Student instructions">
-                <textarea value={codingInstructions} onChange={(event) => setCodingInstructions(event.target.value)} maxLength={5000} className="input min-h-28 w-full resize-y" placeholder="Explain the task, what the student should build, and what they should observe." required />
+                <textarea value={codingInstructions} onChange={(event) => setCodingInstructions(event.target.value)} maxLength={5000} className="input min-h-28 w-full resize-y" placeholder={tx("Explain the task, what the student should build, and what they should observe.","อธิบายภารกิจ สิ่งที่นักเรียนต้องสร้าง และสิ่งที่ควรสังเกต")} required />
               </Field>
               <Field label="Starter-code template">
                 <select
@@ -378,29 +379,29 @@ export default function TeacherContentCreatePage() {
                   }}
                   className="input w-full"
                 >
-                  <option value="hello">Hello world</option>
-                  <option value="variables">Variables and output</option>
-                  <option value="conditionals">If / else decisions</option>
-                  <option value="loops">Loops</option>
-                  <option value="functions">Functions</option>
-                  <option value="arrays">Arrays</option>
+                  <option value="hello">{tx("Hello world","Hello world")}</option>
+                  <option value="variables">{tx("Variables and output","ตัวแปรและผลลัพธ์")}</option>
+                  <option value="conditionals">{tx("If / else decisions","เงื่อนไข If / else")}</option>
+                  <option value="loops">{tx("Loops","การวนซ้ำ")}</option>
+                  <option value="functions">{tx("Functions","ฟังก์ชัน")}</option>
+                  <option value="arrays">{tx("Arrays","อาร์เรย์")}</option>
                 </select>
-                <p className="mt-1 text-xs text-slate-500">Selecting a template replaces the starter code below. You can edit it before saving.</p>
+                <p className="mt-1 text-xs text-slate-500">การเลือกแม่แบบจะแทนที่โค้ดเริ่มต้นด้านล่าง คุณสามารถแก้ไขก่อนบันทึกได้</p>
               </Field>
               <Field label="Starter code">
                 <textarea value={starterCode} onChange={(event) => setStarterCode(event.target.value)} maxLength={12000} spellCheck={false} className="input min-h-56 w-full resize-y font-mono text-sm" placeholder={'console.log("Hello, world!");'} required />
               </Field>
-              <p className="text-xs leading-5 text-slate-500">Students receive the instructions and starter code. Teacher-only notes and solutions must be stored in a separate teacher-only section, never in the student activity section.</p>
+              <p className="text-xs leading-5 text-slate-500">นักเรียนจะเห็นคำชี้แจงและโค้ดเริ่มต้น บันทึกและเฉลยสำหรับครูต้องจัดเก็บในส่วนที่ครูเท่านั้นเข้าถึงได้ ห้ามใส่ไว้ในส่วนกิจกรรมของนักเรียน</p>
             </>
           ) : activityMode === "project" ? (
             <>
               <Field label="Project instructions">
-                <textarea value={projectInstructions} onChange={(event) => setProjectInstructions(event.target.value)} maxLength={5000} className="input min-h-28 w-full resize-y" placeholder="Describe the practical task and what students must create." required />
+                <textarea value={projectInstructions} onChange={(event) => setProjectInstructions(event.target.value)} maxLength={5000} className="input min-h-28 w-full resize-y" placeholder={tx("Describe the practical task and what students must create.","อธิบายภารกิจภาคปฏิบัติและสิ่งที่นักเรียนต้องสร้าง")} required />
               </Field>
               <Field label="Submission requirements">
-                <textarea value={projectRequirements} onChange={(event) => setProjectRequirements(event.target.value)} maxLength={3000} className="input min-h-24 w-full resize-y" placeholder="Explain what the project link must show and what evidence students should include." required />
+                <textarea value={projectRequirements} onChange={(event) => setProjectRequirements(event.target.value)} maxLength={3000} className="input min-h-24 w-full resize-y" placeholder={tx("Explain what the project link must show and what evidence students should include.","อธิบายสิ่งที่ลิงก์โครงงานต้องแสดงและหลักฐานที่นักเรียนควรแนบ")} required />
               </Field>
-              <p className="text-xs leading-5 text-slate-500">Students will submit a secure HTTPS project link and a short explanation. Do not include private student information in public project links.</p>
+              <p className="text-xs leading-5 text-slate-500">นักเรียนจะส่งลิงก์โครงงาน HTTPS ที่ปลอดภัยพร้อมคำอธิบายสั้น ๆ ห้ามใส่ข้อมูลส่วนตัวของนักเรียนในลิงก์โครงงานสาธารณะ</p>
             </>
           ) : (
             <Field label={t("contentCreate.learningContent")}>
@@ -408,7 +409,7 @@ export default function TeacherContentCreatePage() {
             </Field>
           )}
           <Field label="Teacher-only guidance / answer key (optional)">
-            <textarea value={teacherGuidance} onChange={(event) => setTeacherGuidance(event.target.value)} maxLength={10000} rows={4} className="input w-full resize-y" placeholder="Add teacher notes, expected solutions, marking guidance or safety reminders. Students cannot see this section." />
+            <textarea value={teacherGuidance} onChange={(event) => setTeacherGuidance(event.target.value)} maxLength={10000} rows={4} className="input w-full resize-y" placeholder={tx("Add teacher notes, expected solutions, marking guidance or safety reminders. Students cannot see this section.","เพิ่มบันทึกสำหรับครู แนวคำตอบ เกณฑ์การให้คะแนน หรือคำเตือนด้านความปลอดภัย นักเรียนไม่สามารถเห็นส่วนนี้ได้")} />
           </Field>
           <Field label={t("contentCreate.changeSummary")}>
             <input value={changeSummary} onChange={(e) => setChangeSummary(e.target.value)} className="input w-full" placeholder={t("contentCreate.initialDraft")} />

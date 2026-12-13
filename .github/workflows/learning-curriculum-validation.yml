@@ -72,6 +72,10 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:learning-content-lifecycle
 
+      - name: Validate bilingual school announcement migration and authorization
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:school-announcements-bilingual-migration
+
       - name: Validate student response security and grading safeguards
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:learning-content-responses

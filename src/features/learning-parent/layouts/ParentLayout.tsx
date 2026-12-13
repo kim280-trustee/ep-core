@@ -19,7 +19,7 @@ const items: ParentNavigationItem[] = [
 
 export default function ParentLayout() {
   const { user } = useAuth();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const announcementsQuery = useQuery({
     queryKey: ["learning", "parent", "school-announcements", user?.id],
     queryFn: () => learningSchoolAnnouncementsService.listForParent(50),
@@ -27,12 +27,14 @@ export default function ParentLayout() {
     staleTime: 30_000,
   });
   const unreadAnnouncementCount = (announcementsQuery.data ?? []).filter((item) => !item.read_at).length;
+  const navigationLabel = language === "th" ? "เมนูพอร์ทัลผู้ปกครอง" : "Parent portal navigation";
+  const unreadLabel = language === "th" ? "ประกาศที่ยังไม่ได้อ่าน" : "unread announcements";
 
   return (
     <LearningWorkspaceShell
       role="parent"
       navigation={
-        <nav className="space-y-1" aria-label="Parent portal navigation">
+        <nav className="space-y-1" aria-label={navigationLabel}>
           {items.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -46,7 +48,7 @@ export default function ParentLayout() {
               <Icon size={18} />
               <span className="min-w-0 flex-1">{t(label)}</span>
               {label === "learning.announcements" && unreadAnnouncementCount > 0 && (
-                <span aria-label={`${unreadAnnouncementCount} unread announcements`} className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-800">
+                <span aria-label={`${unreadAnnouncementCount} ${unreadLabel}`} className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-800">
                   {unreadAnnouncementCount > 99 ? "99+" : unreadAnnouncementCount}
                 </span>
               )}

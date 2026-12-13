@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, ClipboardCheck, Loader2 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "@/core/auth";
+import { useTranslation } from "@/core/i18n/useTranslation";
 import { learningTeacherService } from "@/features/learning-teacher/services/learning-teacher.service";
 import { learningAssignmentsService } from "@/features/learning-assignments";
 import { learningAssessmentService } from "../services/learning-assessment.service";
@@ -12,6 +13,8 @@ type GradeDraft = { score: string; feedback: string };
 
 export default function TeacherAssessmentReviewPage() {
   const { user } = useAuth();
+  const { language } = useTranslation();
+  const tx = (en: string, th: string) => language === "th" ? th : en;
   const { assessmentId = "" } = useParams();
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState<Record<string, GradeDraft>>({});
@@ -95,13 +98,13 @@ export default function TeacherAssessmentReviewPage() {
     [reviewQuery.data],
   );
 
-  if (!user) return <Panel>Sign in with an authorized teacher account to review assessment responses.</Panel>;
+  if (!user) return <Panel>{tx("Sign in with an authorized teacher account to review assessment responses.", "เข้าสู่ระบบด้วยบัญชีครูที่ได้รับอนุญาตเพื่อตรวจคำตอบแบบประเมิน")}</Panel>;
   if (classesQuery.isPending || assessmentQuery.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
   if (classesQuery.isError || assessmentQuery.isError || !assessmentQuery.data) {
-    return <Panel>Assessment review information could not be loaded.</Panel>;
+    return <Panel>{tx("Assessment review information could not be loaded.", "ไม่สามารถโหลดข้อมูลการตรวจแบบประเมินได้")}</Panel>;
   }
-  if (!canReview) return <Panel>This assessment is outside your active teacher organization access.</Panel>;
-  if (assessmentQuery.data.status !== "published") return <Panel>Only published assessments can be reviewed.</Panel>;
+  if (!canReview) return <Panel>{tx("This assessment is outside your active teacher organization access.", "แบบประเมินนี้อยู่นอกขอบเขตการเข้าถึงขององค์กรครูที่คุณสังกัด")}</Panel>;
+  if (assessmentQuery.data.status !== "published") return <Panel>{tx("Only published assessments can be reviewed.", "สามารถตรวจได้เฉพาะแบบประเมินที่เผยแพร่แล้ว")}</Panel>;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -110,9 +113,9 @@ export default function TeacherAssessmentReviewPage() {
       </Link>
 
       <header className="rounded-2xl bg-slate-900 p-6 text-white">
-        <div className="flex items-center gap-2 text-sm text-slate-300"><ClipboardCheck size={17} />Teacher marking</div>
+        <div className="flex items-center gap-2 text-sm text-slate-300"><ClipboardCheck size={17} />{tx("Teacher marking", "การตรวจให้คะแนนโดยครู")}</div>
         <h1 className="mt-1 text-2xl font-bold">{assessmentQuery.data.title}</h1>
-        <p className="mt-2 text-sm text-slate-300">Review written responses and award marks using the published question's point value.</p>
+        <p className="mt-2 text-sm text-slate-300">{tx("Review written responses and award marks using the published question's point value.", "ตรวจคำตอบแบบเขียนและให้คะแนนตามคะแนนของแต่ละข้อที่เผยแพร่")}</p>
         <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-300">
           <span>{reviewQuery.data?.length ?? 0} attempts</span>
           <span>{pendingCount} responses awaiting review</span>
@@ -120,9 +123,9 @@ export default function TeacherAssessmentReviewPage() {
       </header>
 
       {reviewQuery.isPending ? <div className="h-40 animate-pulse rounded-2xl bg-slate-100" /> : reviewQuery.isError ? (
-        <Panel><div className="flex flex-wrap items-center justify-between gap-3"><span>Student responses could not be loaded. Retry before leaving this page.</span><button type="button" onClick={() => void reviewQuery.refetch()} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">Retry loading responses</button></div></Panel>
+        <Panel><div className="flex flex-wrap items-center justify-between gap-3"><span>{tx("Student responses could not be loaded. Retry before leaving this page.", "ไม่สามารถโหลดคำตอบของนักเรียนได้ โปรดลองอีกครั้งก่อนออกจากหน้านี้")}</span><button type="button" onClick={() => void reviewQuery.refetch()} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">{tx("Retry loading responses", "ลองโหลดคำตอบอีกครั้ง")}</button></div></Panel>
       ) : !reviewQuery.data?.length ? (
-        <Panel>No student attempts have been submitted for this assessment yet.</Panel>
+        <Panel>{tx("No student attempts have been submitted for this assessment yet.", "ยังไม่มีนักเรียนส่งคำตอบสำหรับแบบประเมินนี้")}</Panel>
       ) : (
         <div className="space-y-4">
           {reviewQuery.data.map(({ attempt, answers }) => (
@@ -137,7 +140,7 @@ export default function TeacherAssessmentReviewPage() {
                 </span>
               </div>
               {!answers.length ? (
-                <p className="mt-4 text-sm text-slate-500">No written answers in this attempt.</p>
+                <p className="mt-4 text-sm text-slate-500">{tx("No written answers in this attempt.", "ไม่มีคำตอบแบบเขียนในการทำแบบประเมินครั้งนี้")}</p>
               ) : (
                 <div className="mt-4 space-y-4">
                   {answers.map(({ answer, points, prompt, response }) => {
@@ -161,7 +164,7 @@ export default function TeacherAssessmentReviewPage() {
                               <input type="number" min="0" max={points} step="0.01" required aria-invalid={!validScore && draft.score.trim() !== ""} value={draft.score} onChange={(event) => setDrafts((current) => ({ ...current, [answer.id]: { ...draft, score: event.target.value } }))} className="input mt-1 w-full" />
                             </label>
                             <label className="text-sm font-medium text-slate-700">Feedback
-                              <textarea rows={2} maxLength={2000} value={draft.feedback} onChange={(event) => setDrafts((current) => ({ ...current, [answer.id]: { ...draft, feedback: event.target.value } }))} className="input mt-1 w-full resize-y" placeholder="Give constructive feedback (optional)" />
+                              <textarea rows={2} maxLength={2000} value={draft.feedback} onChange={(event) => setDrafts((current) => ({ ...current, [answer.id]: { ...draft, feedback: event.target.value } }))} className="input mt-1 w-full resize-y" placeholder={tx("Give constructive feedback (optional)", "ให้ข้อเสนอแนะที่สร้างสรรค์ (ไม่บังคับ)")} />
                               <span className="mt-1 block text-right text-xs text-slate-500">{draft.feedback.length}/2000</span>
                             </label>
                             <button type="button" disabled={!validScore || gradeMutation.isPending} onClick={() => gradeMutation.mutate({ answerId: answer.id, awardedPoints: score, teacherFeedback: draft.feedback, assignmentId: attempt.assignmentId ?? null, studentUserId: attempt.studentUserId })} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
