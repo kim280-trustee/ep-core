@@ -4,15 +4,17 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, BarChart3, BookOpen, Target, Trophy, Users } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "@/core/auth";
+import { useTranslation } from "@/core/i18n/useTranslation";
 import { learningGradebookService } from "../services/learning-gradebook.service";
 import { learningTeacherService } from "@/features/learning-teacher";
 import { learningRewardsService } from "@/features/learning-rewards";
 
 export default function TeacherLearningAnalyticsPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { classGroupId = "" } = useParams();
   const [termId, setTermId] = useState("");
-  const [subjectId, setSubjectId] = useState("");
+  const [subjectId, set{t("teacherAnalytics.subject")}Id] = useState("");
 
   const classQuery = useQuery({
     queryKey: ["learning", "teacher-analytics-class", user?.id, classGroupId],
@@ -22,7 +24,7 @@ export default function TeacherLearningAnalyticsPage() {
 
   const organizationId = classQuery.data?.classInfo.membership.organizationId ?? "";
   const subjects = classQuery.data?.classInfo.subjects ?? [];
-  const selectedSubject = subjects.find((item) => item.id === subjectId) ?? subjects[0];
+  const selected{t("teacherAnalytics.subject")} = subjects.find((item) => item.id === subjectId) ?? subjects[0];
 
   const termsQuery = useQuery({
     queryKey: ["learning", "teacher-analytics-terms", organizationId],
@@ -32,20 +34,20 @@ export default function TeacherLearningAnalyticsPage() {
   const selectedTerm = termsQuery.data?.find((item) => item.id === termId) ?? termsQuery.data?.[0];
 
   const entriesQuery = useQuery({
-    queryKey: ["learning", "teacher-analytics-entries", selectedTerm?.id, selectedSubject?.id],
+    queryKey: ["learning", "teacher-analytics-entries", selectedTerm?.id, selected{t("teacherAnalytics.subject")}?.id],
     queryFn: () => learningGradebookService.listEntries({
       termId: selectedTerm!.id,
-      classSubjectId: selectedSubject!.id,
+      class{t("teacherAnalytics.subject")}Id: selected{t("teacherAnalytics.subject")}!.id,
     }),
-    enabled: Boolean(selectedTerm?.id && selectedSubject?.id),
+    enabled: Boolean(selectedTerm?.id && selected{t("teacherAnalytics.subject")}?.id),
   });
   const gradesQuery = useQuery({
-    queryKey: ["learning", "teacher-analytics-grades", selectedTerm?.id, selectedSubject?.id],
+    queryKey: ["learning", "teacher-analytics-grades", selectedTerm?.id, selected{t("teacherAnalytics.subject")}?.id],
     queryFn: () => learningGradebookService.listTermGrades({
       termId: selectedTerm!.id,
-      classSubjectId: selectedSubject!.id,
+      class{t("teacherAnalytics.subject")}Id: selected{t("teacherAnalytics.subject")}!.id,
     }),
-    enabled: Boolean(selectedTerm?.id && selectedSubject?.id),
+    enabled: Boolean(selectedTerm?.id && selected{t("teacherAnalytics.subject")}?.id),
   });
 
   const entries = useMemo(() => entriesQuery.data ?? [], [entriesQuery.data]);
@@ -111,16 +113,16 @@ export default function TeacherLearningAnalyticsPage() {
       .sort((a, b) => a.average - b.average);
   }, [includedEntries, topicNameById]);
 
-  if (!user) return <div className="rounded-2xl border bg-white p-6">Sign in to view class analytics.</div>;
+  if (!user) return <div className="rounded-2xl border bg-white p-6">{t("teacherAnalytics.signIn")}</div>;
   if (classQuery.isPending || termsQuery.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
   if (classQuery.isError || termsQuery.isError) {
     return <ErrorState message="Class analytics could not be loaded. Check class access and academic term configuration." />;
   }
-  if (!selectedTerm || !selectedSubject || !subjects.length) {
+  if (!selectedTerm || !selected{t("teacherAnalytics.subject")} || !subjects.length) {
     return <section className="space-y-3 rounded-2xl border bg-white p-6">
-      <Link to={`/teacher/classes/${classGroupId}/gradebook`} className="inline-flex items-center gap-2 text-sm text-slate-600"><ArrowLeft size={16} /> Back to Gradebook</Link>
-      <h1 className="text-xl font-bold">Analytics setup is incomplete</h1>
-      <p className="text-sm text-slate-600">{!selectedTerm ? "Create or activate an academic term." : "Assign a subject to this class before viewing analytics."}</p>
+      <Link to={`/teacher/classes/${classGroupId}/gradebook`} className="inline-flex items-center gap-2 text-sm text-slate-600"><ArrowLeft size={16} /> {t("teacherAnalytics.back")}</Link>
+      <h1 className="text-xl font-bold">{t("teacherAnalytics.setup")}</h1>
+      <p className="text-sm text-slate-600">{!selectedTerm ? "{t("teacherAnalytics.createTerm")}" : "{t("teacherAnalytics.assign{t("teacherAnalytics.subject")}")}"}</p>
     </section>;
   }
   if (entriesQuery.isPending || gradesQuery.isPending || topicsQuery.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
@@ -130,22 +132,22 @@ export default function TeacherLearningAnalyticsPage() {
 
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Link to={`/teacher/classes/${classGroupId}/gradebook`} className="inline-flex items-center gap-2 text-sm text-slate-500"><ArrowLeft size={16} /> Back to Gradebook</Link>
-      <Link to={`/teacher/classes/${classGroupId}/gradebook/reports`} className="text-sm font-semibold text-slate-700">Open grade reports</Link>
+      <Link to={`/teacher/classes/${classGroupId}/gradebook`} className="inline-flex items-center gap-2 text-sm text-slate-500"><ArrowLeft size={16} /> {t("teacherAnalytics.back")}</Link>
+      <Link to={`/teacher/classes/${classGroupId}/gradebook/reports`} className="text-sm font-semibold text-slate-700">{t("teacherAnalytics.openReports")}</Link>
     </div>
     <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
-      <p className="text-sm text-slate-300">Learning analytics</p>
+      <p className="text-sm text-slate-300">{t("teacherAnalytics.title")}</p>
       <h1 className="mt-1 text-2xl font-bold">{classQuery.data?.classInfo.classGroup.name}</h1>
-      <p className="mt-2 text-sm text-slate-300">Evidence-based subject and topic performance for the selected term. Only recorded gradebook evidence is included.</p>
+      <p className="mt-2 text-sm text-slate-300">{t("teacherAnalytics.intro")}</p>
     </section>
     <section className="grid gap-3 rounded-2xl border bg-white p-4 sm:grid-cols-2">
-      <label className="text-sm font-medium text-slate-700">Academic term
+      <label className="text-sm font-medium text-slate-700">{t("teacherAnalytics.term")}
         <select value={selectedTerm.id} onChange={(event) => setTermId(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
           {(termsQuery.data ?? []).map((term) => <option key={term.id} value={term.id}>{term.name} ({term.code})</option>)}
         </select>
       </label>
-      <label className="text-sm font-medium text-slate-700">Subject
-        <select value={selectedSubject.id} onChange={(event) => setSubjectId(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
+      <label className="text-sm font-medium text-slate-700">{t("teacherAnalytics.subject")}
+        <select value={selected{t("teacherAnalytics.subject")}.id} onChange={(event) => set{t("teacherAnalytics.subject")}Id(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
           {subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.subject.name}</option>)}
         </select>
       </label>
@@ -159,22 +161,22 @@ export default function TeacherLearningAnalyticsPage() {
     <section className="rounded-2xl border bg-white p-5 sm:p-6" aria-labelledby="class-reward-standings-heading">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="class-reward-standings-heading" className="flex items-center gap-2 text-lg font-semibold text-slate-900"><Trophy size={20} /> Class challenge standings</h2>
-          <p className="mt-1 text-sm text-slate-500">Teacher-only rankings based on verified XP from assignments targeted to this class.</p>
+          <h2 id="class-reward-standings-heading" className="flex items-center gap-2 text-lg font-semibold text-slate-900"><Trophy size={20} /> {t("teacherAnalytics.standings")}</h2>
+          <p className="mt-1 text-sm text-slate-500">{t("teacherAnalytics.standingsHelp")}</p>
         </div>
-        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Teacher view</span>
+        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{t("teacherAnalytics.teacherView")}</span>
       </div>
-      <p className="mt-2 text-xs text-slate-500">Assessment XP and rewards from assignments targeted to other classes are excluded from these standings. Students cannot view classmates' scores.</p>
+      <p className="mt-2 text-xs text-slate-500">{t("teacherAnalytics.privacy")}</p>
       {leaderboardQuery.isPending ? (
         <div className="mt-4 h-24 animate-pulse rounded-xl bg-slate-100" />
       ) : leaderboardQuery.isError ? (
-        <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">Class standings could not be loaded. Verify your teacher access and reward-ledger migration status.</p>
+        <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("teacherAnalytics.standingsError")}</p>
       ) : !(leaderboardQuery.data ?? []).length ? (
-        <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">No class assignment XP has been recorded yet. Standings appear after students complete assignments targeted to this class.</p>
+        <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">{t("teacherAnalytics.noStandings")}</p>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[420px] text-left text-sm">
-            <thead><tr className="border-b text-xs uppercase tracking-wide text-slate-500"><th className="px-3 py-3">Rank</th><th className="px-3 py-3">Student</th><th className="px-3 py-3 text-right">Completed</th><th className="px-3 py-3 text-right">Class XP</th></tr></thead>
+            <thead><tr className="border-b text-xs uppercase tracking-wide text-slate-500"><th className="px-3 py-3">Rank</th><th className="px-3 py-3">Student</th><th className="px-3 py-3 text-right">{t("teacherAnalytics.completed")}</th><th className="px-3 py-3 text-right">{t("teacherAnalytics.classXp")}</th></tr></thead>
             <tbody>{leaderboardRows.map((student, index) => <tr key={student.studentUserId} className="border-b last:border-0">
               <td className="px-3 py-3 font-semibold text-slate-500">#{index + 1}</td>
               <td className="px-3 py-3 font-medium text-slate-900">{student.name}</td>
@@ -187,19 +189,19 @@ export default function TeacherLearningAnalyticsPage() {
     </section>
     <section className="rounded-2xl border bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="text-lg font-semibold text-slate-900">Subject grade coverage</h2><p className="mt-1 text-sm text-slate-500">Finalized term grades are reported separately from individual assessment records.</p></div>
+        <div><h2 className="text-lg font-semibold text-slate-900">{t("teacherAnalytics.subject")} grade coverage</h2><p className="mt-1 text-sm text-slate-500">{t("teacherAnalytics.gradeCoverageHelp")}</p></div>
         <p className="text-sm font-semibold text-slate-700">{finalized.length}/{students.length} finalized</p>
       </div>
       <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-slate-900" style={{ width: `${students.length ? Math.min(100, finalized.length / students.length * 100) : 0}%` }} /></div>
-      <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm text-slate-500"><span>{finalizedAverage === null ? "No finalized term grades yet" : "Finalized grade average: " + finalizedAverage.toFixed(1) + "%"}</span><span>{students.length - finalized.length} student(s) without a finalized grade</span></div>
+      <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm text-slate-500"><span>{finalizedAverage === null ? "{t("teacherAnalytics.noFinalized")}" : "{t("teacherAnalytics.average")} " + finalizedAverage.toFixed(1) + "%"}</span><span>{students.length - finalized.length} {t("teacherAnalytics.withoutGrade")}</span></div>
     </section>
     <section className="rounded-2xl border bg-white p-5 sm:p-6">
-      <div><h2 className="text-lg font-semibold text-slate-900">Topic performance</h2><p className="mt-1 text-sm text-slate-500">Topics are ranked from lowest to highest average using recorded, included grade items linked to each topic.</p></div>
+      <div><h2 className="text-lg font-semibold text-slate-900">{t("teacherAnalytics.topicPerformance")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherAnalytics.topicHelp")}</p></div>
       {topicMetrics.length ? <div className="mt-5 space-y-4">{topicMetrics.map((topic) => <div key={topic.topicId}>
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-medium text-slate-800">{topic.name}</span><span className="text-slate-500">{topic.average.toFixed(1)}% · {topic.records} record(s)</span></div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-slate-900" style={{ width: `${Math.max(0, Math.min(100, topic.average))}%` }} /></div>
-        {topic.average < 50 && <p className="mt-1 text-xs font-medium text-amber-700">Review may be needed based on the available recorded scores.</p>}
-      </div>)}</div> : <div className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">No topic-linked grade items are available for this term and subject yet. Topic analytics will appear when gradebook records are linked to catalog topics.</div>}
+        {topic.average < 50 && <p className="mt-1 text-xs font-medium text-amber-700">{t("teacherAnalytics.review")}</p>}
+      </div>)}</div> : <div className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">{t("teacherAnalytics.noTopicData")}</div>}
     </section>
   </div>;
 }
