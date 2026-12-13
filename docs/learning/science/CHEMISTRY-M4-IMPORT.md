@@ -60,7 +60,7 @@ Import only after selecting Chemistry and M4. Objective codes are used where sup
 **Practice**
 1. What does a period indicate?
    **Answer:** A horizontal row; for main-group elements it relates to occupied principal energy levels.
-2. Where are most metals found?
+2. For the learning objective "Locate elements in the periodic table": Where are most metals found?
    **Answer:** On the left and centre of the periodic table.
 3. Name one metalloid.
    **Answer:** Silicon is a common example.
