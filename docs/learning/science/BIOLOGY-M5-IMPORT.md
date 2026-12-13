@@ -325,7 +325,7 @@ Use labelled diagrams, prepared slides, animations, virtual microscopy and teach
    **Answer:** Salivary amylase.
 
 ### 4. Gas exchange across animal groups
-**Objective:** Compare gas exchange structures in the named animal groups.  
+**Objective:** `M5-BIO-ANIMAL-04` — Compare gas exchange structures in the named animal groups.  
 **Starter:** Sort picture cards into body-surface diffusion, gills, tracheal systems and lungs.
 
 1. How do fish usually exchange gases with water?  
@@ -358,7 +358,7 @@ Use labelled diagrams, prepared slides, animations, virtual microscopy and teach
    **Answer:** It contracts and flattens, increasing thoracic cavity volume.
 
 ### 7. Lung function and exhaled air volume
-**Objective:** Interpret safe measurements or supplied datasets of exhaled air volume.  
+**Objective:** `M5-BIO-ANIMAL-07` — Interpret safe measurements or supplied datasets of exhaled air volume.  
 **Starter:** Present a sample graph from a spirometry dataset and ask students to identify the measured volume and compare trials.
 
 1. What does tidal volume describe?  
@@ -479,7 +479,7 @@ Use labelled diagrams, prepared slides, animations, virtual microscopy and teach
    **Answer:** The immune system mistakenly targets the body's own cells or tissues.
 
 ### 18. Comparative excretion
-**Objective:** Compare excretory structures in the listed animal groups.  
+**Objective:** `M5-BIO-ANIMAL-18` — Compare excretory structures in the listed animal groups.  
 **Starter:** Match animal groups to diagrams of diffusion, flame cells, nephridia, Malpighian tubules and kidneys.
 
 1. What structures help Planaria remove excess water and wastes?  
