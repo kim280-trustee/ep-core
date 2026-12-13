@@ -226,7 +226,7 @@ export default function LearningAICoachPage() {
   const labelClass = "block text-sm font-medium text-slate-700";
 
   if (!user) {
-    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">AI Learning Coach</h1><p className="mt-2 text-sm text-slate-600">{tx("Sign in with your student account to continue.", "เข้าสู่ระบบด้วยบัญชีนักเรียนเพื่อดำเนินการต่อ")}</p></section>;
+    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">{tx("AI Learning Coach", "โค้ชการเรียนรู้ AI")}</h1><p className="mt-2 text-sm text-slate-600">{tx("Sign in with your student account to continue.", "เข้าสู่ระบบด้วยบัญชีนักเรียนเพื่อดำเนินการต่อ")}</p></section>;
   }
 
   if (membershipsQuery.isPending || organizationsQuery.isPending) {
@@ -238,14 +238,14 @@ export default function LearningAICoachPage() {
   }
 
   if (!studentMemberships.length) {
-    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">AI Learning Coach</h1><p className="mt-2 text-sm text-slate-600">{tx("An active student enrollment is required. Ask your school administrator if you believe this is a mistake.", "จำเป็นต้องมีการลงทะเบียนนักเรียนที่ใช้งานอยู่ หากคิดว่าเกิดข้อผิดพลาด โปรดติดต่อผู้ดูแลโรงเรียน")}</p></section>;
+    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">{tx("AI Learning Coach", "โค้ชการเรียนรู้ AI")}</h1><p className="mt-2 text-sm text-slate-600">{tx("An active student enrollment is required. Ask your school administrator if you believe this is a mistake.", "จำเป็นต้องมีการลงทะเบียนนักเรียนที่ใช้งานอยู่ หากคิดว่าเกิดข้อผิดพลาด โปรดติดต่อผู้ดูแลโรงเรียน")}</p></section>;
   }
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header className="rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-800 p-6 text-white sm:p-8">
         <div className="flex items-center gap-2 text-indigo-200"><Sparkles size={19} /><span className="text-sm font-semibold">{tx("Guided practice", "ฝึกฝนแบบมีคำแนะนำ")}</span></div>
-        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">AI Learning Coach</h1>
+        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{tx("AI Learning Coach", "โค้ชการเรียนรู้ AI")}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{tx("Ask about a published lesson. The coach uses that material to explain a concept, give you a hint, and help you practise step by step.", "ถามเกี่ยวกับบทเรียนที่เผยแพร่แล้ว โค้ชจะใช้เนื้อหานั้นเพื่ออธิบายแนวคิด ให้คำใบ้ และช่วยคุณฝึกทีละขั้นตอน")}</p>
       </header>
 
