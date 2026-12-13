@@ -1,8 +1,9 @@
-﻿import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+﻿import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, Award, Bell, BookOpen, CalendarDays, MessageSquare, Target, TrendingUp, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useAuth } from "@/core/auth";
+import { useTranslation } from "@/core/i18n/useTranslation";
 import { learningParentService } from "../services/learning-parent.service";
 import type { LearningParentOverview } from "../types/learning-parent.types";
 
@@ -56,27 +57,8 @@ function parentNotificationText(title: string, message: string, language: Langua
 
 export default function ParentProgressPage() {
   const { user } = useAuth();
-  const queryClient = useQueryClient();
-  const languagePreferenceKey = ["learning", "parent", "language-preference", user?.id] as const;
-  const languagePreferenceQuery = useQuery({
-    queryKey: languagePreferenceKey,
-    queryFn: () => learningParentService.getLanguagePreference(),
-    enabled: Boolean(user?.id),
-  });
-  const languageMutation = useMutation({
-    mutationFn: (nextLanguage: Language) => learningParentService.setLanguagePreference(nextLanguage),
-    onMutate: (nextLanguage) => {
-      queryClient.setQueryData(languagePreferenceKey, nextLanguage);
-    },
-    onError: () => {
-      void queryClient.invalidateQueries({ queryKey: languagePreferenceKey });
-    },
-    onSuccess: (savedLanguage) => {
-      queryClient.setQueryData(languagePreferenceKey, savedLanguage);
-    },
-  });
-  const language: Language = languagePreferenceQuery.data ?? "en";
-  const setLanguage = (nextLanguage: Language) => languageMutation.mutate(nextLanguage);
+  const { language: appLanguage } = useTranslation();
+  const language: Language = appLanguage === "th" ? "th" : "en";
   const [now,setNow]=useState<number|null>(null);
   useEffect(()=>{
     const initial=window.setTimeout(()=>setNow(Date.now()),0);
@@ -98,25 +80,23 @@ export default function ParentProgressPage() {
   if(!user)return <div className="rounded-2xl border bg-white p-6">{t.signIn}</div>;
   if(childrenQuery.isPending)return <div className="space-y-4"><div className="h-32 animate-pulse rounded-2xl bg-slate-200"/><div className="h-64 animate-pulse rounded-2xl bg-slate-200"/></div>;
   if(childrenQuery.isError)return <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800"><AlertCircle size={20}/><div><p className="font-semibold">{t.load}</p><p className="mt-1 text-sm">{t.secure}</p></div></div>;
-  if(!childrenQuery.data?.length)return <PortalEmpty t={t} language={language} setLanguage={setLanguage}/>;
+  if(!childrenQuery.data?.length)return <PortalEmpty t={t}/>;
   if(overviewQuery.isPending)return <div className="space-y-4"><div className="h-32 animate-pulse rounded-2xl bg-slate-200"/><div className="h-64 animate-pulse rounded-2xl bg-slate-200"/></div>;
   if(overviewQuery.isError)return <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800"><AlertCircle size={20}/><div><p className="font-semibold">{t.load}</p><p className="mt-1 text-sm">{t.secure}</p></div></div>;
   const children=overviewQuery.data??[];
 
   return <div className="mx-auto max-w-6xl space-y-6">
-    <PortalHeader t={t} language={language} setLanguage={setLanguage}/>
-    {languagePreferenceQuery.isError && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{t.languageLoadError}</p>}
-    {languageMutation.isError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{t.languageSaveError}</p>}
+    <PortalHeader t={t}/>
     <div className="space-y-6">{children.map(child=><ChildCard key={child.student.id} child={child} t={t} now={now} language={language}/>)}</div>
   </div>;
 }
 
-function PortalHeader({t,language,setLanguage}:{t:Copy;language:Language;setLanguage:(v:Language)=>void}) {
-  return <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm font-medium text-slate-300">{t.portal}</p><h1 className="mt-1 text-2xl font-bold sm:text-3xl">{t.title}</h1><p className="mt-2 max-w-2xl text-sm text-slate-300">{t.intro}</p></div><div className="flex flex-col items-start gap-2 rounded-xl border border-white/20 p-2"><span className="px-1 text-xs text-slate-300">{t.language}</span><div className="flex items-center gap-2"><button type="button" aria-pressed={language==="en"} onClick={()=>setLanguage("en")} className={"rounded-lg px-3 py-1.5 text-sm "+(language==="en"?"bg-white text-slate-900":"text-white")}>English</button><button type="button" aria-pressed={language==="th"} onClick={()=>setLanguage("th")} className={"rounded-lg px-3 py-1.5 text-sm "+(language==="th"?"bg-white text-slate-900":"text-white")}>ไทย</button></div></div></div></section>;
+function PortalHeader({t}:{t:Copy}) {
+  return <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8"><p className="text-sm font-medium text-slate-300">{t.portal}</p><h1 className="mt-1 text-2xl font-bold sm:text-3xl">{t.title}</h1><p className="mt-2 max-w-2xl text-sm text-slate-300">{t.intro}</p></section>;
 }
 
-function PortalEmpty({t,language,setLanguage}:{t:Copy;language:Language;setLanguage:(v:Language)=>void}) {
-  return <div className="mx-auto max-w-6xl space-y-6"><PortalHeader t={t} language={language} setLanguage={setLanguage}/><section className="rounded-2xl border border-dashed bg-white p-10 text-center"><p className="font-semibold text-slate-900">{t.none}</p><p className="mt-2 text-sm text-slate-500">{t.noneHelp}</p></section></div>;
+function PortalEmpty({t}:{t:Copy}) {
+  return <div className="mx-auto max-w-6xl space-y-6"><PortalHeader t={t}/><section className="rounded-2xl border border-dashed bg-white p-10 text-center"><p className="font-semibold text-slate-900">{t.none}</p><p className="mt-2 text-sm text-slate-500">{t.noneHelp}</p></section></div>;
 }
 
 function csvCell(value: unknown) {
