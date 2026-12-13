@@ -25,6 +25,23 @@ import socialStudiesP4Pack from "../../../../docs/learning/social-studies/SOCIAL
 import socialStudiesP5Pack from "../../../../docs/learning/social-studies/SOCIAL-STUDIES-P5-TEACHER-STARTER-PACK.md?raw";
 import socialStudiesP6Pack from "../../../../docs/learning/social-studies/SOCIAL-STUDIES-P6-TEACHER-STARTER-PACK.md?raw";
 import thaiPrimary2025Pack from "../../../../docs/learning/thai-primary-2025/TH-PRIMARY-2025-P1-P3-COMPETENCY-IMPORT.md?raw";
+import sciencePrimaryP1P3Pack from "../../../../docs/learning/science/P1-P3-science-w1-w3-teacher-starter-pack.md?raw";
+import sciencePrimaryP4P6Pack from "../../../../docs/learning/science/P4-P6-science-w1-w3-teacher-starter-pack.md?raw";
+import scienceW42PrimaryPack from "../../../../docs/learning/science/SCIENCE-TECHNOLOGY-W4.2-P1-P6-TEACHER-STARTER-PACK.md?raw";
+import scienceM1M3Pack from "../../../../docs/learning/science/SCIENCE-M1-M3-COMPLETE-IMPORT.md?raw";
+import scienceM4M6Pack from "../../../../docs/learning/science/SCIENCE-M4-M6-COMPLETE-IMPORT.md?raw";
+import biologyM4Pack from "../../../../docs/learning/science/BIOLOGY-M4-IMPORT.md?raw";
+import biologyM5Pack from "../../../../docs/learning/science/BIOLOGY-M5-IMPORT.md?raw";
+import biologyM6Pack from "../../../../docs/learning/science/BIOLOGY-M6-IMPORT.md?raw";
+import chemistryM4Pack from "../../../../docs/learning/science/CHEMISTRY-M4-IMPORT.md?raw";
+import chemistryM5Pack from "../../../../docs/learning/science/CHEMISTRY-M5-IMPORT.md?raw";
+import chemistryM6Pack from "../../../../docs/learning/science/CHEMISTRY-M6-IMPORT.md?raw";
+import physicsM4Pack from "../../../../docs/learning/science/PHYSICS-M4-IMPORT.md?raw";
+import physicsM5Pack from "../../../../docs/learning/science/PHYSICS-M5-IMPORT.md?raw";
+import physicsM6Pack from "../../../../docs/learning/science/PHYSICS-M6-IMPORT.md?raw";
+import earthSpaceM4Pack from "../../../../docs/learning/science/EARTH-SPACE-M4-IMPORT.md?raw";
+import earthSpaceM5Pack from "../../../../docs/learning/science/EARTH-SPACE-M5-IMPORT.md?raw";
+import earthSpaceM6Pack from "../../../../docs/learning/science/EARTH-SPACE-M6-IMPORT.md?raw";
 import { formatImportChunkFailure, normalizeLearningObjectiveText, planResumableLessonImport, scoreLearningObjectiveText, selectNewImportQuestions } from "@/features/learning-content/utils/learning-pack-import-validation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileUp, Upload } from "lucide-react";
@@ -312,6 +329,194 @@ const repositoryTeacherPacks = [
     lessonCount: 24,
     markdown: thaiPrimary2025Pack,
   },
+
+  {
+    id: "science-primary-p1-p3",
+    title: "Science and Technology — Primary P1 to P3 (W1–W3)",
+    gradeRange: "Primary Grades 1–3 / P1–P3",
+    fileName: "P1-P3-science-w1-w3-teacher-starter-pack.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "SCI",
+    lessonCount: 42,
+    languageCode: "th",
+    markdown: sciencePrimaryP1P3Pack,
+  },
+  {
+    id: "science-primary-p4-p6",
+    title: "Science and Technology — Primary P4 to P6 (W1–W3)",
+    gradeRange: "Primary Grades 4–6 / P4–P6",
+    fileName: "P4-P6-science-w1-w3-teacher-starter-pack.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "SCI",
+    lessonCount: 69,
+    languageCode: "th",
+    markdown: sciencePrimaryP4P6Pack,
+  },
+  {
+    id: "science-w4-2-primary-p1-p6",
+    title: "Science and Technology — Computational Science W4.2",
+    gradeRange: "Primary Grades 1–6 / P1–P6",
+    fileName: "SCIENCE-TECHNOLOGY-W4.2-P1-P6-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "SCI",
+    lessonCount: 28,
+    languageCode: "th",
+    markdown: scienceW42PrimaryPack,
+  },
+  {
+    id: "science-m1-m3",
+    title: "Science — M1 to M3",
+    gradeRange: "Secondary Grades 7–9 / M1–M3",
+    fileName: "SCIENCE-M1-M3-COMPLETE-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "SCI",
+    lessonCount: 174,
+    languageCode: "en",
+    markdown: scienceM1M3Pack,
+  },
+  {
+    id: "science-m4-m6",
+    title: "Science — M4 to M6",
+    gradeRange: "Secondary Grades 10–12 / M4–M6",
+    fileName: "SCIENCE-M4-M6-COMPLETE-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "SCI",
+    lessonCount: 102,
+    languageCode: "en",
+    markdown: scienceM4M6Pack,
+  },
+  {
+    id: "biology-m4",
+    title: "Biology — M4",
+    gradeRange: "Secondary Grade 10 / M4",
+    fileName: "BIOLOGY-M4-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "BIOLOGY",
+    lessonCount: 32,
+    languageCode: "en",
+    markdown: biologyM4Pack,
+  },
+  {
+    id: "biology-m5",
+    title: "Biology — M5",
+    gradeRange: "Secondary Grade 11 / M5",
+    fileName: "BIOLOGY-M5-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "BIOLOGY",
+    lessonCount: 39,
+    languageCode: "en",
+    markdown: biologyM5Pack,
+  },
+  {
+    id: "biology-m6",
+    title: "Biology — M6",
+    gradeRange: "Secondary Grade 12 / M6",
+    fileName: "BIOLOGY-M6-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "BIOLOGY",
+    lessonCount: 37,
+    languageCode: "en",
+    markdown: biologyM6Pack,
+  },
+  {
+    id: "chemistry-m4",
+    title: "Chemistry — M4",
+    gradeRange: "Secondary Grade 10 / M4",
+    fileName: "CHEMISTRY-M4-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "CHEMISTRY",
+    lessonCount: 28,
+    languageCode: "en",
+    markdown: chemistryM4Pack,
+  },
+  {
+    id: "chemistry-m5",
+    title: "Chemistry — M5",
+    gradeRange: "Secondary Grade 11 / M5",
+    fileName: "CHEMISTRY-M5-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "CHEMISTRY",
+    lessonCount: 38,
+    languageCode: "en",
+    markdown: chemistryM5Pack,
+  },
+  {
+    id: "chemistry-m6",
+    title: "Chemistry — M6",
+    gradeRange: "Secondary Grade 12 / M6",
+    fileName: "CHEMISTRY-M6-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "CHEMISTRY",
+    lessonCount: 15,
+    languageCode: "en",
+    markdown: chemistryM6Pack,
+  },
+  {
+    id: "physics-m4",
+    title: "Physics — M4",
+    gradeRange: "Secondary Grade 10 / M4",
+    fileName: "PHYSICS-M4-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "PHYSICS",
+    lessonCount: 17,
+    languageCode: "en",
+    markdown: physicsM4Pack,
+  },
+  {
+    id: "physics-m5",
+    title: "Physics — M5",
+    gradeRange: "Secondary Grade 11 / M5",
+    fileName: "PHYSICS-M5-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "PHYSICS",
+    lessonCount: 26,
+    languageCode: "en",
+    markdown: physicsM5Pack,
+  },
+  {
+    id: "physics-m6",
+    title: "Physics — M6",
+    gradeRange: "Secondary Grade 12 / M6",
+    fileName: "PHYSICS-M6-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "PHYSICS",
+    lessonCount: 24,
+    languageCode: "en",
+    markdown: physicsM6Pack,
+  },
+  {
+    id: "earth-space-m4",
+    title: "Earth and Space Science — M4",
+    gradeRange: "Secondary Grade 10 / M4",
+    fileName: "EARTH-SPACE-M4-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "EARTH_SPACE",
+    lessonCount: 12,
+    languageCode: "en",
+    markdown: earthSpaceM4Pack,
+  },
+  {
+    id: "earth-space-m5",
+    title: "Earth and Space Science — M5",
+    gradeRange: "Secondary Grade 11 / M5",
+    fileName: "EARTH-SPACE-M5-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "EARTH_SPACE",
+    lessonCount: 13,
+    languageCode: "en",
+    markdown: earthSpaceM5Pack,
+  },
+  {
+    id: "earth-space-m6",
+    title: "Earth and Space Science — M6",
+    gradeRange: "Secondary Grade 12 / M6",
+    fileName: "EARTH-SPACE-M6-IMPORT.md",
+    curriculumCode: "TH-SCI-M1-M6",
+    subjectCode: "EARTH_SPACE",
+    lessonCount: 19,
+    languageCode: "en",
+    markdown: earthSpaceM6Pack,
+  },
 ] as const;
 
 export default function TeacherContentImportPage() {
@@ -525,6 +730,7 @@ export default function TeacherContentImportPage() {
     const pack = repositoryTeacherPacks.find((item) => item.id === packId);
     if (!pack) return;
     try {
+      setLanguageCode(pack.languageCode ?? "en");
       setParsedLessons(parseTeacherPackMarkdown(pack.markdown));
       setFileName(pack.fileName);
     } catch (error) {
@@ -813,7 +1019,7 @@ export default function TeacherContentImportPage() {
           )}
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          Choose the grade range that matches the content you want to add. Primary P1–P6 packs are not available until their curriculum has academic approval.
+          Choose the grade range that matches the content you want to add. Primary packs can be prepared as unpublished drafts; academic approval is required before publication.
         </p>
         {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
         <details className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-700">Have your own Markdown pack? Upload a file</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
