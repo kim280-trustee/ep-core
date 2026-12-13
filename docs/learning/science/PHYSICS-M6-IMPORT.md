@@ -15,7 +15,7 @@ Import only after selecting Physics and M6. Objective codes are used where suppl
 Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017), Additional Physics, M6 outcomes 2, 3 and 6. IPST Physics curriculum-use manual, printed pp. 171, 173 and 177. Official manual pages explicitly show the M6 grade label and the outcome numbers.
 
 ## Outcome 2 — Magnetic forces
-**Objective:** Explain and calculate magnetic force on a charged particle moving in a magnetic field and on a current-carrying conductor; determine the radius of circular motion when a charged particle enters perpendicular to a uniform magnetic field; explain the force between parallel current-carrying conductors.
+**Objective:** M6-PHY-MAGNETIC-FORCES-02 — Explain and calculate magnetic force on a charged particle moving in a magnetic field and on a current-carrying conductor; determine the radius of circular motion when a charged particle enters perpendicular to a uniform magnetic field; explain the force between parallel current-carrying conductors.
 
 **Starter:** Show a short simulation of a charged particle entering a uniform magnetic field. Ask students why its path curves and what happens if its speed or the field strength increases.
 
@@ -27,7 +27,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 3. What happens to the radius of a charged particle's circular path if the magnetic field strength doubles while other quantities remain constant? **Answer:** The radius halves because r = mv/(|q|B).
 
 ## Outcome 3 — Galvanometers and DC motors
-**Objective:** Explain the torque on a current-carrying coil in a magnetic field and use this principle to explain the operation of a moving-coil galvanometer and a direct-current motor; calculate related quantities.
+**Objective:** M6-PHY-MOTORS-GALVANOMETERS-03 — Explain the torque on a current-carrying coil in a magnetic field and use this principle to explain the operation of a moving-coil galvanometer and a direct-current motor; calculate related quantities.
 
 **Starter:** Show a labelled diagram or safe low-voltage demonstration motor. Ask students how a coil can keep rotating when the current direction in the coil changes.
 
@@ -39,7 +39,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 3. If the number of turns in a coil doubles while area, current and field remain constant, what happens to the torque? **Answer:** It doubles, because torque is proportional to N.
 
 ## Outcome 6 — Three-phase AC generators and transformers
-**Objective:** Explain the operating principle and applications of a three-phase alternating-current generator and explain how transformers increase or decrease emf by electromagnetic induction; calculate related quantities using transformer relationships.
+**Objective:** M6-PHY-AC-GENERATORS-TRANSFORMERS-06 — Explain the operating principle and applications of a three-phase alternating-current generator and explain how transformers increase or decrease emf by electromagnetic induction; calculate related quantities using transformer relationships.
 
 **Starter:** Compare a simple generator diagram with a transformer diagram. Ask students to identify which device converts mechanical energy into electrical energy and which changes AC voltage.
 
@@ -64,7 +64,7 @@ Use only enclosed, low-voltage classroom motor/generator kits and teacher-approv
 Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017), Additional Physics, M6 outcomes 1, 4 and 5. Grade allocation is cross-checked against the official IPST Physics comparison document. Outcomes 4 and 5 are shown in the IPST curriculum-use manual on printed pages 174 and 176.
 
 ## Outcome 1 — Magnetic fields and magnetic flux
-**Objective:** Observe and explain magnetic field lines; explain and calculate magnetic flux through a defined surface; describe magnetic fields produced by a straight current-carrying conductor and a solenoid.
+**Objective:** M6-PHY-MAGNETIC-FIELDS-01 — Observe and explain magnetic field lines; explain and calculate magnetic flux through a defined surface; describe magnetic fields produced by a straight current-carrying conductor and a solenoid.
 
 **Starter:** Show iron-filings or simulation images around a bar magnet, a straight wire and a solenoid. Ask students how the field pattern changes when current direction or coil turns change.
 
@@ -76,7 +76,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 3. What happens to the direction of the magnetic field around a straight wire when the current direction is reversed? **Answer:** The magnetic-field direction reverses.
 
 ## Outcome 4 — Electromagnetic induction and Faraday law
-**Objective:** Explain induced emf when magnetic flux through a coil changes; apply Faraday law and Lenz law; explain applications in electrical devices.
+**Objective:** M6-PHY-ELECTROMAGNETIC-INDUCTION-04 — Explain induced emf when magnetic flux through a coil changes; apply Faraday law and Lenz law; explain applications in electrical devices.
 
 **Starter:** Move a bar magnet into and out of a coil connected to a sensitive galvanometer or show a simulation. Ask what changes when the magnet moves faster or its direction is reversed.
 
@@ -88,7 +88,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 3. Why does moving a magnet faster through a coil generally produce a larger induced emf? **Answer:** The magnetic flux changes more rapidly, increasing |ΔΦ/Δt|.
 
 ## Outcome 5 — Alternating current and RMS values
-**Objective:** Explain sinusoidal AC voltage and current and calculate root-mean-square voltage and current, relating RMS values to equivalent DC heating effect.
+**Objective:** M6-PHY-AC-RMS-05 — Explain sinusoidal AC voltage and current and calculate root-mean-square voltage and current, relating RMS values to equivalent DC heating effect.
 
 **Starter:** Compare an AC waveform with a steady DC line. Ask why a household AC supply can have a stated voltage even though its instantaneous voltage continuously changes.
 
@@ -113,7 +113,7 @@ Use simulations, enclosed low-voltage coils and teacher-approved demonstration e
 Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017), Additional Physics, M6 outcomes 7 and 8. The official IPST Physics curriculum-use manual labels outcome 7 on printed p. 178 and outcome 8 on printed p. 179 as M6.
 
 ## Outcome 7 — Electromagnetic waves and polarisation
-**Objective:** Explain electromagnetic-wave generation and properties, the spectrum, unpolarised and linearly polarised light, polaroid sheets and applications.
+**Objective:** M6-PHY-ELECTROMAGNETIC-WAVES-07 — Explain electromagnetic-wave generation and properties, the spectrum, unpolarised and linearly polarised light, polaroid sheets and applications.
 
 **Starter:** Display a diagram of mutually perpendicular electric and magnetic fields travelling as a wave. Ask students how radio signals, visible light and X-rays can all be electromagnetic waves.
 
@@ -125,7 +125,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 3. What happens to transmitted light when two ideal polaroid sheets have perpendicular transmission axes? **Answer:** Ideally, no light is transmitted through the second sheet (crossed polarisers).
 
 ## Outcome 8 — Communication using electromagnetic waves
-**Objective:** Explain how electromagnetic waves transmit information and compare analogue and digital signal transmission.
+**Objective:** M6-PHY-ELECTROMAGNETIC-COMMUNICATION-08 — Explain how electromagnetic waves transmit information and compare analogue and digital signal transmission.
 
 **Starter:** Ask students how a mobile phone sends a voice message to another phone without a physical wire connecting them.
 
@@ -151,7 +151,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 1 — Heat, Temperature Change and Phase Change
 
-**Objective:** Explain and calculate heat that changes temperature, heat that changes state, and heat transfer using conservation of energy.
+**Objective:** M6-PHY-01 — Explain and calculate heat that changes temperature, heat that changes state, and heat transfer using conservation of energy.
 
 **Starter:** Show a temperature-time graph as ice melts and ask why the temperature pauses during the phase change.
 
@@ -164,7 +164,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 2 — Elasticity, Stress, Strain and Young's Modulus
 
-**Objective:** Explain elastic deformation and calculate longitudinal stress, strain and Young's modulus; apply material elasticity to everyday contexts.
+**Objective:** M6-PHY-02 — Explain elastic deformation and calculate longitudinal stress, strain and Young's modulus; apply material elasticity to everyday contexts.
 
 **Starter:** Compare a spring and a metal wire under a small load; ask what elastic recovery means.
 
@@ -177,7 +177,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 3 — Gauge, Absolute and Atmospheric Pressure
 
-**Objective:** Calculate gauge and absolute pressure and explain manometers, barometers and hydraulic presses.
+**Objective:** M6-PHY-03 — Calculate gauge and absolute pressure and explain manometers, barometers and hydraulic presses.
 
 **Starter:** Show a pressure gauge and a U-tube manometer diagram; ask what each pressure reading represents.
 
@@ -190,7 +190,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 4 — Buoyancy and Archimedes' Principle
 
-**Objective:** Investigate, explain and calculate buoyant force from a fluid using Archimedes' principle.
+**Objective:** M6-PHY-04 — Investigate, explain and calculate buoyant force from a fluid using Archimedes' principle.
 
 **Starter:** Place a sealed, safe object in water and ask why the apparent weight changes.
 
@@ -203,7 +203,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 5 — Surface Tension and Viscosity
 
-**Objective:** Investigate and calculate surface tension and explain viscous force in liquids.
+**Objective:** M6-PHY-05 — Investigate and calculate surface tension and explain viscous force in liquids.
 
 **Starter:** Show water striders or a droplet on a clean surface; ask why the surface behaves like a stretched film.
 
@@ -216,7 +216,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 6 — Ideal Fluids, Continuity and Bernoulli's Equation
 
-**Objective:** Explain ideal-fluid properties, apply continuity and Bernoulli equations, and connect them to devices.
+**Objective:** M6-PHY-06 — Explain ideal-fluid properties, apply continuity and Bernoulli equations, and connect them to devices.
 
 **Starter:** Show water flowing through wide and narrow transparent pipe sections; ask where flow speed is greater.
 
@@ -229,7 +229,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 7 — Ideal Gas Law
 
-**Objective:** Explain the ideal-gas model and calculate pressure, volume, temperature or amount using PV = nRT.
+**Objective:** M6-PHY-07 — Explain the ideal-gas model and calculate pressure, volume, temperature or amount using PV = nRT.
 
 **Starter:** Compare a sealed syringe at different volumes; ask how pressure responds when temperature is constant.
 
@@ -242,7 +242,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 8 — Kinetic Theory and RMS Molecular Speed
 
-**Objective:** Explain the ideal-gas molecular model, kinetic theory, and calculate mean kinetic energy and RMS molecular speed.
+**Objective:** M6-PHY-08 — Explain the ideal-gas molecular model, kinetic theory, and calculate mean kinetic energy and RMS molecular speed.
 
 **Starter:** Show a molecular-motion simulation at two temperatures; ask what changes when gas temperature rises.
 
@@ -255,7 +255,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 9 — Gas Work and the First Law of Thermodynamics
 
-**Objective:** Calculate work by a gas at constant pressure and explain the relationship among heat, internal energy and work; apply internal energy to everyday devices.
+**Objective:** M6-PHY-09 — Calculate work by a gas at constant pressure and explain the relationship among heat, internal energy and work; apply internal energy to everyday devices.
 
 **Starter:** Show a simple piston diagram; ask where energy goes when a gas expands while pushing a piston.
 
@@ -282,7 +282,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 10 — Planck Hypothesis, Bohr Atom and Hydrogen Spectrum
 
-**Objective:** Explain Planck quantisation, the Bohr model and hydrogen spectral lines; calculate related quantities.
+**Objective:** M6-PHY-10 — Explain Planck quantisation, the Bohr model and hydrogen spectral lines; calculate related quantities.
 
 **Starter:** Display a hydrogen line spectrum and a continuous spectrum. Ask why hydrogen produces distinct lines rather than every colour.
 
@@ -295,7 +295,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 11 — Photoelectric Effect
 
-**Objective:** Explain the photoelectric effect and calculate photon energy, maximum photoelectron kinetic energy and metal work function.
+**Objective:** M6-PHY-11 — Explain the photoelectric effect and calculate photon energy, maximum photoelectron kinetic energy and metal work function.
 
 **Starter:** Show a photoelectric-effect simulation with adjustable light frequency and intensity. Ask which control changes electron energy and which changes the number emitted.
 
@@ -308,7 +308,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 12 — Wave-Particle Duality and de Broglie Wavelength
 
-**Objective:** Explain wave-particle duality and calculate de Broglie wavelength from particle momentum.
+**Objective:** M6-PHY-12 — Explain wave-particle duality and calculate de Broglie wavelength from particle momentum.
 
 **Starter:** Show an electron-diffraction pattern and ask why a particle beam can form an interference pattern.
 
@@ -321,7 +321,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 13 — Radioactivity and Alpha, Beta and Gamma Radiation
 
-**Objective:** Explain radioactivity and distinguish alpha, beta and gamma radiation.
+**Objective:** M6-PHY-13 — Explain radioactivity and distinguish alpha, beta and gamma radiation.
 
 **Starter:** Display a teacher-provided diagram showing three radiation paths through an electric or magnetic field. Ask why their paths differ.
 
@@ -334,7 +334,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 14 — Activity, Radioactive Decay and Half-Life
 
-**Objective:** Calculate activity, remaining radioactive nuclei and half-life; interpret radioactive-decay evidence.
+**Objective:** M6-PHY-14 — Calculate activity, remaining radioactive nuclei and half-life; interpret radioactive-decay evidence.
 
 **Starter:** Use a decay simulation or prepared count-rate dataset. Ask why the count rate falls but does not usually reach zero immediately.
 
@@ -347,7 +347,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 16 — Nuclear Reactions, Fission and Fusion
 
-**Objective:** Explain nuclear reactions, fission and fusion, and calculate nuclear energy from mass-energy equivalence.
+**Objective:** M6-PHY-16 — Explain nuclear reactions, fission and fusion, and calculate nuclear energy from mass-energy equivalence.
 
 **Starter:** Compare a diagram of a heavy nucleus splitting with two light nuclei joining. Ask what is different and what both processes can release.
 
@@ -360,7 +360,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 17 — Nuclear Energy, Radiation Applications and Protection
 
-**Objective:** Explain uses of nuclear energy and radiation, associated hazards and appropriate radiation-protection principles.
+**Objective:** M6-PHY-17 — Explain uses of nuclear energy and radiation, associated hazards and appropriate radiation-protection principles.
 
 **Starter:** Present three case cards: medical imaging/treatment, electricity generation and industrial inspection. Ask what benefit and safety concern belong to each.
 
