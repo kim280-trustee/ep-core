@@ -84,8 +84,8 @@ assert.match(page, /!integrity\?\.questionExists \|\| !integrity\.isComplete/,
   "Existing question codes without a complete integrity result must block retries.");
 assert.match(page, /artsP1M6Pack from "[^"]*docs\/learning\/arts\/ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK\.md\?raw"/,
   "The consolidated Arts source pack must be available in the prepared teacher-pack selector.");
-assert.match(page, /curriculumCode: "TH-BASIC-CORE-2008-2017"[\s\S]*?subjectCode: "ARTS"[\s\S]*?lessonCount: 279/,
-  "The Arts source pack must be registered against the exact national curriculum, Arts subject and 279 source lessons.");
+assert.match(page, /curriculumCode: "TH-BASIC-CORE-2008-2017"[\s\S]*?subjectCode: "ARTS"[\s\S]*?lessonCount: 357/,
+  "The Arts source pack must be registered against the exact national curriculum, Arts subject and 357 grade-specific import lessons (279 unique source indicators).");
 assert.match(page, /const compatibleRepositoryPacks = repositoryTeacherPacks\.filter/,
   "Prepared pack selection must support subject-specific repository packs, not only Mathematics.");
 assert.match(types, /verify_learning_pack_import_questions:/,
