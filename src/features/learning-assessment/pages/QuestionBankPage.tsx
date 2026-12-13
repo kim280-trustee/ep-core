@@ -337,7 +337,7 @@ export default function QuestionBankPage() {
             </select>
           </label>
         </div>
-        {selectedClass && selectedSubjectId && <p className="mt-3 text-xs text-slate-500">Organization: {organizationId} · Academic scope: {curricula.data?.find((item) => item.id === activeCurriculumId)?.name ?? "Curriculum"} · {gradeLevels.data?.find((item) => item.id === activeGradeLevelId)?.name ?? "Grade"} · {subjects.data?.find((item) => item.id === selectedSubjectId)?.name}</p>}
+        {selectedClass && selectedSubjectId && <p className="mt-3 text-xs text-slate-500">{t("questionBank.organization")}: {organizationId} · {t("questionBank.academicScope")}: {curricula.data?.find((item) => item.id === activeCurriculumId)?.name ?? t("questionBank.curriculum")} · {gradeLevels.data?.find((item) => item.id === activeGradeLevelId)?.name ?? t("questionBank.grade")} · {subjects.data?.find((item) => item.id === selectedSubjectId)?.name}</p>}
         {(curricula.isError || gradeLevels.isError || subjects.isError) && <p role="alert" className="mt-2 text-xs text-red-700">{t("learningAudit.questionScopeLoadError")}</p>}
         {selectedClass && !academicScopeReady && <p role="alert" className="mt-2 text-xs text-amber-700">{t("learningAudit.questionScopeRequired")}</p>}
       </section>
@@ -350,7 +350,7 @@ export default function QuestionBankPage() {
           <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
             <label className="relative"><Search size={16} className="absolute left-3 top-2.5 text-slate-400" /><input value={search} onChange={(e) => { setSearch(e.target.value); setQuestionPage(0); }} className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-sm" placeholder={t("questionBank.searchPlaceholder")} /></label>
             <select value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setQuestionPage(0); }} className="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="">{t("questionBank.allTypes")}</option>{teacherTypes.map((type) => <option key={type} value={type}>{questionTypeLabel(type)}</option>)}</select>
-            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setQuestionPage(0); }} className="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="">{t("questionBank.allStatus")}</option><option value="draft">Draft</option><option value="review">Review</option><option value="published">Published</option><option value="retired">Retired</option></select>
+            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setQuestionPage(0); }} className="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="">{t("questionBank.allStatus")}</option><option value="draft">{t("questionBank.draft")}</option><option value="review">{t("questionBank.review")}</option><option value="published">{t("questionBank.published")}</option><option value="retired">{t("questionBank.retired")}</option></select>
           </div>
           {(search || typeFilter || statusFilter) && <button type="button" onClick={() => { setSearch(""); setTypeFilter(""); setStatusFilter(""); setQuestionPage(0); }} className="mt-2 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600">{t("questionBank.clearFilters")}</button>}
           {(questions.isPending || objectives.isPending || academicQuestionIds.isPending) && <p className="mt-4 text-sm text-slate-500">{t("learningAudit.loadingQuestions")}</p>}
