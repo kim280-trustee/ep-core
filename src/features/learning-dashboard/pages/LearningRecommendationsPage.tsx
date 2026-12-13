@@ -64,7 +64,7 @@ export default function LearningRecommendationsPage() {
       if (filter === "assessment" && !item.assessmentId) return false;
       if (filter === "high_priority" && item.priority < 4) return false;
       if (!normalizedSearch) return true;
-      return [label(item.recommendationType), reason(item.reason), item.objectiveId ?? ""]
+      return [label(item.recommendationType), reason(item.reason, t("studentRecommendations.defaultReason")), item.objectiveId ?? ""]
         .some((value) => value.toLocaleLowerCase().includes(normalizedSearch));
     })
     .sort((a, b) => b.priority - a.priority);
@@ -102,11 +102,12 @@ export default function LearningRecommendationsPage() {
     </div>
   );
 }
-function reason(value: Record<string, unknown>) {
+function reason(value: Record<string, unknown>, fallback: string) {
   const candidate = value["reason"] ?? value["message"] ?? value["explanation"];
-  return typeof candidate === "string" ? candidate : t("studentRecommendations.defaultReason");
+  return typeof candidate === "string" ? candidate : fallback;
 }
 function ErrorState({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
   return <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800"><AlertCircle size={20} /><div><p className="font-semibold">{t("studentRecommendations.error")}</p><button type="button" onClick={onRetry} className="mt-3 rounded-lg bg-white px-3 py-2 text-sm font-medium shadow-sm">{t("studentRecommendations.retry")}</button></div></div>;
 }
 
