@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, CheckCircle2, Clock3, Send } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "@/core/auth";
+import { useTranslation } from "@/core/i18n/useTranslation";
 import { learningAssignmentsService } from "@/features/learning-assignments";
 import { learningActivityService } from "@/features/learning-activity";
 import { learningAssessmentService } from "@/features/learning-assessment";
@@ -61,6 +62,8 @@ function answerPayload(value: string, questionType: string) {
 }
 
 export default function LearningAssessmentRuntimePage() {
+  const { language } = useTranslation();
+  const tx = (en: string, th: string) => language === "th" ? th : en;
   const { user } = useAuth();
   const { assignmentId, assessmentId } = useParams();
   const queryClient = useQueryClient();
@@ -428,7 +431,7 @@ export default function LearningAssessmentRuntimePage() {
         <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800">
           <AlertCircle size={20} />
           <div>
-            <p className="font-semibold">This assessment could not be loaded.</p>
+            <p className="font-semibold">{tx("This assessment could not be loaded.", "ไม่สามารถโหลดแบบประเมินนี้ได้")}</p>
             <p className="mt-1 text-sm">
               {attemptsQuery.isError
                 ? "Attempt history could not be loaded. We cannot safely verify your remaining attempts until it is available."
@@ -472,7 +475,7 @@ export default function LearningAssessmentRuntimePage() {
 
         <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
           <CheckCircle2 size={28} />
-          <h1 className="mt-3 text-2xl font-bold">Assessment submitted</h1>
+          <h1 className="mt-3 text-2xl font-bold">{tx("Assessment submitted", "ส่งแบบประเมินแล้ว")}</h1>
           <p className="mt-2 text-sm text-slate-300">
             {submittedAttempt.status === "evaluated" ? "Your answers were marked and evaluated." : "Your answers were submitted. Your teacher will review the written responses."}
           </p>
@@ -498,7 +501,7 @@ export default function LearningAssessmentRuntimePage() {
             ) : (
               <div className="sm:col-span-2">
                 <p className="text-sm text-slate-500">Result</p>
-                <p className="mt-1 text-lg font-semibold text-amber-700">Awaiting teacher review</p>
+                <p className="mt-1 text-lg font-semibold text-amber-700">{tx("Awaiting teacher review", "รอครูตรวจ")}</p>
               </div>
             )}
             <div>
@@ -554,7 +557,7 @@ export default function LearningAssessmentRuntimePage() {
           {latestEvaluatedAttempt && (
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <div>
-                <p className="text-sm text-slate-500">Latest score</p>
+                <p className="text-sm text-slate-500">{tx("Latest score", "คะแนนล่าสุด")}</p>
                 <p className="mt-1 text-2xl font-bold text-slate-900">
                   {latestEvaluatedAttempt.score ?? 0} / {latestEvaluatedAttempt.maxScore ?? 0}
                 </p>
@@ -566,7 +569,7 @@ export default function LearningAssessmentRuntimePage() {
                 </p>
               </div>
               <div>
-                <p className="text-sm text-slate-500">Attempts used</p>
+                <p className="text-sm text-slate-500">{tx("Attempts used", "จำนวนครั้งที่ใช้ไป")}</p>
                 <p className="mt-1 text-2xl font-bold text-slate-900">
                   {existingAttempts.length}
                 </p>
@@ -656,7 +659,7 @@ export default function LearningAssessmentRuntimePage() {
     <div className="space-y-6">
 
       <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
-        <p className="text-sm text-slate-300">Assessment attempt</p>
+        <p className="text-sm text-slate-300">{tx("Assessment attempt", "การทำแบบประเมิน")}</p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
           {currentAssessment.title}
         </h1>
@@ -717,7 +720,7 @@ export default function LearningAssessmentRuntimePage() {
 
             {question.questionType === "short_answer" && (
               <label className="mt-5 block">
-                <span className="mb-2 block text-sm font-medium text-slate-700">Your written answer</span>
+                <span className="mb-2 block text-sm font-medium text-slate-700">{tx("Your written answer", "คำตอบแบบเขียนของคุณ")}</span>
                 <textarea
                   value={answers[question.assessmentQuestionId] ?? ""}
                   disabled={submitMutation.isPending || Boolean(submittedAttempt)}
@@ -733,7 +736,7 @@ export default function LearningAssessmentRuntimePage() {
                   className="input min-h-28 w-full resize-y"
                   placeholder="Write your answer here…"
                 />
-                <span className="mt-1 block text-xs text-slate-500">Your teacher will mark this written response.</span>
+                <span className="mt-1 block text-xs text-slate-500">{tx("Your teacher will mark this written response.", "ครูจะตรวจให้คะแนนคำตอบแบบเขียนนี้")}</span>
               </label>
             )}
 
@@ -754,12 +757,12 @@ export default function LearningAssessmentRuntimePage() {
 
         {attemptAnswersQuery.isError && (
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-red-600">
-            <span>Saved answers could not be restored. Retry before submitting.</span>
-            <button type="button" onClick={() => void attemptAnswersQuery.refetch()} className="rounded-lg border border-red-200 px-2 py-1 font-semibold">Retry</button>
+            <span>{tx("Saved answers could not be restored. Retry before submitting.", "ไม่สามารถกู้คืนคำตอบที่บันทึกไว้ได้ โปรดลองอีกครั้งก่อนส่ง")}</span>
+            <button type="button" onClick={() => void attemptAnswersQuery.refetch()} className="rounded-lg border border-red-200 px-2 py-1 font-semibold">{tx("Retry", "ลองอีกครั้ง")}</button>
           </div>
         )}
         {attemptAnswersQuery.isPending && (
-          <p className="mt-3 text-sm text-slate-500">Restoring saved answers…</p>
+          <p className="mt-3 text-sm text-slate-500">{tx("Restoring saved answers…", "กำลังกู้คืนคำตอบที่บันทึกไว้…")}</p>
         )}
         {saveAnswerMutation.isError && (
           <p className="mt-3 text-sm text-red-600">
