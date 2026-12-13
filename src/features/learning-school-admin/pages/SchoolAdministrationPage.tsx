@@ -95,7 +95,7 @@ function SchoolDateInput({ value, onChange, language, className, required = fals
   const updateThaiDate = (next: string) => {
     setDraft(next);
     if (!next.trim()) { onChange(""); return; }
-    const match = next.trim().match(/^(d{1,2})[-/.](d{1,2})[-/.](d{4})$/);
+    const match = next.trim().match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
     if (!match) return;
     const day = Number(match[1]);
     const month = Number(match[2]);
