@@ -180,12 +180,12 @@ export default function TeacherContentLibraryPage() {
           <div><div className="flex items-center gap-2 text-sm font-medium text-slate-500"><BookOpen size={18} />{t("contentLibrary.teacherContent")}</div><h1 className="mt-1 text-2xl font-bold text-slate-900">{t("contentLibrary.title")}</h1><p className="mt-2 max-w-2xl text-sm text-slate-500">{t("contentLibrary.intro")}</p></div>
           <div className="flex flex-wrap items-center gap-2">
             <label className="block">
-              <span className="sr-only">Organization access class</span>
+              <span className="sr-only">{t("contentLibrary.organizationClass")}</span>
               <select value={activeClassGroupId} onChange={(event) => { setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); }} className="input max-w-56">
                 {(classes.data ?? []).map((item) => <option key={item.classGroup.id} value={item.classGroup.id}>{item.classGroup.name}</option>)}
               </select>
             </label>
-            <Link to="/teacher/content/import" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Plus size={17} />Import teacher pack</Link>
+            <Link to="/teacher/content/import" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Plus size={17} />{t("contentLibrary.importTeacherPack")}</Link>
             <Link to="/teacher/content/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"><Plus size={17} />{t("contentLibrary.create")}</Link>
           </div>
         </div>
@@ -193,13 +193,13 @@ export default function TeacherContentLibraryPage() {
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
           <label className="relative block xl:col-span-2"><span className="sr-only">{t("contentLibrary.search")}</span><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("contentLibrary.searchPlaceholder")} className="input w-full pl-10" /></label>
-          <label><span className="sr-only">Curriculum</span><select value={curriculumId} onChange={(event) => changeCurriculum(event.target.value)} className="input w-full"><option value="">All curricula</option>{(curricula.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-          <label><span className="sr-only">Grade level</span><select value={gradeLevelId} onChange={(event) => setGradeLevelId(event.target.value)} className="input w-full" disabled={!curriculumId || gradeLevels.isPending || !gradeLevels.data?.length}><option value="">All grades</option>{(gradeLevels.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-          <label><span className="sr-only">Subject</span><select value={subjectId} onChange={(event) => setSubjectId(event.target.value)} className="input w-full" disabled={subjects.isPending || !subjects.data?.length}><option value="">All subjects</option>{(subjects.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label><span className="sr-only">Curriculum</span><select value={curriculumId} onChange={(event) => changeCurriculum(event.target.value)} className="input w-full"><option value="">{t("contentLibrary.allCurricula")}</option>{(curricula.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label><span className="sr-only">Grade level</span><select value={gradeLevelId} onChange={(event) => setGradeLevelId(event.target.value)} className="input w-full" disabled={!curriculumId || gradeLevels.isPending || !gradeLevels.data?.length}><option value="">{t("contentLibrary.allGrades")}</option>{(gradeLevels.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label><span className="sr-only">Subject</span><select value={subjectId} onChange={(event) => setSubjectId(event.target.value)} className="input w-full" disabled={subjects.isPending || !subjects.data?.length}><option value="">{t("contentLibrary.allSubjects")}</option>{(subjects.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <label><span className="sr-only">{t("contentLibrary.filterStatus")}</span><select value={status} onChange={(event) => setStatus(event.target.value as LearningContentStatus | "all")} className="input w-full">{statuses.map((value) => <option key={value} value={value}>{value === "all" ? t("contentLibrary.allStatuses") : t(`contentLibrary.status.${value}`)}</option>)}</select></label>
           <label><span className="sr-only">{t("contentLibrary.filterType")}</span><select value={contentType} onChange={(event) => setContentType(event.target.value as LearningContentType | "all")} className="input w-full"><option value="all">{t("contentLibrary.allTypes")}</option>{contentTypes.filter((value): value is LearningContentType => value !== "all").map((value) => <option key={value} value={value}>{t(typeLabels[value])}</option>)}</select></label>
         </div>
-        {academicFiltersError && <p role="alert" className="mt-3 text-sm text-red-700">Academic filters could not be fully loaded. Refresh and try again.</p>}
+        {academicFiltersError && <p role="alert" className="mt-3 text-sm text-red-700">{t("contentLibrary.academicFiltersError")}</p>}
       </section>
       {content.isPending || academicFiltersPending ? <div className="h-72 animate-pulse rounded-2xl bg-slate-200" /> : content.isError ? <ErrorState text={t("contentLibrary.loadError")} onRetry={() => void content.refetch()} retryLabel={t("contentLibrary.tryAgain")} /> : (
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
