@@ -81,8 +81,7 @@ export default function MarketplaceSafetyPanel() {
         <div>
           <h2 className="text-xl font-bold text-slate-950">{tx("Safety and safeguarding", "ความปลอดภัยและการคุ้มครองนักเรียน")}</h2>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            Report a concern connected to an extra-class booking. Reports are visible to the reporter and authorized school owners/managers, not to the reported teacher.
-            If someone is in immediate danger, contact local emergency services or a trusted safeguarding lead.
+            {tx("Report a concern connected to an extra-class booking. Reports are visible to the reporter and authorized school owners/managers, not to the reported teacher. If someone is in immediate danger, contact local emergency services or a trusted safeguarding lead.", "รายงานข้อกังวลที่เกี่ยวข้องกับการจองชั้นเรียนเสริม รายงานจะแสดงแก่ผู้รายงานและเจ้าของหรือผู้จัดการโรงเรียนที่ได้รับอนุญาตเท่านั้น ไม่แสดงแก่ครูที่ถูกรายงาน หากมีผู้ตกอยู่ในอันตรายทันที โปรดติดต่อหน่วยงานฉุกเฉินในพื้นที่หรือผู้รับผิดชอบด้านการคุ้มครองนักเรียนที่ไว้วางใจได้")}
           </p>
         </div>
       </div>
@@ -97,7 +96,7 @@ export default function MarketplaceSafetyPanel() {
             <option value="">{tx("Select a booking request", "เลือกคำขอจองเรียน")}</option>
             {(bookings.data ?? []).map((booking) => (
               <option key={booking.id} value={booking.id}>
-                {booking.offering_title} · {booking.status} · {new Date(booking.created_at).toLocaleDateString()}
+                {booking.offering_title} · {language === "th" ? ({ requested: "ส่งคำขอแล้ว", accepted: "ยืนยันแล้ว", declined: "ปฏิเสธแล้ว", cancelled: "ยกเลิกแล้ว" }[booking.status] ?? booking.status) : ({ requested: "Requested", accepted: "Confirmed", declined: "Declined", cancelled: "Cancelled" }[booking.status] ?? booking.status)} · {new Date(booking.created_at).toLocaleDateString(language === "th" ? "th-TH" : "en-US")}
               </option>
             ))}
           </select>
