@@ -87,7 +87,7 @@ const repositoryTeacherPacks = [
     fileName: "ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md",
     curriculumCode: "TH-BASIC-CORE-2008-2017",
     subjectCode: "ARTS",
-    lessonCount: 279,
+    lessonCount: 357,
     markdown: artsP1M6Pack,
   },
 ] as const;
