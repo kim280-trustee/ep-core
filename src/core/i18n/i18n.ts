@@ -2190,6 +2190,13 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     "teacherVocabularyAssignment.manageDictionary": "Manage Dictionary",
     "teacherVocabularyAssignment.assessmentBuilder": "Assessment Builder",
     "teacherVocabularyAssignment.assignmentAuthoring": "Assignment Authoring",
+    "questionBank.organization": "Organization",
+    "questionBank.academicScope": "Academic scope",
+    "questionBank.curriculum": "Curriculum",
+    "questionBank.grade": "Grade",
+    "questionBank.draft": "Draft",
+    "questionBank.review": "In review",
+    "questionBank.retired": "Retired",
   },
   th: {
     "teacherGradeReport.signIn": "จำเป็นต้องเข้าสู่ระบบ",
@@ -4373,6 +4380,13 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     "teacherVocabularyAssignment.manageDictionary": "จัดการคลังคำศัพท์",
     "teacherVocabularyAssignment.assessmentBuilder": "เครื่องมือสร้างแบบประเมิน",
     "teacherVocabularyAssignment.assignmentAuthoring": "หน้าสร้างงานที่มอบหมาย",
+    "questionBank.organization": "องค์กร",
+    "questionBank.academicScope": "ขอบเขตทางวิชาการ",
+    "questionBank.curriculum": "หลักสูตร",
+    "questionBank.grade": "ระดับชั้น",
+    "questionBank.draft": "ฉบับร่าง",
+    "questionBank.review": "รอตรวจทาน",
+    "questionBank.retired": "เลิกใช้งาน",
   }
 };
 
