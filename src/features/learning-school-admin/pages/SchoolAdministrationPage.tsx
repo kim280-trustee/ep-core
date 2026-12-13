@@ -241,7 +241,7 @@ export default function SchoolAdministrationPage() {
     const topic = objectiveTopicById.get(objective.topicId);
     const skill = topic ? skillById.get(topic.skillId) : undefined;
     const subject = skill ? subjects.find((item) => item.id === skill.subjectId) : undefined;
-    return [subject?.name, objective.code, objective.name].filter(Boolean).join(" · ");
+    return [subject ? displaySchoolSubjectName(subject.name) : undefined, objective.code, objective.name].filter(Boolean).join(" · ");
   };
   const linkedCatalogSubjectIds = new Set(catalogCurriculumSubjects.map((item) => item.subjectId));
   const subjectsAvailableForCurriculum = subjects.filter((item) => !linkedCatalogSubjectIds.has(item.id));
