@@ -43,9 +43,8 @@ const copy = {
 export default function ParentInvitationPage() {
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
-  const { language } = useTranslation();
-  const t = copy[language === "th" ? "th" : "en"];
-  const [status, setStatus] = useState(t.accepting);
+  const { changeLanguage } = useTranslation();
+  const [status, setStatus] = useState(copy.en.accepting);
   const [error, setError] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [password, setPassword] = useState("");
@@ -57,6 +56,16 @@ export default function ParentInvitationPage() {
   useEffect(() => {
     let active = true;
     async function accept() {
+      let preferredLanguage: "en" | "th" = "en";
+      try {
+        const savedLanguage = await learningParentService.getLanguagePreference();
+        preferredLanguage = savedLanguage === "th" ? "th" : "en";
+        changeLanguage(preferredLanguage);
+      } catch {
+        // Keep English when no parent language preference is available yet.
+      }
+      const t = copy[preferredLanguage];
+      setStatus(t.accepting);
       try {
         const { data, error: sessionError } = await supabase.auth.getSession();
         if (sessionError) throw sessionError;
@@ -91,7 +100,7 @@ export default function ParentInvitationPage() {
     return () => {
       active = false;
     };
-  }, [refreshUser, t]);
+  }, [refreshUser, changeLanguage]);
 
   async function savePassword(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
