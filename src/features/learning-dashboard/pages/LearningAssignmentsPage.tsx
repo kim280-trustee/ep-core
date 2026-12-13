@@ -23,7 +23,8 @@ const filterOptions: { value: AssignmentFilter; label: string }[] = [
 ];
 
 export default function LearningAssignmentsPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const tx = (en: string, th: string) => language === "th" ? th : en;
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filter, setFilter] = useState<AssignmentFilter>("all");
@@ -114,8 +115,7 @@ export default function LearningAssignmentsPage() {
 }
 
 function AssignmentCard({ assignment, progress, subjectName }: { assignment: (Awaited<ReturnType<typeof learningRuntimeService.getStudentOverview>>)["assignments"][number]; progress?: LearningAssignmentProgress; subjectName?: string }) {
-  const { t, language } = useTranslation();
-  const tx = (en: string, th: string) => language === "th" ? th : en;
+  const { t } = useTranslation();
   const status = progress?.status ?? "not_started";
   const statusText = status === "in_progress" ? t("studentAssignments.inProgress") : status === "completed" ? t("studentAssignments.completed") : status === "overdue" ? t("studentAssignments.overdue") : t("studentAssignments.notStarted");
   const Icon = status === "completed" ? CheckCircle2 : Clock3;
@@ -145,8 +145,7 @@ function AssignmentCard({ assignment, progress, subjectName }: { assignment: (Aw
 }
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
-  const { t, language } = useTranslation();
-  const tx = (en: string, th: string) => language === "th" ? th : en;
+  const { t } = useTranslation();
   return <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800"><AlertCircle size={20} className="mt-0.5 shrink-0" /><div><p className="font-semibold">{t("studentAssignments.loadError")}</p><button type="button" onClick={onRetry} className="mt-3 rounded-lg bg-white px-3 py-2 text-sm font-medium shadow-sm">{t("studentAssignments.tryAgain")}</button></div></div>;
 }
 
