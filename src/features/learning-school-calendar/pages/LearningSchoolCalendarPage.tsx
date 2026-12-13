@@ -127,7 +127,7 @@ export default function LearningSchoolCalendarPage() {
       setFeedback({ kind: "success", text: tx("Calendar event saved as a draft. Publish it below when the details are ready.", "บันทึกกิจกรรมเป็นฉบับร่างแล้ว คุณสามารถเผยแพร่ได้ด้านล่างเมื่อรายละเอียดพร้อม") });
       void queryClient.invalidateQueries({ queryKey: ["learning-calendar", "manage-events", organizationId] });
     },
-    onError: (error: Error) => setFeedback({ kind: "error", text: error.message }),
+    onError: () => setFeedback({ kind: "error", text: tx("The calendar action could not be completed. Check your access and try again.", "ไม่สามารถดำเนินการกับปฏิทินได้ โปรดตรวจสอบสิทธิ์การเข้าถึงแล้วลองอีกครั้ง") }),
   });
   const publishMutation = useMutation({
     mutationFn: (eventId: string) => learningSchoolCalendarService.publish(eventId),
@@ -136,7 +136,7 @@ export default function LearningSchoolCalendarPage() {
       void queryClient.invalidateQueries({ queryKey: ["learning-calendar", "manage-events", organizationId] });
       void queryClient.invalidateQueries({ queryKey: ["learning-calendar", "visible-events"] });
     },
-    onError: (error: Error) => setFeedback({ kind: "error", text: error.message }),
+    onError: () => setFeedback({ kind: "error", text: tx("The calendar action could not be completed. Check your access and try again.", "ไม่สามารถดำเนินการกับปฏิทินได้ โปรดตรวจสอบสิทธิ์การเข้าถึงแล้วลองอีกครั้ง") }),
   });
 
   const cancelMutation = useMutation({
@@ -146,7 +146,7 @@ export default function LearningSchoolCalendarPage() {
       void queryClient.invalidateQueries({ queryKey: ["learning-calendar", "manage-events", organizationId] });
       void queryClient.invalidateQueries({ queryKey: ["learning-calendar", "visible-events"] });
     },
-    onError: (error: Error) => setFeedback({ kind: "error", text: error.message }),
+    onError: () => setFeedback({ kind: "error", text: tx("The calendar action could not be completed. Check your access and try again.", "ไม่สามารถดำเนินการกับปฏิทินได้ โปรดตรวจสอบสิทธิ์การเข้าถึงแล้วลองอีกครั้ง") }),
   });
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
