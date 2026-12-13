@@ -9,6 +9,15 @@ const listeners = new Set<() => void>();
 
 const supplementalTranslations: Partial<Record<Language, Record<string, string>>> = {
   en: {
+    "contentLibrary.organizationClass": "Organization access class",
+    "contentLibrary.importTeacherPack": "Import teacher pack",
+    "contentLibrary.allCurricula": "All curricula",
+    "contentLibrary.allGrades": "All grades",
+    "contentLibrary.allSubjects": "All subjects",
+    "contentLibrary.academicFiltersError": "Academic filters could not be fully loaded. Refresh and try again.",
+    "teacherAuthoring.subject": "Subject",
+    "teacherAuthoring.selectSubject": "Select subject",
+    "teacherAuthoring.notSet": "Not set",
     "learning.studentNav.dashboard": "Dashboard",
     "learning.studentNav.dailyHub": "Daily Hub",
     "learning.studentNav.liveGames": "Live Games",
@@ -1915,6 +1924,15 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     "contentDetail.status.retired": "Retired",
   },
   th: {
+    "contentLibrary.organizationClass": "ชั้นเรียนที่เข้าถึงได้ในองค์กร",
+    "contentLibrary.importTeacherPack": "นำเข้าชุดสื่อการสอน",
+    "contentLibrary.allCurricula": "หลักสูตรทั้งหมด",
+    "contentLibrary.allGrades": "ทุกระดับชั้น",
+    "contentLibrary.allSubjects": "ทุกวิชา",
+    "contentLibrary.academicFiltersError": "ไม่สามารถโหลดตัวกรองข้อมูลวิชาการได้ครบถ้วน โปรดรีเฟรชแล้วลองอีกครั้ง",
+    "teacherAuthoring.subject": "วิชา",
+    "teacherAuthoring.selectSubject": "เลือกวิชา",
+    "teacherAuthoring.notSet": "ยังไม่ได้กำหนด",
     "learning.studentNav.dashboard": "แดชบอร์ด",
     "learning.studentNav.dailyHub": "ศูนย์การเรียนรู้ประจำวัน",
     "learning.studentNav.liveGames": "เกมสด",
