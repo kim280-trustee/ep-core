@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertCircle, BookOpen, MessageCircle, Mic, MicOff, Sparkles, Volume2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
+import { useTranslation } from "@/core/i18n/useTranslation";
 import { organizationService } from "@/core/organization";
 import { supabase } from "@/core/infrastructure/supabase/client";
 import { learningEnrollmentService } from "@/features/learning-enrollment";
@@ -55,6 +56,8 @@ function errorFrom(error: unknown) {
 }
 
 export default function LearningAICoachPage() {
+  const { language } = useTranslation();
+  const tx = (en: string, th: string) => language === "th" ? th : en;
   const { user } = useAuth();
   const [selectedOrganizationId, setSelectedOrganizationId] = useState("");
   const [selectedContentItemId, setSelectedContentItemId] = useState("");
@@ -223,7 +226,7 @@ export default function LearningAICoachPage() {
   const labelClass = "block text-sm font-medium text-slate-700";
 
   if (!user) {
-    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">AI Learning Coach</h1><p className="mt-2 text-sm text-slate-600">Sign in with your student account to continue.</p></section>;
+    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">AI Learning Coach</h1><p className="mt-2 text-sm text-slate-600">{tx("Sign in with your student account to continue.", "เข้าสู่ระบบด้วยบัญชีนักเรียนเพื่อดำเนินการต่อ")}</p></section>;
   }
 
   if (membershipsQuery.isPending || organizationsQuery.isPending) {
@@ -231,19 +234,19 @@ export default function LearningAICoachPage() {
   }
 
   if (membershipsQuery.isError || organizationsQuery.isError) {
-    return <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5" role="alert"><h1 className="font-semibold text-slate-900">Your learning access could not be loaded.</h1><p className="mt-1 text-sm text-amber-900">Your saved learning data has not been changed. Refresh and try again.</p></section>;
+    return <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5" role="alert"><h1 className="font-semibold text-slate-900">{tx("Your learning access could not be loaded.", "ไม่สามารถโหลดสิทธิ์การเรียนของคุณได้")}</h1><p className="mt-1 text-sm text-amber-900">{tx("Your saved learning data has not been changed. Refresh and try again.", "ไม่มีการเปลี่ยนแปลงข้อมูลการเรียนที่บันทึกไว้ โปรดรีเฟรชหน้าแล้วลองอีกครั้ง")}</p></section>;
   }
 
   if (!studentMemberships.length) {
-    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">AI Learning Coach</h1><p className="mt-2 text-sm text-slate-600">An active student enrollment is required. Ask your school administrator if you believe this is a mistake.</p></section>;
+    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">AI Learning Coach</h1><p className="mt-2 text-sm text-slate-600">{tx("An active student enrollment is required. Ask your school administrator if you believe this is a mistake.", "จำเป็นต้องมีการลงทะเบียนนักเรียนที่ใช้งานอยู่ หากคิดว่าเกิดข้อผิดพลาด โปรดติดต่อผู้ดูแลโรงเรียน")}</p></section>;
   }
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header className="rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-800 p-6 text-white sm:p-8">
-        <div className="flex items-center gap-2 text-indigo-200"><Sparkles size={19} /><span className="text-sm font-semibold">Guided practice</span></div>
+        <div className="flex items-center gap-2 text-indigo-200"><Sparkles size={19} /><span className="text-sm font-semibold">{tx("Guided practice", "ฝึกฝนแบบมีคำแนะนำ")}</span></div>
         <h1 className="mt-2 text-2xl font-bold sm:text-3xl">AI Learning Coach</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">Ask about a published lesson. The coach uses that material to explain a concept, give you a hint, and help you practise step by step.</p>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{tx("Ask about a published lesson. The coach uses that material to explain a concept, give you a hint, and help you practise step by step.", "ถามเกี่ยวกับบทเรียนที่เผยแพร่แล้ว โค้ชจะใช้เนื้อหานั้นเพื่ออธิบายแนวคิด ให้คำใบ้ และช่วยคุณฝึกทีละขั้นตอน")}</p>
       </header>
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
@@ -251,7 +254,7 @@ export default function LearningAICoachPage() {
           className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
           onSubmit={(event) => { event.preventDefault(); generate.mutate(); }}
         >
-          <h2 className="font-bold text-slate-900">What are you learning?</h2>
+          <h2 className="font-bold text-slate-900">{tx("What are you learning?", "คุณกำลังเรียนเรื่องอะไร")}</h2>
           <label className={labelClass}>School
             <select className={fieldClass} value={organizationId} onChange={(event) => { setSelectedOrganizationId(event.target.value); setSelectedContentItemId(""); generate.reset(); }} required>
               {organizationIds.map((id) => {
@@ -265,9 +268,9 @@ export default function LearningAICoachPage() {
               {publishedItems.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
             </select>
           </label>
-          {contentQuery.isPending && <p className="text-xs text-slate-500">Loading published lessons…</p>}
-          {contentQuery.isError && <p className="text-sm text-red-700" role="alert">Published lessons could not be loaded. Retry after checking your school access.</p>}
-          {contentQuery.isSuccess && publishedItems.length === 0 && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">No published learning items are available in this school yet. Ask your teacher to publish a lesson first.</p>}
+          {contentQuery.isPending && <p className="text-xs text-slate-500">{tx("Loading published lessons…", "กำลังโหลดบทเรียนที่เผยแพร่…")}</p>}
+          {contentQuery.isError && <p className="text-sm text-red-700" role="alert">{tx("Published lessons could not be loaded. Retry after checking your school access.", "ไม่สามารถโหลดบทเรียนที่เผยแพร่ได้ โปรดตรวจสอบสิทธิ์การเข้าถึงของโรงเรียนแล้วลองอีกครั้ง")}</p>}
+          {contentQuery.isSuccess && publishedItems.length === 0 && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{tx("No published learning items are available in this school yet. Ask your teacher to publish a lesson first.", "ยังไม่มีเนื้อหาการเรียนที่เผยแพร่ในโรงเรียนนี้ โปรดขอให้ครูเผยแพร่บทเรียนก่อน")}</p>}
           <label className={labelClass}>Response language
             <select className={fieldClass} value={language} onChange={(event) => setLanguage(event.target.value as typeof language)}>
               <option value="English">English</option><option value="Thai">Thai</option><option value="English and Thai">English and Thai</option>
@@ -289,22 +292,22 @@ export default function LearningAICoachPage() {
                 {isListening ? "Stop microphone" : "Speak your question"}
               </button>
             </div>
-            {isListening && <p className="text-sm font-medium text-indigo-800" role="status">Listening… speak clearly, then stop when you are finished.</p>}
+            {isListening && <p className="text-sm font-medium text-indigo-800" role="status">{tx("Listening… speak clearly, then stop when you are finished.", "กำลังฟัง… พูดให้ชัดเจน แล้วกดหยุดเมื่อพูดเสร็จ")}</p>}
             {speechError && <p className="text-sm text-red-700" role="alert">{speechError}</p>}
-            {!speechRecognitionConstructor && <p className="text-xs text-slate-600">This browser does not provide speech recognition. You can still type your question.</p>}
-            <p className="text-xs leading-5 text-slate-600">Review and edit the transcript before submitting. Speech recognition is handled by your browser or device and may use the browser provider's service; E&P sends the text you submit to the coach, not a stored audio recording.</p>
+            {!speechRecognitionConstructor && <p className="text-xs text-slate-600">{tx("This browser does not provide speech recognition. You can still type your question.", "เบราว์เซอร์นี้ไม่รองรับการรู้จำเสียง คุณยังสามารถพิมพ์คำถามได้")}</p>}
+            <p className="text-xs leading-5 text-slate-600">{tx("Review and edit the transcript before submitting. Speech recognition is handled by your browser or device and may use the browser provider's service; E&P sends the text you submit to the coach, not a stored audio recording.", "โปรดตรวจสอบและแก้ไขข้อความที่ถอดเสียงก่อนส่ง การรู้จำเสียงดำเนินการโดยเบราว์เซอร์หรืออุปกรณ์ของคุณ และอาจใช้บริการของผู้ให้บริการเบราว์เซอร์ E&P จะส่งเฉพาะข้อความที่คุณส่งให้โค้ช ไม่ได้ส่งไฟล์บันทึกเสียง")}</p>
           </div>
-          <p className="text-xs leading-5 text-slate-500">Do not enter your full name, address, phone number, password, or other personal information.</p>
+          <p className="text-xs leading-5 text-slate-500">{tx("Do not enter your full name, address, phone number, password, or other personal information.", "อย่าป้อนชื่อ-นามสกุล ที่อยู่ หมายเลขโทรศัพท์ รหัสผ่าน หรือข้อมูลส่วนบุคคลอื่น ๆ")}</p>
           <button type="submit" disabled={generate.isPending || !contentItemId || !question.trim() || contentQuery.isError} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-700 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50">
             <MessageCircle size={17} />{generate.isPending ? "Preparing your practice…" : "Help me understand"}
           </button>
-          <p className="text-xs text-slate-500">The coach is a practice aid, not a replacement for your teacher. E&P Learning does not save your prompt or response as chat history; minimal usage-limit metadata is retained.</p>
+          <p className="text-xs text-slate-500">{tx("The coach is a practice aid, not a replacement for your teacher. E&P Learning does not save your prompt or response as chat history; minimal usage-limit metadata is retained.", "โค้ชเป็นเครื่องมือช่วยฝึกฝน ไม่ใช่สิ่งทดแทนครู E&P Learning จะไม่บันทึกคำถามหรือคำตอบของคุณเป็นประวัติแชต แต่จะเก็บข้อมูลการใช้งานขั้นต่ำเพื่อจำกัดจำนวนครั้ง")}</p>
         </form>
 
         <section className="min-h-72 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-live="polite">
-          <div className="flex items-center gap-3"><span className="rounded-xl bg-indigo-50 p-2 text-indigo-700"><BookOpen size={20} /></span><div><h2 className="font-bold text-slate-900">Your learning help</h2><p className="text-xs text-slate-500">Based on the selected published lesson</p></div></div>
+          <div className="flex items-center gap-3"><span className="rounded-xl bg-indigo-50 p-2 text-indigo-700"><BookOpen size={20} /></span><div><h2 className="font-bold text-slate-900">{tx("Your learning help", "ตัวช่วยการเรียนของคุณ")}</h2><p className="text-xs text-slate-500">{tx("Based on the selected published lesson", "อ้างอิงจากบทเรียนที่เผยแพร่และเลือกไว้")}</p></div></div>
           {generate.isError && <div className="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" /><p className="text-sm">{errorFrom(generate.error)}</p></div>}
-          {!generate.data && !generate.isError && <div className="mt-8 rounded-xl border border-dashed border-slate-300 p-6 text-center"><Sparkles className="mx-auto text-slate-400" size={26} /><p className="mt-3 font-semibold text-slate-800">Ready when you are</p><p className="mt-1 text-sm text-slate-500">Choose a published lesson and ask one clear question to get a hint and guided practice.</p><Link to="/learning/assignments" className="mt-4 inline-flex text-sm font-semibold text-indigo-700 hover:text-indigo-900">Review your assignments</Link></div>}
+          {!generate.data && !generate.isError && <div className="mt-8 rounded-xl border border-dashed border-slate-300 p-6 text-center"><Sparkles className="mx-auto text-slate-400" size={26} /><p className="mt-3 font-semibold text-slate-800">{tx("Ready when you are", "พร้อมเมื่อคุณพร้อม")}</p><p className="mt-1 text-sm text-slate-500">{tx("Choose a published lesson and ask one clear question to get a hint and guided practice.", "เลือกบทเรียนที่เผยแพร่แล้วและถามคำถามให้ชัดเจนหนึ่งข้อ เพื่อรับคำใบ้และการฝึกฝนแบบมีคำแนะนำ")}</p><Link to="/learning/assignments" className="mt-4 inline-flex text-sm font-semibold text-indigo-700 hover:text-indigo-900">{tx("Review your assignments", "ดูงานที่ได้รับมอบหมาย")}</Link></div>}
           {generate.data && <div className="mt-5 space-y-4"><div className="rounded-xl bg-indigo-50 p-4"><p className="text-xs font-semibold uppercase tracking-wide text-indigo-800">Lesson</p><p className="mt-1 font-semibold text-slate-900">{generate.data.contentTitle}</p></div><div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex flex-wrap items-end gap-3">
                 <label className={labelClass + " min-w-36 flex-1"}>Read-aloud language
