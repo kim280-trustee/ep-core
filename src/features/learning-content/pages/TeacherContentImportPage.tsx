@@ -5,6 +5,17 @@ import mathsM1Pack from "../../../../docs/learning/maths/M1-mathematics-teacher-
 import mathsM2M3Pack from "../../../../docs/learning/maths/M2-M3-mathematics-teacher-starter-pack.md?raw";
 import mathsM4M6Pack from "../../../../docs/learning/maths/M4-M6-mathematics-teacher-starter-pack.md?raw";
 import artsP1M6Pack from "../../../../docs/learning/arts/ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md?raw";
+import thaiLanguageP1P3Pack from "../../../../docs/learning/thai-language/THAI-LANGUAGE-P1-P3-TEACHER-STARTER-PACK.md?raw";
+import thaiLanguageP4P6Pack from "../../../../docs/learning/thai-language/THAI-LANGUAGE-P4-P6-TEACHER-STARTER-PACK.md?raw";
+import thaiLanguageM1M3Pack from "../../../../docs/learning/thai-language/THAI-LANGUAGE-M1-M3-TEACHER-STARTER-PACK.md?raw";
+import thaiLanguageM4M6Pack from "../../../../docs/learning/thai-language/THAI-LANGUAGE-M4-M6-SHARED-TEACHER-STARTER-PACK.md?raw";
+import careerP1P3Pack from "../../../../docs/learning/career/CAREER-P1-P3-TEACHER-STARTER-PACK.md?raw";
+import careerP4P5Pack from "../../../../docs/learning/career/CAREER-P4-P5-TEACHER-STARTER-PACK.md?raw";
+import careerP6M6Pack from "../../../../docs/learning/career/CAREER-P6-M6-TEACHER-STARTER-PACK.md?raw";
+import foreignLanguagesP1P3Pack from "../../../../docs/learning/foreign-languages/FOREIGN-LANGUAGES-P1-P3-TEACHER-STARTER-PACK.md?raw";
+import foreignLanguagesP4P6Pack from "../../../../docs/learning/foreign-languages/FOREIGN-LANGUAGES-P4-P6-TEACHER-STARTER-PACK.md?raw";
+import foreignLanguagesM1M3Pack from "../../../../docs/learning/foreign-languages/FOREIGN-LANGUAGES-M1-M3-TEACHER-STARTER-PACK.md?raw";
+import foreignLanguagesM4M6Pack from "../../../../docs/learning/foreign-languages/FOREIGN-LANGUAGES-M4-M6-SHARED-TEACHER-STARTER-PACK.md?raw";
 import { formatImportChunkFailure, normalizeLearningObjectiveText, planResumableLessonImport, scoreLearningObjectiveText, selectNewImportQuestions } from "@/features/learning-content/utils/learning-pack-import-validation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileUp, Upload } from "lucide-react";
@@ -89,6 +100,117 @@ const repositoryTeacherPacks = [
     subjectCode: "ARTS",
     lessonCount: 357,
     markdown: artsP1M6Pack,
+  },
+
+  {
+    id: "thai-language-p1-p3",
+    title: "Thai Language — Primary P1 to P3",
+    gradeRange: "Primary Grades 1–3 / P1–P3",
+    fileName: "THAI-LANGUAGE-P1-P3-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "THAI-LANGUAGE",
+    lessonCount: 80,
+    markdown: thaiLanguageP1P3Pack,
+  },
+  {
+    id: "thai-language-p4-p6",
+    title: "Thai Language — Primary P4 to P6",
+    gradeRange: "Primary Grades 4–6 / P4–P6",
+    fileName: "THAI-LANGUAGE-P4-P6-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "THAI-LANGUAGE",
+    lessonCount: 100,
+    markdown: thaiLanguageP4P6Pack,
+  },
+  {
+    id: "thai-language-m1-m3",
+    title: "Thai Language — M1 to M3",
+    gradeRange: "Secondary Grades 7–9 / M1–M3",
+    fileName: "THAI-LANGUAGE-M1-M3-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "THAI-LANGUAGE",
+    lessonCount: 103,
+    markdown: thaiLanguageM1M3Pack,
+  },
+  {
+    id: "thai-language-m4-m6",
+    title: "Thai Language — M4 to M6",
+    gradeRange: "Secondary Grades 10–12 / M4–M6",
+    fileName: "THAI-LANGUAGE-M4-M6-SHARED-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "THAI-LANGUAGE",
+    lessonCount: 108,
+    markdown: thaiLanguageM4M6Pack,
+  },
+  {
+    id: "career-p1-p3",
+    title: "Career Education — Primary P1 to P3",
+    gradeRange: "Primary Grades 1–3 / P1–P3",
+    fileName: "CAREER-P1-P3-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "CAREER",
+    lessonCount: 9,
+    markdown: careerP1P3Pack,
+  },
+  {
+    id: "career-p4-p5",
+    title: "Career Education — Primary P4 to P5",
+    gradeRange: "Primary Grades 4–5 / P4–P5",
+    fileName: "CAREER-P4-P5-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "CAREER",
+    lessonCount: 11,
+    markdown: careerP4P5Pack,
+  },
+  {
+    id: "career-p6-m6",
+    title: "Career Education — P6 to M6",
+    gradeRange: "Primary P6 and Secondary M1–M6",
+    fileName: "CAREER-P6-M6-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "CAREER",
+    lessonCount: 56,
+    markdown: careerP6M6Pack,
+  },
+  {
+    id: "foreign-languages-p1-p3",
+    title: "Foreign Languages — Primary P1 to P3",
+    gradeRange: "Primary Grades 1–3 / P1–P3",
+    fileName: "FOREIGN-LANGUAGES-P1-P3-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "FOREIGN-LANGUAGES",
+    lessonCount: 50,
+    markdown: foreignLanguagesP1P3Pack,
+  },
+  {
+    id: "foreign-languages-p4-p6",
+    title: "Foreign Languages — Primary P4 to P6",
+    gradeRange: "Primary Grades 4–6 / P4–P6",
+    fileName: "FOREIGN-LANGUAGES-P4-P6-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "FOREIGN-LANGUAGES",
+    lessonCount: 60,
+    markdown: foreignLanguagesP4P6Pack,
+  },
+  {
+    id: "foreign-languages-m1-m3",
+    title: "Foreign Languages — M1 to M3",
+    gradeRange: "Secondary Grades 7–9 / M1–M3",
+    fileName: "FOREIGN-LANGUAGES-M1-M3-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "FOREIGN-LANGUAGES",
+    lessonCount: 62,
+    markdown: foreignLanguagesM1M3Pack,
+  },
+  {
+    id: "foreign-languages-m4-m6",
+    title: "Foreign Languages — M4 to M6",
+    gradeRange: "Secondary Grades 10–12 / M4–M6",
+    fileName: "FOREIGN-LANGUAGES-M4-M6-SHARED-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "FOREIGN-LANGUAGES",
+    lessonCount: 63,
+    markdown: foreignLanguagesM4M6Pack,
   },
 ] as const;
 
