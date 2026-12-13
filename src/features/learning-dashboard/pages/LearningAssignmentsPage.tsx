@@ -23,7 +23,8 @@ const filterOptions: { value: AssignmentFilter; label: string }[] = [
 ];
 
 export default function LearningAssignmentsPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const tx = (en: string, th: string) => language === "th" ? th : en;
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filter, setFilter] = useState<AssignmentFilter>("all");
@@ -67,7 +68,7 @@ export default function LearningAssignmentsPage() {
   return (
     <div className="space-y-6">
       <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="text-sm font-medium text-slate-500">{t("studentAssignments.studentLearning")}</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Assignments</h1><p className="mt-2 text-sm text-slate-500">{t("studentAssignments.intro")}</p></div>
+        <div><p className="text-sm font-medium text-slate-500">{t("studentAssignments.studentLearning")}</p><h1 className="mt-1 text-2xl font-bold text-slate-900">{tx("Assignments","งานที่ได้รับมอบหมาย")}</h1><p className="mt-2 text-sm text-slate-500">{t("studentAssignments.intro")}</p></div>
         <span className="w-fit rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{assignments.length} {assignments.length === 1 ? t("studentAssignments.assignment") : t("studentAssignments.assignments")}</span>
       </section>
       {assignments.length > 0 && (
@@ -82,9 +83,9 @@ export default function LearningAssignmentsPage() {
           </div>
           {subjectNames.length > 1 && (
             <label className="block max-w-sm space-y-1.5">
-              <span className="text-xs font-semibold text-slate-600">Subject</span>
+              <span className="text-xs font-semibold text-slate-600">{tx("Subject","วิชา")}</span>
               <select value={subjectFilter} onChange={(event) => { const nextSubject = event.target.value; setSubjectFilter(nextSubject); setSearchParams((current) => { const next = new URLSearchParams(current); if (nextSubject === "all") next.delete("subject"); else next.set("subject", nextSubject); return next; }, { replace: true }); }} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200">
-                <option value="all">All subjects</option>
+                <option value="all">{tx("All subjects","ทุกวิชา")}</option>
                 {subjectNames.map((subject) => <option key={subject} value={subject}>{subject}</option>)}
               </select>
             </label>
@@ -114,7 +115,8 @@ export default function LearningAssignmentsPage() {
 }
 
 function AssignmentCard({ assignment, progress, subjectName }: { assignment: (Awaited<ReturnType<typeof learningRuntimeService.getStudentOverview>>)["assignments"][number]; progress?: LearningAssignmentProgress; subjectName?: string }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const tx = (en: string, th: string) => language === "th" ? th : en;
   const status = progress?.status ?? "not_started";
   const statusText = status === "in_progress" ? t("studentAssignments.inProgress") : status === "completed" ? t("studentAssignments.completed") : status === "overdue" ? t("studentAssignments.overdue") : t("studentAssignments.notStarted");
   const Icon = status === "completed" ? CheckCircle2 : Clock3;
@@ -144,7 +146,8 @@ function AssignmentCard({ assignment, progress, subjectName }: { assignment: (Aw
 }
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const tx = (en: string, th: string) => language === "th" ? th : en;
   return <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800"><AlertCircle size={20} className="mt-0.5 shrink-0" /><div><p className="font-semibold">{t("studentAssignments.loadError")}</p><button type="button" onClick={onRetry} className="mt-3 rounded-lg bg-white px-3 py-2 text-sm font-medium shadow-sm">{t("studentAssignments.tryAgain")}</button></div></div>;
 }
 
