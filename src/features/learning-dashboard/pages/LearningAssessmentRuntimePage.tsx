@@ -486,13 +486,13 @@ export default function LearningAssessmentRuntimePage() {
             {submittedAttempt.status === "evaluated" ? (
               <>
                 <div>
-                  <p className="text-sm text-slate-500">Score</p>
+                  <p className="text-sm text-slate-500">{tx("Score", "คะแนน")}</p>
                   <p className="mt-1 text-2xl font-bold text-slate-900">
                     {submittedAttempt.score ?? 0} / {submittedAttempt.maxScore ?? 0}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-slate-500">Percentage</p>
+                  <p className="text-sm text-slate-500">{tx("Percentage", "เปอร์เซ็นต์")}</p>
                   <p className="mt-1 text-2xl font-bold text-slate-900">
                     {submittedAttempt.percentage ?? 0}%
                   </p>
@@ -500,12 +500,12 @@ export default function LearningAssessmentRuntimePage() {
               </>
             ) : (
               <div className="sm:col-span-2">
-                <p className="text-sm text-slate-500">Result</p>
+                <p className="text-sm text-slate-500">{tx("Result", "ผลลัพธ์")}</p>
                 <p className="mt-1 text-lg font-semibold text-amber-700">{tx("Awaiting teacher review", "รอครูตรวจ")}</p>
               </div>
             )}
             <div>
-              <p className="text-sm text-slate-500">Status</p>
+              <p className="text-sm text-slate-500">{tx("Status", "สถานะ")}</p>
               <p className="mt-1 text-2xl font-bold capitalize text-slate-900">
                 {submittedAttempt.status.replace("_", " ")}
               </p>
@@ -546,7 +546,7 @@ export default function LearningAssessmentRuntimePage() {
         </Link>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-          <p className="text-sm font-medium text-slate-500">Assessment</p>
+          <p className="text-sm font-medium text-slate-500">{tx("Assessment", "แบบประเมิน")}</p>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">
             {currentAssessment.title}
           </h1>
@@ -563,7 +563,7 @@ export default function LearningAssessmentRuntimePage() {
                 </p>
               </div>
               <div>
-                <p className="text-sm text-slate-500">Percentage</p>
+                <p className="text-sm text-slate-500">{tx("Percentage", "เปอร์เซ็นต์")}</p>
                 <p className="mt-1 text-2xl font-bold text-slate-900">
                   {latestEvaluatedAttempt.percentage ?? 0}%
                 </p>
@@ -610,7 +610,7 @@ export default function LearningAssessmentRuntimePage() {
         </Link>
 
         <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
-          <p className="text-sm text-slate-300">Assessment</p>
+          <p className="text-sm text-slate-300">{tx("Assessment", "แบบประเมิน")}</p>
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
             {currentAssessment.title}
           </h1>
