@@ -61,21 +61,23 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
       role="group"
       aria-label={t("learning.language")}
       className={
-        compact
-          ? "inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5"
-          : "inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+        compact && scope === "parent"
+          ? "inline-flex max-w-full flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-2"
+          : compact
+            ? "inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5"
+            : "inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
       }
     >
       <Languages size={16} aria-hidden="true" className="shrink-0 text-slate-500" />
       <span className="shrink-0 text-xs font-medium text-slate-600">{t("learning.language")}</span>
-      <div className="inline-flex shrink-0 items-center gap-2">
+      <div className={"inline-flex shrink-0 items-center " + (scope === "parent" ? "gap-3" : "gap-2")}>
         <button
           type="button"
           aria-pressed={language === "en"}
           disabled={saving}
           onClick={() => void handleChange("en")}
           className={
-            "min-w-[4.5rem] rounded-lg border px-3 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 " +
+            "min-w-[5rem] rounded-lg border px-3 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 " +
             (language === "en"
               ? "border-slate-800 bg-slate-800 text-white"
               : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50")
