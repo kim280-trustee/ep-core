@@ -7,6 +7,8 @@ export interface ManageableSchoolAnnouncement {
   class_group_name: string | null;
   title: string;
   body: string;
+  title_th: string | null;
+  body_th: string | null;
   status: SchoolAnnouncementStatus;
   created_at: string;
   updated_at: string;
@@ -21,6 +23,8 @@ export interface ParentSchoolAnnouncement {
   class_group_name: string | null;
   title: string;
   body: string;
+  title_th: string | null;
+  body_th: string | null;
   published_at: string;
   created_at: string;
   read_at: string | null;
