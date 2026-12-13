@@ -5,6 +5,13 @@ import mathsM1Pack from "../../../../docs/learning/maths/M1-mathematics-teacher-
 import mathsM2M3Pack from "../../../../docs/learning/maths/M2-M3-mathematics-teacher-starter-pack.md?raw";
 import mathsM4M6Pack from "../../../../docs/learning/maths/M4-M6-mathematics-teacher-starter-pack.md?raw";
 import artsP1M6Pack from "../../../../docs/learning/arts/ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md?raw";
+import socialStudiesP1P3Pack from "../../../../docs/learning/social-studies/SOCIAL-STUDIES-P1-P3-TEACHER-STARTER-PACK.md?raw";
+import socialStudiesP4Pack from "../../../../docs/learning/social-studies/SOCIAL-STUDIES-P4-TEACHER-STARTER-PACK.md?raw";
+import socialStudiesP5Pack from "../../../../docs/learning/social-studies/SOCIAL-STUDIES-P5-TEACHER-STARTER-PACK.md?raw";
+import socialStudiesP6Pack from "../../../../docs/learning/social-studies/SOCIAL-STUDIES-P6-TEACHER-STARTER-PACK.md?raw";
+import socialStudiesM2Pack from "../../../../docs/learning/social-studies/SOCIAL-STUDIES-M2-TEACHER-STARTER-PACK.md?raw";
+import socialStudiesM3Pack from "../../../../docs/learning/social-studies/SOCIAL-STUDIES-M3-TEACHER-STARTER-PACK.md?raw";
+import socialStudiesM4M6Pack from "../../../../docs/learning/social-studies/SOCIAL-STUDIES-M4-M6-TEACHER-STARTER-PACK.md?raw";
 import { formatImportChunkFailure, normalizeLearningObjectiveText, planResumableLessonImport, scoreLearningObjectiveText, selectNewImportQuestions } from "@/features/learning-content/utils/learning-pack-import-validation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileUp, Upload } from "lucide-react";
@@ -89,6 +96,76 @@ const repositoryTeacherPacks = [
     subjectCode: "ARTS",
     lessonCount: 279,
     markdown: artsP1M6Pack,
+  },
+  {
+    id: "social-studies-p1-p3",
+    title: "Social Studies — Primary P1 to P3",
+    gradeRange: "Primary Grades 1–3 / P1–P3",
+    fileName: "SOCIAL-STUDIES-P1-P3-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "SOCIAL-STUDIES",
+    lessonCount: 104,
+    markdown: socialStudiesP1P3Pack,
+  },
+  {
+    id: "social-studies-p4",
+    title: "Social Studies — Primary P4",
+    gradeRange: "Primary Grade 4 / P4",
+    fileName: "SOCIAL-STUDIES-P4-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "SOCIAL-STUDIES",
+    lessonCount: 38,
+    markdown: socialStudiesP4Pack,
+  },
+  {
+    id: "social-studies-p5",
+    title: "Social Studies — Primary P5",
+    gradeRange: "Primary Grade 5 / P5",
+    fileName: "SOCIAL-STUDIES-P5-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "SOCIAL-STUDIES",
+    lessonCount: 36,
+    markdown: socialStudiesP5Pack,
+  },
+  {
+    id: "social-studies-p6",
+    title: "Social Studies — Primary P6",
+    gradeRange: "Primary Grade 6 / P6",
+    fileName: "SOCIAL-STUDIES-P6-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "SOCIAL-STUDIES",
+    lessonCount: 39,
+    markdown: socialStudiesP6Pack,
+  },
+  {
+    id: "social-studies-m2",
+    title: "Social Studies — M2",
+    gradeRange: "Lower Secondary Grade 8 / M2",
+    fileName: "SOCIAL-STUDIES-M2-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "SOCIAL-STUDIES",
+    lessonCount: 45,
+    markdown: socialStudiesM2Pack,
+  },
+  {
+    id: "social-studies-m3",
+    title: "Social Studies — M3",
+    gradeRange: "Lower Secondary Grade 9 / M3",
+    fileName: "SOCIAL-STUDIES-M3-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "SOCIAL-STUDIES",
+    lessonCount: 50,
+    markdown: socialStudiesM3Pack,
+  },
+  {
+    id: "social-studies-m4-m6",
+    title: "Social Studies — Upper Secondary M4 to M6 (61 shared indicators)",
+    gradeRange: "Upper Secondary Grades 10–12 / M4–M6 · 183 grade-level lessons",
+    fileName: "SOCIAL-STUDIES-M4-M6-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "SOCIAL-STUDIES",
+    lessonCount: 183,
+    markdown: socialStudiesM4M6Pack,
   },
 ] as const;
 
