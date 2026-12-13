@@ -47,7 +47,7 @@ const ROLE_PATHS: Record<LearningWorkspaceRole, LoginDestination> = {
 
 export function LearningWorkspaceShell({ role, navigation, children }: Props) {
   const { user, logout } = useAuth();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -72,7 +72,11 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
       await logout();
       navigate("/login", { replace: true });
     } catch (error) {
-      setLogoutError(error instanceof Error ? error.message : "We could not sign you out. Please try again.");
+      setLogoutError(role === "parent" && language === "th"
+        ? "ไม่สามารถออกจากระบบได้ โปรดลองอีกครั้ง"
+        : role === "parent"
+          ? "We could not sign you out. Please try again."
+          : error instanceof Error ? error.message : "We could not sign you out. Please try again.");
     } finally {
       setLoggingOut(false);
     }
@@ -88,7 +92,7 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
     <label className="block min-w-0">
       <span className="mb-1 block text-xs font-medium text-slate-500">{t("learning.switchPortal")}</span>
       <select
-        aria-label="Switch portal"
+        aria-label={role === "parent" && language === "th" ? "สลับพอร์ทัล" : "Switch portal"}
         value={ROLE_PATHS[role]}
         onChange={(event) => switchPortal(event.target.value)}
         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
@@ -159,7 +163,7 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
               <button
                 type="button"
                 onClick={() => setMobileOpen((open) => !open)}
-                aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+                aria-label={mobileOpen ? (role === "parent" && language === "th" ? "ปิดเมนู" : "Close navigation") : (role === "parent" && language === "th" ? "เปิดเมนู" : "Open navigation")}
                 aria-expanded={mobileOpen}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 lg:hidden"
               >
@@ -179,7 +183,7 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
             <div className="fixed inset-0 z-40 lg:hidden">
               <button
                 type="button"
-                aria-label="Close navigation"
+                aria-label={role === "parent" && language === "th" ? "ปิดเมนู" : "Close navigation"}
                 onClick={() => setMobileOpen(false)}
                 className="absolute inset-0 bg-slate-950/40"
               />
