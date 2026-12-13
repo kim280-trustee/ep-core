@@ -223,7 +223,7 @@ export default function LearningAssessmentPage() {
       <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
         <p className="text-sm text-slate-300">{t("studentAssessment.title")}</p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{assessment.title}</h1>
-        <p className="mt-2 text-sm text-slate-300">{assessment.description || "{t("studentAssessment.answerHelp")}"}</p>
+        <p className="mt-2 text-sm text-slate-300">{assessment.description || t("studentAssessment.answerHelp")}</p>
         <p className="mt-4 text-sm text-slate-300">{questions.length} {questions.length === 1 ? "question" : "questions"}</p>
       </section>
 
