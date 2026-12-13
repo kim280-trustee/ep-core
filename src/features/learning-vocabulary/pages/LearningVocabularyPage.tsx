@@ -138,6 +138,7 @@ function statusLabel(status: VocabularyProgressStatus | undefined) {
 }
 
 export function LearningVocabularyPage({ audience }: { audience: "teacher" | "student" }) {
+  const { t } = useTranslation();
   const { user, loading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const isTeacher = audience === "teacher";
@@ -900,12 +901,12 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-slate-950">{isTeacher ? {t("studentVocabulary.schoolBank")} : {t("studentVocabulary.wordsToStudy")}}</h2>
+                <h2 className="text-lg font-semibold text-slate-950">{isTeacher ? t("studentVocabulary.schoolBank") : t("studentVocabulary.wordsToStudy")}</h2>
                 {isTeacher && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button type="button" className={secondaryButton} onClick={() => downloadVocabularyCsv(entries, "ep-learning-vocabulary.csv")} disabled={!entries.length}>{t("studentVocabulary.exportCsv")}</button>
                     <button type="button" className={secondaryButton} onClick={() => downloadVocabularyCsv([], "ep-learning-vocabulary-template.csv")}>{t("studentVocabulary.downloadTemplate")}</button>
-                    <button type="button" className={secondaryButton} onClick={() => csvInputRef.current?.click()} disabled={csvBusy}>{csvBusy ? {t("studentVocabulary.importing")} : {t("studentVocabulary.importCsv")}}</button>
+                    <button type="button" className={secondaryButton} onClick={() => csvInputRef.current?.click()} disabled={csvBusy}>{csvBusy ? t("studentVocabulary.importing") : t("studentVocabulary.importCsv")}</button>
                     <input ref={csvInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void importVocabularyCsv(file); }} />
                   </div>
                 )}
@@ -915,7 +916,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
               <label className="block w-full sm:max-w-sm"><span className="text-sm font-medium text-slate-700">{t("studentVocabulary.searchLabel")}</span><input className={inputClass} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("studentVocabulary.searchPlaceholder")} /></label>
               <label className="block min-w-40 text-sm font-medium text-slate-700" >{t("studentVocabulary.topic")}<select className={inputClass} value={selectedTopic} onChange={(event) => setSelectedTopic(event.target.value)}><option value="all">{t("studentVocabulary.allTopics")}</option>{availableTopics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select></label>
               <label className="block min-w-40 text-sm font-medium text-slate-700" >{t("studentVocabulary.difficulty")}<select className={inputClass} value={selectedDifficulty} onChange={(event) => setSelectedDifficulty(event.target.value as "all" | VocabularyDifficulty)}><option value="all">{t("studentVocabulary.allLevels")}</option><option value="beginner">{t("studentVocabulary.beginner")}</option><option value="intermediate">{t("studentVocabulary.intermediate")}</option><option value="advanced">{t("studentVocabulary.advanced")}</option></select></label>
-              {!isTeacher && <button type="button" className={secondaryButton + " self-end"} aria-pressed={showDueOnly} onClick={() => setShowDueOnly((current) => !current)}>{showDueOnly ? {t("studentVocabulary.showAllWords")} : {t("studentVocabulary.dueOnly")}}</button>}
+              {!isTeacher && <button type="button" className={secondaryButton + " self-end"} aria-pressed={showDueOnly} onClick={() => setShowDueOnly((current) => !current)}>{showDueOnly ? t("studentVocabulary.showAllWords") : t("studentVocabulary.dueOnly")}</button>}
             </div>
             <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {orderedFilteredEntries.map((entry) => {
@@ -948,7 +949,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
                   </article>
                 );
               })}
-              {!filteredEntries.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 md:col-span-2 xl:col-span-3">{entries.length ? {t("studentVocabulary.noSearchMatches")} : isTeacher ? {t("studentVocabulary.noEntries")} : {t("studentVocabulary.noPublishedWords")}}</div>}
+              {!filteredEntries.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 md:col-span-2 xl:col-span-3">{entries.length ? t("studentVocabulary.noSearchMatches") : isTeacher ? t("studentVocabulary.noEntries") : t("studentVocabulary.noPublishedWords")}</div>}
               {filteredEntries.length > 0 && !orderedFilteredEntries.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 md:col-span-2 xl:col-span-3">{t("studentVocabulary.noDueReviews")}</div>}
             </div>
           </section>
