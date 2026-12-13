@@ -23,8 +23,7 @@ const filterOptions: { value: AssignmentFilter; label: string }[] = [
 ];
 
 export default function LearningAssignmentsPage() {
-  const { t, language } = useTranslation();
-  const tx = (en: string, th: string) => language === "th" ? th : en;
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filter, setFilter] = useState<AssignmentFilter>("all");
