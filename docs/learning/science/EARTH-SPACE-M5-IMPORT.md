@@ -67,7 +67,7 @@ Each outcome below includes a lesson starter and three answer-keyed practice que
 2. Why are many subtropical regions relatively dry? **Answer:** Air commonly sinks there, warms and becomes less favourable for cloud formation and rainfall.
 3. What are trade winds? **Answer:** Persistent tropical easterly winds associated with the Hadley circulation.
 
-## Outcome 5 — Ocean-Water Stratification
+## Outcome 5 — M5-EAS-ATM-05 — Ocean-Water Stratification
 
 **Objective:** Explain factors that produce ocean-water layers, including differences in temperature, salinity and density.
 
@@ -145,7 +145,7 @@ Each outcome below includes a lesson starter and three answer-keyed practice que
 2. What can ice cores tell scientists about past climate? **Answer:** They preserve indicators such as trapped ancient air and isotopic signals that help reconstruct past atmospheric composition and temperature.
 3. Is one unusually cold day evidence against long-term global warming? **Answer:** No. Weather varies day to day; climate trends are assessed over longer periods.
 
-## Outcome 11 — Climate-Change Impacts and Mitigation
+## Outcome 11 — M5-EAS-ATM-11 — Climate-Change Impacts and Mitigation
 
 **Objective:** Analyse and discuss events and impacts associated with global climate change and present human practices that can help slow climate change.
 
