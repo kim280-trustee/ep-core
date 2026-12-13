@@ -127,7 +127,7 @@ const requiredCurriculumPacks = [
   ["earthSpaceM5Pack", "EARTH-SPACE-M5-IMPORT.md", "earth-space-m5", "EARTH_SPACE", 13],
   ["earthSpaceM6Pack", "EARTH-SPACE-M6-IMPORT.md", "earth-space-m6", "EARTH_SPACE", 19],
 ];
-assert.match(page, /"thai-language-p1-p3": "th"[\\s\\S]*?"science-w4-2-primary-p1-p6": "th"/,
+assert.ok(page.includes('"thai-language-p1-p3": "th"') && page.includes('"science-w4-2-primary-p1-p6": "th"'),
   "Thai-language and primary Thai curriculum packs must default to Thai content language.");
 for (const [variable, filename, id, subjectCode, lessonCount] of requiredCurriculumPacks) {
   assert.ok(page.includes(`import ${variable} from "`) && page.includes(filename),
