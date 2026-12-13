@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/core/auth";
-import { useTranslation } from "@/core/i18n/useTranslation";
 import { organizationService } from "@/core/organization";
 import { learningEnrollmentService } from "@/features/learning-enrollment";
 import { learningContentService } from "@/features/learning-content";
@@ -138,7 +137,6 @@ function statusLabel(status: VocabularyProgressStatus | undefined) {
 }
 
 export function LearningVocabularyPage({ audience }: { audience: "teacher" | "student" }) {
-  const { t } = useTranslation();
   const { user, loading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const isTeacher = audience === "teacher";
@@ -730,7 +728,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
                 <Field label="Translation"><input className={inputClass} maxLength={500} value={form.translation} onChange={(event) => setForm((current) => ({ ...current, translation: event.target.value }))} placeholder="Optional translation" /></Field>
                 <Field label="Translation language code"><input className={inputClass} maxLength={20} value={form.translationLanguageCode} onChange={(event) => setForm((current) => ({ ...current, translationLanguageCode: event.target.value }))} placeholder="th (optional)" /></Field>
                 <Field label="Pronunciation / phonetics"><input className={inputClass} maxLength={200} value={form.pronunciation} onChange={(event) => setForm((current) => ({ ...current, pronunciation: event.target.value }))} placeholder="Optional pronunciation guide" /></Field>
-                <Field label="Difficulty"><select className={inputClass} value={form.difficulty} onChange={(event) => setForm((current) => ({ ...current, difficulty: event.target.value as VocabularyDifficulty }))}><option value="beginner">{t("studentVocabulary.beginner")}</option><option value="intermediate">{t("studentVocabulary.intermediate")}</option><option value="advanced">{t("studentVocabulary.advanced")}</option></select></Field>
+                <Field label="Difficulty"><select className={inputClass} value={form.difficulty} onChange={(event) => setForm((current) => ({ ...current, difficulty: event.target.value as VocabularyDifficulty }))}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></Field>
                 <Field label="Publication status"><select className={inputClass} value={form.status} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as VocabularyEntryStatus }))}><option value="draft">Draft (teachers only)</option><option value="published">Published (students can study)</option><option value="archived">Archived</option></select></Field>
                 <div className="md:col-span-2 xl:col-span-3"><Field label="Definition"><textarea className={inputClass} required rows={3} maxLength={3000} value={form.definition} onChange={(event) => setForm((current) => ({ ...current, definition: event.target.value }))} placeholder="Explain the word clearly for learners." /></Field></div>
                 <div className="md:col-span-2 xl:col-span-3"><Field label="Example sentence"><textarea className={inputClass} rows={2} maxLength={2000} value={form.exampleSentence} onChange={(event) => setForm((current) => ({ ...current, exampleSentence: event.target.value }))} placeholder="Use the word in a natural sentence." /></Field></div>
@@ -765,7 +763,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
                   <div className="mt-5 rounded-xl border border-indigo-100 bg-white p-4">
                     <h3 className="font-semibold text-slate-900">Definition</h3>
                     <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">{practiceEntry.definition}</p>
-                    {practiceEntry.translation && <p className="mt-3 text-sm text-slate-700"><span className="font-semibold">{t("studentVocabulary.translation")}</span> {practiceEntry.translation}</p>}
+                    {practiceEntry.translation && <p className="mt-3 text-sm text-slate-700"><span className="font-semibold">Translation:</span> {practiceEntry.translation}</p>}
                     {practiceEntry.exampleSentence && <p className="mt-3 text-sm text-slate-700"><span className="font-semibold">Example:</span> {practiceEntry.exampleSentence}</p>}
                   </div>
                   <p className="mt-4 text-sm text-slate-600">How well did you know this word?</p>
@@ -803,7 +801,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
                             {translation.pronunciation && <p className="mt-1 text-sm text-slate-600">Pronunciation: {translation.pronunciation}</p>}
                             {translation.audioUrl && <audio className="mt-2 max-w-full" controls preload="none" src={translation.audioUrl}>Audio playback is not supported.</audio>}
                           </div>
-                          {isTeacher && <button type="button" className={secondaryButton} onClick={() => editTranslation(translation)}>{t("studentVocabulary.edit")}</button>}
+                          {isTeacher && <button type="button" className={secondaryButton} onClick={() => editTranslation(translation)}>Edit</button>}
                         </div>
                       </article>
                     ))}
@@ -838,7 +836,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
                             <p className="text-sm leading-6 text-slate-800">{example.sentence}</p>
                             {example.translatedSentence && <p className="mt-1 text-sm text-slate-600">{example.translatedSentence} <span className="text-xs">({example.translationLanguageCode})</span></p>}
                           </div>
-                          {isTeacher && <div className="flex gap-2"><button type="button" className={secondaryButton} onClick={() => editExample(example)}>{t("studentVocabulary.edit")}</button><button type="button" className={secondaryButton} disabled={saveMutation.isPending} onClick={() => saveMutation.mutate(() => learningVocabularyService.deleteExample(example.id))}>Delete</button></div>}
+                          {isTeacher && <div className="flex gap-2"><button type="button" className={secondaryButton} onClick={() => editExample(example)}>Edit</button><button type="button" className={secondaryButton} disabled={saveMutation.isPending} onClick={() => saveMutation.mutate(() => learningVocabularyService.deleteExample(example.id))}>Delete</button></div>}
                         </div>
                       </article>
                     ))}
@@ -901,22 +899,22 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-slate-950">{isTeacher ? t("studentVocabulary.schoolBank") : t("studentVocabulary.wordsToStudy")}</h2>
+                <h2 className="text-lg font-semibold text-slate-950">{isTeacher ? "School vocabulary bank" : "Words to study"}</h2>
                 {isTeacher && (
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" className={secondaryButton} onClick={() => downloadVocabularyCsv(entries, "ep-learning-vocabulary.csv")} disabled={!entries.length}>{t("studentVocabulary.exportCsv")}</button>
-                    <button type="button" className={secondaryButton} onClick={() => downloadVocabularyCsv([], "ep-learning-vocabulary-template.csv")}>{t("studentVocabulary.downloadTemplate")}</button>
-                    <button type="button" className={secondaryButton} onClick={() => csvInputRef.current?.click()} disabled={csvBusy}>{csvBusy ? t("studentVocabulary.importing") : t("studentVocabulary.importCsv")}</button>
+                    <button type="button" className={secondaryButton} onClick={() => downloadVocabularyCsv(entries, "ep-learning-vocabulary.csv")} disabled={!entries.length}>Export CSV</button>
+                    <button type="button" className={secondaryButton} onClick={() => downloadVocabularyCsv([], "ep-learning-vocabulary-template.csv")}>Download CSV template</button>
+                    <button type="button" className={secondaryButton} onClick={() => csvInputRef.current?.click()} disabled={csvBusy}>{csvBusy ? "Importing…" : "Import CSV"}</button>
                     <input ref={csvInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void importVocabularyCsv(file); }} />
                   </div>
                 )}
                 {isTeacher && csvMessage && <p role="status" className="mt-3 text-sm text-slate-700">{csvMessage}</p>}
                 <p className="mt-1 text-sm text-slate-500">{filteredEntries.length} of {entries.length} entries{!isTeacher ? ` · ${dueCount} due for review` : ""}</p>
               </div>
-              <label className="block w-full sm:max-w-sm"><span className="text-sm font-medium text-slate-700">{t("studentVocabulary.searchLabel")}</span><input className={inputClass} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("studentVocabulary.searchPlaceholder")} /></label>
-              <label className="block min-w-40 text-sm font-medium text-slate-700" >{t("studentVocabulary.topic")}<select className={inputClass} value={selectedTopic} onChange={(event) => setSelectedTopic(event.target.value)}><option value="all">{t("studentVocabulary.allTopics")}</option>{availableTopics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select></label>
-              <label className="block min-w-40 text-sm font-medium text-slate-700" >{t("studentVocabulary.difficulty")}<select className={inputClass} value={selectedDifficulty} onChange={(event) => setSelectedDifficulty(event.target.value as "all" | VocabularyDifficulty)}><option value="all">{t("studentVocabulary.allLevels")}</option><option value="beginner">{t("studentVocabulary.beginner")}</option><option value="intermediate">{t("studentVocabulary.intermediate")}</option><option value="advanced">{t("studentVocabulary.advanced")}</option></select></label>
-              {!isTeacher && <button type="button" className={secondaryButton + " self-end"} aria-pressed={showDueOnly} onClick={() => setShowDueOnly((current) => !current)}>{showDueOnly ? t("studentVocabulary.showAllWords") : t("studentVocabulary.dueOnly")}</button>}
+              <label className="block w-full sm:max-w-sm"><span className="text-sm font-medium text-slate-700">Search words, definitions, translations, or topics</span><input className={inputClass} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search vocabulary…" /></label>
+              <label className="block min-w-40 text-sm font-medium text-slate-700">Topic<select className={inputClass} value={selectedTopic} onChange={(event) => setSelectedTopic(event.target.value)}><option value="all">All topics</option>{availableTopics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select></label>
+              <label className="block min-w-40 text-sm font-medium text-slate-700">Difficulty<select className={inputClass} value={selectedDifficulty} onChange={(event) => setSelectedDifficulty(event.target.value as "all" | VocabularyDifficulty)}><option value="all">All levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
+              {!isTeacher && <button type="button" className={secondaryButton + " self-end"} aria-pressed={showDueOnly} onClick={() => setShowDueOnly((current) => !current)}>{showDueOnly ? "Show all words" : "Due reviews only"}</button>}
             </div>
             <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {orderedFilteredEntries.map((entry) => {
@@ -931,26 +929,26 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
                       <span className={"shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold " + (entry.status === "published" ? "bg-emerald-50 text-emerald-800" : entry.status === "draft" ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600")}>{entry.status}</span>
                     </div>
                     <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-700">{entry.definition}</p>
-                    {entry.translation && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">{t("studentVocabulary.translation")}</span> {entry.translation}</p>}
-                    {entry.wordForms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">{t("studentVocabulary.wordForms")}</span> {entry.wordForms.join(", ")}</p>}
-                    {entry.synonyms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">{t("studentVocabulary.synonyms")}</span> {entry.synonyms.join(", ")}</p>}
-                    {entry.antonyms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">{t("studentVocabulary.antonyms")}</span> {entry.antonyms.join(", ")}</p>}
+                    {entry.translation && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">Translation:</span> {entry.translation}</p>}
+                    {entry.wordForms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">Word forms:</span> {entry.wordForms.join(", ")}</p>}
+                    {entry.synonyms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">Synonyms:</span> {entry.synonyms.join(", ")}</p>}
+                    {entry.antonyms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">Antonyms:</span> {entry.antonyms.join(", ")}</p>}
                     {entry.topic && <p className="mt-2 text-xs text-slate-500">Topic: {entry.topic}</p>}
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
                       {isTeacher ? (
-                        <div className="flex flex-wrap gap-2"><button type="button" className={secondaryButton} onClick={() => openDetails(entry.id)}>{t("studentVocabulary.translationsExamples")}</button><button type="button" className={secondaryButton} onClick={() => editEntry(entry)}>{t("studentVocabulary.edit")}</button>{entry.status !== "archived" && <button type="button" className={secondaryButton} disabled={saveMutation.isPending} onClick={() => archiveEntry(entry)}>{t("studentVocabulary.archive")}</button>}</div>
+                        <div className="flex flex-wrap gap-2"><button type="button" className={secondaryButton} onClick={() => openDetails(entry.id)}>Translations & examples</button><button type="button" className={secondaryButton} onClick={() => editEntry(entry)}>Edit</button>{entry.status !== "archived" && <button type="button" className={secondaryButton} disabled={saveMutation.isPending} onClick={() => archiveEntry(entry)}>Archive</button>}</div>
                       ) : (
                         <>
                           <span className={"rounded-full px-2.5 py-1 text-xs font-semibold " + (progressItem?.status === "known" ? "bg-emerald-50 text-emerald-800" : progressItem?.status === "learning" ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600")}>{statusLabel(progressItem?.status)}</span>
-                          <div className="flex flex-wrap gap-2"><button type="button" className={primaryButton} onClick={() => { setPracticeEntryId(entry.id); setAnswerRevealed(false); }}>{t("studentVocabulary.practice")}</button><button type="button" className={secondaryButton} onClick={() => openDetails(entry.id)}>{t("studentVocabulary.translationsExamples")}</button></div>
+                          <div className="flex flex-wrap gap-2"><button type="button" className={primaryButton} onClick={() => { setPracticeEntryId(entry.id); setAnswerRevealed(false); }}>Practice</button><button type="button" className={secondaryButton} onClick={() => openDetails(entry.id)}>Translations & examples</button></div>
                         </>
                       )}
                     </div>
                   </article>
                 );
               })}
-              {!filteredEntries.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 md:col-span-2 xl:col-span-3">{entries.length ? t("studentVocabulary.noSearchMatches") : isTeacher ? t("studentVocabulary.noEntries") : t("studentVocabulary.noPublishedWords")}</div>}
-              {filteredEntries.length > 0 && !orderedFilteredEntries.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 md:col-span-2 xl:col-span-3">{t("studentVocabulary.noDueReviews")}</div>}
+              {!filteredEntries.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 md:col-span-2 xl:col-span-3">{entries.length ? "No vocabulary matches your search." : isTeacher ? "No entries yet. Add a word above, then publish it for students." : "No published vocabulary is available for your classes yet. Ask your teacher to publish a vocabulary list."}</div>}
+              {filteredEntries.length > 0 && !orderedFilteredEntries.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 md:col-span-2 xl:col-span-3">No words are due for review right now. Switch back to all words or return when your next review is due.</div>}
             </div>
           </section>
         </>
