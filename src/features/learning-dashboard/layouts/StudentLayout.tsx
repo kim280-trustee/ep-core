@@ -1,41 +1,44 @@
 import { Award, BookOpen, CalendarDays, Compass, Languages, LayoutDashboard, TrendingUp, Sparkles, Bell, GraduationCap } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { LearningWorkspaceShell } from "@/features/learning-shared/components/LearningWorkspaceShell";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
-type StudentNavigationItem = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean };
-
-const items: StudentNavigationItem[] = [
-  { to: "/learning", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/learning/today", label: "Daily Hub", icon: CalendarDays },
-  { to: "/learning/coach", label: "AI Coach", icon: Sparkles },
-  { to: "/learning/assignments", label: "Assignments", icon: BookOpen },
-  { to: "/learning/progress", label: "Progress", icon: TrendingUp },
-  { to: "/learning/recommendations", label: "Recommendations", icon: Compass },
-  { to: "/learning/rewards", label: "Rewards", icon: Award },
-  { to: "/learning/vocabulary", label: "Vocabulary", icon: Languages },
-  { to: "/calendar", label: "School Calendar", icon: CalendarDays },
-  { to: "/notifications", label: "Notifications", icon: Bell },
-  { to: "/marketplace", label: "Extra Classes", icon: GraduationCap },
+const items = [
+  { to: "/learning", labelKey: "learning.navigation.dashboard", icon: LayoutDashboard, end: true },
+  { to: "/learning/today", labelKey: "learning.navigation.dailyHub", icon: CalendarDays },
+  { to: "/learning/coach", labelKey: "learning.navigation.aiCoach", icon: Sparkles },
+  { to: "/learning/assignments", labelKey: "learning.navigation.assignments", icon: BookOpen },
+  { to: "/learning/progress", labelKey: "learning.navigation.progress", icon: TrendingUp },
+  { to: "/learning/recommendations", labelKey: "learning.navigation.recommendations", icon: Compass },
+  { to: "/learning/rewards", labelKey: "learning.navigation.rewards", icon: Award },
+  { to: "/learning/vocabulary", labelKey: "learning.navigation.vocabulary", icon: Languages },
+  { to: "/calendar", labelKey: "learning.navigation.schoolCalendar", icon: CalendarDays },
+  { to: "/notifications", labelKey: "learning.navigation.notifications", icon: Bell },
+  { to: "/marketplace", labelKey: "learning.navigation.extraClasses", icon: GraduationCap },
 ];
 
 export default function StudentLayout() {
+  const { t } = useTranslation();
+
   return (
     <LearningWorkspaceShell
       role="student"
       navigation={
         <nav className="space-y-1" aria-label="Student portal navigation">
-          {items.map(({ to, label, icon: Icon, end }) => (
+          {items.map(({ to, labelKey, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) => [
                 "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
-                isActive ? "bg-slate-900 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
+                isActive
+                  ? "bg-slate-900 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
               ].join(" ")}
             >
               <Icon size={18} />
-              {label}
+              {t(labelKey)}
             </NavLink>
           ))}
         </nav>
