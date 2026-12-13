@@ -100,6 +100,15 @@ const requiredCurriculumPacks = [
   ["foreignLanguagesP4P6Pack", "FOREIGN-LANGUAGES-P4-P6-TEACHER-STARTER-PACK.md", "foreign-languages-p4-p6", "FOREIGN-LANGUAGES", 60],
   ["foreignLanguagesM1M3Pack", "FOREIGN-LANGUAGES-M1-M3-TEACHER-STARTER-PACK.md", "foreign-languages-m1-m3", "FOREIGN-LANGUAGES", 62],
   ["foreignLanguagesM4M6Pack", "FOREIGN-LANGUAGES-M4-M6-SHARED-TEACHER-STARTER-PACK.md", "foreign-languages-m4-m6", "FOREIGN-LANGUAGES", 63],
+  ["socialStudiesM1Pack", "SOCIAL-STUDIES-M1-TEACHER-STARTER-PACK.md", "social-studies-m1", "SOCIAL-STUDIES", 45],
+  ["socialStudiesM2Pack", "SOCIAL-STUDIES-M2-TEACHER-STARTER-PACK.md", "social-studies-m2", "SOCIAL-STUDIES", 45],
+  ["socialStudiesM3Pack", "SOCIAL-STUDIES-M3-TEACHER-STARTER-PACK.md", "social-studies-m3", "SOCIAL-STUDIES", 50],
+  ["socialStudiesM4M6Pack", "SOCIAL-STUDIES-M4-M6-TEACHER-STARTER-PACK.md", "social-studies-m4-m6", "SOCIAL-STUDIES", 183],
+  ["socialStudiesP1P3Pack", "SOCIAL-STUDIES-P1-P3-TEACHER-STARTER-PACK.md", "social-studies-p1-p3", "SOCIAL-STUDIES", 104],
+  ["socialStudiesP4Pack", "SOCIAL-STUDIES-P4-TEACHER-STARTER-PACK.md", "social-studies-p4", "SOCIAL-STUDIES", 38],
+  ["socialStudiesP5Pack", "SOCIAL-STUDIES-P5-TEACHER-STARTER-PACK.md", "social-studies-p5", "SOCIAL-STUDIES", 36],
+  ["socialStudiesP6Pack", "SOCIAL-STUDIES-P6-TEACHER-STARTER-PACK.md", "social-studies-p6", "SOCIAL-STUDIES", 39],
+  ["thaiPrimary2025Pack", "TH-PRIMARY-2025-P1-P3-COMPETENCY-IMPORT.md", "thai-primary-2025-p1-p3", "TH68-INTEGRATED-COMPETENCIES", 24],
 ];
 for (const [variable, filename, id, subjectCode, lessonCount] of requiredCurriculumPacks) {
   assert.ok(page.includes(`import ${variable} from "`) && page.includes(filename),
