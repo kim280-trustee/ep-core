@@ -56,13 +56,13 @@ function errorFrom(error: unknown) {
 }
 
 export default function LearningAICoachPage() {
-  const { language } = useTranslation();
-  const tx = (en: string, th: string) => language === "th" ? th : en;
+  const { language: uiLanguage } = useTranslation();
+  const tx = (en: string, th: string) => uiLanguage === "th" ? th : en;
   const { user } = useAuth();
   const [selectedOrganizationId, setSelectedOrganizationId] = useState("");
   const [selectedContentItemId, setSelectedContentItemId] = useState("");
   const [question, setQuestion] = useState("");
-  const [language, setLanguage] = useState<"English" | "Thai" | "English and Thai">("English");
+  const [responseLanguage, setResponseLanguage] = useState<"English" | "Thai" | "English and Thai">("English");
   const [speechLanguage, setSpeechLanguage] = useState<"en-US" | "th-TH">("en-US");
   const [isListening, setIsListening] = useState(false);
   const [speechError, setSpeechError] = useState("");
@@ -207,7 +207,7 @@ export default function LearningAICoachPage() {
           organizationId,
           contentItemId,
           question: question.trim(),
-          language,
+          language: responseLanguage,
         },
       });
       if (error) {
@@ -272,7 +272,7 @@ export default function LearningAICoachPage() {
           {contentQuery.isError && <p className="text-sm text-red-700" role="alert">{tx("Published lessons could not be loaded. Retry after checking your school access.", "ไม่สามารถโหลดบทเรียนที่เผยแพร่ได้ โปรดตรวจสอบสิทธิ์การเข้าถึงของโรงเรียนแล้วลองอีกครั้ง")}</p>}
           {contentQuery.isSuccess && publishedItems.length === 0 && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{tx("No published learning items are available in this school yet. Ask your teacher to publish a lesson first.", "ยังไม่มีเนื้อหาการเรียนที่เผยแพร่ในโรงเรียนนี้ โปรดขอให้ครูเผยแพร่บทเรียนก่อน")}</p>}
           <label className={labelClass}>Response language
-            <select className={fieldClass} value={language} onChange={(event) => setLanguage(event.target.value as typeof language)}>
+            <select className={fieldClass} value={responseLanguage} onChange={(event) => setResponseLanguage(event.target.value as typeof responseLanguage)}>
               <option value="English">English</option><option value="Thai">Thai</option><option value="English and Thai">English and Thai</option>
             </select>
           </label>
