@@ -159,12 +159,12 @@ const repositoryTeacherPacks = [
   },
   {
     id: "social-studies-m4-m6",
-    title: "Social Studies — Upper Secondary M4 to M6",
-    gradeRange: "Upper Secondary Grades 10–12 / M4–M6",
+    title: "Social Studies — Upper Secondary M4 to M6 (61 shared indicators)",
+    gradeRange: "Upper Secondary Grades 10–12 / M4–M6 · 183 grade-level lessons",
     fileName: "SOCIAL-STUDIES-M4-M6-TEACHER-STARTER-PACK.md",
     curriculumCode: "TH-BASIC-CORE-2008-2017",
     subjectCode: "SOCIAL-STUDIES",
-    lessonCount: 61,
+    lessonCount: 183,
     markdown: socialStudiesM4M6Pack,
   },
 ] as const;
