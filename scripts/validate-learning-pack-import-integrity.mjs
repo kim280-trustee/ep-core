@@ -109,7 +109,26 @@ const requiredCurriculumPacks = [
   ["socialStudiesP5Pack", "SOCIAL-STUDIES-P5-TEACHER-STARTER-PACK.md", "social-studies-p5", "SOCIAL-STUDIES", 36],
   ["socialStudiesP6Pack", "SOCIAL-STUDIES-P6-TEACHER-STARTER-PACK.md", "social-studies-p6", "SOCIAL-STUDIES", 39],
   ["thaiPrimary2025Pack", "TH-PRIMARY-2025-P1-P3-COMPETENCY-IMPORT.md", "thai-primary-2025-p1-p3", "TH68-INTEGRATED-COMPETENCIES", 24],
+  ["sciencePrimaryP1P3Pack", "P1-P3-science-w1-w3-teacher-starter-pack.md", "science-primary-p1-p3", "SCI", 42],
+  ["sciencePrimaryP4P6Pack", "P4-P6-science-w1-w3-teacher-starter-pack.md", "science-primary-p4-p6", "SCI", 69],
+  ["scienceW42PrimaryPack", "SCIENCE-TECHNOLOGY-W4.2-P1-P6-TEACHER-STARTER-PACK.md", "science-w4-2-primary-p1-p6", "SCI", 28],
+  ["scienceM1M3Pack", "SCIENCE-M1-M3-COMPLETE-IMPORT.md", "science-m1-m3", "SCI", 174],
+  ["scienceM4M6Pack", "SCIENCE-M4-M6-COMPLETE-IMPORT.md", "science-m4-m6", "SCI", 102],
+  ["biologyM4Pack", "BIOLOGY-M4-IMPORT.md", "biology-m4", "BIOLOGY", 32],
+  ["biologyM5Pack", "BIOLOGY-M5-IMPORT.md", "biology-m5", "BIOLOGY", 39],
+  ["biologyM6Pack", "BIOLOGY-M6-IMPORT.md", "biology-m6", "BIOLOGY", 37],
+  ["chemistryM4Pack", "CHEMISTRY-M4-IMPORT.md", "chemistry-m4", "CHEMISTRY", 28],
+  ["chemistryM5Pack", "CHEMISTRY-M5-IMPORT.md", "chemistry-m5", "CHEMISTRY", 38],
+  ["chemistryM6Pack", "CHEMISTRY-M6-IMPORT.md", "chemistry-m6", "CHEMISTRY", 15],
+  ["physicsM4Pack", "PHYSICS-M4-IMPORT.md", "physics-m4", "PHYSICS", 17],
+  ["physicsM5Pack", "PHYSICS-M5-IMPORT.md", "physics-m5", "PHYSICS", 26],
+  ["physicsM6Pack", "PHYSICS-M6-IMPORT.md", "physics-m6", "PHYSICS", 24],
+  ["earthSpaceM4Pack", "EARTH-SPACE-M4-IMPORT.md", "earth-space-m4", "EARTH_SPACE", 12],
+  ["earthSpaceM5Pack", "EARTH-SPACE-M5-IMPORT.md", "earth-space-m5", "EARTH_SPACE", 13],
+  ["earthSpaceM6Pack", "EARTH-SPACE-M6-IMPORT.md", "earth-space-m6", "EARTH_SPACE", 19],
 ];
+assert.match(page, /"thai-language-p1-p3": "th"[\\s\\S]*?"science-w4-2-primary-p1-p6": "th"/,
+  "Thai-language and primary Thai curriculum packs must default to Thai content language.");
 for (const [variable, filename, id, subjectCode, lessonCount] of requiredCurriculumPacks) {
   assert.ok(page.includes(`import ${variable} from "`) && page.includes(filename),
     `Missing repository source import: ${filename}`);
