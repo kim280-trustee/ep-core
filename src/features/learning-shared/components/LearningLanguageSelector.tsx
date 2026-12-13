@@ -57,19 +57,47 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
   };
 
   return (
-    <label className={compact ? "inline-flex items-center gap-2" : "inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"}>
-      <Languages size={16} className="shrink-0 text-slate-500" />
-      {!compact && <span className="text-xs font-medium text-slate-600">{t("learning.language")}</span>}
-      <select
-        aria-label={t("learning.language")}
-        value={language}
-        disabled={saving}
-        onChange={(event) => void handleChange(event.target.value as Language)}
-        className="min-w-0 bg-transparent text-sm font-semibold text-slate-700 outline-none disabled:opacity-50"
-      >
-        <option value="en">{t("learning.english")}</option>
-        <option value="th">{t("learning.thai")}</option>
-      </select>
-    </label>
+    <div
+      role="group"
+      aria-label={t("learning.language")}
+      className={
+        compact
+          ? "inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5"
+          : "inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+      }
+    >
+      <Languages size={16} aria-hidden="true" className="shrink-0 text-slate-500" />
+      <span className="shrink-0 text-xs font-medium text-slate-600">{t("learning.language")}</span>
+      <div className="inline-flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={language === "en"}
+          disabled={saving}
+          onClick={() => void handleChange("en")}
+          className={
+            "min-w-[4.5rem] rounded-lg border px-3 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 " +
+            (language === "en"
+              ? "border-slate-800 bg-slate-800 text-white"
+              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50")
+          }
+        >
+          English
+        </button>
+        <button
+          type="button"
+          aria-pressed={language === "th"}
+          disabled={saving}
+          onClick={() => void handleChange("th")}
+          className={
+            "min-w-[4.5rem] rounded-lg border px-3 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 " +
+            (language === "th"
+              ? "border-slate-800 bg-slate-800 text-white"
+              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50")
+          }
+        >
+          ไทย
+        </button>
+      </div>
+    </div>
   );
 }
