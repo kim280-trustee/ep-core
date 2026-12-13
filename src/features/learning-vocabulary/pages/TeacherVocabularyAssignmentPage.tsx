@@ -312,7 +312,7 @@ export default function TeacherVocabularyAssignmentPage() {
           </label>
         </div>
         {selectedClass && (!curriculumId || !gradeLevelId || !selectedClassSubject) && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{t("teacherVocabularyAssignment.classSetupRequired")}</p>}
-        {objectivesQuery.isError && <p className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{t("teacherVocabularyAssignment.objective")}s could not be verified for this class subject. Refresh and try again.</p>}
+        {objectivesQuery.isError && <p className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{t("teacherVocabularyAssignment.objectivesError")}</p>}
         {selectedClassSubject && !objectivesQuery.isPending && !objectivesQuery.isError && objectives.length === 0 && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{t("teacherVocabularyAssignment.noObjectives")}</p>}
       </section>
 
@@ -322,7 +322,7 @@ export default function TeacherVocabularyAssignmentPage() {
             <h2 className="text-lg font-bold text-slate-950">{t("teacherVocabularyAssignment.chooseVocabulary")}</h2>
             <p className="mt-1 text-sm text-slate-500">{t("teacherVocabularyAssignment.chooseVocabularyHelp")}</p>
           </div>
-          <p className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">{t("teacherVocabularyAssignment.selectedCount", { count: selectedEntries.length })}</p>
+          <p className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">{selectedEntries.length} / 4 {t("teacherVocabularyAssignment.selected")}</p>
         </div>
         {entriesQuery.isPending ? <div className="mt-4 h-24 animate-pulse rounded-xl bg-slate-100" /> : entriesQuery.isError ? (
           <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{t("teacherVocabularyAssignment.vocabularyError")}</p>
