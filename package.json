@@ -37,7 +37,8 @@
     "validate:learning-question-bundle": "node scripts/validate-learning-question-bundle.mjs",
     "validate:learning-assessment-authoring": "node scripts/validate-learning-assessment-authoring.mjs",
     "validate:learning-authentication": "node scripts/validate-learning-authentication.mjs",
-    "test:learning-authentication-browser": "playwright test"
+    "test:learning-authentication-browser": "playwright test",
+    "validate:school-announcements-bilingual-migration": "node scripts/validate-school-announcements-bilingual-migration.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
