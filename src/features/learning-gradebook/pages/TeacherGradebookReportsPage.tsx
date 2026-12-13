@@ -285,8 +285,8 @@ export default function Teacher{t("teacherGradeReport.grade")}bookReportsPage() 
           <table className="min-w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
-                <th className="px-5 py-3">Rank</th>
-                <th className="px-5 py-3">Student</th>
+                <th className="px-5 py-3">{t("teacherGradeReport.rank")}</th>
+                <th className="px-5 py-3">{t("teacherGradeReport.student")}</th>
                 <th className="px-5 py-3">{t("teacher{t("teacherGradeReport.grade")}Report.email")}</th>
                 <th className="px-5 py-3">{t("teacher{t("teacherGradeReport.grade")}Report.percentage")}</th>
                 <th className="px-5 py-3">{t("teacherGradeReport.grade")}</th>
