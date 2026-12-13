@@ -36,7 +36,6 @@ function parentTermText(value: string | null, language: Language): string {
 
 function parentNotificationText(title: string, message: string, language: Language): { title: string; message: string } {
   if (language !== "th") return { title, message };
-  let translatedTitle = title;
   const titleMap: Record<string, string> = {
     "Badge unlocked: Dedicated Learner": "ปลดล็อกเหรียญตรา: ผู้เรียนที่มุ่งมั่น",
     "Weekly quest completed": "ทำภารกิจประจำสัปดาห์สำเร็จ",
@@ -44,7 +43,7 @@ function parentNotificationText(title: string, message: string, language: Langua
     "Learning objective mastered": "เชี่ยวชาญจุดประสงค์การเรียนรู้แล้ว",
     "Assignment completed": "ทำงานที่ได้รับมอบหมายเสร็จแล้ว",
   };
-  translatedTitle = titleMap[title] ?? title;
+  const translatedTitle = titleMap[title] ?? title;
   const xp = message.match(/\+(\d+) XP/);
   let translatedMessage = message;
   if (xp && /Keep up your learning progress/i.test(message)) {
