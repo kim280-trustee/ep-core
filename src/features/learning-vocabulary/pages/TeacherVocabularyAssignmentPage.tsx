@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, BookOpenCheck, CheckCircle2, Languages } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
+import { useTranslation } from "@/core/i18n";
 import { learningContentService } from "@/features/learning-content";
 import { learningTeacherService } from "@/features/learning-teacher/services/learning-teacher.service";
 import { learningAssignmentsService } from "@/features/learning-assignments";
@@ -20,6 +21,7 @@ function errorText(error: unknown) {
 
 
 export default function TeacherVocabularyAssignmentPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [classGroupId, setClassGroupId] = useState("");
@@ -252,10 +254,10 @@ export default function TeacherVocabularyAssignmentPage() {
     setCreatedAssignmentId("");
   };
 
-  if (!user) return <div className="rounded-2xl border border-slate-200 bg-white p-6">Sign in to create a vocabulary assignment.</div>;
+  if (!user) return <div className="rounded-2xl border border-slate-200 bg-white p-6">{t("teacherVocabularyAssignment.signIn")}</div>;
   if (classesQuery.isPending) return <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />;
-  if (classesQuery.isError) return <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800">Your teaching classes could not be loaded. Refresh the page and try again.</div>;
-  if (!classesQuery.data?.length) return <div className="rounded-2xl border border-slate-200 bg-white p-6">No active teaching classes are available for this account.</div>;
+  if (classesQuery.isError) return <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800">{t("teacherVocabularyAssignment.classesError")}</div>;
+  if (!classesQuery.data?.length) return <div className="rounded-2xl border border-slate-200 bg-white p-6">{t("teacherVocabularyAssignment.noClasses")}</div>;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -263,9 +265,9 @@ export default function TeacherVocabularyAssignmentPage() {
         <div className="flex items-start gap-3">
           <div className="rounded-xl bg-white/10 p-3"><BookOpenCheck size={24} /></div>
           <div>
-            <p className="text-sm font-semibold text-slate-300">DICTIONARY · ASSESSMENT</p>
-            <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Graded Vocabulary Assignment</h1>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">Turn four published Dictionary entries into an auto-marked multiple-choice quiz, attach it to a class assignment, and publish it through the existing assessment and assignment workflow.</p>
+            <p className="text-sm font-semibold text-slate-300">{t("teacherVocabularyAssignment.eyebrow")}</p>
+            <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{t("teacherVocabularyAssignment.title")}</h1>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">{t("teacherVocabularyAssignment.intro")}</p>
           </div>
         </div>
       </header>
@@ -275,57 +277,57 @@ export default function TeacherVocabularyAssignmentPage() {
           {notice.kind === "success" ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
           <div className="min-w-0 flex-1">
             <p>{notice.text}</p>
-            {createdAssignmentId && <p className="mt-2"><Link className="font-semibold underline" to={"/teacher/authoring?assignmentId=" + createdAssignmentId}>Open the published assignment in Authoring</Link></p>}
+            {createdAssignmentId && <p className="mt-2"><Link className="font-semibold underline" to={"/teacher/authoring?assignmentId=" + createdAssignmentId}>{t("teacherVocabularyAssignment.openAssignment")}</Link></p>}
           </div>
         </div>
       )}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="grid gap-4 md:grid-cols-2">
-          <label className="block text-sm font-semibold text-slate-700">Teaching class
+          <label className="block text-sm font-semibold text-slate-700">{t("teacherVocabularyAssignment.teachingClass")}
             <select className={fieldClass} value={activeClassGroupId} onChange={(event) => { setClassGroupId(event.target.value); setClassSubjectId(""); setObjectiveId(""); setSelectedEntryIds([]); setCreatedAssignmentId(""); setNotice(null); }}>
               {(classesQuery.data ?? []).map((item) => <option key={item.classGroup.id} value={item.classGroup.id}>{item.classGroup.name} · {item.classGroup.code}</option>)}
             </select>
           </label>
-          <label className="block text-sm font-semibold text-slate-700">Subject
+          <label className="block text-sm font-semibold text-slate-700">{t("teacherVocabularyAssignment.subject")}
             <select className={fieldClass} value={activeClassSubjectId} onChange={(event) => { setClassSubjectId(event.target.value); setObjectiveId(""); setCreatedAssignmentId(""); setNotice(null); }} disabled={!selectedClass?.subjects.length}>
-              <option value="">Select a subject</option>
+              <option value="">{t("teacherVocabularyAssignment.selectSubject")}</option>
               {(selectedClass?.subjects ?? []).map((subject) => <option key={subject.id} value={subject.id}>{subject.subject.name}</option>)}
             </select>
           </label>
-          <label className="block text-sm font-semibold text-slate-700">Learning objective
+          <label className="block text-sm font-semibold text-slate-700">{t("teacherVocabularyAssignment.objective")}
             <select className={fieldClass} value={objectiveId} onChange={(event) => setObjectiveId(event.target.value)} disabled={!objectives.length || objectivesQuery.isPending || objectivesQuery.isError}>
-              <option value="">Select an objective</option>
+              <option value="">{t("teacherVocabularyAssignment.selectObjective")}</option>
               {objectives.map((objective) => <option key={objective.id} value={objective.id}>{objective.name}</option>)}
             </select>
           </label>
-          <label className="block text-sm font-semibold text-slate-700">Assignment title
-            <input className={fieldClass} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Unit 1 Vocabulary Check" maxLength={120} />
+          <label className="block text-sm font-semibold text-slate-700">{t("teacherVocabularyAssignment.assignmentTitle")}
+            <input className={fieldClass} value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t("teacherVocabularyAssignment.titlePlaceholder")} maxLength={120} />
           </label>
-          <label className="block text-sm font-semibold text-slate-700">Due date (optional)
+          <label className="block text-sm font-semibold text-slate-700">{t("teacherVocabularyAssignment.dueDate")}
             <input className={fieldClass} type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} />
           </label>
-          <label className="block text-sm font-semibold text-slate-700 md:col-span-2">Instructions
+          <label className="block text-sm font-semibold text-slate-700 md:col-span-2">{t("teacherVocabularyAssignment.instructions")}
             <textarea className={fieldClass} rows={2} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={1000} />
           </label>
         </div>
-        {selectedClass && (!curriculumId || !gradeLevelId || !selectedClassSubject) && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">This class needs an active curriculum, grade level and subject assignment before a graded vocabulary quiz can be created.</p>}
-        {objectivesQuery.isError && <p className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">Learning objectives could not be verified for this class subject. Refresh and try again.</p>}
-        {selectedClassSubject && !objectivesQuery.isPending && !objectivesQuery.isError && objectives.length === 0 && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">No active learning objectives are aligned to this subject, curriculum and grade. Configure the objective alignment before creating the quiz.</p>}
+        {selectedClass && (!curriculumId || !gradeLevelId || !selectedClassSubject) && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{t("teacherVocabularyAssignment.classSetupRequired")}</p>}
+        {objectivesQuery.isError && <p className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{t("teacherVocabularyAssignment.objective")}s could not be verified for this class subject. Refresh and try again.</p>}
+        {selectedClassSubject && !objectivesQuery.isPending && !objectivesQuery.isError && objectives.length === 0 && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{t("teacherVocabularyAssignment.noObjectives")}</p>}
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-slate-950">Choose vocabulary</h2>
-            <p className="mt-1 text-sm text-slate-500">Select four published entries. Their definitions become the answer choices for each question.</p>
+            <h2 className="text-lg font-bold text-slate-950">{t("teacherVocabularyAssignment.chooseVocabulary")}</h2>
+            <p className="mt-1 text-sm text-slate-500">{t("teacherVocabularyAssignment.chooseVocabularyHelp")}</p>
           </div>
-          <p className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">{selectedEntries.length} / 4 selected</p>
+          <p className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">{t("teacherVocabularyAssignment.selectedCount", { count: selectedEntries.length })}</p>
         </div>
         {entriesQuery.isPending ? <div className="mt-4 h-24 animate-pulse rounded-xl bg-slate-100" /> : entriesQuery.isError ? (
-          <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">Published vocabulary could not be loaded. Check your school access and retry.</p>
+          <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{t("teacherVocabularyAssignment.vocabularyError")}</p>
         ) : publishedEntries.length < 4 ? (
-          <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">At least four published Dictionary entries are needed. Publish more words in the Vocabulary section first.</p>
+          <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{t("teacherVocabularyAssignment.needFourWords")}</p>
         ) : (
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             {publishedEntries.map((entry) => {
@@ -346,17 +348,17 @@ export default function TeacherVocabularyAssignmentPage() {
 
       <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
-          <p className="font-semibold text-slate-900">Publish the complete workflow</p>
-          <p className="mt-1 text-sm text-slate-500">Creates four objective-linked questions, publishes the assessment, then creates and publishes the class assignment.</p>
+          <p className="font-semibold text-slate-900">{t("teacherVocabularyAssignment.publishWorkflow")}</p>
+          <p className="mt-1 text-sm text-slate-500">{t("teacherVocabularyAssignment.publishWorkflowHelp")}</p>
         </div>
         <button type="button" className={primaryClass} disabled={createMutation.isPending || selectedEntries.length !== 4 || !title.trim() || !objectiveId || !organizationId || !selectedClassSubject || !curriculumId || !gradeLevelId || entriesQuery.isPending || objectivesQuery.isPending || objectivesQuery.isError} onClick={() => { const codeSuffix = Date.now().toString(36).toUpperCase(); setNotice(null); createMutation.mutate({ assignmentCode: "VOC-" + codeSuffix, assessmentCode: "VOCQ-" + codeSuffix }); }}>
-          <Languages size={17} /> {createMutation.isPending ? "Creating and publishing…" : "Create graded assignment"}
+          <Languages size={17} /> {createMutation.isPending ? t("teacherVocabularyAssignment.creating") : t("teacherVocabularyAssignment.createAssignment")}
         </button>
       </section>
       <div className="flex flex-wrap gap-3">
-        <Link className={secondaryClass} to="/teacher/vocabulary">Manage Dictionary</Link>
-        <Link className={secondaryClass} to="/teacher/assessments">Assessment Builder</Link>
-        <Link className={secondaryClass} to="/teacher/authoring">Assignment Authoring</Link>
+        <Link className={secondaryClass} to="/teacher/vocabulary">{t("teacherVocabularyAssignment.manageDictionary")}</Link>
+        <Link className={secondaryClass} to="/teacher/assessments">{t("teacherVocabularyAssignment.assessmentBuilder")}</Link>
+        <Link className={secondaryClass} to="/teacher/authoring">{t("teacherVocabularyAssignment.assignmentAuthoring")}</Link>
       </div>
     </div>
   );
