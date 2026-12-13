@@ -338,7 +338,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-BASIC-CORE-2008-2017",
     subjectCode: "SCI",
     lessonCount: 42,
-    languageCode: "th",
     markdown: sciencePrimaryP1P3Pack,
   },
   {
@@ -349,7 +348,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-BASIC-CORE-2008-2017",
     subjectCode: "SCI",
     lessonCount: 69,
-    languageCode: "th",
     markdown: sciencePrimaryP4P6Pack,
   },
   {
@@ -360,7 +358,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-BASIC-CORE-2008-2017",
     subjectCode: "SCI",
     lessonCount: 28,
-    languageCode: "th",
     markdown: scienceW42PrimaryPack,
   },
   {
@@ -371,7 +368,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "SCI",
     lessonCount: 174,
-    languageCode: "en",
     markdown: scienceM1M3Pack,
   },
   {
@@ -382,7 +378,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "SCI",
     lessonCount: 102,
-    languageCode: "en",
     markdown: scienceM4M6Pack,
   },
   {
@@ -393,7 +388,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "BIOLOGY",
     lessonCount: 32,
-    languageCode: "en",
     markdown: biologyM4Pack,
   },
   {
@@ -404,7 +398,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "BIOLOGY",
     lessonCount: 39,
-    languageCode: "en",
     markdown: biologyM5Pack,
   },
   {
@@ -415,7 +408,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "BIOLOGY",
     lessonCount: 37,
-    languageCode: "en",
     markdown: biologyM6Pack,
   },
   {
@@ -426,7 +418,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "CHEMISTRY",
     lessonCount: 28,
-    languageCode: "en",
     markdown: chemistryM4Pack,
   },
   {
@@ -437,7 +428,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "CHEMISTRY",
     lessonCount: 38,
-    languageCode: "en",
     markdown: chemistryM5Pack,
   },
   {
@@ -448,7 +438,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "CHEMISTRY",
     lessonCount: 15,
-    languageCode: "en",
     markdown: chemistryM6Pack,
   },
   {
@@ -459,7 +448,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "PHYSICS",
     lessonCount: 17,
-    languageCode: "en",
     markdown: physicsM4Pack,
   },
   {
@@ -470,7 +458,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "PHYSICS",
     lessonCount: 26,
-    languageCode: "en",
     markdown: physicsM5Pack,
   },
   {
@@ -481,7 +468,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "PHYSICS",
     lessonCount: 24,
-    languageCode: "en",
     markdown: physicsM6Pack,
   },
   {
@@ -492,7 +478,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "EARTH_SPACE",
     lessonCount: 12,
-    languageCode: "en",
     markdown: earthSpaceM4Pack,
   },
   {
@@ -503,7 +488,6 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "EARTH_SPACE",
     lessonCount: 13,
-    languageCode: "en",
     markdown: earthSpaceM5Pack,
   },
   {
@@ -514,10 +498,20 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-SCI-M1-M6",
     subjectCode: "EARTH_SPACE",
     lessonCount: 19,
-    languageCode: "en",
     markdown: earthSpaceM6Pack,
   },
 ] as const;
+
+const repositoryPackLanguages: Record<string, "en" | "th"> = {
+  "thai-language-p1-p3": "th",
+  "thai-language-p4-p6": "th",
+  "thai-language-m1-m3": "th",
+  "thai-language-m4-m6": "th",
+  "thai-primary-2025-p1-p3": "th",
+  "science-primary-p1-p3": "th",
+  "science-primary-p4-p6": "th",
+  "science-w4-2-primary-p1-p6": "th",
+};
 
 export default function TeacherContentImportPage() {
   const { user } = useAuth();
@@ -730,7 +724,7 @@ export default function TeacherContentImportPage() {
     const pack = repositoryTeacherPacks.find((item) => item.id === packId);
     if (!pack) return;
     try {
-      setLanguageCode(pack.languageCode ?? "en");
+      setLanguageCode(repositoryPackLanguages[pack.id] ?? "en");
       setParsedLessons(parseTeacherPackMarkdown(pack.markdown));
       setFileName(pack.fileName);
     } catch (error) {
