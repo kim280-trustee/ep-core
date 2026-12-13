@@ -77,7 +77,7 @@ export default function LearningRecommendationsPage() {
         <section className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_13rem]">
           <label className="block text-sm font-medium text-slate-700">
             {t("studentRecommendations.search")}
-            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="{t("studentRecommendations.searchPlaceholder")}" className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200" />
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("studentRecommendations.searchPlaceholder")} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200" />
           </label>
           <label className="block text-sm font-medium text-slate-700">
             Filter
