@@ -31,7 +31,8 @@ type PublishedQuestionOption = {
 
 export default function TeacherAssessmentBuilderPage() {
   const { user } = useAuth();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const tx = (en: string, th: string) => language === "th" ? th : en;
   const queryClient = useQueryClient();
   const [classGroupId, setClassGroupId] = useState("");
   const [subjectId, setSubjectId] = useState("");
@@ -277,7 +278,7 @@ export default function TeacherAssessmentBuilderPage() {
           </div>
           <form onSubmit={(event) => { event.preventDefault(); setMessage(null); createMutation.mutate(); }} className="space-y-4">
             <Field label={t("assessmentBuilder.code")}><input required value={assessmentCode} onChange={(event) => setAssessmentCode(event.target.value)} className="input" placeholder="ENG-M1-DIAG-001" /></Field>
-            <Field label={t("assessmentBuilder.createTitle")}><input required value={assessmentTitle} onChange={(event) => setAssessmentTitle(event.target.value)} className="input" placeholder="Present simple diagnostic" /></Field>
+            <Field label={t("assessmentBuilder.createTitle")}><input required value={assessmentTitle} onChange={(event) => setAssessmentTitle(event.target.value)} className="input" placeholder={tx("Present simple diagnostic","แบบประเมินวินิจฉัยเรื่อง Present Simple")} /></Field>
             <Field label={t("assessmentBuilder.type")}><select value={assessmentType} onChange={(event) => setAssessmentType(event.target.value as LearningAssessmentType)} className="input">{assessmentTypes.map((type) => <option key={type} value={type}>{t(assessmentTypeTranslationKeys[type])}</option>)}</select></Field>
             <Field label={t("assessmentBuilder.instructions")}><textarea value={assessmentDescription} onChange={(event) => setAssessmentDescription(event.target.value)} rows={3} className="input" placeholder={t("assessmentBuilder.instructionsPlaceholder")} /></Field>
             <button type="submit" disabled={createMutation.isPending || !organizationId || !selectedSubjectId} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
