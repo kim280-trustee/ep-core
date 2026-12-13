@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { authService, useAuth, type LoginDestination } from "@/core/auth";
 import { LearningLanguageSelector } from "./LearningLanguageSelector";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 export type LearningWorkspaceRole = "student" | "teacher" | "parent" | "school-admin";
 
@@ -13,19 +14,30 @@ interface Props {
   children: ReactNode;
 }
 
-const PORTALS: Array<{ path: LoginDestination; label: string }> = [
-  { path: "/learning", label: "Student Portal" },
-  { path: "/teacher", label: "Teacher Portal" },
-  { path: "/parent", label: "Parent Portal" },
-  { path: "/school-admin", label: "School Admin Portal" },
+const PORTALS: Array<{ path: LoginDestination }> = [
+  { path: "/learning" },
+  { path: "/teacher" },
+  { path: "/parent" },
+  { path: "/school-admin" },
 ];
 
-const ROLE_LABELS: Record<LearningWorkspaceRole, string> = {
-  student: "Student Portal",
-  teacher: "Teacher Portal",
-  parent: "Parent Portal",
-  "school-admin": "School Admin Portal",
-};
+function getPortalLabel(path: LoginDestination, t: (key: string) => string) {
+  const labels: Record<LoginDestination, string> = {
+    "/learning": t("learning.studentWorkspace"),
+    "/teacher": t("learning.teacherWorkspace"),
+    "/parent": t("learning.parentPortal"),
+    "/school-admin": t("learning.schoolAdminPortal"),
+    "/login": "Login",
+  };
+  return labels[path];
+}
+
+function getRoleLabel(role: LearningWorkspaceRole, t: (key: string) => string) {
+  const paths: Record<LearningWorkspaceRole, LoginDestination> = {
+    student: "/learning", teacher: "/teacher", parent: "/parent", "school-admin": "/school-admin",
+  };
+  return getPortalLabel(paths[role], t);
+}
 
 const ROLE_PATHS: Record<LearningWorkspaceRole, LoginDestination> = {
   student: "/learning",
@@ -36,6 +48,7 @@ const ROLE_PATHS: Record<LearningWorkspaceRole, LoginDestination> = {
 
 export function LearningWorkspaceShell({ role, navigation, children }: Props) {
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -74,7 +87,7 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
 
   const portalSelector = availablePortals.length > 1 ? (
     <label className="block min-w-0">
-      <span className="mb-1 block text-xs font-medium text-slate-500">Switch portal</span>
+      <span className="mb-1 block text-xs font-medium text-slate-500">{t("learning.switchPortal")}</span>
       <select
         aria-label="Switch portal"
         value={ROLE_PATHS[role]}
@@ -82,7 +95,7 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
       >
         {PORTALS.filter((portal) => availablePortals.includes(portal.path)).map((portal) => (
-          <option key={portal.path} value={portal.path}>{portal.label}</option>
+          <option key={portal.path} value={portal.path}>{getPortalLabel(portal.path, t)}</option>
         ))}
       </select>
     </label>
@@ -92,26 +105,26 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
     <div className="flex min-h-full flex-col bg-white">
       <div className="border-b border-slate-200 px-5 py-5">
         <p className="text-lg font-bold text-slate-950">E&P Learning</p>
-        <p className="mt-1 text-xs text-slate-500">{ROLE_LABELS[role]}</p>
+        <p className="mt-1 text-xs text-slate-500">{getRoleLabel(role, t)}</p>
         {portalSelector ? (
           <div className="mt-4">{portalSelector}</div>
         ) : destinationsQuery.isError ? (
           <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3" role="alert" aria-live="polite">
-            <p className="text-xs font-semibold text-amber-900">Portal access could not be checked.</p>
-            <p className="mt-1 text-xs text-amber-800">Your current workspace remains protected. Retry to check your other available portals.</p>
+            <p className="text-xs font-semibold text-amber-900">{t("learning.portalAccessCheckFailed")}</p>
+            <p className="mt-1 text-xs text-amber-800">{t("learning.portalAccessCheckHelp")}</p>
             <button
               type="button"
               onClick={() => void destinationsQuery.refetch()}
               disabled={destinationsQuery.isFetching}
               className="mt-2 text-xs font-semibold text-amber-950 underline underline-offset-2 disabled:opacity-50"
             >
-              {destinationsQuery.isFetching ? "Checking..." : "Retry portal check"}
+              {destinationsQuery.isFetching ? t("learning.checking") : t("learning.retryPortalCheck")}
             </button>
           </div>
         ) : destinationsQuery.isPending ? (
-          <p className="mt-3 text-xs text-slate-500" role="status">Checking available portals...</p>
+          <p className="mt-3 text-xs text-slate-500" role="status">{t("learning.checkingAvailablePortals")}</p>
         ) : (
-          <p className="mt-3 text-xs text-slate-500">No additional portals are currently linked to this account.</p>
+          <p className="mt-3 text-xs text-slate-500">{t("learning.noAdditionalPortals")}</p>
         )}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4" onClick={(event) => {
@@ -129,7 +142,7 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
           className="mt-3 inline-flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <LogOut size={18} />
-          {loggingOut ? "Signing out..." : "Logout"}
+          {loggingOut ? t("learning.signingOut") : t("learning.logout")}
         </button>
       </div>
     </div>
@@ -155,7 +168,7 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
               </button>
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-slate-950">E&P Learning</p>
-                <p className="truncate text-xs text-slate-500">{ROLE_LABELS[role]}</p>
+                <p className="truncate text-xs text-slate-500">{getRoleLabel(role, t)}</p>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
