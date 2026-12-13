@@ -503,6 +503,7 @@ const repositoryTeacherPacks = [
 ] as const;
 
 const repositoryPackLanguages: Record<string, "en" | "th"> = {
+  "arts-p1-m6": "th",
   "thai-language-p1-p3": "th",
   "thai-language-p4-p6": "th",
   "thai-language-m1-m3": "th",
