@@ -86,6 +86,8 @@ assert.match(page, /artsP1M6Pack from "[^"]*docs\/learning\/arts\/ARTS-P1-M6-CON
   "The consolidated Arts source pack must be available in the prepared teacher-pack selector.");
 assert.match(page, /curriculumCode: "TH-BASIC-CORE-2008-2017"[\s\S]*?subjectCode: "ARTS"[\s\S]*?lessonCount: 357/,
   "The Arts source pack must be registered against the exact national curriculum, Arts subject and 357 grade-specific import lessons (279 unique source indicators).");
+assert.match(page, /<span>\{resolved\.rows\.length\} grade-specific lessons detected<\/span>[\s\S]*?resolved\.rows\.reduce\(\(total, lesson\) => total \+ lesson\.questions\.length, 0\)/,
+  "Step 3 must display grade-expanded lesson and question totals, not the unexpanded Markdown source-section count.");
 assert.match(page, /const compatibleRepositoryPacks = repositoryTeacherPacks\.filter/,
   "Prepared pack selection must support subject-specific repository packs, not only Mathematics.");
 const requiredCurriculumPacks = [
