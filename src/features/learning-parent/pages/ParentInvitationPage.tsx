@@ -77,7 +77,7 @@ export default function ParentInvitationPage() {
 
         if (!session || !invitationId) {
           if (active) {
-            setError(t.invalid);
+            setError(copy[preferredLanguage].invalid);
             setStatus("");
           }
           return;
@@ -86,12 +86,12 @@ export default function ParentInvitationPage() {
         await learningParentService.acceptInvitation(String(invitationId));
         await refreshUser();
         if (active) {
-          setStatus(t.accepted);
+          setStatus(copy[preferredLanguage].accepted);
           setAccepted(true);
         }
       } catch {
         if (active) {
-          setError(t.fallbackError);
+          setError(copy[preferredLanguage].fallbackError);
           setStatus("");
         }
       }
