@@ -9,6 +9,14 @@ const listeners = new Set<() => void>();
 
 const supplementalTranslations: Partial<Record<Language, Record<string, string>>> = {
   en: {
+    "contentLibrary.curriculumFilter": "Curriculum",
+    "contentLibrary.gradeFilter": "Grade level",
+    "contentLibrary.subjectFilter": "Subject",
+    "teacherPackImport.importing": "Importing…",
+    "teacherPackImport.importValidated": "Import validated drafts",
+    "teacherPackImport.savedProgress": "Saved so far:",
+    "teacherPackImport.lessons": "lessons",
+    "teacherPackImport.questions": "questions",
     "teacherPackImport.signIn": "Sign in with an authorized teacher account to import curriculum materials.",
     "teacherPackImport.accessError": "Teacher organization or curriculum access could not be loaded. No content has been imported.",
     "teacherPackImport.library": "Teacher Content Library",
@@ -2045,6 +2053,14 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     "contentDetail.status.retired": "Retired",
   },
   th: {
+    "contentLibrary.curriculumFilter": "หลักสูตร",
+    "contentLibrary.gradeFilter": "ระดับชั้น",
+    "contentLibrary.subjectFilter": "วิชา",
+    "teacherPackImport.importing": "กำลังนำเข้า…",
+    "teacherPackImport.importValidated": "นำเข้าฉบับร่างที่ตรวจสอบแล้ว",
+    "teacherPackImport.savedProgress": "บันทึกแล้ว:",
+    "teacherPackImport.lessons": "บทเรียน",
+    "teacherPackImport.questions": "คำถาม",
     "teacherPackImport.signIn": "เข้าสู่ระบบด้วยบัญชีครูที่ได้รับอนุญาตเพื่อนำเข้าสื่อหลักสูตร",
     "teacherPackImport.accessError": "ไม่สามารถโหลดสิทธิ์องค์กรครูหรือหลักสูตรได้ ยังไม่มีการนำเข้าเนื้อหา",
     "teacherPackImport.library": "คลังเนื้อหาสำหรับครู",
