@@ -12,17 +12,24 @@ import { calculateLearningStreak, getVerifiedLearningActivityTimestamps, LEARNIN
 import type { LearningAssignmentProgress } from "@/features/learning-assignments";
 import StudentLearningAchievements from "@/features/learning-dashboard/components/StudentLearningAchievements";
 
-function formatDate(value: string | null, noDueDate: string) {
+function formatDate(value: string | null, noDueDate: string, language = "en") {
   if (!value) return noDueDate;
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-US", { month: "short", day: "numeric" }).format(new Date(value));
 }
 
-function activityLabel(type: string) {
-  return type.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+function activityLabel(type: string, language: string) {
+  const labels: Record<string, string> = { assignment_completed: "งานที่ได้รับมอบหมายเสร็จแล้ว", assessment_submitted: "ส่งแบบประเมินแล้ว", assessment_started: "เริ่มทำแบบประเมินแล้ว", assignment_started: "เริ่มทำงานที่ได้รับมอบหมายแล้ว", content_viewed: "เปิดบทเรียนแล้ว", lesson_completed: "เรียนบทเรียนเสร็จแล้ว" };
+  return language === "th" ? (labels[type] ?? type.replaceAll("_", " ")) : type.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function studentSubjectName(name: string, language: string) {
+  if (language !== "th") return name;
+  const names: Record<string, string> = { English: "ภาษาอังกฤษ", Mathematics: "คณิตศาสตร์", Math: "คณิตศาสตร์", Science: "วิทยาศาสตร์", "Social Studies": "สังคมศึกษา", "Computer Studies": "คอมพิวเตอร์" };
+  return names[name] ?? name;
 }
 
 export default function LearningDashboardPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const initial = window.setTimeout(() => setNow(Date.now()), 0);
@@ -148,27 +155,27 @@ export default function LearningDashboardPage() {
   ).sort(([a], [b]) => a.localeCompare(b));
 
   return <div className="space-y-6">
-    <section className="rounded-2xl bg-slate-900 p-6 text-white shadow-sm sm:p-8"><div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-sm font-medium text-slate-300">{t("studentDashboard.studentLearning")}</p><h1 className="mt-1 text-2xl font-bold sm:text-3xl">{t("studentDashboard.welcome")}{user.name || t("studentDashboard.student")}</h1><p className="mt-2 max-w-2xl text-sm text-slate-300">Continue your learning, review your progress, and see what should come next.</p></div>{continueItems.length > 0 && <Link to={`/learning/assignments/${continueItems[0].assignment.id}`} className="inline-flex w-fit items-center rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100">{t("studentDashboard.continueLearning")}</Link>}</div></section>
+    <section className="rounded-2xl bg-slate-900 p-6 text-white shadow-sm sm:p-8"><div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-sm font-medium text-slate-300">{t("studentDashboard.studentLearning")}</p><h1 className="mt-1 text-2xl font-bold sm:text-3xl">{t("studentDashboard.welcome")}{user.name || t("studentDashboard.student")}</h1><p className="mt-2 max-w-2xl text-sm text-slate-300">{language === "th" ? "เรียนรู้อย่างต่อเนื่อง ทบทวนความก้าวหน้า และดูสิ่งที่ควรเรียนรู้ต่อไป" : "Continue your learning, review your progress, and see what should come next."}</p></div>{continueItems.length > 0 && <Link to={`/learning/assignments/${continueItems[0].assignment.id}`} className="inline-flex w-fit items-center rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100">{t("studentDashboard.continueLearning")}</Link>}</div></section>
     <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Stat icon={<Target size={19} />} label={t("studentDashboard.mastery")} value={averageMastery + "%"} detail={overview.mastery.length + " " + t("studentDashboard.objectives")} />
       <Stat icon={<BookOpen size={19} />} label={t("studentDashboard.assignments")} value={String(overview.assignments.length)} detail={inProgress.length + " " + t("studentDashboard.inProgress") + " · " + notStartedCount + " " + t("studentDashboard.notStarted")} />
       <Stat icon={<CheckCircle2 size={19} />} label={t("studentDashboard.completed")} value={String(completed.length)} detail={t("studentDashboard.assignmentProgress")} />
       <Stat icon={<TrendingUp size={19} />} label={t("studentDashboard.recommendations")} value={String(overview.recommendations.length)} detail={t("studentDashboard.readyForYou")} />
     </section>
-    {subjectProgress.length > 0 && <DashboardCard title="Progress by subject" icon={<BookOpen size={20} />}>
+    {subjectProgress.length > 0 && <DashboardCard title={language === "th" ? "ความก้าวหน้าแยกตามรายวิชา" : "Progress by subject"} icon={<BookOpen size={20} />}>
       <div className="grid gap-4 sm:grid-cols-2">
         {subjectProgress.map(([subject, stats]) => {
           const percentage = stats.total ? Math.round((stats.completed / stats.total) * 100) : 0;
           return <div key={subject} className="rounded-xl border border-slate-200 p-4">
             <div className="flex items-start justify-between gap-3">
-              <h3 className="font-semibold text-slate-900">{subject}</h3>
+              <h3 className="font-semibold text-slate-900">{studentSubjectName(subject, language)}</h3>
               <span className="text-sm font-semibold tabular-nums text-slate-700">{percentage}%</span>
             </div>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label={subject + " completion"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentage}>
               <div className="h-full rounded-full bg-slate-800" style={{ width: percentage + "%" }} />
             </div>
-            <p className="mt-2 text-xs text-slate-500">{stats.completed} completed · {stats.inProgress} in progress · {stats.total - stats.completed - stats.inProgress} not started</p>
-            <Link to={"/learning/assignments?subject=" + encodeURIComponent(subject)} className="mt-3 inline-flex text-sm font-medium text-slate-700 underline underline-offset-4 hover:text-slate-900">View assignments</Link>
+            <p className="mt-2 text-xs text-slate-500">{language === "th" ? `${stats.completed} เสร็จแล้ว · ${stats.inProgress} กำลังทำ · ${stats.total - stats.completed - stats.inProgress} ยังไม่เริ่ม` : `${stats.completed} completed · ${stats.inProgress} in progress · ${stats.total - stats.completed - stats.inProgress} not started`}</p>
+            <Link to={"/learning/assignments?subject=" + encodeURIComponent(subject)} className="mt-3 inline-flex text-sm font-medium text-slate-700 underline underline-offset-4 hover:text-slate-900">{language === "th" ? "ดูงานที่ได้รับมอบหมาย" : "View assignments"}</Link>
           </div>;
         })}
       </div>
@@ -180,7 +187,7 @@ export default function LearningDashboardPage() {
           <div>
             <p className="text-sm font-medium text-amber-800">{t("studentDashboard.rewards")}</p>
             <h2 id="dashboard-rewards-heading" className="mt-0.5 text-xl font-bold text-slate-900">{currentRewardLevel.name} · {rewardXp} XP</h2>
-            <p className="mt-1 text-sm text-slate-600">{currentRewardLevel.description}</p>
+            <p className="mt-1 text-sm text-slate-600">{language === "th" ? (currentRewardLevel.name === "Explorer" ? "สร้างนิสัยการเรียนรู้อย่างสม่ำเสมอ" : currentRewardLevel.description) : currentRewardLevel.description}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -197,7 +204,7 @@ export default function LearningDashboardPage() {
         </div>
         <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-slate-600">
           <span>{rewardLevelProgress}% {t("studentDashboard.progressToNext")}</span>
-          <span>{nextRewardLevel.minXp - rewardXp} {t("studentDashboard.xpTo")}{nextRewardLevel.name}</span>
+          <span>{language === "th" ? `${nextRewardLevel.minXp - rewardXp} XP เพื่อไปยังระดับ ${nextRewardLevel.name === "Achiever" ? "ผู้ประสบความสำเร็จ" : nextRewardLevel.name}` : `${nextRewardLevel.minXp - rewardXp} ${t("studentDashboard.xpTo")}${nextRewardLevel.name}`}</span>
         </div>
       </div> : <p className="mt-4 text-sm font-medium text-slate-700">{t("studentDashboard.highestLevel")}</p>}
     </section>}
@@ -206,7 +213,7 @@ export default function LearningDashboardPage() {
       <div className="space-y-3">{dueAlerts.map((assignment) => {
         const overdue = now !== null && new Date(assignment.dueAt!).getTime() < now;
         return <Link key={assignment.id} to={`/learning/assignments/${assignment.id}`} className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 p-4 hover:bg-slate-50">
-          <div><p className="font-medium text-slate-900">{assignment.title}</p><p className="mt-1 text-xs text-slate-500">{t("studentDashboard.due")} {formatDate(assignment.dueAt, t("studentDashboard.noDueDate"))}</p></div>
+          <div><p className="font-medium text-slate-900">{assignment.title}</p><p className="mt-1 text-xs text-slate-500">{t("studentDashboard.due")} {formatDate(assignment.dueAt, t("studentDashboard.noDueDate"), language)}</p></div>
           <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${overdue ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>{overdue ? t("studentDashboard.overdue") : t("studentDashboard.dueWithinSeven")}</span>
         </Link>;
       })}</div>
@@ -224,8 +231,8 @@ export default function LearningDashboardPage() {
 )}</div>)}</div> : <EmptyState text={t("studentDashboard.recommendationsEmpty")} />}</DashboardCard>
     </div>
     <div className="grid gap-6 lg:grid-cols-2">
-      <DashboardCard title={t("studentDashboard.assignments")} icon={<Clock3 size={20} />}>{dueAssignments.length ? <div className="divide-y divide-slate-100">{dueAssignments.map((assignment) => <Link key={assignment.id} to={`/learning/assignments/${assignment.id}`} className="flex items-center justify-between gap-4 rounded-xl py-4 first:pt-0 last:pb-0 hover:bg-slate-50"><div><p className="font-medium text-slate-900">{assignment.title}</p><p className="mt-1 text-xs text-slate-500">{assignment.dueAt ? t("studentDashboard.due") + " " + formatDate(assignment.dueAt, t("studentDashboard.noDueDate")) : t("studentDashboard.noDueDate")}</p></div><span className="text-xs font-medium capitalize text-slate-500">{t("studentDashboard.published")}</span></Link>)}</div> : <EmptyState text={t("studentDashboard.noPublished")} />}</DashboardCard>
-      <DashboardCard title={t("studentDashboard.recentActivity")} icon={<TrendingUp size={20} />}>{overview.recentActivity.length ? <div className="divide-y divide-slate-100">{overview.recentActivity.slice(0, 5).map((event) => <div key={event.id} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"><div><p className="font-medium text-slate-900">{activityLabel(event.activityType)}</p><p className="mt-1 text-xs text-slate-500">{formatDate(event.occurredAt, t("studentDashboard.noDueDate"))}</p></div><span className="text-xs text-slate-400">{t("studentDashboard.learningActivity")}</span></div>)}</div> : <EmptyState text={t("studentDashboard.activityEmpty")} />}</DashboardCard>
+      <DashboardCard title={t("studentDashboard.assignments")} icon={<Clock3 size={20} />}>{dueAssignments.length ? <div className="divide-y divide-slate-100">{dueAssignments.map((assignment) => <Link key={assignment.id} to={`/learning/assignments/${assignment.id}`} className="flex items-center justify-between gap-4 rounded-xl py-4 first:pt-0 last:pb-0 hover:bg-slate-50"><div><p className="font-medium text-slate-900">{assignment.title}</p><p className="mt-1 text-xs text-slate-500">{assignment.dueAt ? t("studentDashboard.due") + " " + formatDate(assignment.dueAt, t("studentDashboard.noDueDate"), language) : t("studentDashboard.noDueDate")}</p></div><span className="text-xs font-medium capitalize text-slate-500">{t("studentDashboard.published")}</span></Link>)}</div> : <EmptyState text={t("studentDashboard.noPublished")} />}</DashboardCard>
+      <DashboardCard title={t("studentDashboard.recentActivity")} icon={<TrendingUp size={20} />}>{overview.recentActivity.length ? <div className="divide-y divide-slate-100">{overview.recentActivity.slice(0, 5).map((event) => <div key={event.id} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"><div><p className="font-medium text-slate-900">{activityLabel(event.activityType, language)}</p><p className="mt-1 text-xs text-slate-500">{formatDate(event.occurredAt, t("studentDashboard.noDueDate"), language)}</p></div><span className="text-xs text-slate-400">{t("studentDashboard.learningActivity")}</span></div>)}</div> : <EmptyState text={t("studentDashboard.activityEmpty")} />}</DashboardCard>
     </div>
   </div>;
 }
