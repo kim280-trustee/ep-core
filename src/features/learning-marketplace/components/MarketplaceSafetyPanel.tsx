@@ -104,7 +104,7 @@ export default function MarketplaceSafetyPanel() {
         </label>
         <label className={label}>{tx("Concern category", "ประเภทข้อกังวล")}
           <select className={field} value={category} onChange={(event) => setCategory(event.target.value as MarketplaceSafetyCategory)}>
-            {categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+            {categories.map((item) => <option key={item.value} value={item.value}>{language === "th" ? item.label : ({ safeguarding_concern: "Child or learner safeguarding concern", inappropriate_contact: "Inappropriate contact or communication", inappropriate_content: "Inappropriate content", harassment_or_discrimination: "Harassment or discrimination", fraud_or_misrepresentation: "Fraud or misleading information", other: "Other safety concern" }[item.value])}</option>)}
           </select>
         </label>
         <label className={label + " md:col-span-2"}>{tx("Describe what happened", "อธิบายเหตุการณ์ที่เกิดขึ้น")}
@@ -163,7 +163,7 @@ function SafetyReportCard({
           <h4 className="mt-1 font-semibold text-slate-950">{categoryLabel}</h4>
         </div>
         <span className={"rounded-full px-3 py-1 text-xs font-semibold " + (report.status === "open" ? "bg-amber-100 text-amber-900" : report.status === "resolved" ? "bg-emerald-100 text-emerald-900" : report.status === "dismissed" ? "bg-slate-100 text-slate-700" : "bg-blue-100 text-blue-900")}>
-          {statusLabels[report.status]}
+          {language === "th" ? statusLabels[report.status] : ({ open: "Open", under_review: "Under review", resolved: "Resolved", dismissed: "Dismissed" }[report.status])}
         </span>
       </div>
       <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{report.description}</p>
