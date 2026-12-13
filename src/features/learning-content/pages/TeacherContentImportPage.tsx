@@ -10,6 +10,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileUp, Upload } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
+import { useTranslation } from "@/core/i18n/useTranslation";
 import { learningTeacherService } from "@/features/learning-teacher/services/learning-teacher.service";
 import {
   learningContentService,
@@ -93,6 +94,7 @@ const repositoryTeacherPacks = [
 ] as const;
 
 export default function TeacherContentImportPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [classGroupId, setClassGroupId] = useState("");
@@ -483,10 +485,10 @@ export default function TeacherContentImportPage() {
     }
   }
 
-  if (!user) return <Panel>Sign in with an authorized teacher account to import curriculum materials.</Panel>;
+  if (!user) return <Panel>{t("teacherPackImport.signIn")}</Panel>;
   if (classes.isPending || curricula.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
   if (classes.isError || !classes.data?.length || curricula.isError || subjects.isError) {
-    return <Panel>Teacher organization or curriculum access could not be loaded. No content has been imported.</Panel>;
+    return <Panel>{t("teacherPackImport.accessError")}</Panel>;
   }
 
   const ready = Boolean(
@@ -511,14 +513,14 @@ export default function TeacherContentImportPage() {
           <ArrowLeft size={19} />
         </Link>
         <div>
-          <div className="flex items-center gap-2 text-sm font-medium text-slate-500"><FileUp size={18} />Teacher Content Library</div>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Import a teacher pack</h1>
-          <p className="mt-1 text-sm text-slate-500">Follow the steps below to add teaching materials to your school library. You can review everything before anything is saved.</p>
+          <div className="flex items-center gap-2 text-sm font-medium text-slate-500"><FileUp size={18} />{t("teacherPackImport.library")}</div>
+          <h1 className="mt-1 text-2xl font-bold text-slate-900">{t("teacherPackImport.title")}</h1>
+          <p className="mt-1 text-sm text-slate-500">{t("teacherPackImport.intro")}</p>
         </div>
       </header>
 
       <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">1</span><div><h2 className="font-semibold text-slate-900">Choose your school and curriculum</h2><p className="mt-1 text-sm text-slate-500">Choose the school access and curriculum where these drafts belong. This does not change your class or its students.</p></div></div>
+        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">1</span><div><h2 className="font-semibold text-slate-900">{t("teacherPackImport.step1")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherPackImport.step1Help")}</p></div></div>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <Field label="School access (your assigned class)">
             <select value={selectedClassGroupId} onChange={(event) => { setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack(); }} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
@@ -555,13 +557,13 @@ export default function TeacherContentImportPage() {
       </section>
 
       <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">2</span><div><h2 className="font-semibold text-slate-900">Choose the teaching pack</h2><p className="mt-1 text-sm text-slate-500">Select a prepared pack from the list. You do not need to download or upload repository packs yourself.</p></div></div>
+        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">2</span><div><h2 className="font-semibold text-slate-900">{t("teacherPackImport.step2")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherPackImport.step2Help")}</p></div></div>
         <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-300 bg-slate-50 p-4 text-sm text-slate-800 shadow-sm hover:border-slate-500 hover:bg-slate-100">
           <input type="checkbox" checked={questionsOnly} onChange={(event) => setQuestionsOnly(event.target.checked)} className="mt-0.5" />
-          <span><strong>I am importing a separate question bank</strong><span className="mt-1 block text-xs text-slate-500">Choose this only when you have questions to add without importing lesson content. For a normal lesson pack, leave this unticked.</span></span>
+          <span><strong>{t("teacherPackImport.questionBankOnly")}</strong><span className="mt-1 block text-xs text-slate-500">{t("teacherPackImport.questionBankHelp")}</span></span>
         </label>
         <div className="mt-4">
-          <p className="mb-2 text-sm font-bold text-slate-800">Choose a prepared curriculum pack</p>
+          <p className="mb-2 text-sm font-bold text-slate-800">{t("teacherPackImport.choosePrepared")}</p>
           {compatibleRepositoryPacks.length > 0 ? (
             <div className="grid gap-3 md:grid-cols-2">
               {compatibleRepositoryPacks.map((pack) => {
@@ -586,7 +588,7 @@ export default function TeacherContentImportPage() {
             </div>
           ) : (
             <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-sm font-medium text-slate-600">
-              Select the matching curriculum and subject above to see available prepared packs.
+              {t("teacherPackImport.noPrepared")}
             </div>
           )}
         </div>
@@ -594,30 +596,30 @@ export default function TeacherContentImportPage() {
           Choose the grade range that matches the content you want to add. Primary P1–P6 packs are not available until their curriculum has academic approval.
         </p>
         {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
-        <details className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-700">Have your own Markdown pack? Upload a file</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
+        <details className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-700">{t("teacherPackImport.uploadOwn")}</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
           <Upload size={24} className="text-slate-500" />
-          <span className="mt-2 text-sm font-semibold text-slate-800">Choose one .md teacher pack</span>
-          <span className="mt-1 text-xs text-slate-500">Maximum file size: 5 MB (5,000,000 bytes)</span>
+          <span className="mt-2 text-sm font-semibold text-slate-800">{t("teacherPackImport.chooseFile")}</span>
+          <span className="mt-1 text-xs text-slate-500">{t("teacherPackImport.maxFile")}</span>
           <input type="file" accept=".md,text/markdown,text/plain" onChange={handleFileChange} className="sr-only" />
         </label></details>
-        {fileName && <p className="mt-3 text-sm text-slate-700">Selected: <strong>{fileName}</strong></p>}
+        {fileName && <p className="mt-3 text-sm text-slate-700">{t("teacherPackImport.selected")} <strong>{fileName}</strong></p>}
         {fileError && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{fileError}</p>}
       </section>
 
-      {parsedLessons.length === 0 && <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm"><div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-500 text-base font-bold text-white shadow-sm">3</span><div><h2 className="font-semibold text-slate-900">Review your pack</h2><p className="mt-1 text-sm text-slate-500">After you choose a pack, we will check its lessons and match each one to the correct curriculum objective here.</p></div></div></section>}
+      {parsedLessons.length === 0 && <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm"><div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-500 text-base font-bold text-white shadow-sm">3</span><div><h2 className="font-semibold text-slate-900">{t("teacherPackImport.step3")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherPackImport.step3Help")}</p></div></div></section>}
       {parsedLessons.length > 0 && (
         <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-          <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">3</span><div><h2 className="font-semibold text-slate-900">Review your pack and objective matches</h2><p className="mt-1 text-sm text-slate-500">Check the lesson and question totals, then review any objective-matching issues before importing.</p></div></div>
+          <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">3</span><div><h2 className="font-semibold text-slate-900">{t("teacherPackImport.step3Review")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherPackImport.step3ReviewHelp")}</p></div></div>
           <div className="mt-3 flex flex-wrap gap-4 text-sm text-slate-600">
             <span>{parsedLessons.length} lessons detected</span>
             <span>{parsedLessons.length * 3} questions detected</span>
             <span>{resolved.rows.length} grade-specific outcomes matched</span>
           </div>
-          {gradeLevels.isPending || catalogue.isPending || alignments.isPending ? <p className="mt-4 text-sm text-slate-500">Checking active curriculum grades and objective alignments…</p> : null}
-          {(gradeLevels.isError || catalogue.isError || alignments.isError) && <p className="mt-4 text-sm text-red-700">Academic catalogue could not be loaded. No import is allowed.</p>}
+          {gradeLevels.isPending || catalogue.isPending || alignments.isPending ? <p className="mt-4 text-sm text-slate-500">{t("teacherPackImport.checking")}</p> : null}
+          {(gradeLevels.isError || catalogue.isError || alignments.isError) && <p className="mt-4 text-sm text-red-700">{t("teacherPackImport.catalogueError")}</p>}
           {resolved.errors.length > 0 && (
             <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
-              <p className="text-sm font-semibold text-red-800">Resolve these mapping issues before importing:</p>
+              <p className="text-sm font-semibold text-red-800">{t("teacherPackImport.resolveErrors")}</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-red-700">
                 {resolved.errors.map((error) => <li key={error}>{error}</li>)}
               </ul>
@@ -638,12 +640,12 @@ export default function TeacherContentImportPage() {
       )}
 
       <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">4</span><div><h2 className="font-semibold text-slate-900">Save the materials as drafts</h2><p className="mt-1 text-sm text-slate-500">Nothing is published. Your imported content stays in the teacher library for review.</p></div></div>
+        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">4</span><div><h2 className="font-semibold text-slate-900">{t("teacherPackImport.saveDrafts")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherPackImport.draftHelp")}</p></div></div>
         <p className="mt-3 text-sm text-slate-500">{questionsOnly ? "Each question is linked to its exact grade-level objective and saved as a manual-review question. Answer keys remain protected. No lessons are created and nothing is published." : "Each lesson is linked to its exact objective. Its three questions are created as manual-review short answers, and answer keys remain in the protected evaluation-key table. Nothing is published."}</p>
         {(importProgress.lessons > 0 || importProgress.questions > 0) && <p className="mt-3 text-sm text-slate-700">Saved so far: {importProgress.lessons} lessons and {importProgress.questions} questions.</p>}
         {message && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{message}</p>}
-        {!fileName && <p className="mt-3 text-sm text-slate-500">Choose a pack above to enable the review and import steps.</p>}
-        {fileName && !ready && <p className="mt-3 text-sm text-amber-700">Your pack is being checked. Import becomes available when all curriculum and objective checks pass.</p>}
+        {!fileName && <p className="mt-3 text-sm text-slate-500">{t("teacherPackImport.choosePack")}</p>}
+        {fileName && !ready && <p className="mt-3 text-sm text-amber-700">{t("teacherPackImport.waiting")}</p>}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <Link to="/teacher/content" className="text-sm font-medium text-slate-600 hover:text-slate-900">Cancel</Link>
           <button type="button" onClick={importPack} disabled={!ready || importing} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-base font-bold text-white shadow-md transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none">
