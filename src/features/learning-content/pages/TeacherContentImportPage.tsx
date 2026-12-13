@@ -1013,7 +1013,7 @@ export default function TeacherContentImportPage() {
           )}
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          Choose the grade range that matches the content you want to add. Primary packs can be prepared as unpublished drafts; academic approval is required before publication.
+          Choose the grade range that matches the content you want to add. Packs for draft curricula are unavailable until academic approval. Primary Mathematics P1–P6 and Thai Primary B.E. 2568 remain draft.
         </p>
         {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
         <details className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-700">Have your own Markdown pack? Upload a file</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
