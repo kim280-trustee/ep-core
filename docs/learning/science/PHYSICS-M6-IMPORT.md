@@ -38,7 +38,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 2. Name the component that reverses current in a simple brushed DC motor. **Answer:** The split-ring commutator.
 3. If the number of turns in a coil doubles while area, current and field remain constant, what happens to the torque? **Answer:** It doubles, because torque is proportional to N.
 
-## Outcome 6 — Three-phase AC generators and transformers
+## Outcome 6 — M6-PHY-AC-GENERATORS-TRANSFORMERS-06 — Three-phase AC generators and transformers
 **Objective:** M6-PHY-AC-GENERATORS-TRANSFORMERS-06 — Explain the operating principle and applications of a three-phase alternating-current generator and explain how transformers increase or decrease emf by electromagnetic induction; calculate related quantities using transformer relationships.
 
 **Starter:** Compare a simple generator diagram with a transformer diagram. Ask students to identify which device converts mechanical energy into electrical energy and which changes AC voltage.
@@ -306,7 +306,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 2. What happens if the light frequency is below the threshold frequency, even when intensity increases? **Answer:** No photoelectrons are emitted in the basic photoelectric model.
 3. At a frequency above threshold, what does increasing light intensity mainly change? **Answer:** The number/rate of emitted photoelectrons, not the maximum kinetic energy.
 
-## Outcome 12 — Wave-Particle Duality and de Broglie Wavelength
+## Outcome 12 — M6-PHY-12 — Wave-Particle Duality and de Broglie Wavelength
 
 **Objective:** M6-PHY-12 — Explain wave-particle duality and calculate de Broglie wavelength from particle momentum.
 
