@@ -176,7 +176,7 @@ export default function TeacherLearningAnalyticsPage() {
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[420px] text-left text-sm">
-            <thead><tr className="border-b text-xs uppercase tracking-wide text-slate-500"><th className="px-3 py-3">Rank</th><th className="px-3 py-3">Student</th><th className="px-3 py-3 text-right">{t("teacherAnalytics.completed")}</th><th className="px-3 py-3 text-right">{t("teacherAnalytics.classXp")}</th></tr></thead>
+            <thead><tr className="border-b text-xs uppercase tracking-wide text-slate-500"><th className="px-3 py-3">{t("teacherAnalytics.rank")}</th><th className="px-3 py-3">{t("teacherAnalytics.student")}</th><th className="px-3 py-3 text-right">{t("teacherAnalytics.completed")}</th><th className="px-3 py-3 text-right">{t("teacherAnalytics.classXp")}</th></tr></thead>
             <tbody>{leaderboardRows.map((student, index) => <tr key={student.studentUserId} className="border-b last:border-0">
               <td className="px-3 py-3 font-semibold text-slate-500">#{index + 1}</td>
               <td className="px-3 py-3 font-medium text-slate-900">{student.name}</td>
