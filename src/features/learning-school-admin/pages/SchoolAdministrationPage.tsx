@@ -89,16 +89,13 @@ function SchoolDateInput({ value, onChange, language, className, required = fals
     return `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year + 543}`;
   };
   const [draft, setDraft] = useState(language === "th" ? toThaiDisplay(value) : value);
-  useEffect(() => {
-    setDraft(language === "th" ? toThaiDisplay(value) : value);
-  }, [value, language]);
   if (language !== "th") {
     return <input className={className} type="date" required={required} value={value} min={min} max={max} onChange={(event) => onChange(event.target.value)} />;
   }
   const updateThaiDate = (next: string) => {
     setDraft(next);
     if (!next.trim()) { onChange(""); return; }
-    const match = next.trim().match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+    const match = next.trim().match(/^(d{1,2})[-/.](d{1,2})[-/.](d{4})$/);
     if (!match) return;
     const day = Number(match[1]);
     const month = Number(match[2]);
