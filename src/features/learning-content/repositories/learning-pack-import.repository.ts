@@ -27,6 +27,7 @@ export type LearningPackImportLesson = {
 export type LearningPackImportChunk = {
   languageCode: "en" | "th";
   organizationId: string;
+  classGroupId: string;
   createdBy: string;
   curriculumId: string;
   subjectId: string;
@@ -232,13 +233,13 @@ export const learningPackImportRepository = {
           ? body.sections.filter((section): section is Record<string, unknown> =>
             Boolean(section) && typeof section === "object" && !Array.isArray(section))
           : [];
-        const hasSection = (title: string, expectedBody: string) =>
-          sections.some((section) => section.title === title && section.body === expectedBody);
-        const expectedPractice = lesson.questions.map((question, index) => String(index + 1) + ". " + question.prompt).join("\n");
-        const guidanceMatches = !lesson.teacherGuidance || hasSection(
-          "Teacher-only guidance and marking notes",
-          lesson.teacherGuidance,
-        );
+        const hasSection = (title: string) =>
+          sections.some((section) =>
+            section.title === title && typeof section.body === "string" && section.body.trim().length > 0,
+          );
+        // Existing drafts are protected user content. A retry may safely skip
+        // them when identity, draft/version structure and exact objective link
+        // are intact; their prose need not byte-match a newer pack.
         const complete =
           item.title === lesson.title &&
           item.content_type === "lesson" &&
@@ -249,10 +250,9 @@ export const learningPackImportRepository = {
           version?.version_no === 1 &&
           version.status === "draft" &&
           source.objective_code === lesson.objectiveCode &&
-          hasSection("Learning outcome", lesson.learningOutcome) &&
-          hasSection("Teaching activity", lesson.activity) &&
-          hasSection("Practice questions", expectedPractice) &&
-          guidanceMatches &&
+          hasSection("Learning outcome") &&
+          hasSection("Teaching activity") &&
+          hasSection("Practice questions") &&
           objectives.length === 1 &&
           objectives[0].objective_id === lesson.objectiveId;
         if (!complete) incompleteCodes.add(code);
@@ -371,8 +371,8 @@ export const learningPackImportRepository = {
   },
 
   async importChunk(input: LearningPackImportChunk) {
-    if (!input.languageCode || !input.organizationId || !input.createdBy || !input.curriculumId || !input.subjectId || !input.lessons.length || input.lessons.length > MAX_IMPORT_CHUNK_ITEMS) {
-      throw new Error("A teacher, organization, curriculum, subject and between 1 and 40 lessons per import chunk are required.");
+    if (!input.languageCode || !input.organizationId || !input.classGroupId || !input.createdBy || !input.curriculumId || !input.subjectId || !input.lessons.length || input.lessons.length > MAX_IMPORT_CHUNK_ITEMS) {
+      throw new Error("A teacher, organization, class, curriculum, subject and between 1 and 40 lessons per import chunk are required.");
     }
     if (input.lessons.some((lesson) =>
       !lesson.objectiveId || !lesson.objectiveCode || !lesson.gradeLevelId ||
@@ -401,12 +401,46 @@ export const learningPackImportRepository = {
     });
     const conflicts = findExistingImportCodeConflicts({
       requestedContentCodes: contentCodes,
-      requestedQuestionCodes: questionCodes,
+      requestedQuestionCodes: [],
       existingContentCodes: existingCodes.contentCodes,
-      existingQuestionCodes: existingCodes.questionCodes,
+      existingQuestionCodes: new Set(),
     });
     const conflictMessage = formatExistingImportCodeConflict(conflicts);
     if (conflictMessage) throw new Error(conflictMessage);
+
+    const questionInputs = input.lessons.flatMap((lesson) =>
+      lesson.questions.map((question) => ({
+        ...question,
+        code: normalizeLearningImportCode(question.code),
+        objectiveId: lesson.objectiveId,
+        gradeLevelId: lesson.gradeLevelId,
+        curriculumGradeLevelId: lesson.gradeLevelId,
+      })),
+    );
+    const existingQuestionInputs = questionInputs.filter((question) => existingCodes.questionCodes.has(question.code));
+    if (existingQuestionInputs.length) {
+      const integrity = await learningPackImportRepository.verifyExistingQuestionImports({
+        organizationId: input.organizationId,
+        classGroupId: input.classGroupId,
+        curriculumId: input.curriculumId,
+        subjectId: input.subjectId,
+        languageCode: input.languageCode,
+        questions: existingQuestionInputs,
+      });
+      const incomplete = existingQuestionInputs.filter((question) => {
+        const result = integrity.get(question.code);
+        return !result?.questionExists || !result.isComplete;
+      });
+      if (incomplete.length) {
+        const details = incomplete.slice(0, 4).map((question) =>
+          `${question.code} (${integrity.get(question.code)?.issue ?? "verification_missing"})`,
+        ).join(", ");
+        throw new Error(`Existing question drafts are incomplete or do not match this pack: ${details}. No existing records were overwritten.`);
+      }
+    }
+    // Existing questions are reused only after the trusted database verifier
+    // confirms their prompt, protected answer key, grade and objective mapping.
+    const newQuestionInputs = questionInputs.filter((question) => !existingCodes.questionCodes.has(question.code));
 
     const createdContentIds: string[] = [];
     const createdQuestionIds: string[] = [];
@@ -480,76 +514,72 @@ export const learningPackImportRepository = {
         "lesson objective links",
       );
 
-      const questionInputs = input.lessons.flatMap((lesson) =>
-        lesson.questions.map((question) => ({
-          ...question,
-          code: normalizeLearningImportCode(question.code),
-          objectiveId: lesson.objectiveId,
-          curriculumGradeLevelId: lesson.gradeLevelId,
-        })),
-      );
-      const questionRows: Database["public"]["Tables"]["learning_questions"]["Insert"][] =
-        questionInputs.map((question) => ({
-          organization_id: input.organizationId,
-          code: question.code,
-          question_type: "short_answer",
-          language_code: input.languageCode,
-          created_by: input.createdBy,
-        }));
-      const { data: questions, error: questionError } = await supabase
-        .from("learning_questions")
-        .insert(questionRows)
-        .select("id,code");
-      if (questionError) throw questionError;
-      const questionByCode = new Map((questions ?? []).map((question) => [question.code, question.id]));
-      createdQuestionIds.push(...(questions ?? []).map((question) => question.id));
-      assertExactUniqueValues([...questionByCode.keys()], questionInputs.map((question) => question.code), "question parents");
+      let questionCount = 0;
+      if (newQuestionInputs.length) {
+        const questionRows: Database["public"]["Tables"]["learning_questions"]["Insert"][] =
+          newQuestionInputs.map((question) => ({
+            organization_id: input.organizationId,
+            code: question.code,
+            question_type: "short_answer",
+            language_code: input.languageCode,
+            created_by: input.createdBy,
+          }));
+        const { data: questions, error: questionError } = await supabase
+          .from("learning_questions")
+          .insert(questionRows)
+          .select("id,code");
+        if (questionError) throw questionError;
+        const questionByCode = new Map((questions ?? []).map((question) => [question.code, question.id]));
+        createdQuestionIds.push(...(questions ?? []).map((question) => question.id));
+        assertExactUniqueValues([...questionByCode.keys()], newQuestionInputs.map((question) => question.code), "question parents");
 
-      const questionVersionRows: Database["public"]["Tables"]["learning_question_versions"]["Insert"][] =
-        questionInputs.map((question) => ({
-          question_id: questionByCode.get(question.code)!,
-          version_no: 1,
-          curriculum_id: input.curriculumId,
-          grade_level_id: question.curriculumGradeLevelId,
-          subject_id: input.subjectId,
-          prompt: { text: question.prompt } as unknown as Json,
-          configuration: { response_mode: "manual_review" } as unknown as Json,
-          explanation: null,
-          created_by: input.createdBy,
-        }));
-      const { data: versions, error: questionVersionError } = await supabase
-        .from("learning_question_versions")
-        .insert(questionVersionRows)
-        .select("id,question_id");
-      if (questionVersionError) throw questionVersionError;
-      const versionByQuestionId = new Map((versions ?? []).map((version) => [version.question_id, version.id]));
-      assertExactUniqueValues([...versionByQuestionId.keys()], [...questionByCode.values()], "question versions");
+        const questionVersionRows: Database["public"]["Tables"]["learning_question_versions"]["Insert"][] =
+          newQuestionInputs.map((question) => ({
+            question_id: questionByCode.get(question.code)!,
+            version_no: 1,
+            curriculum_id: input.curriculumId,
+            grade_level_id: question.curriculumGradeLevelId,
+            subject_id: input.subjectId,
+            prompt: { text: question.prompt } as unknown as Json,
+            configuration: { response_mode: "manual_review" } as unknown as Json,
+            explanation: null,
+            created_by: input.createdBy,
+          }));
+        const { data: versions, error: questionVersionError } = await supabase
+          .from("learning_question_versions")
+          .insert(questionVersionRows)
+          .select("id,question_id");
+        if (questionVersionError) throw questionVersionError;
+        const versionByQuestionId = new Map((versions ?? []).map((version) => [version.question_id, version.id]));
+        assertExactUniqueValues([...versionByQuestionId.keys()], [...questionByCode.values()], "question versions");
 
-      await saveEvaluationKeys(questionInputs.map((question) => ({
-        questionVersionId: versionByQuestionId.get(questionByCode.get(question.code)!)!,
-        expectedAnswer: question.expectedAnswer,
-      })));
+        await saveEvaluationKeys(newQuestionInputs.map((question) => ({
+          questionVersionId: versionByQuestionId.get(questionByCode.get(question.code)!)!,
+          expectedAnswer: question.expectedAnswer,
+        })));
 
-      const questionObjectiveRows: Database["public"]["Tables"]["learning_question_objectives"]["Insert"][] =
-        questionInputs.map((question) => ({
-          question_version_id: versionByQuestionId.get(questionByCode.get(question.code)!)!,
-          objective_id: question.objectiveId,
-          weight: 1,
-        }));
-      const { data: insertedLessonQuestionObjectives, error: questionObjectiveError } = await supabase
-        .from("learning_question_objectives")
-        .insert(questionObjectiveRows)
-        .select("question_version_id,objective_id");
-      if (questionObjectiveError) throw questionObjectiveError;
-      assertExactUniqueValues(
-        (insertedLessonQuestionObjectives ?? []).map((row) => `${row.question_version_id}:${row.objective_id}`),
-        questionInputs.map((question) => `${versionByQuestionId.get(questionByCode.get(question.code)!)!}:${question.objectiveId}`),
-        "question objective links",
-      );
+        const questionObjectiveRows: Database["public"]["Tables"]["learning_question_objectives"]["Insert"][] =
+          newQuestionInputs.map((question) => ({
+            question_version_id: versionByQuestionId.get(questionByCode.get(question.code)!)!,
+            objective_id: question.objectiveId,
+            weight: 1,
+          }));
+        const { data: insertedLessonQuestionObjectives, error: questionObjectiveError } = await supabase
+          .from("learning_question_objectives")
+          .insert(questionObjectiveRows)
+          .select("question_version_id,objective_id");
+        if (questionObjectiveError) throw questionObjectiveError;
+        assertExactUniqueValues(
+          (insertedLessonQuestionObjectives ?? []).map((row) => `${row.question_version_id}:${row.objective_id}`),
+          newQuestionInputs.map((question) => `${versionByQuestionId.get(questionByCode.get(question.code)!)!}:${question.objectiveId}`),
+          "question objective links",
+        );
+        questionCount = questions?.length ?? 0;
+      }
 
       return {
         lessons: contentItems?.length ?? 0,
-        questions: questions?.length ?? 0,
+        questions: questionCount,
       };
     } catch (error) {
       const cleanupErrors: string[] = [];

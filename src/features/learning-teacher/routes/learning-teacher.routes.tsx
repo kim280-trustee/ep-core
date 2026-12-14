@@ -1,4 +1,4 @@
-/* eslint-disable react-refresh/only-export-components -- Route config modules intentionally define lazy page components and export route objects. */
+﻿/* eslint-disable react-refresh/only-export-components -- Route config modules intentionally define lazy page components and export route objects. */
 import type { RouteObject } from "react-router-dom";
 import { LearningRoleRoute } from "@/core/auth";
 import TeacherLayout from "../layouts/TeacherLayout";

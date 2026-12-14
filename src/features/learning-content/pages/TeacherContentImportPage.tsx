@@ -1,9 +1,10 @@
-import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
+﻿import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
 import mathsPrimaryP1P3Pack from "../../../../docs/learning/maths/PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md?raw";
 import mathsPrimaryP4P6Pack from "../../../../docs/learning/maths/PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md?raw";
 import mathsM1Pack from "../../../../docs/learning/maths/M1-mathematics-teacher-starter-pack.md?raw";
 import mathsM2M3Pack from "../../../../docs/learning/maths/M2-M3-mathematics-teacher-starter-pack.md?raw";
 import mathsM4M6Pack from "../../../../docs/learning/maths/M4-M6-mathematics-teacher-starter-pack.md?raw";
+import artsP1M6Pack from "../../../../docs/learning/arts/ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md?raw";
 import { formatImportChunkFailure, normalizeLearningObjectiveText, planResumableLessonImport, scoreLearningObjectiveText, selectNewImportQuestions } from "@/features/learning-content/utils/learning-pack-import-validation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileUp, Upload } from "lucide-react";
@@ -28,11 +29,9 @@ type ResolvedLesson = LearningPackImportLesson & {
 
 const CHUNK_SIZE = 40;
 
-const repositoryMathsPacks = [
+const repositoryTeacherPacks = [
   {
     id: "maths-primary-p1-p3",
-    title: "Mathematics — Primary P1 to P3",
-    gradeRange: "Primary Grades 1–3 / P1–P3",
     fileName: "PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md",
     curriculumCode: "TH-MATH-P1-P6",
     subjectCode: "MATH",
@@ -41,8 +40,6 @@ const repositoryMathsPacks = [
   },
   {
     id: "maths-primary-p4-p6",
-    title: "Mathematics — Primary P4 to P6",
-    gradeRange: "Primary Grades 4–6 / P4–P6",
     fileName: "PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md",
     curriculumCode: "TH-MATH-P1-P6",
     subjectCode: "MATH",
@@ -51,8 +48,6 @@ const repositoryMathsPacks = [
   },
   {
     id: "maths-m1",
-    title: "Mathematics — M1",
-    gradeRange: "Grade 7 / M1",
     fileName: "M1-mathematics-teacher-starter-pack.md",
     curriculumCode: "TH-MATH-M1-M6",
     subjectCode: "MATH",
@@ -61,8 +56,6 @@ const repositoryMathsPacks = [
   },
   {
     id: "maths-m2-m3",
-    title: "Mathematics — M2 to M3",
-    gradeRange: "Grades 8–9 / M2–M3",
     fileName: "M2-M3-mathematics-teacher-starter-pack.md",
     curriculumCode: "TH-MATH-M1-M6",
     subjectCode: "MATH",
@@ -71,13 +64,19 @@ const repositoryMathsPacks = [
   },
   {
     id: "maths-m4-m6",
-    title: "Mathematics — M4 to M6",
-    gradeRange: "Grades 10–12 / M4–M6",
     fileName: "M4-M6-mathematics-teacher-starter-pack.md",
     curriculumCode: "TH-MATH-M1-M6",
     subjectCode: "MATH",
     lessonCount: 8,
     markdown: mathsM4M6Pack,
+  },
+  {
+    id: "arts-p1-m6",
+    fileName: "ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "ARTS",
+    lessonCount: 357,
+    markdown: artsP1M6Pack,
   },
 ] as const;
 
@@ -136,7 +135,7 @@ export default function TeacherContentImportPage() {
       || subjects.data?.[0]?.id || "";
   const activeCurriculumCode = curricula.data?.find((item) => item.id === activeCurriculumId)?.code;
   const activeSubjectCode = subjects.data?.find((item) => item.id === activeSubjectId)?.code;
-  const compatibleRepositoryMathsPacks = repositoryMathsPacks.filter((pack) =>
+  const compatibleRepositoryPacks = repositoryTeacherPacks.filter((pack) =>
     pack.curriculumCode === activeCurriculumCode && pack.subjectCode === activeSubjectCode
   );
 
@@ -173,7 +172,7 @@ export default function TeacherContentImportPage() {
         if (targetGradeCode) {
           const grade = gradeLevels.data?.find((item) => item.code.toUpperCase() === targetGradeCode);
           if (!grade) {
-            errors.push(`Section ${lesson.number} “${lesson.title}”: grade ${targetGradeCode} is not available in the selected curriculum. Choose a curriculum containing this grade; the importer will not fall back to another grade.`);
+            errors.push(`Section ${lesson.number} â€œ${lesson.title}â€: grade ${targetGradeCode} is not available in the selected curriculum. Choose a curriculum containing this grade; the importer will not fall back to another grade.`);
             continue;
           }
           targetGradeLevelId = grade.id;
@@ -190,7 +189,7 @@ export default function TeacherContentImportPage() {
         if (lesson.objectiveCode) {
           const codeMatches = objectives.filter((item) => item.code.toUpperCase() === lesson.objectiveCode);
           if (codeMatches.length > 1) {
-            errors.push(`Section ${lesson.number} “${lesson.title}”: objective code ${lesson.objectiveCode} is not unique in this subject. The importer will not guess.`);
+            errors.push(`Section ${lesson.number} â€œ${lesson.title}â€: objective code ${lesson.objectiveCode} is not unique in this subject. The importer will not guess.`);
             continue;
           }
           objective = codeMatches[0];
@@ -221,7 +220,7 @@ export default function TeacherContentImportPage() {
         }
 
         if (!objective && lesson.objectiveCode) {
-          errors.push(`Section ${lesson.number} “${lesson.title}”: objective code ${lesson.objectiveCode} was not found in the selected subject. The importer will not guess a replacement.`);
+          errors.push(`Section ${lesson.number} â€œ${lesson.title}â€: objective code ${lesson.objectiveCode} was not found in the selected subject. The importer will not guess a replacement.`);
           continue;
         }
 
@@ -232,13 +231,13 @@ export default function TeacherContentImportPage() {
           );
           if (candidates.length === 1) objective = candidates[0];
           else {
-            errors.push(`Section ${lesson.number} “${lesson.title}”: ${candidates.length ? "the outcome number matches more than one objective" : "no objective matches the selected subject, grade and curriculum"}.`);
+            errors.push(`Section ${lesson.number} â€œ${lesson.title}â€: ${candidates.length ? "the outcome number matches more than one objective" : "no objective matches the selected subject, grade and curriculum"}.`);
             continue;
           }
         }
 
         if (!alignedToGrade(objective.id, targetGradeLevelId)) {
-          errors.push(`Section ${lesson.number} “${lesson.title}”: objective ${objective.code} is not aligned to grade ${gradeLevels.data?.find((item) => item.id === targetGradeLevelId)?.code ?? "selected grade"} in this curriculum.`);
+          errors.push(`Section ${lesson.number} â€œ${lesson.title}â€: objective ${objective.code} is not aligned to grade ${gradeLevels.data?.find((item) => item.id === targetGradeLevelId)?.code ?? "selected grade"} in this curriculum.`);
           continue;
         }
 
@@ -289,7 +288,7 @@ export default function TeacherContentImportPage() {
     setMessage("");
     setImportProgress({ lessons: 0, questions: 0 });
     if (!packId) return;
-    const pack = repositoryMathsPacks.find((item) => item.id === packId);
+    const pack = repositoryTeacherPacks.find((item) => item.id === packId);
     if (!pack) return;
     try {
       setParsedLessons(parseTeacherPackMarkdown(pack.markdown));
@@ -442,6 +441,7 @@ export default function TeacherContentImportPage() {
           const chunk = newLessons.slice(offset, offset + CHUNK_SIZE);
           const result = await learningPackImportService.importChunk({
             organizationId,
+            classGroupId: selectedClassGroupId,
             createdBy: user.id,
             curriculumId: activeCurriculumId,
             subjectId: activeSubjectId,
@@ -453,7 +453,7 @@ export default function TeacherContentImportPage() {
           failedChunk = null;
           setImportProgress({ lessons: importedLessons, questions: importedQuestions });
         }
-        setMessage(`Imported ${importedLessons} new lesson drafts and ${importedQuestions} new question drafts; safely skipped ${skippedLessons} complete lessons from an earlier run. All new items remain unpublished for teacher review.`);
+        setMessage(`Imported ${importedLessons} new lesson drafts and ${importedQuestions} new question drafts; safely skipped ${skippedLessons} complete lessons and reused any existing question drafts only after integrity verification. All new items remain unpublished for teacher review.`);
       }
       await invalidateImportQueries();
     } catch (error) {
@@ -501,39 +501,40 @@ export default function TeacherContentImportPage() {
         <div>
           <div className="flex items-center gap-2 text-sm font-medium text-slate-500"><FileUp size={18} />Teacher Content Library</div>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">Import a teacher pack</h1>
-          <p className="mt-1 text-sm text-slate-500">Follow the steps below to add teaching materials to your school library. You can review everything before anything is saved.</p>
+          <p className="mt-1 text-sm text-slate-500">Import curriculum lesson packs or add a separate, objective-aligned assessment question pack without duplicating existing lessons.</p>
         </div>
       </header>
 
-      <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">1</span><div><h2 className="font-semibold text-slate-900">Choose your school and curriculum</h2><p className="mt-1 text-sm text-slate-500">Choose the school access and curriculum where these drafts belong. This does not change your class or its students.</p></div></div>
+      <section className="rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 className="font-semibold text-slate-900">1. Choose the authorized organization and academic scope</h2>
+        <p className="mt-1 text-sm text-slate-500">The organization is taken from one of your assigned teacher classes. The selected class is not changed and no student or school records are created.</p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label="School access (your assigned class)">
-            <select value={selectedClassGroupId} onChange={(event) => { setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack(); }} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
+          <Field label="Organization access (teacher class)">
+            <select value={selectedClassGroupId} onChange={(event) => { setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack(); }} className="input w-full">
               {(classes.data ?? []).map((item) => (
                 <option key={item.classGroup.id} value={item.classGroup.id}>
-                  {item.classGroup.name} — {item.membership.organizationId.slice(0, 8)}
+                  {item.classGroup.name} â€” {item.membership.organizationId.slice(0, 8)}
                 </option>
               ))}
             </select>
           </Field>
           <Field label="Curriculum">
-            <select value={activeCurriculumId} onChange={(event) => { setCurriculumId(event.target.value); setGradeLevelId(""); setSubjectId(""); clearLoadedPack(); }} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
+            <select value={activeCurriculumId} onChange={(event) => { setCurriculumId(event.target.value); setGradeLevelId(""); setSubjectId(""); clearLoadedPack(); }} className="input w-full">
               {(curricula.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </Field>
-          <Field label="Fallback grade (only used if a pack has no grade codes)">
-            <select value={activeGradeLevelId} onChange={(event) => setGradeLevelId(event.target.value)} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
+          <Field label="Fallback grade for packs without objective codes">
+            <select value={activeGradeLevelId} onChange={(event) => setGradeLevelId(event.target.value)} className="input w-full">
               {(gradeLevels.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </Field>
           <Field label="Subject">
-            <select value={activeSubjectId} onChange={(event) => { setSubjectId(event.target.value); clearLoadedPack(); }} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
+            <select value={activeSubjectId} onChange={(event) => { setSubjectId(event.target.value); clearLoadedPack(); }} className="input w-full">
               {(subjects.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </Field>
           <Field label="Content language">
-            <select value={languageCode} onChange={(event) => setLanguageCode(event.target.value as "en" | "th")} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
+            <select value={languageCode} onChange={(event) => setLanguageCode(event.target.value as "en" | "th")} className="input w-full">
               <option value="en">English (en)</option>
               <option value="th">Thai (th)</option>
             </select>
@@ -542,66 +543,52 @@ export default function TeacherContentImportPage() {
         {organizationId && <p className="mt-3 text-xs text-slate-500">Organization: {organizationId}. Database permissions will independently verify your membership and teacher authoring rights.</p>}
       </section>
 
-      <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">2</span><div><h2 className="font-semibold text-slate-900">Choose the teaching pack</h2><p className="mt-1 text-sm text-slate-500">Select a prepared pack from the list. You do not need to download or upload repository packs yourself.</p></div></div>
-        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-300 bg-slate-50 p-4 text-sm text-slate-800 shadow-sm hover:border-slate-500 hover:bg-slate-100">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 className="font-semibold text-slate-900">2. Select the Markdown teacher pack</h2>
+        <p className="mt-1 text-sm text-slate-500">The importer recognises Lesson and Outcome sections, objective codes or grade-scoped outcome numbers, teaching notes, and three answer-keyed questions per lesson.</p>
+        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm text-slate-700">
           <input type="checkbox" checked={questionsOnly} onChange={(event) => setQuestionsOnly(event.target.checked)} className="mt-0.5" />
-          <span><strong>I am importing a separate question bank</strong><span className="mt-1 block text-xs text-slate-500">Choose this only when you have questions to add without importing lesson content. For a normal lesson pack, leave this unticked.</span></span>
+          <span><strong>Import assessment questions only</strong><span className="mt-1 block text-xs text-slate-500">Use for a separate assessment question pack. This creates question-bank drafts only and does not create duplicate lesson content.</span></span>
         </label>
-        <div className="mt-4">
-          <p className="mb-2 text-sm font-bold text-slate-800">Choose a prepared Mathematics pack</p>
-          {compatibleRepositoryMathsPacks.length > 0 ? (
-            <div className="grid gap-3 md:grid-cols-2">
-              {compatibleRepositoryMathsPacks.map((pack) => {
-                const selected = repositoryPackId === pack.id;
-                return (
-                  <button
-                    key={pack.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => loadRepositoryPack(pack.id)}
-                    className={`flex min-h-28 w-full items-start gap-3 rounded-xl border-2 p-4 text-left shadow-sm transition focus:outline-none focus:ring-4 focus:ring-blue-100 ${selected ? "border-blue-700 bg-blue-50 ring-2 ring-blue-100" : "border-slate-300 bg-white hover:border-blue-500 hover:bg-slate-50"}`}
-                  >
-                    <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold ${selected ? "border-blue-700 bg-blue-700 text-white" : "border-slate-400 bg-white text-transparent"}`}>✓</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-base font-bold text-slate-900">{pack.title}</span>
-                      <span className="mt-1 block text-sm text-slate-600">{pack.gradeRange}</span>
-                      <span className="mt-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{pack.lessonCount} lessons · {pack.lessonCount * 3} questions</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-sm font-medium text-slate-600">
-              Select the Thai Mathematics M1–M6 curriculum and Mathematics subject above to see the available secondary packs.
-            </div>
-          )}
-        </div>
+        <Field label="Load a prepared teacher pack from this repository">
+          <select
+            value={repositoryPackId}
+            onChange={(event) => loadRepositoryPack(event.target.value)}
+            disabled={!compatibleRepositoryPacks.length}
+            className="input w-full"
+          >
+            <option value="">
+              {compatibleRepositoryPacks.length ? "Choose a prepared teacher pack" : "Select the curriculum and subject matching a prepared pack above"}
+            </option>
+            {compatibleRepositoryPacks.map((pack) => (
+              <option key={pack.id} value={pack.id}>
+                {pack.fileName} â€” {pack.lessonCount} lessons / {pack.lessonCount * 3} questions
+              </option>
+            ))}
+          </select>
+        </Field>
         <p className="mt-2 text-xs text-slate-500">
-          Choose the grade range that matches the content you want to add. Primary P1–P6 packs are not available until their curriculum has academic approval.
+          Repository packs are loaded into the same objective-alignment checks and resumable draft-import workflow. Primary P1â€“P6 packs remain unavailable here until their separate curriculum receives academic approval. Shared M4â€“M6 Arts outcomes expand into separate grade-specific lesson and question codes.
         </p>
-        {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryMathsPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
-        <details className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-700">Have your own Markdown pack? Upload a file</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
+        <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-8 text-center hover:bg-slate-50">
           <Upload size={24} className="text-slate-500" />
           <span className="mt-2 text-sm font-semibold text-slate-800">Choose one .md teacher pack</span>
           <span className="mt-1 text-xs text-slate-500">Maximum file size: 5 MB (5,000,000 bytes)</span>
           <input type="file" accept=".md,text/markdown,text/plain" onChange={handleFileChange} className="sr-only" />
-        </label></details>
+        </label>
         {fileName && <p className="mt-3 text-sm text-slate-700">Selected: <strong>{fileName}</strong></p>}
         {fileError && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{fileError}</p>}
       </section>
 
-      {parsedLessons.length === 0 && <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm"><div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-500 text-base font-bold text-white shadow-sm">3</span><div><h2 className="font-semibold text-slate-900">Review your pack</h2><p className="mt-1 text-sm text-slate-500">After you choose a pack, we will check its lessons and match each one to the correct curriculum objective here.</p></div></div></section>}
       {parsedLessons.length > 0 && (
-        <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-          <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">3</span><div><h2 className="font-semibold text-slate-900">Review your pack and objective matches</h2><p className="mt-1 text-sm text-slate-500">Check the lesson and question totals, then review any objective-matching issues before importing.</p></div></div>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5">
+          <h2 className="font-semibold text-slate-900">3. Validate the objective mappings</h2>
           <div className="mt-3 flex flex-wrap gap-4 text-sm text-slate-600">
             <span>{parsedLessons.length} lessons detected</span>
             <span>{parsedLessons.length * 3} questions detected</span>
             <span>{resolved.rows.length} grade-specific outcomes matched</span>
           </div>
-          {gradeLevels.isPending || catalogue.isPending || alignments.isPending ? <p className="mt-4 text-sm text-slate-500">Checking active curriculum grades and objective alignments…</p> : null}
+          {gradeLevels.isPending || catalogue.isPending || alignments.isPending ? <p className="mt-4 text-sm text-slate-500">Checking active curriculum grades and objective alignmentsâ€¦</p> : null}
           {(gradeLevels.isError || catalogue.isError || alignments.isError) && <p className="mt-4 text-sm text-red-700">Academic catalogue could not be loaded. No import is allowed.</p>}
           {resolved.errors.length > 0 && (
             <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
@@ -616,7 +603,7 @@ export default function TeacherContentImportPage() {
               <div key={lesson.contentImportCode} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm">
                 <span className="font-medium text-slate-800">{lesson.sourceNumber}. {lesson.sourceTitle}</span>
                 <div className="text-right">
-                  <p className="text-xs font-medium text-slate-600">{lesson.objectiveCode} · {gradeLevels.data?.find((item) => item.id === lesson.gradeLevelId)?.code}</p>
+                  <p className="text-xs font-medium text-slate-600">{lesson.objectiveCode} Â· {gradeLevels.data?.find((item) => item.id === lesson.gradeLevelId)?.code}</p>
                   <p className="max-w-md text-xs text-slate-500">{lesson.objectiveName}</p>
                 </div>
               </div>
@@ -625,17 +612,15 @@ export default function TeacherContentImportPage() {
         </section>
       )}
 
-      <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">4</span><div><h2 className="font-semibold text-slate-900">Save the materials as drafts</h2><p className="mt-1 text-sm text-slate-500">Nothing is published. Your imported content stays in the teacher library for review.</p></div></div>
-        <p className="mt-3 text-sm text-slate-500">{questionsOnly ? "Each question is linked to its exact grade-level objective and saved as a manual-review question. Answer keys remain protected. No lessons are created and nothing is published." : "Each lesson is linked to its exact objective. Its three questions are created as manual-review short answers, and answer keys remain in the protected evaluation-key table. Nothing is published."}</p>
+      <section className="rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 className="font-semibold text-slate-900">4. Import as drafts</h2>
+        <p className="mt-1 text-sm text-slate-500">{questionsOnly ? "Each question is linked to its exact grade-level objective and saved as a manual-review question. Answer keys remain protected. No lessons are created and nothing is published." : "Each lesson is linked to its exact objective. Its three questions are created as manual-review short answers, and answer keys remain in the protected evaluation-key table. Nothing is published."}</p>
         {(importProgress.lessons > 0 || importProgress.questions > 0) && <p className="mt-3 text-sm text-slate-700">Saved so far: {importProgress.lessons} lessons and {importProgress.questions} questions.</p>}
         {message && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{message}</p>}
-        {!fileName && <p className="mt-3 text-sm text-slate-500">Choose a pack above to enable the review and import steps.</p>}
-        {fileName && !ready && <p className="mt-3 text-sm text-amber-700">Your pack is being checked. Import becomes available when all curriculum and objective checks pass.</p>}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <Link to="/teacher/content" className="text-sm font-medium text-slate-600 hover:text-slate-900">Cancel</Link>
-          <button type="button" onClick={importPack} disabled={!ready || importing} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-base font-bold text-white shadow-md transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none">
-            <Upload size={16} />{importing ? "Importing…" : "Import validated drafts"}
+          <button type="button" onClick={importPack} disabled={!ready || importing} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+            <Upload size={16} />{importing ? "Importingâ€¦" : "Import validated drafts"}
           </button>
         </div>
       </section>
@@ -654,3 +639,4 @@ function Panel({ children }: { children: ReactNode }) {
 function makeImportCode(value: string) {
   return value.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
+
