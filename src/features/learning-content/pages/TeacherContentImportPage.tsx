@@ -72,7 +72,7 @@ const repositoryTeacherPacks = [
     title: "Mathematics — Primary P1 to P3",
     gradeRange: "Primary Grades 1–3 / P1–P3",
     fileName: "PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md",
-    curriculumCode: "TH-MATH-P1-P6",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
     subjectCode: "MATH",
     lessonCount: 54,
     markdown: mathsPrimaryP1P3Pack,
@@ -82,7 +82,7 @@ const repositoryTeacherPacks = [
     title: "Mathematics — Primary P4 to P6",
     gradeRange: "Primary Grades 4–6 / P4–P6",
     fileName: "PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md",
-    curriculumCode: "TH-MATH-P1-P6",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
     subjectCode: "MATH",
     lessonCount: 62,
     markdown: mathsPrimaryP4P6Pack,
@@ -1015,7 +1015,7 @@ export default function TeacherContentImportPage() {
           )}
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          Choose the grade range that matches the content you want to add. Packs for draft curricula are unavailable until academic approval. Primary Mathematics P1–P6 and Thai Primary B.E. 2568 remain draft.
+          Choose the grade range that matches the content you want to add. Packs mapped to draft-only curricula remain unavailable until academic approval. Primary Mathematics P1–P6 uses the active Thai Basic Education Core Curriculum catalogue and is available here.
         </p>
         {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
         <details className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-700">Have your own Markdown pack? Upload a file</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
