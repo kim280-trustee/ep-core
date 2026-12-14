@@ -129,7 +129,7 @@ for (const pack of packs) {
       if (!question.prompt.trim() || !question.expectedAnswer.trim()) {
         failures.push(pack.path + ": lesson " + lesson.number + " has an empty question prompt or answer key");
       }
-      if (/^(?:For the learning objective "[^"]+":|สำหรับตัวชี้วัดเรื่อง "[^"]+":)\s*/.test(question.prompt)) {
+      if (/^(?:For the learning objective "[^"]+":|สำหรับตัวชี้วัดเรื่อง [“"][^”"]+[”"]:)\s*/.test(question.prompt)) {
         objectiveContextPromptCount += 1;
       }
       if (questionNumbers.has(question.number)) {
