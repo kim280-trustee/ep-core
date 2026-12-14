@@ -245,7 +245,7 @@ This consolidated pack combines the six checked M4–M6 core teacher starter pac
 **Starter:** Show a time-lapse of a shoot bending toward light and a sensitive plant folding its leaves.
 
 **Formative practice**
-1. What is phototropism?
+1. For the learning objective "Explain plant responses to stimuli": What is phototropism?
    **Answer:** Directional plant growth in response to light.
 2. How does a root commonly respond to gravity?
    **Answer:** It grows in the direction of gravity (positive gravitropism).
@@ -260,7 +260,7 @@ This consolidated pack combines the six checked M4–M6 core teacher starter pac
 **Starter:** Use a simple DNA → gene expression → protein → trait flow diagram.
 
 **Formative practice**
-1. What is a gene?
+1. For the learning objective "Explain the relationship between genes, proteins and traits": What is a gene?
    **Answer:** A segment of DNA containing information used to produce a functional product, often a protein.
 2. How can a gene affect a characteristic?
    **Answer:** Its information can determine a protein that influences how a trait develops.
@@ -320,7 +320,7 @@ This consolidated pack combines the six checked M4–M6 core teacher starter pac
 **Starter:** Use a case study such as DNA fingerprinting or a genetically modified crop. Students list benefits and concerns.
 
 **Formative practice**
-1. Give one medical application of DNA technology.
+1. For the learning objective "Evaluate impacts of DNA technology": Give one medical application of DNA technology.
    **Answer:** Producing medicines or vaccines using genetically engineered organisms.
 2. How can DNA fingerprinting be used?
    **Answer:** To compare biological samples for identity or biological relationships.
@@ -427,7 +427,7 @@ This consolidated pack combines the six checked M4–M6 core teacher starter pac
 **Starter:** Ask students to plan a real-life project using decomposition and a simple algorithm.
 
 **Formative practice**
-1. What is computational thinking?
+1. For the learning objective "Develop interdisciplinary projects using computational thinking": What is computational thinking?
    **Answer:** A structured way of solving problems using decomposition, pattern recognition, abstraction and algorithms.
 2. Give one real-life project that could use computational thinking.
    **Answer:** A plant-watering system, energy monitor or transport-route planner.
@@ -543,7 +543,7 @@ This consolidated pack combines the six checked M4–M6 core teacher starter pac
    **Answer:** A vertical column.
 2. What is a period?
    **Answer:** A horizontal row.
-3. Where are most metals found?
+3. For the learning objective "Use the periodic table to classify elements": Where are most metals found?
    **Answer:** On the left and in the centre of the periodic table.
 
 ## Lesson 36 — [M5] Compare metals and non-metals
@@ -738,7 +738,7 @@ This consolidated pack combines the six checked M4–M6 core teacher starter pac
    **Answer:** The rate usually increases because particles collide more frequently.
 2. Why can powdered calcium carbonate react faster than a large lump?
    **Answer:** It has a greater exposed surface area.
-3. What does a catalyst do?
+3. For the learning objective "Investigate factors affecting reaction rate": What does a catalyst do?
    **Answer:** It increases reaction rate by providing an alternative pathway with lower activation energy, without being used up overall.
 
 ## Lesson 49 — [M5] Explain reaction-rate factors in daily life and industry
@@ -1037,7 +1037,7 @@ This consolidated pack combines the six checked M4–M6 core teacher starter pac
 **Formative practice**
 1. What is reflection of a wave?
    **Answer:** A wave bounces back after meeting a boundary or obstacle.
-2. What is refraction?
+2. For the learning objective "Explain reflection, refraction, diffraction and superposition": What is refraction?
    **Answer:** A change in wave direction due to a change in speed when entering another medium.
 3. What happens during superposition?
    **Answer:** Two or more waves overlap and their displacements combine.
@@ -1209,7 +1209,7 @@ This consolidated pack combines the six checked M4–M6 core teacher starter pac
 **Formative practice**
 1. What does the relationship between galaxy distance and recession speed show?
    **Answer:** More distant galaxies generally recede faster, supporting an expanding universe.
-2. What is the cosmic microwave background?
+2. For the learning objective "Explain evidence supporting the Big Bang theory": What is the cosmic microwave background?
    **Answer:** Radiation remaining from the early hot universe, observed throughout space.
 3. What is its approximate present temperature?
    **Answer:** About 2.73 K.
@@ -1222,7 +1222,7 @@ This consolidated pack combines the six checked M4–M6 core teacher starter pac
 **Starter:** Use a Milky Way diagram and ask students to locate the Solar System.
 
 **Formative practice**
-1. What type of galaxy is the Milky Way?
+1. For the learning objective "Describe the Milky Way and the Solar System's location": What type of galaxy is the Milky Way?
    **Answer:** A barred spiral galaxy.
 2. Name three broad structural regions of the Milky Way.
    **Answer:** The central bulge/nucleus, disk and halo.
@@ -1327,7 +1327,7 @@ This consolidated pack combines the six checked M4–M6 core teacher starter pac
 **Starter:** Display satellite, telescope and space-station images and match each to its purpose.
 
 **Formative practice**
-1. Why do astronomers use telescopes that observe different wavelengths?
+1. For the learning objective "Explain space exploration technologies and applications": Why do astronomers use telescopes that observe different wavelengths?
    **Answer:** Different wavelengths reveal different types of radiation and information about objects in space.
 2. Name one practical use of satellites.
    **Answer:** Communication, navigation, weather forecasting or Earth-resource monitoring.

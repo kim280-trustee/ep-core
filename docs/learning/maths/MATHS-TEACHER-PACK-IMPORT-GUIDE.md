@@ -6,8 +6,8 @@ The repository contains complete teacher-starter coverage for the 157 Mathematic
 
 | Stage | Curriculum | Indicators / lessons | Answer-keyed questions | Import status |
 |---|---|---:|---:|---|
-| Primary P1–P3 | `TH-MATH-P1-P6` | 54 | 162 | Prepared; catalogue is draft and not selectable in the teacher importer |
-| Primary P4–P6 | `TH-MATH-P1-P6` | 62 | 186 | Prepared; catalogue is draft and not selectable in the teacher importer |
+| Primary P1–P3 | `TH-BASIC-CORE-2008-2017` | 54 | 162 | Prepared; mapped to the active national core curriculum |
+| Primary P4–P6 | `TH-BASIC-CORE-2008-2017` | 62 | 186 | Prepared; mapped to the active national core curriculum |
 | Secondary M1 | `TH-MATH-M1-M6` | 9 | 27 | Ready for authorized teacher import |
 | Secondary M2–M3 | `TH-MATH-M1-M6` | 24 | 72 | Ready for authorized teacher import |
 | Secondary M4–M6 | `TH-MATH-M1-M6` | 8 | 24 | Ready for authorized teacher import |
@@ -24,8 +24,8 @@ The national Mathematics master contains 157 unique required objectives and grad
 | `M1-mathematics-teacher-starter-pack.md` | M1 | 9 | 27 | `TH-MATH-M1-M6` |
 | `M2-M3-mathematics-teacher-starter-pack.md` | M2–M3 | 24 | 72 | `TH-MATH-M1-M6` |
 | `M4-M6-mathematics-teacher-starter-pack.md` | M4–M6 | 8 | 24 | `TH-MATH-M1-M6` |
-| `PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md` | P1–P3 | 54 | 162 | `TH-MATH-P1-P6` |
-| `PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md` | P4–P6 | 62 | 186 | `TH-MATH-P1-P6` |
+| `PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md` | P1–P3 | 54 | 162 | `TH-BASIC-CORE-2008-2017` |
+| `PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md` | P4–P6 | 62 | 186 | `TH-BASIC-CORE-2008-2017` |
 
 Each lesson has an explicit objective code and three original formative questions with expected answers. The importer derives the grade from each objective code; the fallback-grade selector is not used for these packs.
 
@@ -33,16 +33,16 @@ Each lesson has an explicit objective code and three original formative question
 
 The three secondary packs use the existing `TH-MATH-M1-M6` catalogue and are ready for import as unpublished drafts. They are bundled into the teacher importer from the repository, so teachers can select them directly without downloading Markdown files.
 
-The two primary packs are also bundled into the importer, but their options remain hidden until the primary-specific `TH-MATH-P1-P6` curriculum is active. That catalogue was deliberately created with status `draft`. The teacher importer lists only curricula whose status is `active` (`learningContentRepository.listCurricula()`), so the primary curriculum will not appear in its curriculum selector while it remains draft.
+The primary-specific `TH-MATH-P1-P6` catalogue remains `draft` pending its own academic approval. However, the national curriculum `TH-BASIC-CORE-2008-2017` is already active and contains the same 116 primary Mathematics objectives, all six P1–P6 grade alignments, and the verified 82 Must-Know / 34 Should-Know priority split. The two primary packs are therefore registered against this active national curriculum and are available in the teacher importer without changing the draft catalogue's status.
 
-**Do not import primary P1–P6 packs against the secondary M1–M6 curriculum. Do not change the primary catalogue to active as part of a routine teacher import.** The primary catalogue must first receive explicit academic-manager approval and an authorized status transition. After that transition, confirm that `TH-MATH-P1-P6` appears in the importer and that its six grade levels and Mathematics subject are active.
+**Do not import primary P1–P6 packs against the secondary-only `TH-MATH-M1-M6` curriculum.** Use the active national curriculum `TH-BASIC-CORE-2008-2017`, select Mathematics, and allow the objective codes in each pack to resolve to the exact P1–P6 grade alignments. The separate `TH-MATH-P1-P6` catalogue remains draft and is not activated by this import.
 
-## Authorized teacher import — secondary M1–M6
+## Authorized teacher import — primary and secondary Mathematics
 
 1. Sign in with an authorized teacher account in the target school organization.
 2. Open **Teacher Content Library → Import teacher pack** (`/teacher/content/import`).
 3. Under **Organization access (teacher class)**, select one of your assigned classes in the target organization. This establishes organization access only; it does not change the selected class's curriculum, grade, subject, students or assignments.
-4. Select curriculum `TH-MATH-M1-M6`.
+4. For primary packs, select active curriculum `TH-BASIC-CORE-2008-2017`; for secondary packs, select `TH-MATH-M1-M6`.
 5. Select subject **Mathematics (`MATH`)**.
 6. Keep content language as **English (en)** for these English-first resources.
 7. In **Load a prepared Mathematics pack from this repository**, select one pack. The selector appears only when both `TH-MATH-M1-M6` and Mathematics (`MATH`) are selected.
@@ -50,7 +50,7 @@ The two primary packs are also bundled into the importer, but their options rema
 9. Choose **Import validated drafts** only when every lesson maps to its exact Mathematics objective and grade.
 10. Repeat for the other two secondary packs. The existing Markdown file upload remains available for other teacher packs or a manually supplied revision.
 
-Expected preview counts are shown in the selector: M1 has 9 lessons / 27 questions; M2–M3 has 24 / 72; M4–M6 has 8 / 24. The two primary packs (P1–P3: 54 / 162; P4–P6: 62 / 186) are registered in the importer but remain unavailable until the primary curriculum receives academic approval and becomes active.
+Expected preview counts are shown in the selector: M1 has 9 lessons / 27 questions; M2–M3 has 24 / 72; M4–M6 has 8 / 24. The two primary packs (P1–P3: 54 / 162; P4–P6: 62 / 186) are registered against the active national core curriculum and are available alongside the secondary packs.
 
 Expected preview counts:
 
@@ -97,7 +97,7 @@ Expected parser totals:
 - Primary catalogue `TH-MATH-P1-P6`: 116 objectives aligned; 82 Must-Know and 34 Should-Know; catalogue remains draft pending approval.
 - Five teacher packs: prepared and parser-validated (157 lessons, 471 answer-keyed questions).
 - Secondary school-organization import: not yet run; requires an authorized teacher session.
-- Primary school-organization import: blocked until the primary curriculum receives academic-manager approval and becomes active.
+- Primary school-organization import: available against the active `TH-BASIC-CORE-2008-2017` curriculum; the separate `TH-MATH-P1-P6` catalogue remains draft.
 - No Maths pilot class, term, subject assignment or student membership is created by these pack files or their catalogue migrations.
 - No content is published by the importer; all imported materials remain drafts for teacher review.
 

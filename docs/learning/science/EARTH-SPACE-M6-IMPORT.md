@@ -38,7 +38,7 @@ Each official outcome has a lesson starter and three answer-keyed practice quest
 
 **Questions**
 1. What relationship is observed between the distance to many galaxies and their recession velocity? **Answer:** More distant galaxies generally have greater recession velocities.
-2. What is the cosmic microwave background? **Answer:** Relic electromagnetic radiation from the early universe, now observed mainly in the microwave region.
+2. For the learning objective "Evaluate Evidence Supporting the Big Bang": What is the cosmic microwave background? **Answer:** Relic electromagnetic radiation from the early universe, now observed mainly in the microwave region.
 3. Why is the CMB important evidence? **Answer:** Its near-uniform distribution and spectrum are consistent with predictions of the hot early-universe model.
 
 ## Outcome 3 — The Milky Way and the Solar System’s Location
@@ -50,7 +50,7 @@ Each official outcome has a lesson starter and three answer-keyed practice quest
 **Teach:** Barred spiral galaxy; central bulge, disk, spiral arms and halo; interstellar gas, dust and stars; Solar System in the disk, away from the galactic centre; viewing the dense disk edge-on.
 
 **Questions**
-1. What type of galaxy is the Milky Way? **Answer:** A barred spiral galaxy.
+1. For the learning objective "Describe the Milky Way and the Solar System’s Location": What type of galaxy is the Milky Way? **Answer:** A barred spiral galaxy.
 2. Where is the Solar System located? **Answer:** In the Milky Way’s disk, in the Orion Arm/Local Spur region, far from the galactic centre.
 3. Why does the Milky Way appear as a band across a dark sky? **Answer:** We are viewing the dense disk of stars from within the galaxy.
 
@@ -245,7 +245,7 @@ Each official outcome has a lesson starter and three answer-keyed practice quest
 **Teach:** Ground and space telescopes across the electromagnetic spectrum; Earth-observation, communication and navigation satellites; probes, crewed spacecraft and space stations; applications in weather, disaster monitoring, agriculture, communication and materials.
 
 **Questions**
-1. Why do astronomers use telescopes that observe different wavelengths? **Answer:** Different wavelengths reveal different physical processes and objects, and some wavelengths are blocked by Earth's atmosphere.
+1. For the learning objective "Evaluate Space Exploration Technologies and Applications": Why do astronomers use telescopes that observe different wavelengths? **Answer:** Different wavelengths reveal different physical processes and objects, and some wavelengths are blocked by Earth's atmosphere.
 2. Give one practical use of Earth-observation satellites. **Answer:** Monitoring weather, floods, fires, crops or land-use change.
 3. What is one difference between a satellite and a space probe? **Answer:** A satellite orbits a body, while a probe is a spacecraft sent to investigate space or another celestial body; a probe may also enter orbit.
 

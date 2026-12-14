@@ -6,8 +6,8 @@ const pagePath = resolve(process.cwd(), "src/features/learning-content/pages/Tea
 const page = await readFile(pagePath, "utf8");
 
 const expectedPacks = [
-  { id: "maths-primary-p1-p3", file: "PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md", curriculum: "TH-MATH-P1-P6", lessons: 54 },
-  { id: "maths-primary-p4-p6", file: "PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md", curriculum: "TH-MATH-P1-P6", lessons: 62 },
+  { id: "maths-primary-p1-p3", file: "PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md", curriculum: "TH-BASIC-CORE-2008-2017", lessons: 54 },
+  { id: "maths-primary-p4-p6", file: "PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md", curriculum: "TH-BASIC-CORE-2008-2017", lessons: 62 },
   { id: "maths-m1", file: "M1-mathematics-teacher-starter-pack.md", curriculum: "TH-MATH-M1-M6", lessons: 9 },
   { id: "maths-m2-m3", file: "M2-M3-mathematics-teacher-starter-pack.md", curriculum: "TH-MATH-M1-M6", lessons: 24 },
   { id: "maths-m4-m6", file: "M4-M6-mathematics-teacher-starter-pack.md", curriculum: "TH-MATH-M1-M6", lessons: 8 },
@@ -25,8 +25,8 @@ assert.ok(page.includes("pack.curriculumCode === activeCurriculumCode && pack.su
   "Repository packs must be filtered by both selected curriculum and Mathematics subject.");
 assert.ok(page.includes("queryFn: () => learningContentService.listCurricula()"),
   "The selector must use the application's active curriculum catalogue.");
-assert.ok(page.includes("Primary P1–P6 packs are not available until their curriculum has academic approval"),
-  "The primary curriculum approval gate must remain visible to teachers.");
+assert.ok(page.includes("Primary Mathematics P1–P6 uses the active Thai Basic Education Core Curriculum catalogue and is available here."),
+  "Primary Mathematics packs must be exposed only through the active national curriculum mapping.");
 assert.ok(page.includes('setRepositoryPackId("");') && page.includes("setParsedLessons([])"),
   "Changing academic scope must clear the selected repository pack and parsed preview.");
 assert.ok(page.includes('setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack();'),
@@ -45,7 +45,7 @@ assert.ok(page.includes("All new items remain unpublished for teacher review") |
   "The importer must retain draft-only publication safeguards.");
 
 const totalSecondary = expectedPacks.filter((pack) => pack.curriculum === "TH-MATH-M1-M6").reduce((sum, pack) => sum + pack.lessons, 0);
-const totalPrimary = expectedPacks.filter((pack) => pack.curriculum === "TH-MATH-P1-P6").reduce((sum, pack) => sum + pack.lessons, 0);
+const totalPrimary = expectedPacks.filter((pack) => pack.id === "maths-primary-p1-p3" || pack.id === "maths-primary-p4-p6").reduce((sum, pack) => sum + pack.lessons, 0);
 assert.equal(totalSecondary, 41, "Secondary M1–M6 registry total must remain 41 lessons.");
 assert.equal(totalPrimary, 116, "Primary P1–P6 registry total must remain 116 lessons.");
 

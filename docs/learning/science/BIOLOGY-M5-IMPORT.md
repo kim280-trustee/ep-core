@@ -263,7 +263,7 @@ Each lesson aligns to one official learning outcome and includes three practice 
 **Learning focus:** Investigate phototropism, gravitropism, thigmotropism and hydrotropism using controlled observations.
 
 **Practice**
-1. What is phototropism?  
+1. For the learning objective "Investigate plant responses to external stimuli": What is phototropism?  
    **Answer:** Directional plant growth in response to light.
 2. What is gravitropism?  
    **Answer:** Directional growth in response to gravity.
@@ -325,7 +325,7 @@ Use labelled diagrams, prepared slides, animations, virtual microscopy and teach
    **Answer:** Salivary amylase.
 
 ### 4. Gas exchange across animal groups
-**Objective:** Compare gas exchange structures in the named animal groups.  
+**Objective:** `M5-BIO-ANIMAL-04` — Compare gas exchange structures in the named animal groups.  
 **Starter:** Sort picture cards into body-surface diffusion, gills, tracheal systems and lungs.
 
 1. How do fish usually exchange gases with water?  
@@ -354,11 +354,11 @@ Use labelled diagrams, prepared slides, animations, virtual microscopy and teach
    **Answer:** From alveolar air into the blood.
 2. In which direction does carbon dioxide diffuse at the alveoli?  
    **Answer:** From blood into alveolar air.
-3. What happens to the diaphragm during inhalation?  
+3. For the learning objective "Explain human gas exchange": What happens to the diaphragm during inhalation?  
    **Answer:** It contracts and flattens, increasing thoracic cavity volume.
 
 ### 7. Lung function and exhaled air volume
-**Objective:** Interpret safe measurements or supplied datasets of exhaled air volume.  
+**Objective:** `M5-BIO-ANIMAL-07` — Interpret safe measurements or supplied datasets of exhaled air volume.  
 **Starter:** Present a sample graph from a spirometry dataset and ask students to identify the measured volume and compare trials.
 
 1. What does tidal volume describe?  
@@ -383,7 +383,7 @@ Use labelled diagrams, prepared slides, animations, virtual microscopy and teach
 **Objective:** Interpret prepared observations of fish-tail blood flow and relate vessel size to flow speed.  
 **Starter:** Use a recorded microscopic video or supplied images; compare flow in vessels of different diameters.
 
-1. Which vessels carry blood away from the heart?  
+1. For the learning objective "Relate blood vessel size to blood flow": Which vessels carry blood away from the heart?  
    **Answer:** Arteries.
 2. Which vessels are the main sites of exchange with tissues?  
    **Answer:** Capillaries.
@@ -479,7 +479,7 @@ Use labelled diagrams, prepared slides, animations, virtual microscopy and teach
    **Answer:** The immune system mistakenly targets the body's own cells or tissues.
 
 ### 18. Comparative excretion
-**Objective:** Compare excretory structures in the listed animal groups.  
+**Objective:** `M5-BIO-ANIMAL-18` — Compare excretory structures in the listed animal groups.  
 **Starter:** Match animal groups to diagrams of diffusion, flame cells, nephridia, Malpighian tubules and kidneys.
 
 1. What structures help Planaria remove excess water and wastes?  

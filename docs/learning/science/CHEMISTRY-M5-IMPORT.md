@@ -389,7 +389,7 @@ Import only after selecting Chemistry and M5. Objective codes are used where sup
    **Answer:** Concentration, surface area, temperature and catalysts.
 2. How should a fair test be designed?
    **Answer:** Change one independent variable while controlling other relevant variables.
-3. What does a catalyst do?
+3. For the learning objective "Investigate factors affecting reaction rate": What does a catalyst do?
    **Answer:** Provides an alternative pathway with lower activation energy and is regenerated.
 
 ## Lesson 5 — Comparing rates under different conditions

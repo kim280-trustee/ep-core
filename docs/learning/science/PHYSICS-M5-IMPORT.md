@@ -145,7 +145,7 @@ IPST, *Physics Curriculum-use Manual for Additional Science Courses*, revised 20
 Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017), Additional Physics, M5 outcomes 6–7. IPST Physics curriculum-use manual, printed pp. 136 and 138.
 
 ## Outcome 6 — Sound intensity, sound level and hearing
-**Learning objective:** Explain sound intensity and sound level, their relationship to source power and distance, the role of frequency and the ear in hearing, sound quality, and the effects and prevention of noise pollution; calculate sound intensity and sound level.
+**Objective:** M5-PHY-SOUND-06 — Explain sound intensity and sound level, their relationship to source power and distance, the role of frequency and the ear in hearing, sound quality, and the effects and prevention of noise pollution; calculate sound intensity and sound level.
 
 **Lesson starter (10 minutes):** Play two short, safe audio samples at low volume. Ask students what makes one sound seem louder or higher-pitched. Introduce intensity, decibels, frequency, hearing range and sound quality. Never expose students to loud sound.
 
@@ -157,7 +157,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 3. Give two ways to reduce harmful noise exposure. **Answer:** Reduce source volume/duration; increase distance or use suitable hearing protection.
 
 ## Outcome 7 — Resonance, beats, standing waves and Doppler effect
-**Learning objective:** Investigate resonance of air in a pipe open at one end; explain beats, standing sound waves, the Doppler effect and sonic shock waves; calculate related quantities and describe practical applications.
+**Objective:** M5-PHY-SOUND-PHENOMENA-07 — Investigate resonance of air in a pipe open at one end; explain beats, standing sound waves, the Doppler effect and sonic shock waves; calculate related quantities and describe practical applications.
 
 **Lesson starter (10 minutes):** Use a simulation or low-volume audio demonstration to compare two nearby frequencies. Students describe the repeating rise and fall in loudness, then connect it to beats.
 
@@ -181,7 +181,7 @@ Use simulations, diagrams and low-volume recordings. Do not use high-volume soun
 Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017), Additional Physics, M5 outcomes 8 and 12. IPST Physics curriculum-use manual, printed pp. 141 and 147.
 
 ## Outcome 8 — Interference and diffraction of light
-**Learning objective:** Explain and investigate interference and diffraction of light using a double slit, diffraction grating and single slit; interpret fringe and diffraction patterns and calculate related quantities.
+**Objective:** M5-PHY-LIGHT-INTERFERENCE-08 — Explain and investigate interference and diffraction of light using a double slit, diffraction grating and single slit; interpret fringe and diffraction patterns and calculate related quantities.
 
 **Lesson starter (10 minutes):** Show a teacher-prepared image of a double-slit fringe pattern and a single-slit diffraction pattern. Ask students to identify repeated bright and dark regions and propose how waves explain them.
 
@@ -193,7 +193,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 3. Why does a narrow single slit produce a broad diffraction pattern? **Answer:** Diffraction becomes more pronounced when slit width is comparable to the wavelength.
 
 ## Outcome 12 — Natural phenomena involving light
-**Learning objective:** Explain rainbows, halos, mirages and the changing colours of the sky using reflection, refraction, dispersion and total internal reflection where appropriate.
+**Objective:** M5-PHY-LIGHT-PHENOMENA-12 — Explain rainbows, halos, mirages and the changing colours of the sky using reflection, refraction, dispersion and total internal reflection where appropriate.
 
 **Lesson starter (10 minutes):** Present photographs of a rainbow, halo and mirage. Students sort observations into possible explanations before the teacher introduces refraction, dispersion and reflection.
 
@@ -218,7 +218,7 @@ Use simulations, diagrams and teacher-prepared images. Never direct students to 
 Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017), Additional Physics, M5 outcomes 9–11. IPST Physics curriculum-use manual, printed pp. 142–146.
 
 ## Outcome 9 — Reflection and image formation by mirrors
-**Learning objective:** Investigate and explain reflection using the law of reflection; draw reflected rays and determine image position, size and type for plane and spherical mirrors; calculate related quantities and explain everyday applications.
+**Objective:** M5-PHY-LIGHT-REFLECTION-09 — Investigate and explain reflection using the law of reflection; draw reflected rays and determine image position, size and type for plane and spherical mirrors; calculate related quantities and explain everyday applications.
 
 **Lesson starter (10 minutes):** Show a plane mirror, a spoon and a simple ray diagram. Ask students to compare the images and predict how changing the mirror's curvature changes the image.
 
@@ -230,7 +230,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 3. Which spherical mirror gives a wider field of view and is commonly used as a vehicle side mirror? **Answer:** A convex mirror; it forms an upright, reduced virtual image and provides a wider field of view.
 
 ## Outcome 10 — Refraction and total internal reflection
-**Learning objective:** Investigate and explain the relationship between refractive index, angle of incidence and angle of refraction; explain real and apparent depth, critical angle and total internal reflection; calculate related quantities.
+**Objective:** M5-PHY-LIGHT-REFRACTION-10 — Investigate and explain the relationship between refractive index, angle of incidence and angle of refraction; explain real and apparent depth, critical angle and total internal reflection; calculate related quantities.
 
 **Lesson starter (10 minutes):** Place a pencil partly in a clear water container. Students sketch what they observe and propose why the pencil appears displaced.
 
@@ -242,7 +242,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 3. A material has refractive index 1.5 and is surrounded by air. Find its critical angle. **Answer:** sin θc = 1/1.5; θc ≈ 41.8°.
 
 ## Outcome 11 — Thin lenses and image formation
-**Learning objective:** Draw ray diagrams and determine image position, size and type for thin lenses; use the thin-lens equation and magnification relationship to calculate related quantities and explain practical applications.
+**Objective:** M5-PHY-LIGHT-LENSES-11 — Draw ray diagrams and determine image position, size and type for thin lenses; use the thin-lens equation and magnification relationship to calculate related quantities and explain practical applications.
 
 **Lesson starter (10 minutes):** Use a magnifying glass to project an image of a distant window onto a screen. Ask students why the image can be sharp only at a particular screen position.
 
@@ -267,7 +267,7 @@ Use unbreakable mirrors or teacher-managed optical equipment. Do not direct stud
 Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017), Additional Physics, M5 outcomes 4 and 5. The IPST Physics curriculum-use manual's outcome register identifies outcome 4 as surface-water-wave behaviour and outcome 5 as sound production, propagation and wave properties. The official manual describes reflection, refraction, interference and diffraction of waves and the relationship between sound speed and air temperature. Source: https://www.scimath.org/e-books/8437/flippingbook/35/
 
 ## Outcome 4 — Behaviour of surface water waves
-**Learning objective:** Observe and explain reflection, refraction, interference and diffraction of surface water waves; use wavefronts and ray directions to describe changes at boundaries and openings; calculate related quantities.
+**Objective:** M5-PHY-WATER-WAVES-04 — Observe and explain reflection, refraction, interference and diffraction of surface water waves; use wavefronts and ray directions to describe changes at boundaries and openings; calculate related quantities.
 
 **Lesson starter (10 minutes):** Show a ripple-tank simulation or a shallow tray demonstration. Ask students to sketch wavefronts approaching a straight barrier, crossing into a shallow region and passing through a narrow gap.
 
@@ -279,7 +279,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 3. When is diffraction most noticeable at a gap? **Answer:** When the gap width is comparable to the wavelength; diffraction is also more pronounced for narrower openings relative to wavelength.
 
 ## Outcome 5 — Production and propagation of sound
-**Learning objective:** Explain how vibrating sources produce sound and how sound propagates through a medium; relate particle displacement to pressure variations; explain sound speed in air and its dependence on temperature in degrees Celsius; describe sound as a mechanical longitudinal wave and calculate related quantities.
+**Objective:** M5-PHY-SOUND-PROPAGATION-05 — Explain how vibrating sources produce sound and how sound propagates through a medium; relate particle displacement to pressure variations; explain sound speed in air and its dependence on temperature in degrees Celsius; describe sound as a mechanical longitudinal wave and calculate related quantities.
 
 **Lesson starter (10 minutes):** Strike a tuning fork gently and hold it near a suspended lightweight paper strip without touching it. Ask what is vibrating and how the sound reaches a listener. Alternatively use a sound-wave simulation.
 
@@ -306,7 +306,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 15 — Nuclear Forces, Stability and Binding Energy
 
-**Objective:** Explain nuclear forces, nuclear stability and binding energy; calculate related quantities.
+**Objective:** M5-PHY-15 — Explain nuclear forces, nuclear stability and binding energy; calculate related quantities.
 
 **Starter:** Show a simple chart of binding energy per nucleon for light, medium and heavy nuclei. Ask why some nuclear changes can release energy.
 
@@ -319,7 +319,7 @@ Thai Basic Education Core Curriculum B.E. 2551 (2008), revised B.E. 2560 (2017),
 
 ## Outcome 18 — Particle Physics Research and the Standard Model
 
-**Objective:** Explain particle-physics research, the Standard Model and applications of particle-physics research.
+**Objective:** M5-PHY-18 — Explain particle-physics research, the Standard Model and applications of particle-physics research.
 
 **Starter:** Show a simplified particle-family chart with quarks, leptons and force carriers. Ask what experiments can reveal about matter too small to see directly.
 
@@ -351,7 +351,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 3 — Outcome 1: Electric Charging by Friction and Induction
 
-**Objective:** Explain how friction transfers electrons and how electrostatic induction redistributes charge; apply conservation of electric charge.
+**Objective:** M5-PHY-ELECTROSTATIC-CHARGING-01 — Explain how friction transfers electrons and how electrostatic induction redistributes charge; apply conservation of electric charge.
 
 **Starter:** Rub a balloon on a clean dry cloth and observe attraction to small paper pieces. Ask how a neutral object can become charged.
 
@@ -364,7 +364,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 3 — Outcome 2: Coulomb’s Law
 
-**Objective:** Explain the direction and magnitude of forces between point charges and calculate electric force using Coulomb’s law.
+**Objective:** M5-PHY-COULOMB-02 — Explain the direction and magnitude of forces between point charges and calculate electric force using Coulomb’s law.
 
 **Starter:** Draw two positive charges, then a positive and a negative charge. Ask which pairs attract and which repel.
 
@@ -377,7 +377,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 3 — Outcome 3: Electric Fields and Electric Force
 
-**Objective:** Explain electric fields and force on a charge; calculate fields from point charges and determine resultant fields using vector addition.
+**Objective:** M5-PHY-ELECTRIC-FIELDS-03 — Explain electric fields and force on a charge; calculate fields from point charges and determine resultant fields using vector addition.
 
 **Starter:** Show electric-field-line diagrams around positive and negative charges. Ask what the arrows represent.
 
@@ -390,7 +390,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 3 — Outcome 4: Electric Potential and Potential Difference
 
-**Objective:** Explain electric potential energy, electric potential and potential difference; calculate values for point charges and uniform fields.
+**Objective:** M5-PHY-ELECTRIC-POTENTIAL-04 — Explain electric potential energy, electric potential and potential difference; calculate values for point charges and uniform fields.
 
 **Starter:** Compare electric potential to gravitational height as an energy-per-unit concept. Ask what work is needed to move a charge.
 
@@ -403,7 +403,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 3 — Outcome 5: Capacitance, Stored Energy and Capacitor Networks
 
-**Objective:** Explain capacitor construction, calculate capacitance and stored energy, and determine equivalent capacitance in series and parallel.
+**Objective:** M5-PHY-CAPACITORS-05 — Explain capacitor construction, calculate capacitance and stored energy, and determine equivalent capacitance in series and parallel.
 
 **Starter:** Show a labelled capacitor diagram and ask what the insulating layer between the conductors does.
 
@@ -416,7 +416,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 3 — Outcome 6: Applications of Electrostatics
 
-**Objective:** Explain electrostatic applications such as dust removal, spray painting and photocopying, and explain electrostatic hazards such as lightning.
+**Objective:** M5-PHY-ELECTROSTATIC-APPLICATIONS-06 — Explain electrostatic applications such as dust removal, spray painting and photocopying, and explain electrostatic hazards such as lightning.
 
 **Starter:** Show a photocopier or electrostatic precipitator diagram. Ask how electric charge can help move particles.
 
@@ -429,7 +429,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 3 — Outcome 7: Electron Drift and Electric Current
 
-**Objective:** Explain electron drift in a conductor and calculate current using \(I=neAv_d\).
+**Objective:** M5-PHY-DRIFT-CURRENT-07 — Explain electron drift in a conductor and calculate current using \(I=neAv_d\).
 
 **Starter:** Show a conductor diagram with electron drift opposite to conventional current. Ask why current direction is defined differently from electron motion.
 
@@ -442,7 +442,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 3 — Outcome 8: Ohm’s Law, Resistivity and Resistor Networks
 
-**Objective:** Investigate Ohm’s law; calculate resistance from resistivity, length and area; determine series and parallel equivalent resistance.
+**Objective:** M5-PHY-OHMS-RESISTIVITY-08 — Investigate Ohm’s law; calculate resistance from resistivity, length and area; determine series and parallel equivalent resistance.
 
 **Starter:** Show a simple low-voltage circuit with a resistor and meter readings. Ask what happens to current when voltage increases at constant temperature.
 
@@ -455,7 +455,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 3 — Outcome 9: EMF, Electrical Energy and Power
 
-**Objective:** Explain DC-source emf and calculate terminal voltage, electrical energy and power, including internal resistance where appropriate.
+**Objective:** M5-PHY-EMF-POWER-09 — Explain DC-source emf and calculate terminal voltage, electrical energy and power, including internal resistance where appropriate.
 
 **Starter:** Compare a battery's labelled voltage with a measured terminal voltage under load. Ask why they may differ.
 
@@ -468,7 +468,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 3 — Outcome 10: Series and Parallel Battery Circuits
 
-**Objective:** Calculate equivalent emf and internal resistance for series and parallel battery combinations and solve DC circuits with resistors.
+**Objective:** M5-PHY-BATTERY-CIRCUITS-10 — Calculate equivalent emf and internal resistance for series and parallel battery combinations and solve DC circuits with resistors.
 
 **Starter:** Draw two identical batteries in series and then in parallel. Ask what changes and what stays the same.
 
@@ -481,7 +481,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 3 — Outcome 11: Renewable Electricity Technologies
 
-**Objective:** Explain how solar, wind, hydroelectric and other renewable sources can be converted into electricity and compare relevant technologies.
+**Objective:** M5-PHY-RENEWABLE-ELECTRICITY-11 — Explain how solar, wind, hydroelectric and other renewable sources can be converted into electricity and compare relevant technologies.
 
 **Starter:** Show pictures of solar panels, wind turbines and a hydroelectric station. Ask what energy transformation occurs in each.
 
@@ -494,7 +494,7 @@ These are separate content-group outcomes. The group number is not the grade lev
 
 ## Group 2 — Outcome 13: Colour Vision, Colour Mixing and Colour Blindness
 
-**Objective:** Explain how light and pigments determine object colour, compare additive light mixing with subtractive pigment mixing, and explain colour-vision deficiency in terms of cone cells.
+**Objective:** M5-PHY-COLOUR-VISION-13 — Explain how light and pigments determine object colour, compare additive light mixing with subtractive pigment mixing, and explain colour-vision deficiency in terms of cone cells.
 
 **Starter:** Shine red and green light onto a screen (or use a simulation), then compare with mixing red and green paints. Ask why the results differ.
 

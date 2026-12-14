@@ -283,7 +283,7 @@ Each lesson aligns to one official M4 learning outcome and includes three practi
 **Teaching activity:** Use diagrams, models, safe microscopy, supplied datasets and teacher-supervised demonstrations. Ask learners to explain evidence, compare mechanisms and show calculations where appropriate.
 
 **Independent practice**
-1. How many daughter cells usually result from mitosis?  
+1. For the learning objective "Observe and compare mitosis and meiosis": How many daughter cells usually result from mitosis?  
    **Answer:** Two genetically similar daughter cells.
 2. How many daughter cells usually result from meiosis?  
    **Answer:** Four haploid cells, in the typical animal example.
@@ -479,7 +479,7 @@ Each lesson aligns to one official M4 outcome and includes three practice questi
 **Teaching activity:** Assign groups different fictional case studies and ask them to weigh benefits, risks, consent, privacy, access and environmental effects.
 
 **Practice**
-1. Give one medical application of DNA technology.  
+1. For the learning objective "Evaluate applications and ethics of DNA technology": Give one medical application of DNA technology.  
    **Answer:** Producing a therapeutic protein such as human insulin.
 2. How can DNA profiling support forensic work?  
    **Answer:** It can compare biological samples with reference profiles, subject to quality controls and legal safeguards.

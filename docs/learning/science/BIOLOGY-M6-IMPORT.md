@@ -35,7 +35,7 @@ Use diagrams, models, simulations, prepared datasets and age-appropriate scienti
    **Answer:** It supports coordination and integration of information from different body regions.
 
 ### 2. Neuron structure and function
-**Objective:** Identify neuron structures and relate them to signal transmission.  
+**Objective:** `M6-BIO-ANIMAL-02` — Identify neuron structures and relate them to signal transmission.  
 **Starter:** Label a neuron diagram and trace the direction of a signal from input region to output region.
 
 1. What is the usual role of dendrites?  

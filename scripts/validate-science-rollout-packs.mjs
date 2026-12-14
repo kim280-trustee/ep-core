@@ -52,6 +52,7 @@ const totals = {
 const seenObjectives = new Set();
 const seenContentImportCodes = new Map();
 const seenQuestionImportCodes = new Map();
+let objectiveContextPromptCount = 0;
 const normalizeImportCode = (value) => value.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 for (const pack of packs) {
@@ -128,6 +129,9 @@ for (const pack of packs) {
       if (!question.prompt.trim() || !question.expectedAnswer.trim()) {
         failures.push(pack.path + ": lesson " + lesson.number + " has an empty question prompt or answer key");
       }
+      if (/^(?:For the learning objective "[^"]+":|สำหรับตัวชี้วัดเรื่อง [“"][^”"]+[”"]:)\s*/.test(question.prompt)) {
+        objectiveContextPromptCount += 1;
+      }
       if (questionNumbers.has(question.number)) {
         failures.push(pack.path + ": lesson " + lesson.number + " repeats question number " + question.number);
       }
@@ -169,6 +173,7 @@ if (totals.lessons !== 715) failures.push("Expected 715 total lessons, found " +
 if (totals.questions !== 2145) failures.push("Expected 2,145 answer-keyed questions, found " + totals.questions);
 if (totals.thaiLessons !== 139) failures.push("Expected 139 Thai primary lessons, found " + totals.thaiLessons);
 if (totals.englishLessons !== 576) failures.push("Expected 576 English secondary/specialist lessons, found " + totals.englishLessons);
+if (objectiveContextPromptCount !== 304) failures.push("Expected 304 objective-context prompts to survive Markdown parsing, found " + objectiveContextPromptCount);
 
 if (failures.length) {
   process.stderr.write("\nScience rollout validation failed (" + failures.length + " issue(s)):\n");

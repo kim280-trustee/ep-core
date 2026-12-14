@@ -50,6 +50,25 @@ const valid = parseTeacherPackMarkdown(packWithQuestionNumbers([1, 2, 3]));
 assert.equal(valid.length, 1);
 assert.deepEqual(valid[0].questions.map((question) => question.number), [1, 2, 3]);
 
+const englishContextPrompt = 'For the learning objective "Explain breathing and gas exchange": What happens during inhalation?';
+const thaiContextPrompt = 'สำหรับตัวชี้วัดเรื่อง "อธิบายการเปลี่ยนแปลงของสาร": สารเปลี่ยนสถานะได้อย่างไร?';
+const contextualPack = `## Lesson 1. Context preservation check
+
+**Objective code:** \`SCI-M1-01\`
+**Learning outcome:** Explain the sample concept.
+**Suggested activity:** Observe and explain the result.
+
+**Formative assessment**
+1. ${englishContextPrompt} **Answer:** The expected English answer.
+2. ${thaiContextPrompt} **Answer:** คำตอบที่คาดหวัง
+3. Apply the concept to a new example. **Answer:** A valid application.
+`;
+const contextualQuestions = parseTeacherPackMarkdown(contextualPack)[0].questions;
+assert.equal(contextualQuestions[0].prompt, englishContextPrompt,
+  "The parser must preserve the complete English objective-context prefix in the student prompt.");
+assert.equal(contextualQuestions[1].prompt, thaiContextPrompt,
+  "The parser must preserve the complete Thai objective-context prefix in the student prompt.");
+
 // Social Studies packs place the Thai-only official-indicator text before the
 // explicit objective-code line. The parser must prefer the latter.
 const socialStudiesFormat = `### 1. SO1.1-P4-01
