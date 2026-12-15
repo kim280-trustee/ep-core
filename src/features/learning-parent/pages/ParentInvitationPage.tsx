@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/core/auth";
+import { getLanguage } from "@/core/i18n/i18n";
 import { useTranslation } from "@/core/i18n/useTranslation";
 import { supabase } from "@/core/infrastructure/supabase/client";
 import { learningParentService } from "../services/learning-parent.service";
@@ -55,6 +56,7 @@ export default function ParentInvitationPage() {
   useEffect(() => {
     let active = true;
     async function accept() {
+      const currentCopy = invitationCopy[getLanguage()];
       try {
         const { data, error: sessionError } = await supabase.auth.getSession();
         if (sessionError) throw sessionError;
@@ -64,7 +66,7 @@ export default function ParentInvitationPage() {
 
         if (!session || !invitationId) {
           if (active) {
-            setError(copy.invalid);
+            setError(currentCopy.invalid);
             setStatus("");
           }
           return;
@@ -73,12 +75,12 @@ export default function ParentInvitationPage() {
         await learningParentService.acceptInvitation(String(invitationId));
         await refreshUser();
         if (active) {
-          setStatus(copy.accepted);
+          setStatus(currentCopy.accepted);
           setAccepted(true);
         }
       } catch (cause) {
         if (active) {
-          setError(errorMessage(cause, copy.acceptFailed));
+          setError(errorMessage(cause, currentCopy.acceptFailed));
           setStatus("");
         }
       }
@@ -89,7 +91,7 @@ export default function ParentInvitationPage() {
     return () => {
       active = false;
     };
-  }, [refreshUser, copy]);
+  }, [refreshUser]);
 
   async function savePassword(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
