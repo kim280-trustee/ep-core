@@ -1102,6 +1102,7 @@ export const en = {
     topicAnalyticsHelp: "Topics are ranked from lowest to highest average using recorded, included grade items linked to each topic.",
     topicReviewMayBeNeeded: "Review may be needed based on the available recorded scores.",
     noTopicAnalyticsYet: "No topic-linked grade items are available for this term and subject yet. Topic analytics will appear when gradebook records are linked to catalog topics.",
+    topic: "Topic",
   },
 
 
