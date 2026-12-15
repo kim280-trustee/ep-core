@@ -80,7 +80,7 @@ export default function LearningRecommendationsPage() {
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("studentUi.recommendationsSearchPlaceholder")} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200" />
           </label>
           <label className="block text-sm font-medium text-slate-700">
-            Filter
+            {t("studentUi.filter")}
             <select value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200">
               <option value="all">{t("studentUi.allRecommendations")}</option>
               <option value="high_priority">{t("studentUi.highPriorityFilter")}</option>
@@ -96,7 +96,7 @@ export default function LearningRecommendationsPage() {
     to={item.assignmentId ? `/learning/assignments/${item.assignmentId}/assessments/${item.assessmentId}` : "#"}
     className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
   >
-    Assessment available
+    {t("studentUi.assessmentAvailable")}
   </Link>
 )}</div></div></div></article>)}</div> : <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center"><p className="font-medium text-slate-800">{t("studentUi.noRecommendationsMatch")}</p><p className="mt-1 text-sm text-slate-500">{t("studentUi.recommendationsTryDifferentFilters")}</p><button type="button" onClick={() => { setSearch(""); setFilter("all"); }} className="mt-3 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700">{t("studentUi.clearFilters")}</button></div> : <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"><Compass className="mx-auto text-slate-400" size={28} /><p className="mt-3 font-medium text-slate-800">{t("studentUi.noRecommendationsYet")}</p><p className="mt-1 text-sm text-slate-500">{t("studentUi.recommendationsWillAppear")}</p><Link to="/learning/assignments" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-slate-700">{t("studentUi.viewAssignments")} <ArrowRight size={15} /></Link></div>}
     </div>
@@ -107,6 +107,7 @@ function reason(value: Record<string, unknown>, fallback: string) {
   return typeof candidate === "string" ? candidate : fallback;
 }
 function ErrorState({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
   return <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800"><AlertCircle size={20} /><div><p className="font-semibold">{t("studentUi.recommendationsLoadError")}</p><button type="button" onClick={onRetry} className="mt-3 rounded-lg bg-white px-3 py-2 text-sm font-medium shadow-sm">{t("studentUi.tryAgain")}</button></div></div>;
 }
 
