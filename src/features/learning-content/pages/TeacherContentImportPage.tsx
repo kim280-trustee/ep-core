@@ -902,8 +902,8 @@ export default function TeacherContentImportPage() {
         ? formatImportChunkFailure({ kind: failedChunk.kind, chunkNumber: failedChunk.number, totalChunks: failedChunk.total, error })
         : error instanceof Error ? error.message : t("teacherUi.contentImportUnknownError");
       setMessage(importedLessons || importedQuestions
-        ? `Partial import: ${importedLessons} lesson drafts and ${importedQuestions} question drafts were saved in completed chunks. ${reason}`
-        : failedChunk ? `Nothing was saved from this run. ${reason}` : `Nothing was imported: ${reason}`);
+        ? t("teacherUi.contentImportPartialPrefix") + importedLessons + t("teacherUi.contentImportPartialMiddle") + importedQuestions + t("teacherUi.contentImportPartialQuestionMiddle") + reason
+        : failedChunk ? t("teacherUi.contentImportNothingSavedPrefix") + reason : t("teacherUi.contentImportNothingImportedPrefix") + reason);
     } finally {
       setImporting(false);
     }
