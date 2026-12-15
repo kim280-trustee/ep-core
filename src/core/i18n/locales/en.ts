@@ -765,4 +765,25 @@ export const en = {
     teacherFeedback: "Teacher feedback",
   },
 
+  studentAssessmentUi: {
+    signIn: "Sign in to take this assessment.",
+    backToAssignments: "Back to assignments",
+    back: "Back",
+    assessment: "Assessment",
+    savedAnswerInfo: "Your answers are saved as you work. The server evaluates the published assessment when you submit it.",
+    completeTitle: "Assessment complete",
+    continue: "Continue",
+  },
+
+  codeActivityUi: {
+    browserSandbox: "Browser sandbox",
+    yourCode: "Your code",
+    editorLabel: "JavaScript code editor",
+    programOutput: "Program output",
+    executionComplete: "Execution completed. You can now submit your work.",
+    codeError: "Your code has an error. Correct it and run again before submitting.",
+    timeout: "The runner was restarted after the time limit.",
+    sandboxTitle: "Isolated JavaScript execution sandbox",
+  },
+
 };
