@@ -155,7 +155,7 @@ export default function LearningDashboardPage() {
       <Stat icon={<CheckCircle2 size={19} />} label={t("studentDashboard.completed")} value={String(completed.length)} detail={t("studentDashboard.assignmentProgress")} />
       <Stat icon={<TrendingUp size={19} />} label={t("studentDashboard.recommendations")} value={String(overview.recommendations.length)} detail={t("studentDashboard.readyForYou")} />
     </section>
-    {subjectProgress.length > 0 && <DashboardCard title="Progress by subject" icon={<BookOpen size={20} />}>
+    {subjectProgress.length > 0 && <DashboardCard title={t("studentUi.progressBySubject")} icon={<BookOpen size={20} />}>
       <div className="grid gap-4 sm:grid-cols-2">
         {subjectProgress.map(([subject, stats]) => {
           const percentage = stats.total ? Math.round((stats.completed / stats.total) * 100) : 0;
