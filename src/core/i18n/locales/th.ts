@@ -994,6 +994,11 @@ export const th = {
     gradebookLoadError: "ไม่สามารถโหลดสมุดบันทึกคะแนนได้",
     tryAgain: "ลองอีกครั้ง",
     term: "ภาคเรียน",
+    gradebookStatus_graded: "ตรวจให้คะแนนแล้ว",
+    gradebookStatus_missing: "ไม่มีคะแนน",
+    gradebookStatus_absent: "ขาดเรียน",
+    gradebookStatus_excused: "ได้รับการยกเว้น",
+    gradebookStatus_pending: "รอดำเนินการ",
   },
 
 
