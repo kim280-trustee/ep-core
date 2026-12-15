@@ -732,7 +732,7 @@ export default function TeacherContentImportPage() {
       setParsedLessons(parseTeacherPackMarkdown(pack.markdown));
       setFileName(pack.fileName);
     } catch (error) {
-      setFileError(error instanceof Error ? error.message : "The repository teacher pack could not be read.");
+      setFileError(error instanceof Error ? error.message : t("teacherUi.contentImportRepositoryReadError"));
     }
   }
 
@@ -746,11 +746,11 @@ export default function TeacherContentImportPage() {
     setImportProgress({ lessons: 0, questions: 0 });
     if (!file) return;
     if (file.size > 5_000_000) {
-      setFileError("Choose a Markdown teacher pack no larger than 5 MB (5,000,000 bytes).");
+      setFileError(t("teacherUi.contentImportFileTooLarge"));
       return;
     }
     if (!file.name.toLowerCase().endsWith(".md")) {
-      setFileError("Choose a Markdown (.md) teacher pack.");
+      setFileError(t("teacherUi.contentImportFileTypeError"));
       return;
     }
     try {
@@ -758,7 +758,7 @@ export default function TeacherContentImportPage() {
       setParsedLessons(parsed);
       setFileName(file.name);
     } catch (error) {
-      setFileError(error instanceof Error ? error.message : "The teacher pack could not be read.");
+      setFileError(error instanceof Error ? error.message : t("teacherUi.contentImportFileReadError"));
     }
   }
 
@@ -775,7 +775,7 @@ export default function TeacherContentImportPage() {
 
   async function importPack() {
     if (!user?.id || !organizationId || !activeCurriculumId || !activeSubjectId) {
-      setMessage("Sign in and select an organization, curriculum and subject before importing.");
+      setMessage(t("teacherUi.contentImportPreconditionError"));
       return;
     }
     if (!resolved.rows.length || resolved.errors.length) return;
@@ -824,7 +824,7 @@ export default function TeacherContentImportPage() {
           const integrity = questionIntegrity.get(makeImportCode(question.code));
           return `${makeImportCode(question.code)} (${integrity?.issue ?? "verification_missing"})`;
         }).join(", ");
-        throw new Error(`Existing question drafts are incomplete or do not match this pack: ${details}. No existing records were skipped or overwritten. Inspect the affected drafts before retrying.`);
+        throw new Error(t("teacherUi.contentImportExistingQuestionsPrefix") + details + t("teacherUi.contentImportExistingSuffix"));
       }
       const completeQuestionCodes = new Set(
         [...questionIntegrity.entries()]
@@ -852,7 +852,7 @@ export default function TeacherContentImportPage() {
           failedChunk = null;
           setImportProgress({ lessons: 0, questions: importedQuestions });
         }
-        setMessage(`Imported ${importedQuestions} new assessment question drafts; skipped ${skippedQuestions} existing question codes. All new items remain unpublished for teacher review.`);
+        setMessage(t("teacherUi.contentImportQuestionsSuccessPrefix") + importedQuestions + t("teacherUi.contentImportQuestionsSuccessMiddle") + skippedQuestions + t("teacherUi.contentImportQuestionsSuccessSuffix"));
       } else {
         const existingLessons = resolved.rows.filter((lesson) =>
           existing.contentCodes.has(makeImportCode(lesson.contentImportCode)),
@@ -863,7 +863,7 @@ export default function TeacherContentImportPage() {
           lessons: existingLessons,
         });
         if (incompleteContentCodes.size) {
-          throw new Error(`Existing lesson drafts are incomplete or do not match this pack: ${[...incompleteContentCodes].slice(0, 4).join(", ")}. No existing records were skipped or overwritten. Inspect the affected drafts before retrying.`);
+          throw new Error(t("teacherUi.contentImportExistingLessonsPrefix") + [...incompleteContentCodes].slice(0, 4).join(", ") + t("teacherUi.contentImportExistingSuffix"));
         }
         const lessonPlan = planResumableLessonImport(
           resolved.rows,
@@ -891,7 +891,7 @@ export default function TeacherContentImportPage() {
           failedChunk = null;
           setImportProgress({ lessons: importedLessons, questions: importedQuestions });
         }
-        setMessage(`Imported ${importedLessons} new lesson drafts and ${importedQuestions} new question drafts; safely skipped ${skippedLessons} complete lessons and reused any existing question drafts only after integrity verification. All new items remain unpublished for teacher review.`);
+        setMessage(t("teacherUi.contentImportLessonsSuccessPrefix") + importedLessons + t("teacherUi.contentImportLessonsSuccessMiddle") + importedQuestions + t("teacherUi.contentImportLessonsSuccessSkipped") + skippedLessons + t("teacherUi.contentImportLessonsSuccessSuffix"));
       }
       await invalidateImportQueries();
     } catch (error) {
@@ -900,7 +900,7 @@ export default function TeacherContentImportPage() {
       await invalidateImportQueries();
       const reason = failedChunk
         ? formatImportChunkFailure({ kind: failedChunk.kind, chunkNumber: failedChunk.number, totalChunks: failedChunk.total, error })
-        : error instanceof Error ? error.message : "Unknown import error.";
+        : error instanceof Error ? error.message : t("teacherUi.contentImportUnknownError");
       setMessage(importedLessons || importedQuestions
         ? `Partial import: ${importedLessons} lesson drafts and ${importedQuestions} question drafts were saved in completed chunks. ${reason}`
         : failedChunk ? `Nothing was saved from this run. ${reason}` : `Nothing was imported: ${reason}`);
