@@ -1022,6 +1022,8 @@ export const th = {
     fulfilled: "ดำเนินการสำเร็จแล้ว",
     rejected: "ปฏิเสธแล้ว",
     pending: "รอดำเนินการ",
+    xpEarned: "XP ที่ได้รับ",
+    dayStreakMilestone: "วันที่เรียนรู้อย่างต่อเนื่อง",
   },
 
   teacherUi: {
