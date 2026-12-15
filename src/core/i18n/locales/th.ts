@@ -593,6 +593,10 @@ export const th = {
     chooseTopic: "เลือกหัวข้อ",
     chooseAlignedObjective: "เลือกวัตถุประสงค์ที่เชื่อมโยง",
 
+    retryBeforeAssigningSubjects: "โปรดลองอีกครั้งก่อนกำหนดรายวิชา",
+    optionalNotes: "หมายเหตุ (ไม่บังคับ)",
+    gradeNameExample: "มัธยมศึกษาปีที่ 1",
+    subjectNameExample: "คณิตศาสตร์",
   },
 
   learningShell: {
