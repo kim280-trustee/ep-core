@@ -113,7 +113,7 @@ export default function CodeActivityWorkspace({
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <Code2 size={17} /> JavaScript coding workspace
+          <Code2 size={17} /> {t("codeActivityUi.workspaceTitle")}
         </div>
         <span className="rounded-full bg-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600">{t("codeActivityUi.browserSandbox")}</span>
       </div>
@@ -134,17 +134,17 @@ export default function CodeActivityWorkspace({
         />
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button type="button" onClick={runCode} disabled={disabled || !ready || runState === "running"} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
-            <Play size={16} /> {runState === "running" ? "Running…" : "Run code"}
+            <Play size={16} /> {runState === "running" ? t("codeActivityUi.running") : t("codeActivityUi.runCode")}
           </button>
           <button type="button" onClick={() => { onChange(starterCode); setOutput(""); setRunState("idle"); onRunResult({ output: "", success: false }); }} disabled={disabled} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:opacity-50">
-            <RotateCcw size={15} /> Reset starter code
+            <RotateCcw size={15} /> {t("codeActivityUi.resetStarterCode")}
           </button>
-          {!ready && <span className="text-xs text-slate-500">Preparing secure runner…</span>}
+          {!ready && <span className="text-xs text-slate-500">{t("codeActivityUi.preparingRunner")}</span>}
         </div>
       </div>
       <div className="border-t border-slate-200 bg-slate-50 px-4 py-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t("codeActivityUi.programOutput")}</p>
-        <pre aria-live="polite" className="mt-2 min-h-12 whitespace-pre-wrap break-words rounded-lg bg-slate-950 p-3 font-mono text-xs leading-5 text-slate-100">{output || "Run your code to see the output here."}</pre>
+        <pre aria-live="polite" className="mt-2 min-h-12 whitespace-pre-wrap break-words rounded-lg bg-slate-950 p-3 font-mono text-xs leading-5 text-slate-100">{output || t("codeActivityUi.outputPlaceholder")}</pre>
         {runState === "success" && <p className="mt-2 text-xs font-medium text-emerald-700">{t("codeActivityUi.executionComplete")}</p>}
         {runState === "error" && <p className="mt-2 text-xs font-medium text-red-700">{t("codeActivityUi.codeError")}</p>}
         {runState === "timeout" && <p className="mt-2 text-xs font-medium text-amber-700">{t("codeActivityUi.timeout")}</p>}
