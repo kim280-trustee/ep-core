@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/core/auth";
 import { learningGradebookService } from "../services/learning-gradebook.service";
 import { learningTeacherService } from "@/features/learning-teacher";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 type ReportRow = {
   student: { membership: { id: string; userId: string }; name: string; email: string };
@@ -19,6 +20,7 @@ function csvCell(value: string | number) {
 }
 
 export default function TeacherGradebookReportsPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { classGroupId = "" } = useParams();
   const [selectedTermId, setSelectedTermId] = useState("");
@@ -232,13 +234,13 @@ export default function TeacherGradebookReportsPage() {
         <label className="text-sm font-medium text-slate-700">
           Grade status
           <select value={gradeStatusFilter} onChange={(event) => setGradeStatusFilter(event.target.value as typeof gradeStatusFilter)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-normal">
-            <option value="all">All students</option><option value="finalized">Finalized</option><option value="draft">Draft</option><option value="ungraded">Ungraded</option>
+            <option value="all">{t("teacherUi.allStudents")}</option><option value="finalized">{t("teacherUi.finalized")}</option><option value="draft">{t("teacherUi.draft")}</option><option value="ungraded">{t("teacherUi.ungraded")}</option>
           </select>
         </label>
         <label className="text-sm font-medium text-slate-700">
           Sort students
           <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as typeof sortOrder)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-normal">
-            <option value="rank">Rank / score</option><option value="name">Name A–Z</option><option value="score-low">Lowest score</option><option value="score-high">Highest score</option>
+            <option value="rank">{t("teacherUi.rankScore")}</option><option value="name">{t("teacherUi.nameAZ")}</option><option value="score-low">{t("teacherUi.lowestScore")}</option><option value="score-high">{t("teacherUi.highestScore")}</option>
           </select>
         </label>
         {(studentSearch || gradeStatusFilter !== "all" || sortOrder !== "rank") && <button type="button" onClick={() => { setStudentSearch(""); setGradeStatusFilter("all"); setSortOrder("rank"); }} className="justify-self-start rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold sm:col-span-3">Clear filters</button>}
