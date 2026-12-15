@@ -243,12 +243,12 @@ export default function TeacherGradebookReportsPage() {
             <option value="rank">{t("teacherUi.rankScore")}</option><option value="name">{t("teacherUi.nameAZ")}</option><option value="score-low">{t("teacherUi.lowestScore")}</option><option value="score-high">{t("teacherUi.highestScore")}</option>
           </select>
         </label>
-        {(studentSearch || gradeStatusFilter !== "all" || sortOrder !== "rank") && <button type="button" onClick={() => { setStudentSearch(""); setGradeStatusFilter("all"); setSortOrder("rank"); }} className="justify-self-start rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold sm:col-span-3"{t("teacherUi.clearFilters")}</button>}
+        {(studentSearch || gradeStatusFilter !== "all" || sortOrder !== "rank") && <button type="button" onClick={() => { setStudentSearch(""); setGradeStatusFilter("all"); setSortOrder("rank"); }} className="justify-self-start rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold sm:col-span-3">{t("teacherUi.clearFilters")}</button>}
         <p className="text-xs text-slate-500 sm:col-span-3" aria-live="polite">{t("teacherUi.showing")} {visibleRows.length} {t("teacherUi.of")} {rows.length} {t("teacherUi.students")}.</p>
       </section>
 
       <section className="rounded-2xl bg-slate-900 p-6 text-white print:bg-white print:p-0 print:text-black">
-        <p className="text-sm text-slate-300 print:text-slate-500"{t("teacherUi.academicReport")}</p>
+        <p className="text-sm text-slate-300 print:text-slate-500">{t("teacherUi.academicReport")}</p>
         <h1 className="mt-1 text-2xl font-bold">{classQ.data?.classInfo.classGroup.name}</h1>
         <p className="mt-2 text-sm text-slate-300 print:text-slate-600">
           {subject.subject.name} · {term.name}
@@ -263,7 +263,7 @@ export default function TeacherGradebookReportsPage() {
       </section>
 
       <section className="rounded-2xl border bg-white p-5">
-        <h2 className="font-semibold"{t("teacherUi.gradeDistribution")}</h2>
+        <h2 className="font-semibold">{t("teacherUi.gradeDistribution")}</h2>
         <div className="mt-4 grid gap-2 md:grid-cols-4">
           {distribution.map(([grade, count]) => (
             <div key={grade} className="rounded-xl bg-slate-50 p-3">
@@ -276,7 +276,7 @@ export default function TeacherGradebookReportsPage() {
 
       <section className="rounded-2xl border bg-white">
         <div className="border-b p-5">
-          <h2 className="font-semibold"{t("teacherUi.classResultReport")}</h2>
+          <h2 className="font-semibold">{t("teacherUi.classResultReport")}</h2>
           <p className="mt-1 text-sm text-slate-500">
             {t("teacherUi.finalizedRankingHelp")}
           </p>
@@ -285,12 +285,12 @@ export default function TeacherGradebookReportsPage() {
           <table className="min-w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
-                <th className="px-5 py-3"{t("teacherUi.rank")}</th>
-                <th className="px-5 py-3"{t("teacherUi.student")}</th>
-                <th className="px-5 py-3"{t("teacherUi.email")}</th>
-                <th className="px-5 py-3"{t("teacherUi.percentage")}</th>
-                <th className="px-5 py-3"{t("teacherUi.grade")}</th>
-                <th className="px-5 py-3"{t("teacherUi.status")}</th>
+                <th className="px-5 py-3">{t("teacherUi.rank")}</th>
+                <th className="px-5 py-3">{t("teacherUi.student")}</th>
+                <th className="px-5 py-3">{t("teacherUi.email")}</th>
+                <th className="px-5 py-3">{t("teacherUi.percentage")}</th>
+                <th className="px-5 py-3">{t("teacherUi.grade")}</th>
+                <th className="px-5 py-3">{t("teacherUi.status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
