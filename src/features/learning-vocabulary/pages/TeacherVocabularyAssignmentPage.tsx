@@ -9,6 +9,7 @@ import { learningAssignmentsService } from "@/features/learning-assignments";
 import { learningAssessmentService } from "@/features/learning-assessment";
 import { learningVocabularyService } from "../services/learning-vocabulary.service";
 import type { LearningVocabularyEntry } from "../types/learning-vocabulary.types";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 const fieldClass = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200";
 const primaryClass = "inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50";
@@ -20,6 +21,7 @@ function errorText(error: unknown) {
 
 
 export default function TeacherVocabularyAssignmentPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [classGroupId, setClassGroupId] = useState("");
@@ -289,13 +291,13 @@ export default function TeacherVocabularyAssignmentPage() {
           </label>
           <label className="block text-sm font-semibold text-slate-700">Subject
             <select className={fieldClass} value={activeClassSubjectId} onChange={(event) => { setClassSubjectId(event.target.value); setObjectiveId(""); setCreatedAssignmentId(""); setNotice(null); }} disabled={!selectedClass?.subjects.length}>
-              <option value="">Select a subject</option>
+              <option value="">{t("schoolCatalog.chooseSubject")}</option>
               {(selectedClass?.subjects ?? []).map((subject) => <option key={subject.id} value={subject.id}>{subject.subject.name}</option>)}
             </select>
           </label>
           <label className="block text-sm font-semibold text-slate-700">Learning objective
             <select className={fieldClass} value={objectiveId} onChange={(event) => setObjectiveId(event.target.value)} disabled={!objectives.length || objectivesQuery.isPending || objectivesQuery.isError}>
-              <option value="">Select an objective</option>
+              <option value="">{t("schoolCatalog.chooseObjective")}</option>
               {objectives.map((objective) => <option key={objective.id} value={objective.id}>{objective.name}</option>)}
             </select>
           </label>
