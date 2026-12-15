@@ -112,7 +112,7 @@ export default function TeacherGradebookReportsPage() {
 
   function exportCsv() {
     const csvRows = [
-      ["rank", "student", "email", "percentage", "grade", "status"],
+      [t("teacherUi.rank"), t("teacherUi.student"), t("teacherUi.email"), t("teacherUi.percentage"), t("teacherUi.grade"), t("teacherUi.status")],
       ...visibleRows.map((row) => [
         row.grade?.status === "finalized"
           ? rankByStudentId.get(row.student.membership.userId) ?? ""
@@ -121,7 +121,7 @@ export default function TeacherGradebookReportsPage() {
         row.student.email,
         row.grade?.score.toFixed(2) ?? "",
         row.grade?.letterGrade ?? "",
-        row.grade?.status ?? "ungraded",
+        row.grade?.status === "finalized" ? t("teacherUi.finalized") : row.grade?.status === "draft" ? t("teacherUi.draft") : t("teacherUi.ungraded"),
       ]),
     ];
     const csv = "\uFEFF" + csvRows.map((row) => row.map(csvCell).join(",")).join("\r\n");
@@ -161,7 +161,7 @@ export default function TeacherGradebookReportsPage() {
         </Link>
         <h1 className="text-xl font-bold">{t("teacherUi.reportSetupIncomplete")}</h1>
         <p className="text-sm text-slate-600">
-          {!term ? "{t("teacherUi.createActivateTerm")}" : "{t("teacherUi.assignSubjectForReport")}"}
+          {!term ? t("teacherUi.createActivateTerm") : t("teacherUi.assignSubjectForReport")}
         </p>
       </section>
     );
