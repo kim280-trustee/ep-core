@@ -10,6 +10,7 @@ import { learningAssessmentService } from "@/features/learning-assessment";
 import { learningMasteryService } from "@/features/learning-mastery";
 import { learningEnrollmentService } from "@/features/learning-enrollment";
 import { calculateLearningStreak, getVerifiedLearningActivityTimestamps, LEARNING_REWARD_LEVELS, learningRewardsService } from "@/features/learning-rewards";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 function localDayKey(value: Date) {
   return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
@@ -37,6 +38,7 @@ type RewardBadge = {
 };
 
 export default function LearningRewardsPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const studentId = user?.id ?? "";
 
@@ -539,12 +541,12 @@ export default function LearningRewardsPage() {
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500">Each square shows the number of recorded learning events for that day.</p>
           <div className="flex items-center gap-1.5 text-xs text-slate-500" aria-label="Activity intensity legend">
-            <span>Less</span>
+            <span>{t("studentUi.less")}</span>
             <span className="h-3 w-3 rounded-sm bg-slate-100" />
             <span className="h-3 w-3 rounded-sm bg-emerald-200" />
             <span className="h-3 w-3 rounded-sm bg-emerald-400" />
             <span className="h-3 w-3 rounded-sm bg-emerald-700" />
-            <span>More</span>
+            <span>{t("studentUi.more")}</span>
           </div>
         </div>
       </section>
@@ -792,14 +794,14 @@ export default function LearningRewardsPage() {
       <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-900">How XP is earned</h2>
         <div className="mt-4 divide-y divide-slate-100">
-          <RewardRule title="Assignment completed" points="+20 XP" detail="Counted once per completed assignment." />
-          <RewardRule title="Assessment passed" points="+15 XP" detail="Counted once per distinct assessment passed." />
-          <RewardRule title="Objective mastered" points="+10 XP" detail="Awarded once when an objective first reaches verified mastered status." />
-          <RewardRule title="Weekly quest completed" points="+25 XP" detail="Earned once for each weekly quest completed." />
-          <RewardRule title="Three-day streak" points="+20 XP" detail="One-time bonus for learning on three consecutive days." />
-          <RewardRule title="Seven-day streak" points="+50 XP" detail="One-time bonus for learning on seven consecutive days." />
-          <RewardRule title="Fourteen-day streak" points="+100 XP" detail="One-time bonus for learning on fourteen consecutive days." />
-          <RewardRule title="Thirty-day streak" points="+200 XP" detail="One-time bonus for learning on thirty consecutive days." />
+          <RewardRule title={t("studentUi.assignmentCompleted")} points="+20 XP" detail={t("studentUi.assignmentCompletedDetail")} />
+          <RewardRule title={t("studentUi.assessmentPassed")} points="+15 XP" detail={t("studentUi.assessmentPassedDetail")} />
+          <RewardRule title={t("studentUi.objectiveMastered")} points="+10 XP" detail={t("studentUi.objectiveMasteredDetail")} />
+          <RewardRule title={t("studentUi.weeklyQuestCompleted")} points="+25 XP" detail={t("studentUi.weeklyQuestCompletedDetail")} />
+          <RewardRule title={t("studentUi.threeDayStreak")} points="+20 XP" detail={t("studentUi.threeDayStreakDetail")} />
+          <RewardRule title={t("studentUi.sevenDayStreak")} points="+50 XP" detail={t("studentUi.sevenDayStreakDetail")} />
+          <RewardRule title={t("studentUi.fourteenDayStreak")} points="+100 XP" detail={t("studentUi.fourteenDayStreakDetail")} />
+          <RewardRule title={t("studentUi.thirtyDayStreak")} points="+200 XP" detail={t("studentUi.thirtyDayStreakDetail")} />
           <RewardRule title="Class challenge completed" points="5–100 XP" detail="Bonus XP when you meet a teacher-created class goal." />
           <RewardRule title="Team challenge completed" points="5–100 XP" detail="Bonus XP when your team reaches a verified learning target." />
           <RewardRule title="School-wide competition completed" points="5–100 XP" detail="Bonus XP for contributors when their class reaches a school campaign target." />
