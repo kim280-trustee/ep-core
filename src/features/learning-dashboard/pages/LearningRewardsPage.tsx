@@ -426,7 +426,7 @@ export default function LearningRewardsPage() {
   }, [query.data]);
 
   if (!user) {
-    return <div className="rounded-2xl border border-slate-200 bg-white p-6">Sign in to view your rewards.</div>;
+    return <div className="rounded-2xl border border-slate-200 bg-white p-6">{t("studentUi.rewardsSignIn")}</div>;
   }
 
   if (query.isPending) {
@@ -436,9 +436,9 @@ export default function LearningRewardsPage() {
   if (query.isError || !rewards) {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800">
-        <p className="font-semibold">Your rewards could not be loaded.</p>
-        <p className="mt-1 text-sm">Your learning records have not been changed.</p>
-        <button type="button" onClick={() => void query.refetch()} className="mt-3 rounded-lg bg-white px-3 py-2 text-sm font-medium shadow-sm">Try again</button>
+        <p className="font-semibold">{t("studentUi.rewardsLoadError")}</p>
+        <p className="mt-1 text-sm">{t("studentUi.rewardsLoadHelp")}</p>
+        <button type="button" onClick={() => void query.refetch()} className="mt-3 rounded-lg bg-white px-3 py-2 text-sm font-medium shadow-sm">{t("studentUi.tryAgain")}</button>
       </div>
     );
   }
@@ -446,30 +446,30 @@ export default function LearningRewardsPage() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-sm font-medium text-slate-500">Student Learning</p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">Rewards & achievements</h1>
-        <p className="mt-2 text-sm text-slate-500">Earn XP for completing assignments, passing assessments, and mastering learning objectives.</p>
+        <p className="text-sm font-medium text-slate-500">{t("studentUi.studentLearning")}</p>
+        <h1 className="mt-1 text-2xl font-bold text-slate-900">{t("studentUi.rewardsTitle")}</h1>
+        <p className="mt-2 text-sm text-slate-500">{t("studentUi.rewardsIntro")}</p>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric icon={<Zap size={20} />} label="Learning XP" value={String(rewards.xp)} detail="Earned from recorded learning evidence" />
-        <Metric icon={<Star size={20} />} label="XP this week" value={String(rewards.weeklyXp)} detail={`${rewards.weeklyXpChange >= 0 ? "+" : ""}${rewards.weeklyXpChange} XP compared with last week`} />
-        <Metric icon={<Flame size={20} />} label="Learning streak" value={`${rewards.streak} ${rewards.streak === 1 ? "day" : "days"}`} detail="Consecutive days with recorded activity" />
-        <Metric icon={<Trophy size={20} />} label="Badges unlocked" value={`${rewards.unlockedCount} / ${rewards.badges.length}`} detail="Achievements earned so far" />
+        <Metric icon={<Zap size={20} />} label={t("studentUi.learningXp")} value={String(rewards.xp)} detail={t("studentUi.earnedFromEvidence")} />
+        <Metric icon={<Star size={20} />} label={t("studentUi.xpThisWeek")} value={String(rewards.weeklyXp)} detail={`${rewards.weeklyXpChange >= 0 ? "+" : ""}${rewards.weeklyXpChange} XP ${t("studentUi.comparedWithLastWeek")}`} />
+        <Metric icon={<Flame size={20} />} label={t("studentUi.learningStreak")} value={`${rewards.streak} ${rewards.streak === 1 ? "day" : "days"}`} detail={t("studentUi.consecutiveActivityDays")} />
+        <Metric icon={<Trophy size={20} />} label={t("studentUi.badgesUnlocked")} value={`${rewards.unlockedCount} / ${rewards.badges.length}`} detail={t("studentUi.achievementsEarned")} />
       </section>
 
       <section aria-labelledby="daily-goal-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="daily-goal-heading" className="text-lg font-semibold text-slate-900">Today's learning goal</h2>
-            <p className="mt-1 text-sm text-slate-500">Choose a realistic daily target from verified learning. Completing an assignment earns 20 XP.</p>
+            <h2 id="daily-goal-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.todaysLearningGoal")}</h2>
+            <p className="mt-1 text-sm text-slate-500">{t("studentUi.dailyGoalHelp")}</p>
           </div>
           <span className={`rounded-full px-3 py-1 text-xs font-semibold ${rewards.todayXp >= rewards.dailyXpGoal ? "bg-emerald-100 text-emerald-800" : "bg-indigo-50 text-indigo-700"}`}>
-            {rewards.todayXp >= rewards.dailyXpGoal ? "Goal reached" : "Daily target"}
+            {rewards.todayXp >= rewards.dailyXpGoal ? t("studentUi.goalReached") : t("studentUi.dailyTarget")}
           </span>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Choose daily XP goal">
-          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Daily target</span>
+        <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label={t("studentUi.chooseDailyXpGoal")}>
+          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{t("studentUi.dailyTarget")}</span>
           {[20, 40, 60, 80].map((goal) => (
             <button
               key={goal}
@@ -483,31 +483,31 @@ export default function LearningRewardsPage() {
             </button>
           ))}
         </div>
-        {dailyGoalMutation.isError && <p role="alert" className="mt-2 text-sm text-red-700">{dailyGoalMutation.error instanceof Error ? dailyGoalMutation.error.message : "Daily goal could not be saved."}</p>}
-        <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Daily XP goal progress" aria-valuemin={0} aria-valuemax={rewards.dailyXpGoal} aria-valuenow={Math.min(rewards.todayXp, rewards.dailyXpGoal)}>
+        {dailyGoalMutation.isError && <p role="alert" className="mt-2 text-sm text-red-700">{dailyGoalMutation.error instanceof Error ? dailyGoalMutation.error.message : t("studentUi.dailyGoalSaveError")}</p>}
+        <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label={t("studentUi.dailyXpGoalProgress")} aria-valuemin={0} aria-valuemax={rewards.dailyXpGoal} aria-valuenow={Math.min(rewards.todayXp, rewards.dailyXpGoal)}>
           <div className={`h-full rounded-full transition-[width] ${rewards.todayXp >= rewards.dailyXpGoal ? "bg-emerald-500" : "bg-indigo-500"}`} style={{ width: `${Math.min(100, Math.round((rewards.todayXp / rewards.dailyXpGoal) * 100))}%` }} />
         </div>
         <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-slate-600">
-          <span>{rewards.todayXp} / {rewards.dailyXpGoal} XP earned today</span>
-          <span>{rewards.todayXp >= rewards.dailyXpGoal ? "Keep your learning streak going." : `${rewards.dailyXpGoal - rewards.todayXp} XP to go`}</span>
+          <span>{rewards.todayXp} / {rewards.dailyXpGoal} {t("studentUi.xpEarnedToday")}</span>
+          <span>{rewards.todayXp >= rewards.dailyXpGoal ? t("studentUi.keepStreakGoing") : `${rewards.dailyXpGoal - rewards.todayXp} XP ${t("studentUi.toGo")}`}</span>
         </div>
       </section>
 
       <section aria-labelledby="personal-bests-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <div>
-          <h2 id="personal-bests-heading" className="text-lg font-semibold text-slate-900">Your personal bests</h2>
-          <p className="mt-1 text-sm text-slate-500">Your strongest XP days and weeks, based on your recorded reward history.</p>
+          <h2 id="personal-bests-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.personalBests")}</h2>
+          <p className="mt-1 text-sm text-slate-500">{t("studentUi.personalBestsHelp")}</p>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl bg-amber-50 p-4">
-            <p className="text-sm font-medium text-amber-900">Best XP day</p>
+            <p className="text-sm font-medium text-amber-900">{t("studentUi.bestXpDay")}</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{rewards.bestXpDay ? `+${rewards.bestXpDay[1]} XP` : "0 XP"}</p>
-            <p className="mt-1 text-sm text-slate-600">{rewards.bestXpDay ? new Date(`${rewards.bestXpDay[0]}T12:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "Earn XP to set your first record."}</p>
+            <p className="mt-1 text-sm text-slate-600">{rewards.bestXpDay ? new Date(`${rewards.bestXpDay[0]}T12:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : t("studentUi.earnXpToSetRecord")}</p>
           </div>
           <div className="rounded-xl bg-indigo-50 p-4">
-            <p className="text-sm font-medium text-indigo-900">Best XP week</p>
+            <p className="text-sm font-medium text-indigo-900">{t("studentUi.bestXpWeek")}</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{rewards.bestXpWeek ? `+${rewards.bestXpWeek[1]} XP` : "0 XP"}</p>
-            <p className="mt-1 text-sm text-slate-600">{rewards.bestXpWeek ? `Week starting ${new Date(`${rewards.bestXpWeek[0]}T12:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}` : "Your weekly record will appear here."}</p>
+            <p className="mt-1 text-sm text-slate-600">{rewards.bestXpWeek ? t("studentUi.weekStarting") + " " + new Date(`${rewards.bestXpWeek[0]}T12:00:00`).toLocaleDateString() : t("studentUi.weeklyRecordWillAppear")}</p>
           </div>
         </div>
       </section>
@@ -515,12 +515,12 @@ export default function LearningRewardsPage() {
       <section aria-labelledby="learning-activity-calendar-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="learning-activity-calendar-heading" className="text-lg font-semibold text-slate-900">Your learning activity</h2>
-            <p className="mt-1 text-sm text-slate-500">A five-week view of recorded learning activity. Keep showing up in small, steady steps.</p>
+            <h2 id="learning-activity-calendar-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.yourLearningActivity")}</h2>
+            <p className="mt-1 text-sm text-slate-500">{t("studentUi.learningActivityCalendarHelp")}</p>
           </div>
           <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-800">{rewards.streak}-day current streak</span>
         </div>
-        <div className="mt-5 grid grid-cols-7 gap-2" role="group" aria-label="Learning activity calendar for the last five weeks">
+        <div className="mt-5 grid grid-cols-7 gap-2" role="group" aria-label={t("studentUi.activityCalendarFiveWeeks")}>
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
             <span key={day} className="text-center text-xs font-medium text-slate-500">{day}</span>
           ))}
@@ -539,7 +539,7 @@ export default function LearningRewardsPage() {
           })}
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-slate-500">Each square shows the number of recorded learning events for that day.</p>
+          <p className="text-xs text-slate-500">{t("studentUi.activityCalendarHelp")}</p>
           <div className="flex items-center gap-1.5 text-xs text-slate-500" aria-label="Activity intensity legend">
             <span>{t("studentUi.less")}</span>
             <span className="h-3 w-3 rounded-sm bg-slate-100" />
@@ -554,7 +554,7 @@ export default function LearningRewardsPage() {
       <section aria-labelledby="learning-level-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-sm font-medium text-slate-500">Your current level</p>
+            <p className="text-sm font-medium text-slate-500">{t("studentUi.currentLevel")}</p>
             <h2 id="learning-level-heading" className="mt-1 text-xl font-bold text-slate-900">{rewards.currentLevel.name}</h2>
             <p className="mt-1 text-sm text-slate-600">{rewards.currentLevel.description}</p>
           </div>
@@ -564,7 +564,7 @@ export default function LearningRewardsPage() {
           <div className="mt-5">
             <div
               role="progressbar"
-              aria-label={`Progress to ${rewards.nextLevel.name} level`}
+              aria-label={t("studentUi.progressToNextLevel") + " " + rewards.nextLevel.name}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={rewards.levelProgress}
@@ -573,16 +573,16 @@ export default function LearningRewardsPage() {
               <div className="h-full rounded-full bg-amber-500 transition-[width]" style={{ width: `${rewards.levelProgress}%` }} />
             </div>
             <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-slate-600">
-              <span>{rewards.levelProgress}% to next level</span>
+              <span>{rewards.levelProgress}% {t("studentUi.toNextLevel")}</span>
               <span>{rewards.nextLevel.minXp - rewards.xp} XP to {rewards.nextLevel.name}</span>
             </div>
           </div>
         ) : (
-          <p className="mt-4 text-sm font-medium text-slate-700">You have reached the highest level currently available.</p>
+          <p className="mt-4 text-sm font-medium text-slate-700">{t("studentUi.highestLevelReached")}</p>
         )}
         <div className="mt-6 border-t border-slate-100 pt-5">
-          <h3 className="text-sm font-semibold text-slate-800">Your level journey</h3>
-          <p className="mt-1 text-xs text-slate-500">Every level has a clear XP milestone to work toward.</p>
+          <h3 className="text-sm font-semibold text-slate-800">{t("studentUi.levelJourney")}</h3>
+          <p className="mt-1 text-xs text-slate-500">{t("studentUi.levelJourneyHelp")}</p>
           <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {LEARNING_REWARD_LEVELS.map((level) => {
               const reached = rewards.xp >= level.minXp;
@@ -592,10 +592,10 @@ export default function LearningRewardsPage() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-slate-900">{level.name}</span>
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${current ? "bg-amber-100 text-amber-900" : reached ? "bg-emerald-100 text-emerald-800" : "bg-white text-slate-500"}`}>
-                      {current ? "Current" : reached ? "Reached" : "Locked"}
+                      {current ? t("studentUi.current") : reached ? t("studentUi.reached") : t("studentUi.locked")}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-600">{level.minXp.toLocaleString()} XP required</p>
+                  <p className="mt-1 text-xs text-slate-600">{level.minXp.toLocaleString()} {t("studentUi.xpRequired")}</p>
                 </li>
               );
             })}
@@ -606,10 +606,10 @@ export default function LearningRewardsPage() {
       <section aria-labelledby="weekly-quests-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="weekly-quests-heading" className="text-lg font-semibold text-slate-900">This week's quests</h2>
-            <p className="mt-1 text-sm text-slate-500">Small goals to keep learning moving. Progress resets at the start of each week.</p>
+            <h2 id="weekly-quests-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.weeklyQuests")}</h2>
+            <p className="mt-1 text-sm text-slate-500">{t("studentUi.weeklyQuestsHelp")}</p>
           </div>
-          <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">Weekly challenge</span>
+          <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">{t("studentUi.weeklyChallenge")}</span>
         </div>
         <div className="mt-5 grid gap-3 lg:grid-cols-3">
           {rewards.weeklyQuests.map((quest) => {
@@ -621,7 +621,7 @@ export default function LearningRewardsPage() {
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-semibold text-slate-900">{quest.title}</h3>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${complete ? "bg-emerald-100 text-emerald-800" : "bg-white text-slate-600"}`}>
-                    {complete ? "Complete" : "In progress"}
+                    {complete ? t("studentUi.complete") : t("studentUi.inProgress")}
                   </span>
                 </div>
                 <p className="mt-2 min-h-10 text-sm text-slate-600">{quest.description}</p>
@@ -642,8 +642,8 @@ export default function LearningRewardsPage() {
         <div className="flex items-center gap-3">
           <span className="rounded-xl bg-amber-50 p-3 text-amber-700"><Award size={22} /></span>
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Your achievement collection</h2>
-            <p className="text-sm text-slate-500">Badges unlock automatically when the underlying learning evidence meets the goal.</p>
+            <h2 className="text-lg font-semibold text-slate-900">{t("studentUi.achievementCollection")}</h2>
+            <p className="text-sm text-slate-500">{t("studentUi.badgeUnlockHelp")}</p>
           </div>
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -657,13 +657,13 @@ export default function LearningRewardsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold text-slate-900">{badge.title}</h3>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badge.unlocked ? "bg-amber-100 text-amber-800" : "bg-slate-200 text-slate-600"}`}>{badge.unlocked ? "Unlocked" : "Locked"}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badge.unlocked ? "bg-amber-100 text-amber-800" : "bg-slate-200 text-slate-600"}`}>{badge.unlocked ? t("studentUi.unlocked") : t("studentUi.locked")}</span>
                   </div>
                   <p className="mt-1 text-sm text-slate-600">{badge.description}</p>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={`${badge.title} progress`} aria-valuemin={0} aria-valuemax={badge.target} aria-valuenow={progress}>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={`${badge.title} ${t("studentUi.progress")}`} aria-valuemin={0} aria-valuemax={badge.target} aria-valuenow={progress}>
                     <div className={`h-full rounded-full ${badge.unlocked ? "bg-amber-500" : "bg-indigo-500"}`} style={{ width: `${progressPercent}%` }} />
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">{badge.unlocked ? "Goal completed" : `${progress} of ${badge.target} toward this badge`}</p>
+                  <p className="mt-1 text-xs text-slate-500">{badge.unlocked ? t("studentUi.goalCompleted") : `${progress} ${t("studentUi.of")} ${badge.target} ${t("studentUi.towardThisBadge")}`}</p>
                 </div>
               </article>
             );
@@ -672,15 +672,15 @@ export default function LearningRewardsPage() {
       </section>
 
       <section aria-labelledby="reward-notifications-heading" className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-5 sm:p-6">
-        <div className="flex items-center gap-2"><Bell size={20} className="text-indigo-700"/><h2 id="reward-notifications-heading" className="text-lg font-semibold text-slate-900">Reward celebrations</h2></div>
-        <p className="mt-1 text-sm text-slate-600">These in-app notifications are created when the protected XP ledger awards a reward.</p>
-        {shopQuery.isPending ? <p className="mt-3 text-sm text-slate-500">Loading notifications…</p> : shopQuery.isError ? <p className="mt-3 text-sm text-red-700">Notifications could not be loaded.</p> : !(shopQuery.data?.notifications ?? []).some(item => !item.read_at) ? <p className="mt-3 text-sm text-slate-500">You're all caught up. New XP rewards will appear here.</p> : <ul className="mt-3 space-y-2">{(shopQuery.data?.notifications ?? []).filter(item => !item.read_at).slice(0,5).map(item => <li key={item.id} className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-white p-3"><span className="rounded-lg bg-indigo-100 p-2 text-indigo-700"><Award size={17}/></span><div className="min-w-0 flex-1"><p className="font-semibold text-slate-900">{item.title}</p><p className="mt-1 text-sm text-slate-600">{item.message}</p><p className="mt-1 text-xs text-slate-400">{new Date(item.created_at).toLocaleString()}</p></div><button type="button" onClick={() => readNotificationMutation.mutate(item.id)} disabled={readNotificationMutation.isPending} aria-label={"Mark notification read: " + item.title} className="shrink-0 rounded-lg border px-2 py-1 text-xs font-semibold text-slate-600 disabled:opacity-50">Read</button></li>)}</ul>}
+        <div className="flex items-center gap-2"><Bell size={20} className="text-indigo-700"/><h2 id="reward-notifications-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.rewardCelebrations")}</h2></div>
+        <p className="mt-1 text-sm text-slate-600">{t("studentUi.rewardCelebrationsHelp")}</p>
+        {shopQuery.isPending ? <p className="mt-3 text-sm text-slate-500">{t("studentUi.loadingNotifications")}</p> : shopQuery.isError ? <p className="mt-3 text-sm text-red-700">{t("studentUi.notificationsLoadError")}</p> : !(shopQuery.data?.notifications ?? []).some(item => !item.read_at) ? <p className="mt-3 text-sm text-slate-500">{t("studentUi.allCaughtUp")}</p> : <ul className="mt-3 space-y-2">{(shopQuery.data?.notifications ?? []).filter(item => !item.read_at).slice(0,5).map(item => <li key={item.id} className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-white p-3"><span className="rounded-lg bg-indigo-100 p-2 text-indigo-700"><Award size={17}/></span><div className="min-w-0 flex-1"><p className="font-semibold text-slate-900">{item.title}</p><p className="mt-1 text-sm text-slate-600">{item.message}</p><p className="mt-1 text-xs text-slate-400">{new Date(item.created_at).toLocaleString()}</p></div><button type="button" onClick={() => readNotificationMutation.mutate(item.id)} disabled={readNotificationMutation.isPending} aria-label={t("studentUi.markNotificationRead") + ": " + item.title} className="shrink-0 rounded-lg border px-2 py-1 text-xs font-semibold text-slate-600 disabled:opacity-50">{t("studentUi.read")}</button></li>)}</ul>}
       </section>
 
       <section aria-labelledby="class-challenges-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2"><Trophy size={20} className="text-indigo-700"/><h2 id="class-challenges-heading" className="text-lg font-semibold text-slate-900">Class challenges</h2></div>
-        <p className="mt-1 text-sm text-slate-500">Shared goals set by your teacher. Meet the target during the challenge period to earn the bonus XP.</p>
-        {shopQuery.isPending ? <p className="mt-3 text-sm text-slate-500">Loading challenges…</p> : shopQuery.isError ? <p className="mt-3 text-sm text-red-700">Challenges could not be loaded.</p> : (() => {
+        <div className="flex items-center gap-2"><Trophy size={20} className="text-indigo-700"/><h2 id="class-challenges-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.classChallenges")}</h2></div>
+        <p className="mt-1 text-sm text-slate-500">{t("studentUi.classChallengesHelp")}</p>
+        {shopQuery.isPending ? <p className="mt-3 text-sm text-slate-500">{t("studentUi.loadingChallenges")}</p> : shopQuery.isError ? <p className="mt-3 text-sm text-red-700">{t("studentUi.challengesLoadError")}</p> : (() => {
           const now = new Date().getTime();
           const activeChallenges = (shopQuery.data?.challenges ?? []).filter(challenge =>
             challenge.status === "active"
@@ -694,15 +694,15 @@ export default function LearningRewardsPage() {
             const progress = challenge.target_type === "assignments_completed" ? new Set(evidence.filter(entry => entry.eventType === "assignment_completed").map(entry => entry.sourceId)).size : evidence.filter(entry => entry.eventType !== "challenge_completed").reduce((sum, entry) => sum + entry.xpDelta, 0);
             const bounded = Math.min(progress, challenge.target_value);
             const percent = Math.round((bounded / challenge.target_value) * 100);
-            return <article key={challenge.id} className={"rounded-xl border p-4 " + (completed ? "border-emerald-200 bg-emerald-50/50" : "border-slate-200 bg-slate-50")}><div className="flex items-start justify-between gap-2"><h3 className="font-semibold text-slate-900">{challenge.title}</h3><span className="shrink-0 rounded-full bg-white px-2 py-1 text-xs font-semibold text-indigo-700">+{challenge.bonus_xp} XP</span></div><p className="mt-2 text-sm text-slate-600">{challenge.description || (challenge.target_value + " " + challenge.target_type.replaceAll("_"," "))}</p><div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={challenge.title + " progress"} aria-valuemin={0} aria-valuemax={challenge.target_value} aria-valuenow={bounded}><div className={"h-full rounded-full " + (completed ? "bg-emerald-500" : "bg-indigo-500")} style={{width:percent+"%"}}/></div><div className="mt-2 flex justify-between gap-2 text-xs text-slate-500"><span>{completed ? "Completed" : bounded + " / " + challenge.target_value}</span><span>Ends {new Date(challenge.ends_at).toLocaleDateString()}</span></div></article>;
-          })}</div> : <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">No active class challenges right now.</p>;
+            return <article key={challenge.id} className={"rounded-xl border p-4 " + (completed ? "border-emerald-200 bg-emerald-50/50" : "border-slate-200 bg-slate-50")}><div className="flex items-start justify-between gap-2"><h3 className="font-semibold text-slate-900">{challenge.title}</h3><span className="shrink-0 rounded-full bg-white px-2 py-1 text-xs font-semibold text-indigo-700">+{challenge.bonus_xp} XP</span></div><p className="mt-2 text-sm text-slate-600">{challenge.description || (challenge.target_value + " " + challenge.target_type.replaceAll("_"," "))}</p><div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={challenge.title + " progress"} aria-valuemin={0} aria-valuemax={challenge.target_value} aria-valuenow={bounded}><div className={"h-full rounded-full " + (completed ? "bg-emerald-500" : "bg-indigo-500")} style={{width:percent+"%"}}/></div><div className="mt-2 flex justify-between gap-2 text-xs text-slate-500"><span>{completed ? t("studentUi.completed") : bounded + " / " + challenge.target_value}</span><span>{t("studentUi.ends")} {new Date(challenge.ends_at).toLocaleDateString()}</span></div></article>;
+          })}</div> : <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">{t("studentUi.noActiveClassChallenges")}</p>;
         })()}
       </section>
 
       <section aria-labelledby="team-challenges-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2"><Users size={20} className="text-indigo-700"/><h2 id="team-challenges-heading" className="text-lg font-semibold text-slate-900">Team challenges</h2></div>
-        <p className="mt-1 text-sm text-slate-500">Work together with your classmates. Past activity stays with the team you belonged to when you earned it.</p>
-        {teamChallengesQuery.isPending ? <p className="mt-4 text-sm text-slate-500">Loading team challenges…</p> : teamChallengesQuery.isError ? <p className="mt-4 text-sm text-red-700">Team challenges could not be loaded.</p> : !(teamChallengesQuery.data ?? []).length ? <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">Your teacher has not started a team challenge yet.</p> : <div className="mt-4 space-y-4">
+        <div className="flex items-center gap-2"><Users size={20} className="text-indigo-700"/><h2 id="team-challenges-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.teamChallenges")}</h2></div>
+        <p className="mt-1 text-sm text-slate-500">{t("studentUi.teamChallengesHelp")}</p>
+        {teamChallengesQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("studentUi.loadingTeamChallenges")}</p> : teamChallengesQuery.isError ? <p className="mt-4 text-sm text-red-700">{t("studentUi.teamChallengesLoadError")}</p> : !(teamChallengesQuery.data ?? []).length ? <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">{t("studentUi.noTeamChallengeYet")}</p> : <div className="mt-4 space-y-4">
           {(teamChallengesQuery.data ?? []).map(({className, challenge, standings}) => {
             const visible = standings.slice(0, 5);
             const ownTeam = standings.find(row => row.is_current_user_team);
@@ -711,19 +711,19 @@ export default function LearningRewardsPage() {
               <div className="bg-slate-50 p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">{className}</p>
                 <h3 className="mt-1 font-semibold text-slate-900">{challenge.title}</h3>
-                <p className="mt-1 text-sm text-slate-600">{challenge.description || "Class team challenge"}</p>
-                <p className="mt-1 text-xs text-slate-500">Target: {challenge.target_value} {challenge.target_type === "xp_earned" ? "XP per team" : "completed assignments per team"} · +{challenge.bonus_xp} XP for contributors · Ends {new Date(challenge.ends_at).toLocaleDateString()}</p>
+                <p className="mt-1 text-sm text-slate-600">{challenge.description || t("studentUi.classTeamChallenge")}</p>
+                <p className="mt-1 text-xs text-slate-500">{t("studentUi.target")}: {challenge.target_value} {challenge.target_type === "xp_earned" ? t("studentUi.xpPerTeam") : t("studentUi.completedAssignmentsPerTeam")} · +{challenge.bonus_xp} XP for contributors · {t("studentUi.ends")} {new Date(challenge.ends_at).toLocaleDateString()}</p>
               </div>
-              {visible.length ? <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-white text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Rank</th><th className="px-4 py-3">Team</th><th className="px-4 py-3">Progress</th><th className="px-4 py-3">Status</th></tr></thead><tbody className="divide-y divide-slate-100">{visible.map(row=><tr key={row.team_id} className={row.is_current_user_team ? "bg-indigo-50/70" : ""}><td className="px-4 py-3 font-semibold tabular-nums">#{row.rank}</td><td className="px-4 py-3 font-medium text-slate-900">{row.team_name}{row.is_current_user_team ? " · Your team" : ""}</td><td className="min-w-40 px-4 py-3"><div className="text-xs text-slate-600">{row.progress_value} / {row.target_value} ({row.progress_percent}%)</div><div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-500" style={{width:row.progress_percent+"%"}}/></div></td><td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${row.has_met_target ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{row.has_met_target ? "Target reached" : "In progress"}</span></td></tr>)}</tbody></table></div> : <p className="p-4 text-sm text-slate-500">Your teacher is still setting up teams for this challenge.</p>}
+              {visible.length ? <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-white text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">{t("studentUi.rank")}</th><th className="px-4 py-3">{t("studentUi.team")}</th><th className="px-4 py-3">{t("studentUi.progress")}</th><th className="px-4 py-3">{t("studentUi.status")}</th></tr></thead><tbody className="divide-y divide-slate-100">{visible.map(row=><tr key={row.team_id} className={row.is_current_user_team ? "bg-indigo-50/70" : ""}><td className="px-4 py-3 font-semibold tabular-nums">#{row.rank}</td><td className="px-4 py-3 font-medium text-slate-900">{row.team_name}{row.is_current_user_team ? " · " + t("studentUi.yourTeam") : ""}</td><td className="min-w-40 px-4 py-3"><div className="text-xs text-slate-600">{row.progress_value} / {row.target_value} ({row.progress_percent}%)</div><div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-500" style={{width:row.progress_percent+"%"}}/></div></td><td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${row.has_met_target ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{row.has_met_target ? t("studentUi.targetReached") : t("studentUi.inProgress")}</span></td></tr>)}</tbody></table></div> : <p className="p-4 text-sm text-slate-500">{t("studentUi.teacherSettingUpTeams")}</p>}
             </article>;
           })}
         </div>}
       </section>
 
       <section aria-labelledby="school-competitions-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2"><Trophy size={20} className="text-indigo-700"/><h2 id="school-competitions-heading" className="text-lg font-semibold text-slate-900">School-wide competitions</h2></div>
-        <p className="mt-1 text-sm text-slate-500">Classes compete using verified learning activity. The standings show class totals, not individual student names.</p>
-        {schoolCompetitionsQuery.isPending ? <p className="mt-4 text-sm text-slate-500">Loading school competitions…</p> : schoolCompetitionsQuery.isError ? <p className="mt-4 text-sm text-red-700">School competitions could not be loaded.</p> : !(schoolCompetitionsQuery.data ?? []).length ? <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">There are no active school-wide competitions right now.</p> : <div className="mt-4 space-y-4">
+        <div className="flex items-center gap-2"><Trophy size={20} className="text-indigo-700"/><h2 id="school-competitions-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.schoolWideCompetitions")}</h2></div>
+        <p className="mt-1 text-sm text-slate-500">{t("studentUi.schoolCompetitionsHelp")}</p>
+        {schoolCompetitionsQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("studentUi.loadingSchoolCompetitions")}</p> : schoolCompetitionsQuery.isError ? <p className="mt-4 text-sm text-red-700">{t("studentUi.schoolCompetitionsLoadError")}</p> : !(schoolCompetitionsQuery.data ?? []).length ? <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">{t("studentUi.noSchoolCompetitions")}</p> : <div className="mt-4 space-y-4">
           {(schoolCompetitionsQuery.data ?? []).map(({competition, standings, classGroupIds}) => {
             const visible = standings.slice(0, 5);
             const ownClasses = standings.filter(row => classGroupIds.includes(row.class_group_id));
@@ -733,28 +733,28 @@ export default function LearningRewardsPage() {
             return <article key={competition.id} className="overflow-hidden rounded-xl border border-slate-200">
               <div className="bg-slate-50 p-4">
                 <h3 className="font-semibold text-slate-900">{competition.title}</h3>
-                <p className="mt-1 text-sm text-slate-600">{competition.description || "School-wide learning challenge"}</p>
-                <p className="mt-1 text-xs text-slate-500">Target: {competition.target_value} {competition.target_type === "xp_earned" ? "XP per class" : "completed assignments per class"} · +{competition.bonus_xp} XP for contributors · Ends {new Date(competition.ends_at).toLocaleDateString()}</p>
+                <p className="mt-1 text-sm text-slate-600">{competition.description || t("studentUi.schoolWideLearningChallenge")}</p>
+                <p className="mt-1 text-xs text-slate-500">Target: {competition.target_value} {competition.target_type === "xp_earned" ? t("studentUi.xpPerClass") : t("studentUi.completedAssignmentsPerClass")} · +{competition.bonus_xp} XP for contributors · Ends {new Date(competition.ends_at).toLocaleDateString()}</p>
               </div>
-              {visible.length ? <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-white text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Rank</th><th className="px-4 py-3">Class</th><th className="px-4 py-3">Progress</th><th className="px-4 py-3">Status</th></tr></thead><tbody className="divide-y divide-slate-100">{visible.map(row => {
+              {visible.length ? <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-white text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">{t("studentUi.rank")}</th><th className="px-4 py-3">Class</th><th className="px-4 py-3">{t("studentUi.progress")}</th><th className="px-4 py-3">{t("studentUi.status")}</th></tr></thead><tbody className="divide-y divide-slate-100">{visible.map(row => {
                 const isOwnClass = classGroupIds.includes(row.class_group_id);
                 return <tr key={row.class_group_id} className={isOwnClass ? "bg-indigo-50/70" : ""}>
                   <td className="px-4 py-3 font-semibold tabular-nums">#{row.rank}</td>
-                  <td className="px-4 py-3 font-medium text-slate-900">{row.class_name}{isOwnClass ? " · Your class" : ""}</td>
+                  <td className="px-4 py-3 font-medium text-slate-900">{row.class_name}{isOwnClass ? " · " + t("studentUi.yourClass") : ""}</td>
                   <td className="min-w-40 px-4 py-3"><div className="text-xs text-slate-600">{row.progress_value} / {row.target_value} ({row.progress_percent}%)</div><div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-500" style={{width:row.progress_percent+"%"}}/></div></td>
-                  <td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${row.has_met_target ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{row.has_met_target ? "Target reached" : "In progress"}</span></td>
+                  <td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${row.has_met_target ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{row.has_met_target ? t("studentUi.targetReached") : t("studentUi.inProgress")}</span></td>
                 </tr>;
-              })}</tbody></table></div> : <p className="p-4 text-sm text-slate-500">Standings will appear as classes earn learning XP.</p>}
+              })}</tbody></table></div> : <p className="p-4 text-sm text-slate-500">{t("studentUi.standingsWillAppear")}</p>}
             </article>;
           })}
         </div>}
       </section>
 
       <section aria-labelledby="class-leaderboard-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2"><Trophy size={20} className="text-indigo-700"/><h2 id="class-leaderboard-heading" className="text-lg font-semibold text-slate-900">Class XP standings</h2></div>
-        <p className="mt-1 text-sm text-slate-500">See how your learning XP compares with classmates. Names are shortened to protect student privacy.</p>
-        <p className="mt-2 text-xs text-slate-500">Class standings count XP earned from learning linked to this class. Your overall XP also includes organization-wide rewards, such as assessment passes and mastered objectives.</p>
-        {leaderboardQuery.isPending ? <p className="mt-4 text-sm text-slate-500">Loading class standings…</p> : leaderboardQuery.isError ? <p className="mt-4 text-sm text-red-700">Class standings could not be loaded.</p> : (() => {
+        <div className="flex items-center gap-2"><Trophy size={20} className="text-indigo-700"/><h2 id="class-leaderboard-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.classXpStandings")}</h2></div>
+        <p className="mt-1 text-sm text-slate-500">{t("studentUi.classXpStandingsHelp")}</p>
+        <p className="mt-2 text-xs text-slate-500">{t("studentUi.classXpScope")}</p>
+        {leaderboardQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("studentUi.loadingClassStandings")}</p> : leaderboardQuery.isError ? <p className="mt-4 text-sm text-red-700">{t("studentUi.classStandingsLoadError")}</p> : (() => {
           const allRows = leaderboardQuery.data ?? [];
           const classIds = [...new Set(allRows.map(row => row.class_group_id))];
           return classIds.length ? <div className="mt-4 grid gap-4 lg:grid-cols-2">{classIds.map(classId => {
@@ -763,36 +763,36 @@ export default function LearningRewardsPage() {
             const own = rows.find(row => row.is_current_user);
             if (own && !visible.some(row => row.is_current_user)) visible.push(own);
             return <section key={classId} className="rounded-xl border border-slate-200 p-4" aria-label={rows[0]?.class_name + " XP standings"}>
-              <h3 className="font-semibold text-slate-900">{rows[0]?.class_name ?? "Your class"}</h3>
+              <h3 className="font-semibold text-slate-900">{rows[0]?.class_name ?? t("studentUi.yourClass")}</h3>
               <ol className="mt-3 space-y-2">
                 {visible.map((row, index) => <li key={row.rank + "-" + index} className={"flex items-center gap-3 rounded-lg px-3 py-2 " + (row.is_current_user ? "bg-indigo-50 ring-1 ring-indigo-200" : "bg-slate-50")}>
                   <span className="w-7 text-sm font-bold tabular-nums text-slate-500">#{row.rank}</span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">{row.display_name}{row.is_current_user ? " (you)" : ""}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">{row.display_name}{row.is_current_user ? " (" + t("studentUi.you") + ")" : ""}</span>
                   <span className="text-sm font-semibold tabular-nums text-indigo-700">{row.xp_total} XP</span>
                 </li>)}
               </ol>
             </section>;
-          })}</div> : <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">Class standings are hidden by your teacher or will appear when your class earns learning XP.</p>;
+          })}</div> : <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">{t("studentUi.classStandingsHidden")}</p>;
         })()}
       </section>
 
       <section aria-labelledby="reward-shop-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2"><Gift size={20}/><h2 id="reward-shop-heading" className="text-lg font-semibold text-slate-900">Class reward shop</h2></div>
-        <p className="mt-1 text-sm text-slate-500">Spend XP earned in your school organization on rewards offered by your class. Requests reserve stock and XP until the teacher reviews them.</p>
-        {redeemMutation.isError && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{redeemMutation.error instanceof Error ? redeemMutation.error.message : "Reward request failed."}</p>}
-        {shopQuery.isPending ? <p className="mt-4 text-sm text-slate-500">Loading class rewards…</p> : shopQuery.isError ? <p className="mt-4 text-sm text-red-700">The reward shop could not be loaded.</p> : !(shopQuery.data?.items ?? []).some(item => item.status === "active") ? <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">Your teacher has not added rewards to your classes yet.</p> : <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{shopQuery.data.items.filter(item => item.status === "active").map(item => {
+        <div className="flex items-center gap-2"><Gift size={20}/><h2 id="reward-shop-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.classRewardShop")}</h2></div>
+        <p className="mt-1 text-sm text-slate-500">{t("studentUi.classRewardShopHelp")}</p>
+        {redeemMutation.isError && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{redeemMutation.error instanceof Error ? redeemMutation.error.message : t("studentUi.rewardRequestFailed")}</p>}
+        {shopQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("studentUi.loadingClassRewards")}</p> : shopQuery.isError ? <p className="mt-4 text-sm text-red-700">{t("studentUi.rewardShopLoadError")}</p> : !(shopQuery.data?.items ?? []).some(item => item.status === "active") ? <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">{t("studentUi.noClassRewardsYet")}</p> : <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{shopQuery.data.items.filter(item => item.status === "active").map(item => {
           const classXp = query.data?.rewardLedger.filter(entry => entry.organizationId === item.organization_id).reduce((sum, entry) => sum + entry.xpDelta, 0) ?? 0;
           const committed = shopQuery.data?.redemptions.filter(entry => entry.organization_id === item.organization_id && entry.status !== "rejected").reduce((sum, entry) => sum + entry.cost_xp, 0) ?? 0;
           const balance = Math.max(0, classXp - committed);
           const stockAvailable = item.quantity_remaining === null || item.quantity_remaining > 0;
-          return <article key={item.id} className="flex flex-col rounded-xl border border-slate-200 p-4"><div className="flex items-start justify-between gap-2"><h3 className="font-semibold text-slate-900">{item.name}</h3><span className="shrink-0 rounded-full bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800">{item.cost_xp} XP</span></div><p className="mt-2 flex-1 text-sm text-slate-600">{item.description || "A reward offered by your teacher."}</p><p className="mt-3 text-xs text-slate-500">Your school balance: {balance} XP {item.quantity_remaining !== null ? "· " + item.quantity_remaining + " left" : ""}</p><button type="button" onClick={() => redeemMutation.mutate(item.id)} disabled={redeemMutation.isPending || balance < item.cost_xp || !stockAvailable} className="mt-3 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{!stockAvailable ? "Out of stock" : balance < item.cost_xp ? "Keep earning XP" : "Request reward"}</button></article>;
+          return <article key={item.id} className="flex flex-col rounded-xl border border-slate-200 p-4"><div className="flex items-start justify-between gap-2"><h3 className="font-semibold text-slate-900">{item.name}</h3><span className="shrink-0 rounded-full bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800">{item.cost_xp} XP</span></div><p className="mt-2 flex-1 text-sm text-slate-600">{item.description || t("studentUi.rewardOfferedByTeacher")}</p><p className="mt-3 text-xs text-slate-500">{t("studentUi.yourSchoolBalance")}: {balance} XP {item.quantity_remaining !== null ? "· " + item.quantity_remaining + " " + t("studentUi.left") : ""}</p><button type="button" onClick={() => redeemMutation.mutate(item.id)} disabled={redeemMutation.isPending || balance < item.cost_xp || !stockAvailable} className="mt-3 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{!stockAvailable ? t("studentUi.outOfStock") : balance < item.cost_xp ? t("studentUi.keepEarningXp") : t("studentUi.requestReward")}</button></article>;
         })}</div>}
-        {(shopQuery.data?.redemptions ?? []).length > 0 && <div className="mt-5 border-t pt-4"><h3 className="font-semibold text-slate-900">Your reward requests</h3><ul className="mt-2 divide-y">{shopQuery.data?.redemptions.slice(0,6).map(entry => { const item = shopQuery.data?.items.find(candidate => candidate.id === entry.item_id); return <li key={entry.id} className="flex items-center justify-between gap-3 py-3 text-sm"><span>{item?.name ?? "Reward"} · {entry.cost_xp} XP</span><span className={"rounded-full px-2 py-1 text-xs font-semibold capitalize " + (entry.status === "fulfilled" ? "bg-emerald-50 text-emerald-700" : entry.status === "rejected" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800")}>{entry.status}</span></li>; })}</ul></div>}
-        <div className="mt-4 flex items-center gap-2 text-xs text-slate-500"><CheckCircle2 size={15}/> XP is deducted by a secure database transaction, not by the browser.</div>
+        {(shopQuery.data?.redemptions ?? []).length > 0 && <div className="mt-5 border-t pt-4"><h3 className="font-semibold text-slate-900">{t("studentUi.yourRewardRequests")}</h3><ul className="mt-2 divide-y">{shopQuery.data?.redemptions.slice(0,6).map(entry => { const item = shopQuery.data?.items.find(candidate => candidate.id === entry.item_id); return <li key={entry.id} className="flex items-center justify-between gap-3 py-3 text-sm"><span>{item?.name ?? t("studentUi.reward")} · {entry.cost_xp} XP</span><span className={"rounded-full px-2 py-1 text-xs font-semibold capitalize " + (entry.status === "fulfilled" ? "bg-emerald-50 text-emerald-700" : entry.status === "rejected" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800")}>{entry.status}</span></li>; })}</ul></div>}
+        <div className="mt-4 flex items-center gap-2 text-xs text-slate-500"><CheckCircle2 size={15}/> {t("studentUi.xpDeductionSecurity")}</div>
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-900">How XP is earned</h2>
+        <h2 className="text-lg font-semibold text-slate-900">{t("studentUi.howXpEarned")}</h2>
         <div className="mt-4 divide-y divide-slate-100">
           <RewardRule title={t("studentUi.assignmentCompleted")} points="+20 XP" detail={t("studentUi.assignmentCompletedDetail")} />
           <RewardRule title={t("studentUi.assessmentPassed")} points="+15 XP" detail={t("studentUi.assessmentPassedDetail")} />
@@ -806,16 +806,16 @@ export default function LearningRewardsPage() {
           <RewardRule title={t("studentUi.teamChallengeCompleted")} points="5–100 XP" detail={t("studentUi.teamChallengeCompletedDetail")} />
           <RewardRule title={t("studentUi.schoolCompetitionCompleted")} points="5–100 XP" detail={t("studentUi.schoolCompetitionCompletedDetail")} />
         </div>
-        <p className="mt-4 text-xs text-slate-500">XP is recorded in a protected reward ledger. Badge progress reflects your recorded learning evidence.</p>
+        <p className="mt-4 text-xs text-slate-500">{t("studentUi.xpLedgerHelp")}</p>
       </section>
 
       <section aria-labelledby="recent-xp-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="recent-xp-heading" className="text-lg font-semibold text-slate-900">Recent XP activity</h2>
-            <p className="mt-1 text-sm text-slate-500">A record of the learning evidence that earned your XP.</p>
+            <h2 id="recent-xp-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.recentXpActivity")}</h2>
+            <p className="mt-1 text-sm text-slate-500">{t("studentUi.recentXpActivityHelp")}</p>
           </div>
-          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">{rewards.rewardEventCount} total events</span>
+          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">{rewards.rewardEventCount} {t("studentUi.totalEvents")}</span>
         </div>
         {rewards.recentRewards.length ? (
           <ul className="mt-4 divide-y divide-slate-100">
@@ -831,7 +831,7 @@ export default function LearningRewardsPage() {
                     {assignment ? <BookOpen size={18} aria-hidden="true" /> : mastery ? <ShieldCheck size={18} aria-hidden="true" /> : weeklyQuest ? <Award size={18} aria-hidden="true" /> : streakMilestone ? <Flame size={18} aria-hidden="true" /> : challenge ? <Trophy size={18} aria-hidden="true" /> : <Star size={18} aria-hidden="true" />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-slate-900">{assignment ? "Assignment completed" : mastery ? "Objective mastered" : weeklyQuest ? "Weekly quest completed" : streakMilestone ? `${Number(entry.metadata.milestone_days) || 0}-day streak milestone` : challenge ? "Class challenge completed" : "Assessment passed"}</p>
+                    <p className="font-medium text-slate-900">{assignment ? t("studentUi.assignmentCompletedEvent") : mastery ? t("studentUi.objectiveMasteredEvent") : weeklyQuest ? t("studentUi.weeklyQuestCompletedEvent") : streakMilestone ? `${Number(entry.metadata.milestone_days) || 0}-day streak milestone` : challenge ? t("studentUi.classChallengeCompletedEvent") : t("studentUi.assessmentPassedEvent")}</p>
                     <p className="mt-0.5 text-xs text-slate-500">
                       {new Date(entry.occurredAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}
                     </p>
@@ -847,15 +847,15 @@ export default function LearningRewardsPage() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
-        <SummaryCard label="Assignments completed" value={String(rewards.completedCount)} detail={`of ${rewards.availableAssignments} currently available assignments`} />
-        <SummaryCard label="Assessments passed" value={String(rewards.passedCount)} detail="Distinct assessments passed" />
-        <SummaryCard label="Objectives mastered" value={String(rewards.masteredObjectives)} detail="From your current mastery records" />
-        <SummaryCard label="Recent learning events" value={String(rewards.recentActivityCount)} detail="Most recent recorded events loaded" />
+        <SummaryCard label={t("studentUi.assignmentsCompleted")} value={String(rewards.completedCount)} detail={`${t("studentUi.of")} ${rewards.availableAssignments} ${t("studentUi.availableAssignments")}`} />
+        <SummaryCard label={t("studentUi.assessmentsPassed")} value={String(rewards.passedCount)} detail={t("studentUi.distinctAssessmentsPassed")} />
+        <SummaryCard label={t("studentUi.objectivesMastered")} value={String(rewards.masteredObjectives)} detail={t("studentUi.currentMasteryRecords")} />
+        <SummaryCard label={t("studentUi.recentLearningEvents")} value={String(rewards.recentActivityCount)} detail={t("studentUi.recentEventsLoaded")} />
       </section>
 
       <div className="flex flex-wrap gap-3">
-        <Link to="/learning/progress" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">View learning progress</Link>
-        <Link to="/learning/assignments" className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">Continue learning</Link>
+        <Link to="/learning/progress" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{t("studentUi.viewLearningProgress")}</Link>
+        <Link to="/learning/assignments" className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">{t("studentUi.continueLearning")}</Link>
       </div>
     </div>
   );
