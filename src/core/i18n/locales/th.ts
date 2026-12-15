@@ -587,6 +587,12 @@ export const th = {
     remove: "นำออก",
     noPrerequisites: "ยังไม่ได้กำหนดความรู้พื้นฐานสำหรับวัตถุประสงค์นี้",    roomExample: "เช่น ห้อง 204",
 
+    chooseGrade: "เลือกระดับชั้น",
+    chooseSubject: "เลือกรายวิชา",
+    chooseSkill: "เลือกทักษะ",
+    chooseTopic: "เลือกหัวข้อ",
+    chooseAlignedObjective: "เลือกวัตถุประสงค์ที่เชื่อมโยง",
+
   },
 
   learningShell: {
@@ -692,5 +698,15 @@ export const th = {
     highestScore: "คะแนนสูงสุด",
   },
 
+
+  teacherContentUi: {
+    lessonReadingActivity: "บทเรียน / กิจกรรมการอ่าน",
+    studentCodingActivity: "กิจกรรมเขียนโค้ดสำหรับนักเรียน (JavaScript)",
+    helloWorld: "สวัสดีชาวโลก",
+    variablesOutput: "ตัวแปรและผลลัพธ์",
+    ifElseDecisions: "เงื่อนไข If / else",
+    loops: "การวนซ้ำ",
+    functions: "ฟังก์ชัน",
+  },
 
 };
