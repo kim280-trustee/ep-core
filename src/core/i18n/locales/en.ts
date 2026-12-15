@@ -773,6 +773,18 @@ export const en = {
     savedAnswerInfo: "Your answers are saved as you work. The server evaluates the published assessment when you submit it.",
     completeTitle: "Assessment complete",
     continue: "Continue",
+    questionsLoadError: "Assessment questions could not be loaded.",
+    descriptionDefault: "Answer each question and submit when you are ready.",
+    question: "question",
+    questions: "questions",
+    readyToBegin: "Ready to begin?",
+    starting: "Starting…",
+    startAssessment: "Start assessment",
+    startError: "Could not start assessment.",
+    submitting: "Submitting…",
+    submitAssessment: "Submit assessment",
+    submitError: "Could not submit assessment.",
+    score: "Score",
   },
 
   codeActivityUi: {
@@ -784,6 +796,12 @@ export const en = {
     codeError: "Your code has an error. Correct it and run again before submitting.",
     timeout: "The runner was restarted after the time limit.",
     sandboxTitle: "Isolated JavaScript execution sandbox",
+    workspaceTitle: "JavaScript coding workspace",
+    running: "Running…",
+    runCode: "Run code",
+    resetStarterCode: "Reset starter code",
+    preparingRunner: "Preparing secure runner…",
+    outputPlaceholder: "Run your code to see the output here.",
   },
 
 };
