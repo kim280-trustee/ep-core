@@ -2236,6 +2236,12 @@ export const en = {
     submitting: "Submitting…",
     submitAssessment: "Submit assessment",
     submitError: "Could not submit assessment.",
+    signedInRequired: "You must be signed in.",
+    maximumAttemptsReached: "You have reached the maximum number of attempts for this assignment.",
+    startFirst: "Start the assessment first.",
+    submittedEvaluated: "Assessment submitted and evaluated.",
+    submittedForEvaluation: "Assessment submitted for evaluation.",
+    questionFallback: "Question",
     score: "Score",
   },
 
