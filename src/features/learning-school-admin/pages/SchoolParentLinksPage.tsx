@@ -153,7 +153,7 @@ export default function SchoolParentLinksPage() {
       {errorMessage && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errorMessage}</div>}
       {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{notice}</div>}
       {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolListLoadError")} <button className="underline" onClick={() => void organizationsQuery.refetch()}>{t("common.tryAgain")}</button></div>}
-      {workspaceQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.parentWorkspaceLoadError")} <button className="ml-2 underline" onClick={() => void workspaceQuery.refetch()}>Retry</button></div>}
+      {workspaceQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.parentWorkspaceLoadError")} <button className="ml-2 underline" onClick={() => void workspaceQuery.refetch()}>{t("common.tryAgain")}</button></div>}
 
       {organizationId && <>
         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
