@@ -806,6 +806,7 @@ export const th = {
     viewAssignments: "ดูงานที่มอบหมาย",
     recommendationReasonFallback: "กิจกรรมนี้ถูกเลือกเพื่อสนับสนุนขั้นตอนการเรียนรู้ถัดไปของคุณ",
     recommendationsLoadError: "ไม่สามารถโหลดคำแนะนำได้",
+    of: "จาก",
   },
 
   teacherUi: {
