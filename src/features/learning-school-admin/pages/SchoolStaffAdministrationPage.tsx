@@ -49,13 +49,13 @@ export default function SchoolStaffAdministrationPage() {
       learningSchoolAdminService.setStaffMembershipStatus(membershipId, status),
     onSuccess: async (_result, input) => {
       setActionError("");
-      setActionNotice(input.status === "inactive" ? "Staff membership deactivated." : "Staff membership reactivated.");
+      setActionNotice(input.status === "inactive" ? t("staffAdminUi.membershipDeactivated") : t("staffAdminUi.membershipReactivated"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin", "staff", organizationId] });
       await queryClient.invalidateQueries({ queryKey: ["school-admin"] });
     },
     onError: (error) => {
       setActionNotice("");
-      setActionError(error instanceof Error && error.message ? error.message : "Staff status could not be changed. Confirm your school-admin permission and try again.");
+      setActionError(error instanceof Error && error.message ? error.message : t("staffAdminUi.statusChangeFailed"));
     },
   });
   const visibleStaff = useMemo(() => {
