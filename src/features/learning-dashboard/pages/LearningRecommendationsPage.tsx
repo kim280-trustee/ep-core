@@ -5,10 +5,12 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { learningMasteryService } from "@/features/learning-mastery";
 import { learningAssignmentsService } from "@/features/learning-assignments";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 function label(value: string) { return value.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()); }
 
 export default function LearningRecommendationsPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const id = user?.id ?? "";
   const queryClient = useQueryClient();
@@ -80,10 +82,10 @@ export default function LearningRecommendationsPage() {
           <label className="block text-sm font-medium text-slate-700">
             Filter
             <select value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200">
-              <option value="all">All recommendations</option>
+              <option value="all">{t("studentUi.allRecommendations")}</option>
               <option value="high_priority">High priority (4+)</option>
-              <option value="content">Content activities</option>
-              <option value="assessment">Assessments</option>
+              <option value="content">{t("studentUi.contentActivities")}</option>
+              <option value="assessment">{t("studentUi.assessments")}</option>
             </select>
           </label>
           <p className="text-xs text-slate-500 sm:col-span-2" aria-live="polite">Showing {filteredRecommendations.length} of {query.data.length} recommendations, highest priority first.</p>
