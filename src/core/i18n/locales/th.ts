@@ -830,6 +830,8 @@ export const th = {
     vocabManageDictionary: "จัดการพจนานุกรม",
     vocabAssessmentBuilder: "เครื่องมือสร้างแบบประเมิน",
     vocabAssignmentAuthoring: "การสร้างงานที่มอบหมาย",
+    vocabCreatedSuccessPrefix: "สร้างงานคำศัพท์แบบให้คะแนนและเผยแพร่แล้ว จำนวน ",
+    vocabCreatedSuccessSuffix: " ข้อ โดยมอบหมายให้ชั้นเรียนที่เลือก",
   },
 
 
