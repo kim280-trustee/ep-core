@@ -585,7 +585,8 @@ export const th = {
     prerequisitesLoadError: "ไม่สามารถโหลดความเชื่อมโยงของความรู้พื้นฐานได้",
     loadingObjectiveGraph: "กำลังโหลดแผนผังวัตถุประสงค์…",
     remove: "นำออก",
-    noPrerequisites: "ยังไม่ได้กำหนดความรู้พื้นฐานสำหรับวัตถุประสงค์นี้",
+    noPrerequisites: "ยังไม่ได้กำหนดความรู้พื้นฐานสำหรับวัตถุประสงค์นี้",    roomExample: "เช่น ห้อง 204",
+
   },
 
 };
