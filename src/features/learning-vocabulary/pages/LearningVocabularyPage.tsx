@@ -641,7 +641,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
           {isTeacher
             ? t("vocabularyUi.teacherIntro")
-            : "Study published words, reveal meanings, and record whether each word is known or needs more practice."}
+            : t("vocabularyUi.studentIntro")}
         </p>
         {organizationOptions.length > 1 && (
           <label className="mt-5 block max-w-xl text-sm font-medium text-slate-200">{t("vocabularyUi.school")}
