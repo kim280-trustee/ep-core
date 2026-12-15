@@ -1971,6 +1971,9 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     "schoolSetup.membershipAddedFailedPrefix": "; ",
     "schoolSetup.membershipAddedFailedSuffix": " failed and remain selected for retry.",
     "schoolSetup.membershipAddedSuffix": " to the class.",
+    "schoolSetup.students": "students",
+    "schoolSetup.teachers": "teachers",
+    "schoolSetup.subjects": "Subjects",
   },
   th: {
     "customers.customerNotFound": "ไม่พบลูกค้า",
@@ -3919,6 +3922,9 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     "schoolSetup.membershipAddedFailedPrefix": "; ",
     "schoolSetup.membershipAddedFailedSuffix": " รายการไม่สำเร็จและยังคงถูกเลือกไว้เพื่อลองอีกครั้ง",
     "schoolSetup.membershipAddedSuffix": " เข้าชั้นเรียนแล้ว",
+    "schoolSetup.students": "นักเรียน",
+    "schoolSetup.teachers": "ครู",
+    "schoolSetup.subjects": "รายวิชา",
   }
 };
 
