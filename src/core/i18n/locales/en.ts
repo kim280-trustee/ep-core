@@ -593,6 +593,10 @@ export const en = {
     chooseTopic: "Choose topic",
     chooseAlignedObjective: "Choose aligned objective",
 
+    retryBeforeAssigningSubjects: "Retry before assigning subjects.",
+    optionalNotes: "Notes (optional)",
+    gradeNameExample: "Mathayom 1",
+    subjectNameExample: "Mathematics",
   },
 
   learningShell: {
