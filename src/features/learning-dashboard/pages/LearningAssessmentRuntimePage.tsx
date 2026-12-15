@@ -131,7 +131,7 @@ export default function LearningAssessmentRuntimePage() {
             id: version.id,
             assessmentQuestionId: assessmentQuestion.id,
             questionType: question.questionType,
-            prompt: prompt || "Question",
+            prompt: prompt || t("studentAssessmentUi.questionFallback"),
             options: optionsFromConfiguration(version.configuration),
             points: assessmentQuestion.points,
             required: assessmentQuestion.required,
@@ -433,8 +433,8 @@ export default function LearningAssessmentRuntimePage() {
             <p className="font-semibold">{t("studentUi.assessmentLoadError")}</p>
             <p className="mt-1 text-sm">
               {attemptsQuery.isError
-                ? "Attempt history could not be loaded. We cannot safely verify your remaining attempts until it is available."
-                : "It may not be available to your account."}
+                ? t("studentUi.assessmentAttemptHistoryUnavailable")
+                : t("studentUi.assessmentUnavailableToAccount")}
             </p>
 
             {loadError instanceof Error && (
@@ -476,7 +476,7 @@ export default function LearningAssessmentRuntimePage() {
           <CheckCircle2 size={28} />
           <h1 className="mt-3 text-2xl font-bold">{t("studentUi.assessmentSubmitted")}</h1>
           <p className="mt-2 text-sm text-slate-300">
-            {submittedAttempt.status === "evaluated" ? "Your answers were marked and evaluated." : "Your answers were submitted. Your teacher will review the written responses."}
+            {submittedAttempt.status === "evaluated" ? t("studentUi.assessmentAnswersEvaluated") : t("studentUi.assessmentAnswersSubmittedForReview")}
           </p>
         </section>
 
@@ -614,7 +614,7 @@ export default function LearningAssessmentRuntimePage() {
             {currentAssessment.title}
           </h1>
           <p className="mt-2 text-sm text-slate-300">
-            {currentAssessment.description || "Complete the assessment and submit your answers."}
+            {currentAssessment.description || t("studentUi.assessmentCompleteAndSubmit")}
           </p>
 
           <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-300">
@@ -633,7 +633,7 @@ export default function LearningAssessmentRuntimePage() {
             onClick={() => startMutation.mutate()}
             className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {startMutation.isPending ? "Starting..." : questions.length === 0 ? "No questions available" : attemptsRemaining === 0 && !resumableAttempt ? "No attempts remaining" : resumableAttempt ? "Resume assessment" : "Start assessment"}
+            {startMutation.isPending ? t("studentUi.assessmentStarting") : questions.length === 0 ? t("studentUi.assessmentNoQuestions") : attemptsRemaining === 0 && !resumableAttempt ? t("studentUi.assessmentNoAttemptsRemaining") : resumableAttempt ? t("studentUi.assessmentResume") : t("studentUi.assessmentStart")}
           </button>
 
           {questions.length === 0 && (
@@ -646,7 +646,7 @@ export default function LearningAssessmentRuntimePage() {
             <p className="mt-3 text-sm text-red-600">
               {startMutation.error instanceof Error
                 ? startMutation.error.message
-                : "Could not start the assessment."}
+                : t("studentUi.assessmentStartError")}
             </p>
           )}
         </section>
