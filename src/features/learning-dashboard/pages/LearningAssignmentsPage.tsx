@@ -67,7 +67,7 @@ export default function LearningAssignmentsPage() {
   return (
     <div className="space-y-6">
       <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="text-sm font-medium text-slate-500">{t("studentAssignments.studentLearning")}</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Assignments</h1><p className="mt-2 text-sm text-slate-500">{t("studentAssignments.intro")}</p></div>
+        <div><p className="text-sm font-medium text-slate-500">{t("studentAssignments.studentLearning")}</p><h1 className="mt-1 text-2xl font-bold text-slate-900">{t("studentUi.assignmentsTitle")}</h1><p className="mt-2 text-sm text-slate-500">{t("studentAssignments.intro")}</p></div>
         <span className="w-fit rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{assignments.length} {assignments.length === 1 ? t("studentAssignments.assignment") : t("studentAssignments.assignments")}</span>
       </section>
       {assignments.length > 0 && (
@@ -78,11 +78,11 @@ export default function LearningAssignmentsPage() {
               <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder={t("studentAssignments.searchPlaceholder")} className="w-full rounded-xl border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200" />
             </label>
-            <div className="flex items-center gap-2 text-sm text-slate-500"><SlidersHorizontal size={16} /> {filteredAssignments.length} of {assignments.length}</div>
+            <div className="flex items-center gap-2 text-sm text-slate-500"><SlidersHorizontal size={16} /> {filteredAssignments.length} {t("studentUi.of")} {assignments.length}</div>
           </div>
           {subjectNames.length > 1 && (
             <label className="block max-w-sm space-y-1.5">
-              <span className="text-xs font-semibold text-slate-600">Subject</span>
+              <span className="text-xs font-semibold text-slate-600">{t("studentUi.subject")}</span>
               <select value={subjectFilter} onChange={(event) => { const nextSubject = event.target.value; setSubjectFilter(nextSubject); setSearchParams((current) => { const next = new URLSearchParams(current); if (nextSubject === "all") next.delete("subject"); else next.set("subject", nextSubject); return next; }, { replace: true }); }} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200">
                 <option value="all">{t("studentUi.allSubjects")}</option>
                 {subjectNames.map((subject) => <option key={subject} value={subject}>{subject}</option>)}
