@@ -60,11 +60,11 @@ export function GradebookBulkImportPanel({ termId, classSubjectId, students, cat
       const title = row[index("assessment")] ?? "";
       const categoryName = index("category") >= 0 ? row[index("category")] ?? "" : "";
       const score = Number(row[index("score")]); const maxScore = Number(row[index("max_score")]);
-      if (!student) nextErrors.push(t("teacherUi.bulkCsvStudentNotMatched") + " " + line + ".");
-      if (!title.trim()) nextErrors.push(t("teacherUi.bulkCsvAssessmentRequired") + " " + line + ".");
-      if (!Number.isFinite(score) || !Number.isFinite(maxScore) || maxScore <= 0 || score < 0 || score > maxScore) nextErrors.push(t("teacherUi.bulkCsvScoreRange") + " " + line + ".");
+      if (!student) nextErrors.push(t("teacherUi.bulkCsvLine") + " " + line + ": " + t("teacherUi.bulkCsvStudentNotMatched"));
+      if (!title.trim()) nextErrors.push(t("teacherUi.bulkCsvLine") + " " + line + ": " + t("teacherUi.bulkCsvAssessmentRequired"));
+      if (!Number.isFinite(score) || !Number.isFinite(maxScore) || maxScore <= 0 || score < 0 || score > maxScore) nextErrors.push(t("teacherUi.bulkCsvLine") + " " + line + ": " + t("teacherUi.bulkCsvScoreRange"));
       const category = categoryName ? byCategory.get(categoryName.toLowerCase()) : undefined;
-      if (categoryName && !category) nextErrors.push(t("teacherUi.bulkCsvCategoryNotFound") + " " + line + ": " + categoryName);
+      if (categoryName && !category) nextErrors.push(t("teacherUi.bulkCsvLine") + " " + line + ": " + t("teacherUi.bulkCsvCategoryNotFound") + " \"" + categoryName + "\".");
       if (student && title.trim() && Number.isFinite(score) && Number.isFinite(maxScore) && maxScore > 0 && score >= 0 && score <= maxScore && (!categoryName || category)) nextRows.push({ studentUserId: student.membership.userId,title:title.trim(),categoryId:category?.id ?? null,score,maxScore });
     });
     setErrors(nextErrors); setPreview(nextRows);
