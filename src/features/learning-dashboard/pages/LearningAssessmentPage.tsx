@@ -93,7 +93,7 @@ export default function LearningAssessmentPage() {
 
   const startMutation = useMutation({
     mutationFn: async () => {
-      if (!user) throw new Error("You must be signed in.");
+      if (!user) throw new Error(t("studentAssessmentUi.signedInRequired"));
       const student = user;
       const attempts = await learningAssessmentService.listAttempts(student.id);
       const scopedAttempts = attempts.filter((attempt) => attempt.assessmentId === assessmentId && (!assignmentId || attempt.assignmentId === assignmentId || !attempt.assignmentId));
@@ -102,7 +102,7 @@ export default function LearningAssessmentPage() {
        const maxAttempts = assignmentQuery.data?.assignment.maxAttempts;
        const completedAttempts = scopedAttempts.filter((attempt) => attempt.status === "evaluated");
       if (maxAttempts !== null && maxAttempts !== undefined && completedAttempts.length >= maxAttempts) {
-        throw new Error("You have reached the maximum number of attempts for this assignment.");
+        throw new Error(t("studentAssessmentUi.maximumAttemptsReached"));
       }
       const previous = [...completedAttempts].sort((a, b) => b.attemptNumber - a.attemptNumber)[0] ?? null;
       return learningAssessmentService.createAttempt({
@@ -115,7 +115,7 @@ export default function LearningAssessmentPage() {
       });
     },
     onSuccess: async (attempt) => {
-      if (!user) throw new Error("You must be signed in.");
+      if (!user) throw new Error(t("studentAssessmentUi.signedInRequired"));
       const student = user;
       setAttemptId(attempt.id);
       setMessage(null);
@@ -142,7 +142,7 @@ export default function LearningAssessmentPage() {
 
   const answerMutation = useMutation({
     mutationFn: ({ questionId, optionId }: { questionId: string; optionId: string }) => {
-      if (!attemptId) throw new Error("Start the assessment first.");
+      if (!attemptId) throw new Error(t("studentAssessmentUi.startFirst"));
       return learningAssessmentService.saveAnswer({
         attemptId,
         assessmentQuestionId: questionId,
@@ -156,13 +156,13 @@ export default function LearningAssessmentPage() {
 
   const submitMutation = useMutation({
     mutationFn: async () => {
-      if (!attemptId) throw new Error("Start the assessment first.");
+      if (!attemptId) throw new Error(t("studentAssessmentUi.startFirst"));
       return learningAssessmentService.submitAttempt(attemptId);
     },
     onSuccess: async (attempt) => {
-      setMessage(attempt.status === "evaluated" ? "Assessment submitted and evaluated." : "Assessment submitted for evaluation.");
+      setMessage(attempt.status === "evaluated" ? t("studentAssessmentUi.submittedEvaluated") : t("studentAssessmentUi.submittedForEvaluation"));
 
-      if (!user) throw new Error("You must be signed in.");
+      if (!user) throw new Error(t("studentAssessmentUi.signedInRequired"));
       const student = user;
 
       if (sessionId) {
