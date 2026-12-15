@@ -608,6 +608,9 @@ export const en = {
     logoutError: "We could not sign you out. Please try again.",
     learningUser: "Learning user",
     schoolAdminNavigation: "School Admin portal navigation",
+    teacherNavigation: "Teacher portal navigation",
+    studentNavigation: "Student portal navigation",
+    parentNavigation: "Parent portal navigation",
   },
   schoolNavigation: {
     overview: "School Overview",
@@ -689,10 +692,5 @@ export const en = {
     highestScore: "Highest score",
   },
 
-  learningShell: {
-    teacherNavigation: "Teacher portal navigation",
-    studentNavigation: "Student portal navigation",
-    parentNavigation: "Parent portal navigation",
-  },
 
 };
