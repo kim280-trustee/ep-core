@@ -773,6 +773,18 @@ export const th = {
     savedAnswerInfo: "ระบบจะบันทึกคำตอบของคุณระหว่างทำ และประเมินแบบประเมินที่เผยแพร่แล้วเมื่อคุณส่งคำตอบ",
     completeTitle: "ทำแบบประเมินเสร็จแล้ว",
     continue: "ดำเนินการต่อ",
+    questionsLoadError: "ไม่สามารถโหลดคำถามของแบบประเมินได้",
+    descriptionDefault: "ตอบคำถามแต่ละข้อและส่งเมื่อคุณพร้อม",
+    question: "ข้อ",
+    questions: "ข้อ",
+    readyToBegin: "พร้อมเริ่มหรือยัง",
+    starting: "กำลังเริ่ม…",
+    startAssessment: "เริ่มทำแบบประเมิน",
+    startError: "ไม่สามารถเริ่มแบบประเมินได้",
+    submitting: "กำลังส่ง…",
+    submitAssessment: "ส่งแบบประเมิน",
+    submitError: "ไม่สามารถส่งแบบประเมินได้",
+    score: "คะแนน",
   },
 
   codeActivityUi: {
@@ -784,6 +796,12 @@ export const th = {
     codeError: "โค้ดของคุณมีข้อผิดพลาด โปรดแก้ไขและเรียกใช้ใหม่ก่อนส่งงาน",
     timeout: "ระบบเรียกใช้โค้ดเริ่มทำงานใหม่หลังจากหมดเวลาที่กำหนด",
     sandboxTitle: "พื้นที่ทดลองเรียกใช้ JavaScript แบบแยกส่วน",
+    workspaceTitle: "พื้นที่ทำงานเขียนโค้ด JavaScript",
+    running: "กำลังเรียกใช้…",
+    runCode: "เรียกใช้โค้ด",
+    resetStarterCode: "คืนค่าโค้ดเริ่มต้น",
+    preparingRunner: "กำลังเตรียมพื้นที่เรียกใช้โค้ดที่ปลอดภัย…",
+    outputPlaceholder: "เรียกใช้โค้ดเพื่อดูผลลัพธ์ที่นี่",
   },
 
 };
