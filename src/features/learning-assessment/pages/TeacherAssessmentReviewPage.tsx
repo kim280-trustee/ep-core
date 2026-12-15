@@ -167,7 +167,7 @@ export default function TeacherAssessmentReviewPage() {
                               <span className="mt-1 block text-right text-xs text-slate-500">{draft.feedback.length}/2000</span>
                             </label>
                             <button type="button" disabled={!validScore || gradeMutation.isPending} onClick={() => gradeMutation.mutate({ answerId: answer.id, awardedPoints: score, teacherFeedback: draft.feedback, assignmentId: attempt.assignmentId ?? null, studentUserId: attempt.studentUserId })} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
-                              {gradeMutation.isPending && gradeMutation.variables?.answerId === answer.id ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}Save mark
+                              {gradeMutation.isPending && gradeMutation.variables?.answerId === answer.id ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}{t("teacherUi.saveMark")}
                             </button>
                           </div>
                         ) : (
