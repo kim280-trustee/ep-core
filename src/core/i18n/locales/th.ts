@@ -709,4 +709,11 @@ export const th = {
     functions: "ฟังก์ชัน",
   },
 
+  marketplaceUi: {
+    selectBookingRequest: "เลือกคำขอจอง",
+    underReview: "อยู่ระหว่างตรวจสอบ",
+    resolved: "ดำเนินการแล้ว",
+    dismissed: "ยกเลิก",
+  },
+
 };
