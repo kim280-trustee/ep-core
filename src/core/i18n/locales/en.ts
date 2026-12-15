@@ -993,6 +993,11 @@ export const en = {
     gradebookLoadError: "The Gradebook could not be loaded.",
     tryAgain: "Try again",
     term: "term",
+    gradebookStatus_graded: "Graded",
+    gradebookStatus_missing: "Missing",
+    gradebookStatus_absent: "Absent",
+    gradebookStatus_excused: "Excused",
+    gradebookStatus_pending: "Pending",
   },
 
 
