@@ -2237,6 +2237,12 @@ export const th = {
     submitting: "กำลังส่ง…",
     submitAssessment: "ส่งแบบประเมิน",
     submitError: "ไม่สามารถส่งแบบประเมินได้",
+    signedInRequired: "คุณต้องเข้าสู่ระบบก่อน",
+    maximumAttemptsReached: "คุณทำแบบประเมินนี้ครบจำนวนครั้งที่กำหนดแล้ว",
+    startFirst: "กรุณาเริ่มทำแบบประเมินก่อน",
+    submittedEvaluated: "ส่งแบบประเมินและตรวจผลแล้ว",
+    submittedForEvaluation: "ส่งแบบประเมินเพื่อรอการตรวจแล้ว",
+    questionFallback: "คำถาม",
     score: "คะแนน",
   },
 
