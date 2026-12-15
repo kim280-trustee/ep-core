@@ -1022,6 +1022,8 @@ export const en = {
     fulfilled: "Fulfilled",
     rejected: "Rejected",
     pending: "Pending",
+    xpEarned: "XP earned",
+    dayStreakMilestone: "day streak milestone",
   },
 
   teacherUi: {
