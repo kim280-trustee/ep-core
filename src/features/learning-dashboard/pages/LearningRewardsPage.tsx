@@ -39,6 +39,8 @@ type RewardBadge = {
 
 export default function LearningRewardsPage() {
   const { t, language } = useTranslation();
+  const levelName = (name: string) => t("studentUi.levelName_" + name.toLowerCase());
+  const levelDescription = (name: string) => t("studentUi.levelDescription_" + name.toLowerCase());
   const { user } = useAuth();
   const studentId = user?.id ?? "";
 
@@ -555,8 +557,8 @@ export default function LearningRewardsPage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-slate-500">{t("studentUi.currentLevel")}</p>
-            <h2 id="learning-level-heading" className="mt-1 text-xl font-bold text-slate-900">{rewards.currentLevel.name}</h2>
-            <p className="mt-1 text-sm text-slate-600">{rewards.currentLevel.description}</p>
+            <h2 id="learning-level-heading" className="mt-1 text-xl font-bold text-slate-900">{levelName(rewards.currentLevel.name)}</h2>
+            <p className="mt-1 text-sm text-slate-600">{levelDescription(rewards.currentLevel.name)}</p>
           </div>
           <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-900">{rewards.xp} XP</span>
         </div>
@@ -574,7 +576,7 @@ export default function LearningRewardsPage() {
             </div>
             <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-slate-600">
               <span>{rewards.levelProgress}% {t("studentUi.toNextLevel")}</span>
-              <span>{rewards.nextLevel.minXp - rewards.xp} XP {t("studentUi.toLevel")} {rewards.nextLevel.name}</span>
+              <span>{rewards.nextLevel.minXp - rewards.xp} XP {t("studentUi.toLevel")} {levelName(rewards.nextLevel.name)}</span>
             </div>
           </div>
         ) : (
@@ -590,7 +592,7 @@ export default function LearningRewardsPage() {
               return (
                 <li key={level.name} className={`rounded-xl border p-3 ${current ? "border-amber-300 bg-amber-50" : reached ? "border-emerald-200 bg-emerald-50/50" : "border-slate-200 bg-slate-50"}`}>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900">{level.name}</span>
+                    <span className="font-semibold text-slate-900">{levelName(level.name)}</span>
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${current ? "bg-amber-100 text-amber-900" : reached ? "bg-emerald-100 text-emerald-800" : "bg-white text-slate-500"}`}>
                       {current ? t("studentUi.current") : reached ? t("studentUi.reached") : t("studentUi.locked")}
                     </span>
