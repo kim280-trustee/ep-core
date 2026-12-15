@@ -656,6 +656,12 @@ export const en = {
     fourteenDayStreakDetail: "One-time bonus for learning on fourteen consecutive days.",
     thirtyDayStreak: "Thirty-day streak",
     thirtyDayStreakDetail: "One-time bonus for learning on thirty consecutive days.",
+    classChallengeCompleted: "Class challenge completed",
+    classChallengeCompletedDetail: "Bonus XP when you meet a teacher-created class goal.",
+    teamChallengeCompleted: "Team challenge completed",
+    teamChallengeCompletedDetail: "Bonus XP when your team reaches a verified learning target.",
+    schoolCompetitionCompleted: "School-wide competition completed",
+    schoolCompetitionCompletedDetail: "Bonus XP for contributors when their class reaches a school campaign target.",
   },
 
 };
