@@ -953,7 +953,6 @@ export const en = {
     answerQuestionSuffix: ".",
     assessmentLoadError: "This assessment could not be loaded.",
     assessmentSubmitted: "Assessment submitted",
-    maximumAttemptsReached: "You have reached the maximum number of attempts for this assignment.",
     score: "Score",
     percentage: "Percentage",
     result: "Result",
