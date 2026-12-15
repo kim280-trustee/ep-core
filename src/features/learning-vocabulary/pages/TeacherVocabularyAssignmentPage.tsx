@@ -236,7 +236,7 @@ export default function TeacherVocabularyAssignmentPage() {
     },
     onSuccess: async (result) => {
       setCreatedAssignmentId(result.assignmentId);
-      setNotice({ kind: "success", text: t("teacherUi.vocabCreatedSuccess", { count: result.questionCount }) });
+      setNotice({ kind: "success", text: t("teacherUi.vocabCreatedSuccessPrefix") + result.questionCount + t("teacherUi.vocabCreatedSuccessSuffix") });
       await queryClient.invalidateQueries({ queryKey: ["learning"] });
       await queryClient.invalidateQueries({ queryKey: ["learning-vocabulary"] });
     },
