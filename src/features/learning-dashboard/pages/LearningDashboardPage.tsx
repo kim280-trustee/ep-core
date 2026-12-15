@@ -136,7 +136,7 @@ export default function LearningDashboardPage() {
     overview.assignments
       .filter((assignment) => assignment.status === "published")
       .reduce<Record<string, { total: number; completed: number; inProgress: number }>>((groups, assignment) => {
-        const subject = overview.assignmentSubjects[assignment.id] || "Other";
+        const subject = overview.assignmentSubjects[assignment.id] || t("studentUi.otherSubject");
         const group = groups[subject] ?? { total: 0, completed: 0, inProgress: 0 };
         const status = activeProgress.find((item) => item.assignmentId === assignment.id)?.status;
         group.total += 1;
