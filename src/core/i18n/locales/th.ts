@@ -999,6 +999,13 @@ export const th = {
     gradebookStatus_absent: "ขาดเรียน",
     gradebookStatus_excused: "ได้รับการยกเว้น",
     gradebookStatus_pending: "รอดำเนินการ",
+    studentId: "รหัสนักเรียน",
+    title: "ชื่อเรื่อง",
+    category: "หมวดหมู่",
+    includedInGrade: "นำมาคำนวณคะแนน",
+    late: "ส่งล่าช้า",
+    comment: "ความคิดเห็น",
+    saving: "กำลังบันทึก…",
   },
 
 
