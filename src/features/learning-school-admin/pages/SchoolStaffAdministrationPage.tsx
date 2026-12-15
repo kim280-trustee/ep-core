@@ -105,8 +105,8 @@ export default function SchoolStaffAdministrationPage() {
 
       {actionError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{actionError}</div>}
       {actionNotice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{actionNotice}</div>}
-      {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolListLoadError")} <button className="ml-1 font-semibold underline" onClick={() => void organizationsQuery.refetch()}>Retry</button></div>}
-      {staffQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.staffLoadError")} <button className="ml-1 font-semibold underline" onClick={() => void staffQuery.refetch()}>Retry</button></div>}
+      {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolListLoadError")} <button className="ml-1 font-semibold underline" onClick={() => void organizationsQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
+      {staffQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.staffLoadError")} <button className="ml-1 font-semibold underline" onClick={() => void staffQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
 
       {organizationId && <>
         <section className="grid gap-4 sm:grid-cols-3">
