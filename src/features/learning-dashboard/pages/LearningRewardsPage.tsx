@@ -802,9 +802,9 @@ export default function LearningRewardsPage() {
           <RewardRule title={t("studentUi.sevenDayStreak")} points="+50 XP" detail={t("studentUi.sevenDayStreakDetail")} />
           <RewardRule title={t("studentUi.fourteenDayStreak")} points="+100 XP" detail={t("studentUi.fourteenDayStreakDetail")} />
           <RewardRule title={t("studentUi.thirtyDayStreak")} points="+200 XP" detail={t("studentUi.thirtyDayStreakDetail")} />
-          <RewardRule title="Class challenge completed" points="5–100 XP" detail="Bonus XP when you meet a teacher-created class goal." />
-          <RewardRule title="Team challenge completed" points="5–100 XP" detail="Bonus XP when your team reaches a verified learning target." />
-          <RewardRule title="School-wide competition completed" points="5–100 XP" detail="Bonus XP for contributors when their class reaches a school campaign target." />
+          <RewardRule title={t("studentUi.classChallengeCompleted")} points="5–100 XP" detail={t("studentUi.classChallengeCompletedDetail")} />
+          <RewardRule title={t("studentUi.teamChallengeCompleted")} points="5–100 XP" detail={t("studentUi.teamChallengeCompletedDetail")} />
+          <RewardRule title={t("studentUi.schoolCompetitionCompleted")} points="5–100 XP" detail={t("studentUi.schoolCompetitionCompletedDetail")} />
         </div>
         <p className="mt-4 text-xs text-slate-500">XP is recorded in a protected reward ledger. Badge progress reflects your recorded learning evidence.</p>
       </section>
