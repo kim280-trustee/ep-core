@@ -38,7 +38,7 @@ const RUNNER_DOCUMENT = `<!doctype html>
       const execute = new Function('"use strict";\\n' + String(event.data.code || ""));
       const result = execute();
       if (result !== undefined) appendOutput(format(result));
-      send({ success: true, output: (lines.join("\\n").slice(0, 5000)) || "Code ran successfully. No output was produced." });
+      send({ success: true, output: (lines.join("\\n").slice(0, 5000)) || __SUCCESS_MESSAGE__ });
     } catch (error) {
       send({ success: false, output: error && error.stack ? error.stack : String(error) });
     } finally {
@@ -61,7 +61,7 @@ export default function CodeActivityWorkspace({
   onRunResult,
 }: CodeActivityWorkspaceProps) {
   const { t } = useTranslation();
-  const frameRef = useRef<HTMLIFrameElement>(null);
+  const runnerDocument = RUNNER_DOCUMENT.replace("__SUCCESS_MESSAGE__", JSON.stringify(t("codeActivityUi.codeRanNoOutput")));\n  const frameRef = useRef<HTMLIFrameElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [ready, setReady] = useState(false);
   const [output, setOutput] = useState(initialOutput);
@@ -96,16 +96,16 @@ export default function CodeActivityWorkspace({
   const runCode = () => {
     if (disabled || !ready || !frameRef.current?.contentWindow) return;
     setRunState("running");
-    setOutput("Running your code…");
+    setOutput(t("codeActivityUi.runningYourCode"));
     onRunResult({ output: "", success: false });
     frameRef.current.contentWindow.postMessage({ channel: "ep-code-run", code: value }, "*");
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
       setRunState("timeout");
-      setOutput("Execution stopped after 2 seconds. Check your code for an endless loop and try again.");
-      onRunResult({ output: "Execution timed out.", success: false });
+      setOutput(t("codeActivityUi.executionTimeoutHelp"));
+      onRunResult({ output: t("codeActivityUi.executionTimedOut"), success: false });
       setReady(false);
-      if (frameRef.current) frameRef.current.srcdoc = RUNNER_DOCUMENT;
+      if (frameRef.current) frameRef.current.srcdoc = runnerDocument;
     }, 2000);
   };
 
@@ -149,7 +149,7 @@ export default function CodeActivityWorkspace({
         {runState === "error" && <p className="mt-2 text-xs font-medium text-red-700">{t("codeActivityUi.codeError")}</p>}
         {runState === "timeout" && <p className="mt-2 text-xs font-medium text-amber-700">{t("codeActivityUi.timeout")}</p>}
       </div>
-      <iframe ref={frameRef} title={t("codeActivityUi.sandboxTitle")} sandbox="allow-scripts" srcDoc={RUNNER_DOCUMENT} onLoad={() => setReady(true)} className="hidden" />
+      <iframe ref={frameRef} title={t("codeActivityUi.sandboxTitle")} sandbox="allow-scripts" srcDoc={runnerDocument} onLoad={() => setReady(true)} className="hidden" />
     </section>
   );
 }
