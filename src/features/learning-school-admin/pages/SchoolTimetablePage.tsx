@@ -221,8 +221,8 @@ export default function SchoolTimetablePage() {
 
       {errorMessage && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errorMessage}</div>}
       {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{notice}</div>}
-      {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolMembershipLoadError")} <button className="underline" onClick={() => void organizationsQuery.refetch()}>Retry</button></div>}
-      {workspaceQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.classSubjectLoadError")} <button className="underline" onClick={() => void workspaceQuery.refetch()}>Retry</button></div>}
+      {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolMembershipLoadError")} <button className="underline" onClick={() => void organizationsQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
+      {workspaceQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.classSubjectLoadError")} <button className="underline" onClick={() => void workspaceQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
       {!organizationsQuery.isPending && organizations.length === 0 && <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">{t("schoolAdmin.noActiveSchool")}</div>}
       {activeOrganizationId && (
         <>
@@ -236,7 +236,7 @@ export default function SchoolTimetablePage() {
               <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.day")}<select className={fieldClass} value={dayOfWeek} onChange={(event) => setDayOfWeek(event.target.value)}>{localizedWeekdays.map((day) => <option key={day.value} value={day.value}>{day.label}</option>)}</select></label>
               <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.startsAt")}<input className={fieldClass} type="time" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} required /></label>
               <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.endsAt")}<input className={fieldClass} type="time" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} required /></label>
-              <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.roomLocation")}<input className={fieldClass} value={room} onChange={(event) => setRoom(event.target.value)} maxLength={100} placeholder="e.g. Room 204" /></label>
+              <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.roomLocation")}<input className={fieldClass} value={room} onChange={(event) => setRoom(event.target.value)} maxLength={100} placeholder={t("schoolCatalog.roomExample")} /></label>
               <label className="text-sm font-medium text-slate-700 lg:col-span-2">{t("schoolAdmin.notes")}<input className={fieldClass} value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} placeholder={t("schoolAdmin.optionalNotes")} /></label>
               <div className="flex items-end"><button className={buttonClass} type="submit" disabled={saveMutation.isPending || !activeClassGroupId || !activeSubjectId}>{saveMutation.isPending ? t("schoolAdmin.saving") : t("schoolAdmin.addToTimetable")}</button></div>
             </form>
