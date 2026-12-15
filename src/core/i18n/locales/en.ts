@@ -709,4 +709,11 @@ export const en = {
     functions: "Functions",
   },
 
+  marketplaceUi: {
+    selectBookingRequest: "Select a booking request",
+    underReview: "Under review",
+    resolved: "Resolved",
+    dismissed: "Dismissed",
+  },
+
 };
