@@ -1065,7 +1065,7 @@ export default function TeacherContentImportPage() {
 
       <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
         <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">4</span><div><h2 className="font-semibold text-slate-900">{t("teacherUi.contentImportSaveDrafts")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherUi.contentImportDraftHelp")}</p></div></div>
-        <p className="mt-3 text-sm text-slate-500">{questionsOnly ? "{t("teacherUi.contentImportQuestionBankHelpText")}" : "{t("teacherUi.contentImportLessonPackHelpText")}"}</p>
+        <p className="mt-3 text-sm text-slate-500">{questionsOnly ? t("teacherUi.contentImportQuestionBankHelpText") : t("teacherUi.contentImportLessonPackHelpText")}</p>
         {(importProgress.lessons > 0 || importProgress.questions > 0) && <p className="mt-3 text-sm text-slate-700">{t("teacherUi.contentImportSavedSoFar")} {importProgress.lessons} {t("teacherUi.lessons")} {t("teacherUi.and")} {importProgress.questions} {t("teacherUi.questions")}.</p>}
         {message && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{message}</p>}
         {!fileName && <p className="mt-3 text-sm text-slate-500">{t("teacherUi.contentImportChoosePackToContinue")}</p>}
