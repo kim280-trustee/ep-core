@@ -342,7 +342,7 @@ export default function TeacherContentCreatePage() {
           </Field>
           <Field label={t("contentCreate.language")}>
             <select value={languageCode} onChange={(e) => setLanguageCode(e.target.value)} className="input w-full">
-              <option value="en">English</option><option value="th">Thai</option><option value="sw">Swahili</option>
+              <option value="en">{t("studentUi.english")}</option><option value="th">{t("studentUi.thai")}</option><option value="sw">Swahili</option>
             </select>
           </Field>
         </Section>
@@ -350,8 +350,8 @@ export default function TeacherContentCreatePage() {
         <Section number="3" title={t("contentCreate.contentBody")} description={t("contentCreate.contentBodyHelp")} full>
           <Field label="Activity format">
             <select value={activityMode} onChange={(event) => { const nextMode = event.target.value as "lesson" | "coding" | "project"; setActivityMode(nextMode); if (nextMode !== "lesson") setContentType("interactive"); }} className="input w-full">
-              <option value="lesson">Lesson / reading activity</option>
-              <option value="coding">Student coding activity (JavaScript)</option>
+              <option value="lesson">{t("teacherContentUi.lessonReadingActivity")}</option>
+              <option value="coding">{t("teacherContentUi.studentCodingActivity")}</option>
               <option value="project">Practical project (link + reflection)</option>
             </select>
           </Field>
@@ -378,11 +378,11 @@ export default function TeacherContentCreatePage() {
                   }}
                   className="input w-full"
                 >
-                  <option value="hello">Hello world</option>
-                  <option value="variables">Variables and output</option>
-                  <option value="conditionals">If / else decisions</option>
-                  <option value="loops">Loops</option>
-                  <option value="functions">Functions</option>
+                  <option value="hello">{t("teacherContentUi.helloWorld")}</option>
+                  <option value="variables">{t("teacherContentUi.variablesOutput")}</option>
+                  <option value="conditionals">{t("teacherContentUi.ifElseDecisions")}</option>
+                  <option value="loops">{t("teacherContentUi.loops")}</option>
+                  <option value="functions">{t("teacherContentUi.functions")}</option>
                   <option value="arrays">Arrays</option>
                 </select>
                 <p className="mt-1 text-xs text-slate-500">Selecting a template replaces the starter code below. You can edit it before saving.</p>
