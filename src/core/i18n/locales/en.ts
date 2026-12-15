@@ -587,6 +587,12 @@ export const en = {
     remove: "Remove",
     noPrerequisites: "No prerequisites have been defined for this objective.",    roomExample: "e.g. Room 204",
 
+    chooseGrade: "Choose grade",
+    chooseSubject: "Choose subject",
+    chooseSkill: "Choose skill",
+    chooseTopic: "Choose topic",
+    chooseAlignedObjective: "Choose aligned objective",
+
   },
 
   learningShell: {
@@ -692,5 +698,15 @@ export const en = {
     highestScore: "Highest score",
   },
 
+
+  teacherContentUi: {
+    lessonReadingActivity: "Lesson / reading activity",
+    studentCodingActivity: "Student coding activity (JavaScript)",
+    helloWorld: "Hello world",
+    variablesOutput: "Variables and output",
+    ifElseDecisions: "If / else decisions",
+    loops: "Loops",
+    functions: "Functions",
+  },
 
 };
