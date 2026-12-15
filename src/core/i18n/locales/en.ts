@@ -1532,6 +1532,11 @@ export const en = {
     dismissed: "Dismissed",
   },
 
+  admissionsUi: {
+    completeRequiredFields: "Enter the student's name and email, then select a class.",
+    invitationFailed: "The student invitation could not be sent. Check your school access and try again.",
+  },
+
   studentContentUi: {
     signIn: "Sign in to view this learning content.",
     backToAssignment: "Back to assignment",
