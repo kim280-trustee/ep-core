@@ -42,7 +42,7 @@ export default function LearningMarketplacePage() {
   const requests = useQuery({ queryKey: ["marketplace","requests",user?.id], queryFn: () => learningMarketplaceService.listBookingRequests(), enabled: Boolean(user?.id) });
   const refresh = async () => { await Promise.all([qc.invalidateQueries({queryKey:["marketplace","offerings"]}),qc.invalidateQueries({queryKey:["marketplace","mine",user?.id]}),qc.invalidateQueries({queryKey:["marketplace","requests",user?.id]})]); };
   const save = useMutation({ mutationFn: () => {
-    if (!selectedOrganizationId) throw new TypeError("Choose a school before saving the offer.");
+    if (!selectedOrganizationId) throw new TypeError(tx("Choose a school before saving the offer.", "โปรดเลือกโรงเรียนก่อนบันทึกข้อเสนอ"));
     return learningMarketplaceService.saveOffering({offeringId:editId,organizationId:selectedOrganizationId,title:title.trim(),subject:subject.trim(),description:description.trim(),deliveryMode:mode,lessonType,durationMinutes:Number(duration),priceAmount:Number(price),currencyCode:currency,packageLessons:Number(packageLessons),gradeLevels:grades.split(",").map(x=>x.trim()).filter(Boolean),status});
   }, onSuccess: async () => { await refresh(); reset(); } });
   const book = useMutation({ mutationFn: learningMarketplaceService.createBookingRequest, onSuccess: refresh });
@@ -68,7 +68,7 @@ export default function LearningMarketplacePage() {
         <label className={label}>{tx("School", "โรงเรียน")}<select className={field} value={selectedOrganizationId} onChange={e=>setOrgId(e.target.value)} required><option value="" disabled>{tx("Select a school", "เลือกโรงเรียน")}</option>{orgs.data.map(o=><option key={o.organization_id} value={o.organization_id}>{o.organization_name}</option>)}</select></label>
         <label className={label}>{tx("Offer title", "ชื่อข้อเสนอ")}<input className={field} value={title} onChange={e=>setTitle(e.target.value)} minLength={5} maxLength={120} required/></label>
         <label className={label}>{tx("Subject", "วิชา")}<input className={field} value={subject} onChange={e=>setSubject(e.target.value)} minLength={2} maxLength={80} required/></label>
-        <label className={label}>{tx("Grade / levels", "ระดับชั้น")}<input className={field} value={grades} onChange={e=>setGrades(e.target.value)} placeholder="M1, Grade 10"/></label>
+        <label className={label}>{tx("Grade / levels", "ระดับชั้น")}<input className={field} value={grades} onChange={e=>setGrades(e.target.value)} placeholder={tx("M1, Grade 10", "M1, ม.4")}/></label>
         <label className={label}>{tx("Delivery", "รูปแบบการเรียน")}<select className={field} value={mode} onChange={e=>setMode(e.target.value as DeliveryMode)}><option value="online">{tx("Online", "ออนไลน์")}</option><option value="in_person">{tx("In person", "เรียนที่สถานที่จริง")}</option><option value="hybrid">{tx("Online or in person", "ออนไลน์หรือเรียนที่สถานที่จริง")}</option></select></label>
         <label className={label}>{tx("Class type", "ประเภทชั้นเรียน")}<select className={field} value={lessonType} onChange={e=>setLessonType(e.target.value as "individual"|"group")}><option value="individual">{tx("Individual tutoring", "เรียนตัวต่อตัว")}</option><option value="group">{tx("Group tutoring", "เรียนเป็นกลุ่ม")}</option></select></label>
         <label className={label}>{tx("Duration", "ระยะเวลา")}<select className={field} value={duration} onChange={e=>setDuration(e.target.value)}>{[30,45,60,90,120,180,240].map(x=><option key={x} value={x}>{x} {tx("minutes", "นาที")}</option>)}</select></label>
