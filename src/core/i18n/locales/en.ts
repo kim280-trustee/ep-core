@@ -664,4 +664,35 @@ export const en = {
     schoolCompetitionCompletedDetail: "Bonus XP for contributors when their class reaches a school campaign target.",
   },
 
+  teacherUi: {
+    assessmentSignIn: "Sign in with an authorized teacher account to review assessment responses.",
+    assessmentLoadError: "Assessment review information could not be loaded.",
+    assessmentAccessError: "This assessment is outside your active teacher organization access.",
+    publishedOnly: "Only published assessments can be reviewed.",
+    noAttempts: "No student attempts have been submitted for this assessment yet.",
+    contentImportSignIn: "Sign in with an authorized teacher account to import curriculum materials.",
+    contentImportLoadError: "Teacher organization or curriculum access could not be loaded. No content has been imported.",
+    diagnosticTitle: "Diagnostic report",
+    signInContinue: "Sign in to continue.",
+    classLoadError: "This class could not be loaded. Confirm that you are assigned to it.",
+    gradebookWeightedAverage: "The stored term calculation is a weighted average of the included record percentages.",
+    calculatedBeforeOverride: "Calculated before any override:",
+    totalConfiguredWeight: "Total configured weight:",
+    noEntryDetails: "The saved calculation does not include entry-level details. Review included records and configured weights before recalculating.",
+    allStudents: "All students",
+    finalized: "Finalized",
+    draft: "Draft",
+    ungraded: "Ungraded",
+    rankScore: "Rank / score",
+    nameAZ: "Name A–Z",
+    lowestScore: "Lowest score",
+    highestScore: "Highest score",
+  },
+
+  learningShell: {
+    teacherNavigation: "Teacher portal navigation",
+    studentNavigation: "Student portal navigation",
+    parentNavigation: "Parent portal navigation",
+  },
+
 };
