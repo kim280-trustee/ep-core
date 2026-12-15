@@ -1638,6 +1638,7 @@ export const en = {
     parentSelfLinkError: "A parent account cannot be linked to itself as a student.",
     parentStudentLinks: "Parent-student links",
     parentWorkspaceLoadError: "Parent and student account information could not be loaded.",
+    parentLinkSaveError: "The parent link could not be saved. Check your school access and try again.",
     present: "Present",
     privacyReminder: "Do not include sensitive personal information in announcements.",
     publishAnnouncement: "Publish announcement",
