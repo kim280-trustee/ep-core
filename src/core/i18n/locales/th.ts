@@ -608,6 +608,9 @@ export const th = {
     logoutError: "ไม่สามารถออกจากระบบได้ โปรดลองอีกครั้ง",
     learningUser: "ผู้ใช้ E&P Learning",
     schoolAdminNavigation: "เมนูนำทางผู้ดูแลโรงเรียน",
+    teacherNavigation: "เมนูนำทางครู",
+    studentNavigation: "เมนูนำทางนักเรียน",
+    parentNavigation: "เมนูนำทางผู้ปกครอง",
   },
   schoolNavigation: {
     overview: "ภาพรวมโรงเรียน",
@@ -689,10 +692,5 @@ export const th = {
     highestScore: "คะแนนสูงสุด",
   },
 
-  learningShell: {
-    teacherNavigation: "เมนูนำทางครู",
-    studentNavigation: "เมนูนำทางนักเรียน",
-    parentNavigation: "เมนูนำทางผู้ปกครอง",
-  },
 
 };
