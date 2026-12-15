@@ -414,7 +414,7 @@ export default function TeacherAIAssistantPage() {
               </label>
               <label className={labelClass}>{t("teacherAI.language")}
                 <select className={fieldClass} value={language} onChange={(event) => setLanguage(event.target.value as DraftRequest["language"])}>
-                  <option value="English">English</option><option value="Thai">Thai</option><option value="English and Thai">{t("teacherAI.bilingualLanguage")}</option>
+                  <option value="English">{t("studentUi.english")}</option><option value="Thai">{t("studentUi.thai")}</option><option value="English and Thai">{t("teacherAI.bilingualLanguage")}</option>
                 </select>
               </label>
             </div>
