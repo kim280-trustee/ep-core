@@ -589,4 +589,37 @@ export const th = {
 
   },
 
+  learningShell: {
+    switchPortal: "สลับพอร์ทัล",
+    studentPortal: "พอร์ทัลนักเรียน",
+    teacherPortal: "พอร์ทัลครู",
+    parentPortal: "พอร์ทัลผู้ปกครอง",
+    schoolAdminPortal: "พอร์ทัลผู้ดูแลโรงเรียน",
+    accessCheckFailed: "ไม่สามารถตรวจสอบสิทธิ์การเข้าถึงพอร์ทัลได้",
+    workspaceProtected: "พื้นที่ทำงานปัจจุบันของคุณยังคงได้รับการปกป้อง โปรดลองอีกครั้งเพื่อตรวจสอบพอร์ทัลอื่นที่คุณสามารถเข้าใช้ได้",
+    checking: "กำลังตรวจสอบ…",
+    retryPortalCheck: "ลองตรวจสอบพอร์ทัลอีกครั้ง",
+    checkingPortals: "กำลังตรวจสอบพอร์ทัลที่เข้าใช้ได้…",
+    noOtherPortals: "ยังไม่มีพอร์ทัลอื่นที่เชื่อมโยงกับบัญชีนี้",
+    closeNavigation: "ปิดเมนูนำทาง",
+    openNavigation: "เปิดเมนูนำทาง",
+    logout: "ออกจากระบบ",
+    signingOut: "กำลังออกจากระบบ…",
+    logoutError: "ไม่สามารถออกจากระบบได้ โปรดลองอีกครั้ง",
+    learningUser: "ผู้ใช้ E&P Learning",
+    schoolAdminNavigation: "เมนูนำทางผู้ดูแลโรงเรียน",
+  },
+  schoolNavigation: {
+    overview: "ภาพรวมโรงเรียน",
+    analytics: "วิเคราะห์ข้อมูลโรงเรียน",
+    admissions: "การรับนักเรียนใหม่",
+    parentLinks: "ลิงก์ผู้ปกครอง",
+    inviteStudent: "เชิญนักเรียน",
+    staff: "การจัดการบุคลากร",
+    timetable: "ตารางเรียน",
+    attendance: "รายงานการเข้าเรียน",
+    announcements: "ประกาศ",
+    teacherLeave: "การลาของครู",
+  },
+
 };
