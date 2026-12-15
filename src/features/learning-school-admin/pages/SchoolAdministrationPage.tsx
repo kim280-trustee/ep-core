@@ -384,7 +384,7 @@ export default function SchoolAdministrationPage() {
         ["class_code", "class_name", "account_name", "email", "user_id", "class_role", "membership_status"],
         ...classRosters.flatMap(({ group, members }) => members.map((member) => {
           const account = userById.get(member.userId);
-          return [group.code, group.name, account?.name ?? "School account", account?.email ?? "", member.userId, member.membershipType, member.status];
+          return [group.code, group.name, account?.name ?? t("schoolAdmin.schoolAccountFallback"), account?.email ?? "", member.userId, member.membershipType, member.status];
         })),
       ];
       const safeYear = (selectedYear?.code || selectedYear?.name || "academic-year").replace(/[^a-z0-9_-]+/gi, "-");
@@ -1017,7 +1017,7 @@ export default function SchoolAdministrationPage() {
                               return <tr key={student.userId}>
                                 <td className="px-3 py-3"><p className="font-medium text-slate-900">{account?.name ?? t("schoolAdmin.studentAccountFallback")}</p><p className="text-xs text-slate-500">{account?.email ?? student.userId}</p></td>
                                 <td className="px-3 py-3"><select aria-label={`Attendance for ${account?.name ?? t("schoolAdmin.student")}`} className={fieldClass + " min-w-36"} value={getAttendanceStatus(student.userId)} onChange={(event) => updateAttendanceDraft(student.userId, { status: event.target.value as LearningAttendanceStatus })}><option value="unmarked">{t("schoolSetup.notMarked")}</option><option value="present">{t("schoolAdmin.present")}</option><option value="absent">{t("schoolAdmin.absent")}</option><option value="late">{t("schoolAdmin.late")}</option><option value="excused">{t("schoolAdmin.excused")}</option></select></td>
-                                <td className="px-3 py-3"><input aria-label={`Attendance note for ${account?.name ?? "student"}`} className={fieldClass + " min-w-48"} maxLength={300} value={getAttendanceNote(student.userId)} onChange={(event) => updateAttendanceDraft(student.userId, { note: event.target.value })} placeholder={t("schoolSetup.optionalNote")} /></td>
+                                <td className="px-3 py-3"><input aria-label={`Attendance note for ${account?.name ?? t("schoolAdmin.student")}`} className={fieldClass + " min-w-48"} maxLength={300} value={getAttendanceNote(student.userId)} onChange={(event) => updateAttendanceDraft(student.userId, { note: event.target.value })} placeholder={t("schoolSetup.optionalNote")} /></td>
                               </tr>;
                             })}
                           </tbody>
