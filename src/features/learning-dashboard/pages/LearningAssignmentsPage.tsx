@@ -84,7 +84,7 @@ export default function LearningAssignmentsPage() {
             <label className="block max-w-sm space-y-1.5">
               <span className="text-xs font-semibold text-slate-600">Subject</span>
               <select value={subjectFilter} onChange={(event) => { const nextSubject = event.target.value; setSubjectFilter(nextSubject); setSearchParams((current) => { const next = new URLSearchParams(current); if (nextSubject === "all") next.delete("subject"); else next.set("subject", nextSubject); return next; }, { replace: true }); }} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200">
-                <option value="all">All subjects</option>
+                <option value="all">{t("studentUi.allSubjects")}</option>
                 {subjectNames.map((subject) => <option key={subject} value={subject}>{subject}</option>)}
               </select>
             </label>
