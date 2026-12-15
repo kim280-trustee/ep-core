@@ -589,4 +589,37 @@ export const en = {
 
   },
 
+  learningShell: {
+    switchPortal: "Switch portal",
+    studentPortal: "Student Portal",
+    teacherPortal: "Teacher Portal",
+    parentPortal: "Parent Portal",
+    schoolAdminPortal: "School Admin Portal",
+    accessCheckFailed: "Portal access could not be checked.",
+    workspaceProtected: "Your current workspace remains protected. Retry to check your other available portals.",
+    checking: "Checking…",
+    retryPortalCheck: "Retry portal check",
+    checkingPortals: "Checking available portals…",
+    noOtherPortals: "No additional portals are currently linked to this account.",
+    closeNavigation: "Close navigation",
+    openNavigation: "Open navigation",
+    logout: "Logout",
+    signingOut: "Signing out…",
+    logoutError: "We could not sign you out. Please try again.",
+    learningUser: "Learning user",
+    schoolAdminNavigation: "School Admin portal navigation",
+  },
+  schoolNavigation: {
+    overview: "School Overview",
+    analytics: "School Analytics",
+    admissions: "Student Admissions",
+    parentLinks: "Parent Links",
+    inviteStudent: "Invite Student",
+    staff: "Staff Management",
+    timetable: "School Timetable",
+    attendance: "Attendance Reports",
+    announcements: "Announcements",
+    teacherLeave: "Teacher Leave",
+  },
+
 };
