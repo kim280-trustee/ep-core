@@ -190,7 +190,7 @@ export default function SchoolAnalyticsPage() {
   });
   const exportSupportCases = () => {
     const rows = [
-      ["class", "class_code", "student", "case", "priority", "status", "review_date", "evidence_reference", "notes", "outcome"],
+      [t("schoolAnalytics.supportCsvClass"), t("schoolAnalytics.supportCsvClassCode"), t("schoolAnalytics.supportCsvStudent"), t("schoolAnalytics.supportCsvCase"), t("schoolAnalytics.supportCsvPriority"), t("schoolAnalytics.supportCsvStatus"), t("schoolAnalytics.supportCsvReviewDate"), t("schoolAnalytics.supportCsvEvidenceReference"), t("schoolAnalytics.supportCsvNotes"), t("schoolAnalytics.supportCsvOutcome")],
       ...visibleSupportCases.map((item) => [item.className, item.classCode, item.studentName, item.title, item.priority, item.status, item.reviewDate ?? "", item.evidenceReference ?? "", item.notes, item.outcome ?? ""]),
     ];
     const csv = "\\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\\r\\n");
