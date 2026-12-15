@@ -410,7 +410,7 @@ export default function LearningContentRuntimePage() {
             <p className="mt-1 font-medium text-slate-900">{assignment.title}</p>
           </div>
           <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
-            <CheckCircle2 size={14} />Published content
+            <CheckCircle2 size={14} />{t("studentContentUi.publishedContent")}
           </span>
         </div>
 
