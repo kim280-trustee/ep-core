@@ -7,10 +7,12 @@ import { useAuth } from "@/core/auth";
 import { learningTeacherService } from "@/features/learning-teacher/services/learning-teacher.service";
 import { learningAssignmentsService } from "@/features/learning-assignments";
 import { learningAssessmentService } from "../services/learning-assessment.service";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 type GradeDraft = { score: string; feedback: string };
 
 export default function TeacherAssessmentReviewPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { assessmentId = "" } = useParams();
   const queryClient = useQueryClient();
@@ -95,13 +97,13 @@ export default function TeacherAssessmentReviewPage() {
     [reviewQuery.data],
   );
 
-  if (!user) return <Panel>Sign in with an authorized teacher account to review assessment responses.</Panel>;
+  if (!user) return <Panel>{t("teacherUi.assessmentSignIn")}</Panel>;
   if (classesQuery.isPending || assessmentQuery.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
   if (classesQuery.isError || assessmentQuery.isError || !assessmentQuery.data) {
-    return <Panel>Assessment review information could not be loaded.</Panel>;
+    return <Panel>{t("teacherUi.assessmentLoadError")}</Panel>;
   }
-  if (!canReview) return <Panel>This assessment is outside your active teacher organization access.</Panel>;
-  if (assessmentQuery.data.status !== "published") return <Panel>Only published assessments can be reviewed.</Panel>;
+  if (!canReview) return <Panel>{t("teacherUi.assessmentAccessError")}</Panel>;
+  if (assessmentQuery.data.status !== "published") return <Panel>{t("teacherUi.publishedOnly")}</Panel>;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -122,7 +124,7 @@ export default function TeacherAssessmentReviewPage() {
       {reviewQuery.isPending ? <div className="h-40 animate-pulse rounded-2xl bg-slate-100" /> : reviewQuery.isError ? (
         <Panel><div className="flex flex-wrap items-center justify-between gap-3"><span>Student responses could not be loaded. Retry before leaving this page.</span><button type="button" onClick={() => void reviewQuery.refetch()} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">Retry loading responses</button></div></Panel>
       ) : !reviewQuery.data?.length ? (
-        <Panel>No student attempts have been submitted for this assessment yet.</Panel>
+        <Panel>{t("teacherUi.noAttempts")}</Panel>
       ) : (
         <div className="space-y-4">
           {reviewQuery.data.map(({ attempt, answers }) => (
