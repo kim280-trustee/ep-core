@@ -61,7 +61,8 @@ export default function CodeActivityWorkspace({
   onRunResult,
 }: CodeActivityWorkspaceProps) {
   const { t } = useTranslation();
-  const runnerDocument = RUNNER_DOCUMENT.replace("__SUCCESS_MESSAGE__", JSON.stringify(t("codeActivityUi.codeRanNoOutput")));\n  const frameRef = useRef<HTMLIFrameElement>(null);
+  const runnerDocument = RUNNER_DOCUMENT.replace("__SUCCESS_MESSAGE__", JSON.stringify(t("codeActivityUi.codeRanNoOutput")));
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [ready, setReady] = useState(false);
   const [output, setOutput] = useState(initialOutput);
