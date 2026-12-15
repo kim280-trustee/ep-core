@@ -1734,7 +1734,7 @@ export const th = {
     csvRoom: "ห้องเรียน",
     csvStatus: "สถานะ",
     csvNotes: "หมายเหตุ",
-        active: "เปิดใช้งาน",
+    active: "เปิดใช้งาน",
     tryAgain: "ลองอีกครั้ง",
     status: "สถานะ",
     saving: "กำลังบันทึก…",
@@ -1763,7 +1763,7 @@ export const th = {
     cancelled: "ยกเลิกแล้ว",
     cancel: "ยกเลิก",
     delete: "ลบ",
-widerDateRange: "กรุณาเลือกช่วงวันที่ที่ถูกต้อง",
+    widerDateRange: "กรุณาเลือกช่วงวันที่ที่ถูกต้อง",
   },
 
   schoolAnalytics: {
@@ -1858,7 +1858,7 @@ widerDateRange: "กรุณาเลือกช่วงวันที่ท
     allAcademicYears: "ทุกปีการศึกษา",
     noFinalizedGrades: "ยังไม่มีผลการเรียนที่สรุปแล้ว",
     anyDate: "ทุกวันที่",
-        signIn: "เข้าสู่ระบบเพื่อดูการวิเคราะห์ข้อมูลของโรงเรียน",
+    signIn: "เข้าสู่ระบบเพื่อดูการวิเคราะห์ข้อมูลของโรงเรียน",
     title: "การวิเคราะห์ข้อมูลของโรงเรียน",
     description: "ตรวจสอบผลการเรียน ความคืบหน้าของงานมอบหมาย และกรณีช่วยเหลือนักเรียนทั่วทั้งโรงเรียน",
     allSubjects: "ทุกรายวิชา",
@@ -1867,7 +1867,7 @@ widerDateRange: "กรุณาเลือกช่วงวันที่ท
     of: "จาก",
     analyticsLoadError: "ไม่สามารถโหลดข้อมูลวิเคราะห์ได้",
     finalizedGrades: "ผลการเรียนที่สรุปแล้ว",
-trackedCompleted: "งานมอบหมายที่ติดตามและทำเสร็จแล้ว",
+    trackedCompleted: "งานมอบหมายที่ติดตามและทำเสร็จแล้ว",
   },
 
   schoolSetup: {
@@ -2045,7 +2045,7 @@ trackedCompleted: "งานมอบหมายที่ติดตามแ�
     yearDateRange: "วันที่สิ้นสุดปีการศึกษาต้องอยู่หลังวันที่เริ่มต้น",
     yearName: "ชื่อปีการศึกษา",
     yearNamePlaceholder: "เช่น ปีการศึกษา 2026/2027",
-        membershipAddedSuffix: " เข้าชั้นเรียนแล้ว",
+    membershipAddedSuffix: " เข้าชั้นเรียนแล้ว",
     signIn: "เข้าสู่ระบบเพื่อจัดการการตั้งค่าโรงเรียน",
     description: "ตั้งค่าโครงสร้างวิชาการ ชั้นเรียน รายวิชา และการเข้าเรียนของโรงเรียน",
     timetable: "ตารางเรียนของโรงเรียน",
@@ -2055,7 +2055,7 @@ trackedCompleted: "งานมอบหมายที่ติดตามแ�
     curriculum: "หลักสูตร",
     gradeLevel: "ระดับชั้น",
     action: "การดำเนินการ",
-yearRequiredFields: "กรุณากรอกชื่อและรหัสปีการศึกษา",
+    yearRequiredFields: "กรุณากรอกชื่อและรหัสปีการศึกษา",
   },
 
   studentContentUi: {
