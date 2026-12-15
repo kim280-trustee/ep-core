@@ -19,8 +19,8 @@ const weekdays = [
   { value: 5, label: "Friday" }, { value: 6, label: "Saturday" }, { value: 7, label: "Sunday" },
 ];
 
-function errorText(error: unknown): string {
-  return error instanceof Error && error.message ? error.message : "The timetable change could not be saved. Check your access and try again.";
+function errorText(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 function csvCell(value: string | null | undefined): string {
@@ -119,14 +119,14 @@ export default function SchoolTimetablePage() {
   const exportTimetable = () => {
     const selectedOrganization = organizations.find((item) => item.id === activeOrganizationId);
     const rows = [
-      ["school", selectedOrganization?.name ?? "", "school_code", selectedOrganization?.code ?? ""],
-      ["day", "start_time", "end_time", "class_code", "class_name", "subject", "teacher_name", "teacher_email", "room", "status", "notes"],
+      [t("schoolAdmin.csvSchool"), selectedOrganization?.name ?? "", t("schoolAdmin.csvSchoolCode"), selectedOrganization?.code ?? ""],
+      [t("schoolAdmin.csvDay"), t("schoolAdmin.csvStartTime"), t("schoolAdmin.csvEndTime"), t("schoolAdmin.csvClassCode"), t("schoolAdmin.csvClassName"), t("schoolAdmin.csvSubject"), t("schoolAdmin.csvTeacherName"), t("schoolAdmin.csvTeacherEmail"), t("schoolAdmin.csvRoom"), t("schoolAdmin.csvStatus"), t("schoolAdmin.csvNotes")],
       ...[...entries].sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startsAt.localeCompare(b.startsAt)).map((entry) => {
-        const day = weekdays.find((item) => item.value === entry.dayOfWeek)?.label ?? String(entry.dayOfWeek);
+        const day = localizedWeekdays.find((item) => item.value === entry.dayOfWeek)?.label ?? String(entry.dayOfWeek);
         const group = classById.get(entry.classGroupId);
         const subject = subjectById.get(entry.subjectId);
         const teacher = entry.teacherUserId ? userById.get(entry.teacherUserId) : undefined;
-        return [day, entry.startsAt.slice(0, 5), entry.endsAt.slice(0, 5), group?.code ?? "", group?.name ?? "", subject?.name ?? "", teacher?.name ?? (entry.teacherUserId ? "Teacher account"  : t("schoolAdmin.notAssigned")), teacher?.email ?? "", entry.room ?? "", entry.status, entry.notes ?? ""];
+        return [day, entry.startsAt.slice(0, 5), entry.endsAt.slice(0, 5), group?.code ?? "", group?.name ?? "", subject?.name ?? "", teacher?.name ?? (entry.teacherUserId ? t("schoolAdmin.teacher") : t("schoolAdmin.notAssigned")), teacher?.email ?? "", entry.room ?? "", entry.status, entry.notes ?? ""];
       }),
     ];
     const schoolCode = (selectedOrganization?.code || "school").trim().replace(/[^a-z0-9_-]+/gi, "-").replace(/^-+|-+$/g, "") || "school";
@@ -137,17 +137,17 @@ export default function SchoolTimetablePage() {
     mutationFn: learningTimetableService.create,
     onSuccess: async () => {
       setErrorMessage("");
-      setNotice("Timetable lesson saved.");
+      setNotice(t("schoolAdmin.timetableLessonSaved"));
       setNotes("");
       await queryClient.invalidateQueries({ queryKey: ["school-admin", "timetable"] });
     },
-    onError: (error) => { setNotice(""); setErrorMessage(errorText(error)); },
+    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.timetableSaveError"))); },
   });
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: LearningTimetableEntry["status"] }) => learningTimetableService.setStatus(id, status),
     onSuccess: async () => {
       setErrorMessage("");
-      setNotice("Timetable updated.");
+      setNotice(t("schoolAdmin.timetableUpdated"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin", "timetable"] });
     },
     onError: (error) => { setNotice(""); setErrorMessage(errorText(error)); },
@@ -156,7 +156,7 @@ export default function SchoolTimetablePage() {
     mutationFn: learningTimetableService.delete,
     onSuccess: async () => {
       setErrorMessage("");
-      setNotice("Timetable entry deleted.");
+      setNotice(t("schoolAdmin.timetableEntryDeleted"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin", "timetable"] });
     },
     onError: (error) => { setNotice(""); setErrorMessage(errorText(error)); },
@@ -167,11 +167,11 @@ export default function SchoolTimetablePage() {
     setErrorMessage("");
     setNotice("");
     if (!activeOrganizationId || !user?.tenantId || !activeClassGroupId || !activeSubjectId) {
-      setErrorMessage("Select a school, class, and active class subject before adding a lesson.");
+      setErrorMessage(t("schoolAdmin.selectTimetableRequirements"));
       return;
     }
     if (!startsAt || !endsAt || endsAt <= startsAt) {
-      setErrorMessage("The lesson end time must be later than its start time.");
+      setErrorMessage(t("schoolAdmin.lessonEndAfterStart"));
       return;
     }
     const day = Number(dayOfWeek);
@@ -180,8 +180,8 @@ export default function SchoolTimetablePage() {
       return entry.classGroupId === activeClassGroupId || (teacherUserId !== "" && entry.teacherUserId === teacherUserId);
     });
     if (conflict) {
-      const reason = conflict.classGroupId === activeClassGroupId ? "This class already has a lesson during that time." : "This teacher is already scheduled during that time.";
-      setErrorMessage(reason + " Adjust the day or time before saving.");
+      const reason = conflict.classGroupId === activeClassGroupId ? t("schoolAdmin.classTimeConflict") : t("schoolAdmin.teacherTimeConflict");
+      setErrorMessage(reason + " " + t("schoolAdmin.adjustTimeBeforeSaving"));
       return;
     }
     try {
