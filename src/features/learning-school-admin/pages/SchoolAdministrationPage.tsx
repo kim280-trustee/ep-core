@@ -37,9 +37,9 @@ function localDateValue(): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-function errorText(error: unknown): string {
+function errorText(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message) return error.message;
-  return "The operation could not be completed. Check your access and the entered values, then try again.";
+  return fallback;
 }
 
 function attendanceCsvCell(value: string): string {
@@ -389,9 +389,9 @@ export default function SchoolAdministrationPage() {
       ];
       const safeYear = (selectedYear?.code || selectedYear?.name || "academic-year").replace(/[^a-z0-9_-]+/gi, "-");
       downloadAttendanceCsv("school-rosters-" + safeYear + ".csv", rows);
-      setActionNotice("Exported " + classRosters.reduce((total, item) => total + item.members.length, 0) + " class memberships across " + classRosters.length + " classes, including inactive memberships.");
+      setActionNotice(t("schoolSetup.rosterExportedPrefix") + classRosters.reduce((total, item) => total + item.members.length, 0) + t("schoolSetup.rosterExportedMiddle") + classRosters.length + t("schoolSetup.rosterExportedSuffix"));
     } catch (error) {
-      setActionError("School roster export failed: " + errorText(error));
+      setActionError(t("schoolSetup.schoolRosterExportFailed") + errorText(error, t("schoolSetup.operationFailed")));
     }
   };
   const existingMembershipKeys = new Set(roster.map((item) => item.userId + ":" + item.membershipType));
@@ -404,19 +404,19 @@ export default function SchoolAdministrationPage() {
     mutationFn: (action: () => Promise<unknown>) => action(),
     onSuccess: async () => {
       setActionError("");
-      setActionNotice("Changes saved successfully.");
+      setActionNotice(t("schoolSetup.changesSaved"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin"] });
     },
-    onError: (error) => { setActionNotice(""); setActionError(errorText(error)); },
+    onError: (error) => { setActionNotice(""); setActionError(errorText(error, t("schoolSetup.operationFailed"))); },
   });
   const submitAttendanceMutation = useMutation({
     mutationFn: (sessionId: string) => learningAttendanceService.submitRegister(sessionId),
     onSuccess: async () => {
       setActionError("");
-      setActionNotice("Attendance register submitted successfully.");
+      setActionNotice(t("schoolSetup.attendanceSubmitted"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin"] });
     },
-    onError: (error) => { setActionNotice(""); setActionError(errorText(error)); },
+    onError: (error) => { setActionNotice(""); setActionError(errorText(error, t("schoolSetup.operationFailed"))); },
   });
 
   const submitNewGradeLevel = async (event: FormEvent<HTMLFormElement>) => {
@@ -425,11 +425,11 @@ export default function SchoolAdministrationPage() {
     const name = newGradeForm.name.trim();
     const sequenceNo = Number(newGradeForm.sequenceNo);
     if (!catalogCurriculumIdValue || !code || !name || !Number.isInteger(sequenceNo) || sequenceNo < 1) {
-      setActionError("Choose a curriculum and enter a grade code, name, and positive whole-number sequence.");
+      setActionError(t("schoolSetup.gradeLevelRequiredFields"));
       return;
     }
     if (catalogGradeLevels.some((item) => item.code.toUpperCase() === code || item.sequenceNo === sequenceNo)) {
-      setActionError("That grade code or sequence number is already used in this curriculum.");
+      setActionError(t("schoolSetup.gradeCodeSequenceExists"));
       return;
     }
     try {
@@ -437,7 +437,7 @@ export default function SchoolAdministrationPage() {
         curriculumId: catalogCurriculumIdValue, code, name, sequenceNo, description: newGradeForm.description,
       }));
       setNewGradeForm({ code: "", name: "", sequenceNo: String(sequenceNo + 1), description: "" });
-      setActionNotice("Grade level added to the selected curriculum.");
+      setActionNotice(t("schoolSetup.gradeLevelAdded"));
     } catch { /* The mutation displays the failure above the forms. */ }
   };
 
@@ -445,15 +445,15 @@ export default function SchoolAdministrationPage() {
     event.preventDefault();
     const sequenceNo = Number(alignmentForm.sequenceNo);
     if (!catalogCurriculumIdValue || !alignmentGradeLevelIdValue || !alignmentSubjectIdValue || !alignmentForm.objectiveId || !Number.isInteger(sequenceNo) || sequenceNo < 1) {
-      setActionError("Choose a curriculum, grade, subject, learning objective, and positive whole-number sequence.");
+      setActionError(t("schoolSetup.objectiveAlignmentRequiredFields"));
       return;
     }
     if (curriculumGradeAlignmentsQuery.isError || alignmentKnowledgeQuery.isError) {
-      setActionError("Refresh the curriculum alignment data before saving.");
+      setActionError(t("schoolSetup.alignmentRefreshRequired"));
       return;
     }
     if ((curriculumGradeAlignmentsQuery.data ?? []).some((item) => item.objectiveId === alignmentForm.objectiveId)) {
-      setActionError("This learning objective is already aligned to the selected curriculum grade.");
+      setActionError(t("schoolSetup.objectiveAlreadyAligned"));
       return;
     }
     try {
@@ -466,29 +466,29 @@ export default function SchoolAdministrationPage() {
         notes: alignmentForm.notes,
       }));
       setAlignmentForm({ objectiveId: "", sequenceNo: String(sequenceNo + 1), required: true, notes: "" });
-      setActionNotice("Learning objective aligned to the selected curriculum grade.");
+      setActionNotice(t("schoolSetup.objectiveAligned"));
     } catch { /* The mutation displays the failure above the forms. */ }
   };
 
   const submitObjectivePrerequisite = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!objectiveGraphObjectiveIdValue || !objectiveGraphPrerequisiteIdValue || objectiveGraphObjectiveIdValue === objectiveGraphPrerequisiteIdValue) {
-      setActionError("Choose two different learning objectives.");
+      setActionError(t("schoolSetup.chooseDifferentObjectives"));
       return;
     }
     if (objectiveGraphQuery.isError || alignmentKnowledgeQuery.isError) {
-      setActionError("Refresh the objective graph before saving.");
+      setActionError(t("schoolSetup.prerequisiteGraphRefresh"));
       return;
     }
     const selectedPrerequisite = alignmentObjectives.find((item) => item.id === objectiveGraphPrerequisiteIdValue);
     const prerequisiteTopic = selectedPrerequisite ? objectiveTopicById.get(selectedPrerequisite.topicId) : undefined;
     const prerequisiteSubjectId = prerequisiteTopic ? skillById.get(prerequisiteTopic.skillId)?.subjectId : undefined;
     if (!objectiveGraphSelectedSubjectId || prerequisiteSubjectId !== objectiveGraphSelectedSubjectId) {
-      setActionError("A prerequisite must belong to the same subject as the selected learning objective.");
+      setActionError(t("schoolSetup.prerequisiteSameSubject"));
       return;
     }
     if (objectiveGraphCurrentPrerequisites.some((item) => item.prerequisiteObjectiveId === objectiveGraphPrerequisiteIdValue)) {
-      setActionError("That prerequisite is already linked to this objective.");
+      setActionError(t("schoolSetup.prerequisiteAlreadyLinked"));
       return;
     }
     try {
@@ -497,14 +497,14 @@ export default function SchoolAdministrationPage() {
         prerequisiteObjectiveId: objectiveGraphPrerequisiteIdValue,
       }));
       setObjectiveGraphPrerequisiteId("");
-      setActionNotice("Objective prerequisite added.");
+      setActionNotice(t("schoolSetup.prerequisiteAdded"));
     } catch { /* The shared mutation displays the failure. */ }
   };
 
   const removeObjectivePrerequisite = async (prerequisiteObjectiveId: string) => {
     try {
       await saveMutation.mutateAsync(() => learningContentService.removePrerequisite(objectiveGraphObjectiveIdValue, prerequisiteObjectiveId));
-      setActionNotice("Objective prerequisite removed.");
+      setActionNotice(t("schoolSetup.prerequisiteRemoved"));
     } catch { /* The shared mutation displays the failure. */ }
   };
 
@@ -513,11 +513,11 @@ export default function SchoolAdministrationPage() {
     const code = newSubjectForm.code.trim().toUpperCase();
     const name = newSubjectForm.name.trim();
     if (!code || !name) {
-      setActionError("Enter both a subject code and subject name.");
+      setActionError(t("schoolSetup.subjectCodeNameRequired"));
       return;
     }
     if (subjects.some((item) => item.code.toUpperCase() === code || item.name.trim().toLowerCase() === name.toLowerCase())) {
-      setActionError("A subject with that code or name already exists.");
+      setActionError(t("schoolSetup.subjectAlreadyExists"));
       return;
     }
     try {
@@ -526,7 +526,7 @@ export default function SchoolAdministrationPage() {
       })) as { id: string };
       setNewSubjectForm({ code: "", name: "", description: "" });
       setCatalogSubjectId(created.id);
-      setActionNotice("Subject created. Select a curriculum below to include it in that curriculum.");
+      setActionNotice(t("schoolSetup.subjectCreated"));
     } catch { /* The mutation displays the failure above the forms. */ }
   };
 
@@ -538,18 +538,18 @@ export default function SchoolAdministrationPage() {
         subjectId: catalogSubjectId,
       }));
       setCatalogSubjectId("");
-      setActionNotice("Subject added to the selected curriculum.");
+      setActionNotice(t("schoolSetup.subjectAdded"));
     } catch { /* The mutation displays the failure above the forms. */ }
   };
 
   const submitYear = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!organizationId || !yearForm.name.trim() || !yearForm.code.trim() || !yearForm.startsOn || !yearForm.endsOn) {
-      setActionError("Complete every required academic-year field.");
+      setActionError(t("schoolSetup.yearRequiredFields"));
       return;
     }
     if (yearForm.endsOn < yearForm.startsOn) {
-      setActionError("The academic-year end date must be on or after the start date.");
+      setActionError(t("schoolSetup.yearDateRange"));
       return;
     }
     const values = {
@@ -574,20 +574,20 @@ export default function SchoolAdministrationPage() {
   const submitTerm = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!organizationId || !academicYearId || !termForm.name.trim() || !termForm.code.trim() || !termForm.startsOn || !termForm.endsOn) {
-      setActionError("Complete every required term field.");
+      setActionError(t("schoolSetup.termRequiredFields"));
       return;
     }
     const sequenceNo = Number(termForm.sequenceNo);
     if (!Number.isInteger(sequenceNo) || sequenceNo < 1) {
-      setActionError("Term sequence must be a positive whole number.");
+      setActionError(t("schoolSetup.termSequencePositive"));
       return;
     }
     if (termForm.endsOn < termForm.startsOn) {
-      setActionError("The term end date must be on or after the start date.");
+      setActionError(t("schoolSetup.termDateRange"));
       return;
     }
     if (selectedYear && (termForm.startsOn < selectedYear.startsOn || termForm.endsOn > selectedYear.endsOn)) {
-      setActionError("Term dates must fall within " + selectedYear.name + ".");
+      setActionError(t("schoolSetup.termWithinYearPrefix") + selectedYear.name + t("schoolSetup.termWithinYearSuffix"));
       return;
     }
     const values = {
@@ -615,7 +615,7 @@ export default function SchoolAdministrationPage() {
     const selectedIds = selectedUserIds.filter((id) => addableUsers.some((candidate) => candidate.id === id));
     if (!selectedIds.length) {
       setSelectedUserIds([]);
-      setActionError("Select at least one account that is not already assigned this class role.");
+      setActionError(t("schoolSetup.selectUnassignedAccounts"));
       return;
     }
     setActionError("");
@@ -630,16 +630,16 @@ export default function SchoolAdministrationPage() {
       const succeeded = results.filter((result) => result.status === "fulfilled").length;
       const failedIds = selectedIds.filter((_, index) => results[index].status === "rejected");
       setSelectedUserIds(failedIds);
-      setActionNotice(`${succeeded} ${membershipType}${succeeded === 1 ? "" : "s"} added to the class${failedIds.length ? `; ${failedIds.length} failed and remain selected for retry.` : "."}`);
+      setActionNotice(t("schoolSetup.membershipAddedPrefix") + succeeded + " " + (membershipType === "student" ? t("schoolSetup.students") : t("schoolSetup.teachers")) + (failedIds.length ? t("schoolSetup.membershipAddedFailedPrefix") + failedIds.length + t("schoolSetup.membershipAddedFailedSuffix") : t("schoolSetup.membershipAddedSuffix"));
     } catch (error) {
-      setActionError(errorText(error));
+      setActionError(errorText(error, t("schoolSetup.operationFailed")));
     }
   };
 
   const submitClass = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!organizationId || !academicYearId || !classCurriculumId || !classGradeLevelId || !classForm.code.trim() || !classForm.name.trim()) {
-      setActionError("Complete every required class field.");
+      setActionError(t("schoolSetup.classRequiredFields"));
       return;
     }
     const values = {
