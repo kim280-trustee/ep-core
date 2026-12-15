@@ -4,6 +4,7 @@ import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/core/auth";
 import { learningMarketplaceService } from "../services/learning-marketplace.service";
 import type {
+import { useTranslation } from "@/core/i18n/useTranslation";
   MarketplaceSafetyCategory,
   MarketplaceSafetyReport,
   MarketplaceSafetyStatus,
@@ -27,6 +28,7 @@ const statusLabels: Record<MarketplaceSafetyStatus, string> = {
 };
 
 export default function MarketplaceSafetyPanel() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [bookingId, setBookingId] = useState("");
@@ -91,7 +93,7 @@ export default function MarketplaceSafetyPanel() {
       }}>
         <label className={label}>Related booking
           <select className={field} value={bookingId} onChange={(event) => setBookingId(event.target.value)} required>
-            <option value="">Select a booking request</option>
+            <option value="">{t("marketplaceUi.selectBookingRequest")}</option>
             {(bookings.data ?? []).map((booking) => (
               <option key={booking.id} value={booking.id}>
                 {booking.offering_title} · {booking.status} · {new Date(booking.created_at).toLocaleDateString()}
@@ -171,9 +173,9 @@ function SafetyReportCard({
         }}>
           <label className={label}>Review status
             <select className={field} value={status} onChange={(event) => setStatus(event.target.value as Exclude<MarketplaceSafetyStatus, "open">)}>
-              <option value="under_review">Under review</option>
-              <option value="resolved">Resolved</option>
-              <option value="dismissed">Dismissed</option>
+              <option value="under_review">{t("marketplaceUi.underReview")}</option>
+              <option value="resolved">{t("marketplaceUi.resolved")}</option>
+              <option value="dismissed">{t("marketplaceUi.dismissed")}</option>
             </select>
           </label>
           <label className={label}>Internal review note
