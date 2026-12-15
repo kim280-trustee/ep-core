@@ -574,7 +574,7 @@ export default function LearningRewardsPage() {
             </div>
             <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-slate-600">
               <span>{rewards.levelProgress}% {t("studentUi.toNextLevel")}</span>
-              <span>{rewards.nextLevel.minXp - rewards.xp} XP to {rewards.nextLevel.name}</span>
+              <span>{rewards.nextLevel.minXp - rewards.xp} XP {t("studentUi.toLevel")} {rewards.nextLevel.name}</span>
             </div>
           </div>
         ) : (
@@ -694,7 +694,7 @@ export default function LearningRewardsPage() {
             const progress = challenge.target_type === "assignments_completed" ? new Set(evidence.filter(entry => entry.eventType === "assignment_completed").map(entry => entry.sourceId)).size : evidence.filter(entry => entry.eventType !== "challenge_completed").reduce((sum, entry) => sum + entry.xpDelta, 0);
             const bounded = Math.min(progress, challenge.target_value);
             const percent = Math.round((bounded / challenge.target_value) * 100);
-            return <article key={challenge.id} className={"rounded-xl border p-4 " + (completed ? "border-emerald-200 bg-emerald-50/50" : "border-slate-200 bg-slate-50")}><div className="flex items-start justify-between gap-2"><h3 className="font-semibold text-slate-900">{challenge.title}</h3><span className="shrink-0 rounded-full bg-white px-2 py-1 text-xs font-semibold text-indigo-700">+{challenge.bonus_xp} XP</span></div><p className="mt-2 text-sm text-slate-600">{challenge.description || (challenge.target_value + " " + challenge.target_type.replaceAll("_"," "))}</p><div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={challenge.title + " progress"} aria-valuemin={0} aria-valuemax={challenge.target_value} aria-valuenow={bounded}><div className={"h-full rounded-full " + (completed ? "bg-emerald-500" : "bg-indigo-500")} style={{width:percent+"%"}}/></div><div className="mt-2 flex justify-between gap-2 text-xs text-slate-500"><span>{completed ? t("studentUi.completed") : bounded + " / " + challenge.target_value}</span><span>{t("studentUi.ends")} {new Date(challenge.ends_at).toLocaleDateString()}</span></div></article>;
+            return <article key={challenge.id} className={"rounded-xl border p-4 " + (completed ? "border-emerald-200 bg-emerald-50/50" : "border-slate-200 bg-slate-50")}><div className="flex items-start justify-between gap-2"><h3 className="font-semibold text-slate-900">{challenge.title}</h3><span className="shrink-0 rounded-full bg-white px-2 py-1 text-xs font-semibold text-indigo-700">+{challenge.bonus_xp} XP</span></div><p className="mt-2 text-sm text-slate-600">{challenge.description || (challenge.target_value + " " + (challenge.target_type === "assignments_completed" ? t("studentUi.completedAssignments") : t("studentUi.xpEarned")))}</p><div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={challenge.title + " " + t("studentUi.progress")} aria-valuemin={0} aria-valuemax={challenge.target_value} aria-valuenow={bounded}><div className={"h-full rounded-full " + (completed ? "bg-emerald-500" : "bg-indigo-500")} style={{width:percent+"%"}}/></div><div className="mt-2 flex justify-between gap-2 text-xs text-slate-500"><span>{completed ? t("studentUi.completed") : bounded + " / " + challenge.target_value}</span><span>{t("studentUi.ends")} {new Date(challenge.ends_at).toLocaleDateString()}</span></div></article>;
           })}</div> : <p className="mt-4 rounded-xl border border-dashed p-5 text-sm text-slate-500">{t("studentUi.noActiveClassChallenges")}</p>;
         })()}
       </section>
@@ -712,7 +712,7 @@ export default function LearningRewardsPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">{className}</p>
                 <h3 className="mt-1 font-semibold text-slate-900">{challenge.title}</h3>
                 <p className="mt-1 text-sm text-slate-600">{challenge.description || t("studentUi.classTeamChallenge")}</p>
-                <p className="mt-1 text-xs text-slate-500">{t("studentUi.target")}: {challenge.target_value} {challenge.target_type === "xp_earned" ? t("studentUi.xpPerTeam") : t("studentUi.completedAssignmentsPerTeam")} · +{challenge.bonus_xp} XP for contributors · {t("studentUi.ends")} {new Date(challenge.ends_at).toLocaleDateString()}</p>
+                <p className="mt-1 text-xs text-slate-500">{t("studentUi.target")}: {challenge.target_value} {challenge.target_type === "xp_earned" ? t("studentUi.xpPerTeam") : t("studentUi.completedAssignmentsPerTeam")} · +{challenge.bonus_xp} XP {t("studentUi.xpForContributors")} · {t("studentUi.ends")} {new Date(challenge.ends_at).toLocaleDateString()}</p>
               </div>
               {visible.length ? <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-white text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">{t("studentUi.rank")}</th><th className="px-4 py-3">{t("studentUi.team")}</th><th className="px-4 py-3">{t("studentUi.progress")}</th><th className="px-4 py-3">{t("studentUi.status")}</th></tr></thead><tbody className="divide-y divide-slate-100">{visible.map(row=><tr key={row.team_id} className={row.is_current_user_team ? "bg-indigo-50/70" : ""}><td className="px-4 py-3 font-semibold tabular-nums">#{row.rank}</td><td className="px-4 py-3 font-medium text-slate-900">{row.team_name}{row.is_current_user_team ? " · " + t("studentUi.yourTeam") : ""}</td><td className="min-w-40 px-4 py-3"><div className="text-xs text-slate-600">{row.progress_value} / {row.target_value} ({row.progress_percent}%)</div><div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-500" style={{width:row.progress_percent+"%"}}/></div></td><td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${row.has_met_target ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{row.has_met_target ? t("studentUi.targetReached") : t("studentUi.inProgress")}</span></td></tr>)}</tbody></table></div> : <p className="p-4 text-sm text-slate-500">{t("studentUi.teacherSettingUpTeams")}</p>}
             </article>;
@@ -762,7 +762,7 @@ export default function LearningRewardsPage() {
             const visible = rows.slice(0, 5);
             const own = rows.find(row => row.is_current_user);
             if (own && !visible.some(row => row.is_current_user)) visible.push(own);
-            return <section key={classId} className="rounded-xl border border-slate-200 p-4" aria-label={rows[0]?.class_name + " XP standings"}>
+            return <section key={classId} className="rounded-xl border border-slate-200 p-4" aria-label={rows[0]?.class_name + " " + t("studentUi.classXpStandings")}>
               <h3 className="font-semibold text-slate-900">{rows[0]?.class_name ?? t("studentUi.yourClass")}</h3>
               <ol className="mt-3 space-y-2">
                 {visible.map((row, index) => <li key={row.rank + "-" + index} className={"flex items-center gap-3 rounded-lg px-3 py-2 " + (row.is_current_user ? "bg-indigo-50 ring-1 ring-indigo-200" : "bg-slate-50")}>
@@ -831,7 +831,7 @@ export default function LearningRewardsPage() {
                     {assignment ? <BookOpen size={18} aria-hidden="true" /> : mastery ? <ShieldCheck size={18} aria-hidden="true" /> : weeklyQuest ? <Award size={18} aria-hidden="true" /> : streakMilestone ? <Flame size={18} aria-hidden="true" /> : challenge ? <Trophy size={18} aria-hidden="true" /> : <Star size={18} aria-hidden="true" />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-slate-900">{assignment ? t("studentUi.assignmentCompletedEvent") : mastery ? t("studentUi.objectiveMasteredEvent") : weeklyQuest ? t("studentUi.weeklyQuestCompletedEvent") : streakMilestone ? `${Number(entry.metadata.milestone_days) || 0}-day streak milestone` : challenge ? t("studentUi.classChallengeCompletedEvent") : t("studentUi.assessmentPassedEvent")}</p>
+                    <p className="font-medium text-slate-900">{assignment ? t("studentUi.assignmentCompletedEvent") : mastery ? t("studentUi.objectiveMasteredEvent") : weeklyQuest ? t("studentUi.weeklyQuestCompletedEvent") : streakMilestone ? `${Number(entry.metadata.milestone_days) || 0} ${t("studentUi.dayStreakMilestone")}` : challenge ? t("studentUi.classChallengeCompletedEvent") : t("studentUi.assessmentPassedEvent")}</p>
                     <p className="mt-0.5 text-xs text-slate-500">
                       {new Date(entry.occurredAt).toLocaleDateString(language === "th" ? "th-TH" : "en-US", { year: "numeric", month: "short", day: "numeric" })}
                     </p>
