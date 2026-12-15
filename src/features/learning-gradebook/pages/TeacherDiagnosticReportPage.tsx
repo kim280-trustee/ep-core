@@ -7,6 +7,7 @@ import { learningAssignmentsService } from "@/features/learning-assignments";
 import { learningAssessmentService } from "@/features/learning-assessment";
 import { learningContentService } from "@/features/learning-content";
 import { learningTeacherService } from "@/features/learning-teacher/services/learning-teacher.service";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 type QuestionObjectiveMap = {
   assessmentQuestionId: string;
@@ -24,6 +25,7 @@ function isAnswerCorrect(answer: AttemptWithAnswers["answers"][number], question
 }
 
 export default function TeacherDiagnosticReportPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { classGroupId = "" } = useParams();
   const [selectedAssessmentId, setSelectedAssessmentId] = useState("");
@@ -206,9 +208,9 @@ export default function TeacherDiagnosticReportPage() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  if (!user) return <Panel title="Diagnostic report"><p>Sign in to continue.</p></Panel>;
+  if (!user) return <Panel title={t("teacherUi.diagnosticTitle")}><p>{t("teacherUi.signInContinue")}</p></Panel>;
   if (classQuery.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
-  if (classQuery.isError) return <Panel title="Diagnostic report"><p>This class could not be loaded. Confirm that you are assigned to it.</p></Panel>;
+  if (classQuery.isError) return <Panel title={t("teacherUi.diagnosticTitle")}><p>{t("teacherUi.classLoadError")}</p></Panel>;
 
   const loading = assessmentsQuery.isPending || classAssignmentsQuery.isPending ||
     (Boolean(assessmentId) && (questionsQuery.isPending || objectivesQuery.isPending || attemptsQuery.isPending));
