@@ -656,6 +656,12 @@ export const th = {
     fourteenDayStreakDetail: "โบนัสครั้งเดียวเมื่อเรียนติดต่อกัน 14 วัน",
     thirtyDayStreak: "เรียนต่อเนื่อง 30 วัน",
     thirtyDayStreakDetail: "โบนัสครั้งเดียวเมื่อเรียนติดต่อกัน 30 วัน",
+    classChallengeCompleted: "ทำภารกิจของชั้นเรียนสำเร็จ",
+    classChallengeCompletedDetail: "รับ XP โบนัสเมื่อบรรลุเป้าหมายของชั้นเรียนที่ครูกำหนด",
+    teamChallengeCompleted: "ทำภารกิจทีมสำเร็จ",
+    teamChallengeCompletedDetail: "รับ XP โบนัสเมื่อทีมบรรลุเป้าหมายการเรียนรู้ที่ได้รับการยืนยัน",
+    schoolCompetitionCompleted: "เข้าร่วมการแข่งขันระดับโรงเรียนสำเร็จ",
+    schoolCompetitionCompletedDetail: "ผู้มีส่วนร่วมจะได้รับ XP โบนัสเมื่อชั้นเรียนบรรลุเป้าหมายกิจกรรมของโรงเรียน",
   },
 
 };
