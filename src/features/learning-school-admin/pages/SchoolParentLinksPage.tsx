@@ -12,8 +12,8 @@ import { learningSchoolAdminService } from "../services/learning-school-admin.se
 const fieldClass = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900";
 const buttonClass = "inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50";
 
-function errorText(error: unknown): string {
-  return error instanceof Error && error.message ? error.message : "The parent link could not be saved. Check your school access and try again.";
+function errorText(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 export default function SchoolParentLinksPage() {
@@ -78,7 +78,7 @@ export default function SchoolParentLinksPage() {
       setNotice(t("schoolAdmin.parentLinkSuccess"));
       await refreshLinks();
     },
-    onError: (error) => { setNotice(""); setErrorMessage(errorText(error)); },
+    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.parentWorkspaceLoadError"))); },
   });
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: "active" | "inactive" }) => learningParentService.setLinkStatus(id, status),
@@ -152,7 +152,7 @@ export default function SchoolParentLinksPage() {
 
       {errorMessage && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errorMessage}</div>}
       {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{notice}</div>}
-      {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolListLoadError")} <button className="underline" onClick={() => void organizationsQuery.refetch()}>Retry</button></div>}
+      {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolListLoadError")} <button className="underline" onClick={() => void organizationsQuery.refetch()}>{t("common.tryAgain")}</button></div>}
       {workspaceQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.parentWorkspaceLoadError")} <button className="ml-2 underline" onClick={() => void workspaceQuery.refetch()}>Retry</button></div>}
 
       {organizationId && <>
