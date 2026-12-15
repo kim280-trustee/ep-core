@@ -5,8 +5,10 @@ import { Link, useParams } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { learningTeacherService } from "@/features/learning-teacher";
 import { learningGradebookService } from "../services/learning-gradebook.service";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 export default function TeacherStudentPerformancePage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { classGroupId = "", studentUserId = "" } = useParams();
   const classQuery = useQuery({
@@ -76,7 +78,7 @@ export default function TeacherStudentPerformancePage() {
     for (const entry of entries) {
       if (!entry.includedInGrade) continue;
       const key = entry.categoryId ?? "uncategorized";
-      const current = groups.get(key) ?? { name: entry.categoryId ? (categoryMap.get(entry.categoryId) ?? "Category") : "Other", score: 0, max: 0, count: 0 };
+      const current = groups.get(key) ?? { name: entry.categoryId ? (categoryMap.get(entry.categoryId) ?? t("teacherUi.category"))  : t("teacherUi.other"), score: 0, max: 0, count: 0 };
       current.score += entry.score;
       current.max += entry.maxScore;
       current.count += 1;
@@ -87,13 +89,13 @@ export default function TeacherStudentPerformancePage() {
 
   function exportPerformanceCsv() {
     const rows: string[][] = [
-      ["student", "email", "term_id", "subject", "record_title", "category", "status", "score", "max_score", "percentage", "included_in_grade", "late", "comment"],
+      [t("teacherUi.student"), t("teacherUi.email"), t("teacherUi.term"), t("teacherUi.subjectLabel"), t("teacherUi.recordTitle"), t("teacherUi.category"), t("teacherUi.status"), t("teacherUi.score"), t("teacherUi.maximumScore"), t("teacherUi.percentage"), t("teacherUi.includedInGrade"), t("teacherUi.late"), t("teacherUi.comment")],
     ];
     for (const entry of entries) {
-      rows.push([student?.name ?? "", student?.email ?? "", termId, subjectMap.get(entry.classSubjectId) ?? "", entry.title, entry.categoryId ? (categoryMap.get(entry.categoryId) ?? "Category") : "Other", entry.status, String(entry.score), String(entry.maxScore), entry.percentage.toFixed(2), String(entry.includedInGrade), String(entry.late), entry.comment ?? ""]);
+      rows.push([student?.name ?? "", student?.email ?? "", termId, subjectMap.get(entry.classSubjectId) ?? "", entry.title, entry.categoryId ? (categoryMap.get(entry.categoryId) ?? t("teacherUi.category"))  : t("teacherUi.other"), t("teacherUi.gradebookStatus_" + entry.status), String(entry.score), String(entry.maxScore), entry.percentage.toFixed(2), String(entry.includedInGrade), String(entry.late), entry.comment ?? ""]);
     }
     for (const grade of grades) {
-      rows.push([student?.name ?? "", student?.email ?? "", termId, subjectMap.get(grade.classSubjectId) ?? "", "TERM GRADE", "", grade.status, grade.score.toFixed(2), "100", grade.score.toFixed(2), "", "", grade.letterGrade ?? ""]);
+      rows.push([student?.name ?? "", student?.email ?? "", termId, subjectMap.get(grade.classSubjectId) ?? "", "TERM GRADE", "", grade.status === "finalized" ? t("teacherUi.finalized") : t("teacherUi.draft"), grade.score.toFixed(2), "100", grade.score.toFixed(2), "", "", grade.letterGrade ?? ""]);
     }
     const csvCell = (value: string) => {
       let safe = value;
@@ -113,25 +115,25 @@ export default function TeacherStudentPerformancePage() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  if (!user) return <State text="Sign in to access student performance." />;
+  if (!user) return <State text={t("teacherUi.studentPerformanceSignIn")} />;
   if (classQuery.isPending || termsQuery.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
-  if (classQuery.isError || termsQuery.isError || !student) return <State text="The student performance record could not be loaded." />;
+  if (classQuery.isError || termsQuery.isError || !student) return <State text={t("teacherUi.studentPerformanceLoadError")} />;
 
   const allLoading = entryQueries.some((query) => query.isPending) || gradeQueries.some((query) => query.isPending);
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link to={"/teacher/classes/" + classGroupId + "/gradebook"} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900"><ArrowLeft size={16} />Back to Gradebook</Link>
-        <div className="flex flex-wrap gap-2"><button type="button" onClick={exportPerformanceCsv} disabled={allLoading || (!entries.length && !grades.length)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-50"><Download size={15}/>Export CSV</button><Link to="/teacher" className="text-sm font-medium text-slate-700 hover:text-slate-950">Teacher Dashboard</Link></div>
+        <Link to={"/teacher/classes/" + classGroupId + "/gradebook"} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900"><ArrowLeft size={16} />{t("teacherUi.backToGradebook")}</Link>
+        <div className="flex flex-wrap gap-2"><button type="button" onClick={exportPerformanceCsv} disabled={allLoading || (!entries.length && !grades.length)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-50"><Download size={15}/>{t("teacherUi.exportCsv")}</button><Link to="/teacher" className="text-sm font-medium text-slate-700 hover:text-slate-950">{t("teacherUi.teacherDashboard")}</Link></div>
       </div>
       <section className="rounded-2xl bg-slate-900 p-6 text-white">
-        <p className="text-sm text-slate-300">Student performance</p>
+        <p className="text-sm text-slate-300">{t("teacherUi.studentPerformance")}</p>
         <h1 className="mt-1 text-2xl font-bold">{student.name}</h1>
         <p className="mt-1 text-sm text-slate-300">{student.email}</p>
         <p className="mt-3 text-sm text-slate-300">{classQuery.data?.classInfo.classGroup.name}</p>
       </section>
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <label className="text-sm font-medium text-slate-700">Term
+        <label className="text-sm font-medium text-slate-700">{t("teacherUi.academicTerm")}
           <select value={termId} onChange={(event) => setSelectedTermId(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-normal text-slate-900">
             {(termsQuery.data ?? []).map((term) => <option key={term.id} value={term.id}>{term.name}</option>)}
           </select>
@@ -139,32 +141,32 @@ export default function TeacherStudentPerformancePage() {
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="font-semibold text-slate-900">Subject performance</h2>
-        <p className="mt-1 text-sm text-slate-500">Term grades across the subjects assigned to this class.</p>
+        <h2 className="font-semibold text-slate-900">{t("teacherUi.subjectPerformance")}</h2>
+        <p className="mt-1 text-sm text-slate-500">{t("teacherUi.subjectPerformanceHelp")}</p>
         <div className="mt-4 overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Subject</th><th className="px-4 py-3">Percentage</th><th className="px-4 py-3">Grade</th><th className="px-4 py-3">Status</th></tr></thead>
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">{t("teacherUi.subjectLabel")}</th><th className="px-4 py-3">{t("teacherUi.percentage")}</th><th className="px-4 py-3">{t("teacherUi.grade")}</th><th className="px-4 py-3">{t("teacherUi.status")}</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {subjectRows.map((row) => <tr key={row.id}><td className="px-4 py-3 font-medium">{row.name}</td><td className="px-4 py-3">{row.grade ? row.grade.score.toFixed(2) + "%" : "Not calculated"}</td><td className="px-4 py-3">{row.grade?.letterGrade ?? "—"}</td><td className="px-4 py-3">{row.grade?.status ?? "—"}</td></tr>)}
+              {subjectRows.map((row) => <tr key={row.id}><td className="px-4 py-3 font-medium">{row.name}</td><td className="px-4 py-3">{row.grade ? row.grade.score.toFixed(2) + "%" : t("teacherUi.notCalculated")}</td><td className="px-4 py-3">{row.grade?.letterGrade ?? "—"}</td><td className="px-4 py-3">{row.grade?.status === "finalized" ? t("teacherUi.finalized") : row.grade?.status === "draft" ? t("teacherUi.draft") : "—"}</td></tr>)}
             </tbody>
           </table>
         </div>
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="font-semibold text-slate-900">Topic performance</h2>
-        <p className="mt-1 text-sm text-slate-500">Only included grade records are counted; historical attempts remain preserved separately.</p>
+        <h2 className="font-semibold text-slate-900">{t("teacherUi.topicPerformance")}</h2>
+        <p className="mt-1 text-sm text-slate-500">{t("teacherUi.topicPerformanceHelp")}</p>
         {allLoading ? <div className="mt-4 h-24 animate-pulse rounded-xl bg-slate-100" /> : topicRows.length ? (
-          <div className="mt-4 space-y-3">{topicRows.map((row) => <div key={row.id} className="rounded-xl border border-slate-200 p-4"><div className="flex items-center justify-between gap-3"><div><p className="font-medium text-slate-900">{topicMap.get(row.id)?.name ?? "Topic"}</p><p className="text-xs text-slate-500">{row.count} included record{row.count === 1 ? "" : "s"}</p></div><p className="font-semibold">{row.percentage.toFixed(1)}%</p></div><div className="mt-2 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-slate-900" style={{ width: Math.min(100, Math.max(0, row.percentage)) + "%" }} /></div></div>)}</div>
-        ) : <p className="mt-4 text-sm text-slate-500">No topic-linked scores have been recorded for this term.</p>}
+          <div className="mt-4 space-y-3">{topicRows.map((row) => <div key={row.id} className="rounded-xl border border-slate-200 p-4"><div className="flex items-center justify-between gap-3"><div><p className="font-medium text-slate-900">{topicMap.get(row.id)?.name ?? t("teacherUi.topic")}</p><p className="text-xs text-slate-500">{row.count} {row.count === 1 ? t("teacherUi.recordSingular") : t("teacherUi.recordsPlural")}</p></div><p className="font-semibold">{row.percentage.toFixed(1)}%</p></div><div className="mt-2 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-slate-900" style={{ width: Math.min(100, Math.max(0, row.percentage)) + "%" }} /></div></div>)}</div>
+        ) : <p className="mt-4 text-sm text-slate-500">{t("teacherUi.noTopicScores")}</p>}
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="font-semibold text-slate-900">Category performance</h2>
-        <p className="mt-1 text-sm text-slate-500">Included scores grouped by the configured gradebook categories.</p>
+        <h2 className="font-semibold text-slate-900">{t("teacherUi.categoryPerformance")}</h2>
+        <p className="mt-1 text-sm text-slate-500">{t("teacherUi.categoryPerformanceHelp")}</p>
         <div className="mt-4 overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Category</th><th className="px-4 py-3">Records</th><th className="px-4 py-3">Score</th><th className="px-4 py-3">Percentage</th></tr></thead>
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">{t("teacherUi.category")}</th><th className="px-4 py-3">{t("teacherUi.records")}</th><th className="px-4 py-3">{t("teacherUi.score")}</th><th className="px-4 py-3">{t("teacherUi.percentage")}</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {categoryRows.map((row) => <tr key={row.name}><td className="px-4 py-3 font-medium">{row.name}</td><td className="px-4 py-3">{row.count}</td><td className="px-4 py-3">{row.score}/{row.max}</td><td className="px-4 py-3">{row.percentage.toFixed(1)}%</td></tr>)}
             </tbody>
@@ -173,22 +175,22 @@ export default function TeacherStudentPerformancePage() {
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="font-semibold text-slate-900">Assessment & category breakdown</h2>
-        <p className="mt-1 text-sm text-slate-500">Included records only; excluded attempts are retained for audit history.</p>
+        <h2 className="font-semibold text-slate-900">{t("teacherUi.assessmentCategoryBreakdown")}</h2>
+        <p className="mt-1 text-sm text-slate-500">{t("teacherUi.includedRecordsOnly")}</p>
         <div className="mt-4 overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Assessment / record</th><th className="px-4 py-3">Category</th><th className="px-4 py-3">Score</th><th className="px-4 py-3">Percentage</th></tr></thead>
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">{t("teacherUi.assessmentRecord")}</th><th className="px-4 py-3">{t("teacherUi.category")}</th><th className="px-4 py-3">{t("teacherUi.score")}</th><th className="px-4 py-3">{t("teacherUi.percentage")}</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {entries.filter((entry) => entry.includedInGrade).map((entry) => <tr key={entry.id}><td className="px-4 py-3 font-medium">{entry.title}</td><td className="px-4 py-3">{entry.categoryId ? (categoryMap.get(entry.categoryId) ?? "Category") : "Other"}</td><td className="px-4 py-3">{entry.score}/{entry.maxScore}</td><td className="px-4 py-3">{entry.percentage.toFixed(1)}%</td></tr>)}
+              {entries.filter((entry) => entry.includedInGrade).map((entry) => <tr key={entry.id}><td className="px-4 py-3 font-medium">{entry.title}</td><td className="px-4 py-3">{entry.categoryId ? (categoryMap.get(entry.categoryId) ?? t("teacherUi.category"))  : t("teacherUi.other")}</td><td className="px-4 py-3">{entry.score}/{entry.maxScore}</td><td className="px-4 py-3">{entry.percentage.toFixed(1)}%</td></tr>)}
             </tbody>
           </table>
         </div>
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-center gap-2"><Lock size={17} /><h2 className="font-semibold text-slate-900">Historical term grades</h2></div>
-        <p className="mt-1 text-sm text-slate-500">Finalized grades are snapshots and are not silently overwritten by later calculations.</p>
-        <div className="mt-4 space-y-2">{grades.length ? grades.map((grade) => <div key={grade.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"><div><p className="font-medium">{subjectMap.get(grade.classSubjectId) ?? "Subject"}</p><p className="text-xs text-slate-500">{grade.finalizedAt ? "Finalized " + new Date(grade.finalizedAt).toLocaleString() : "Draft"}</p></div><p className="font-semibold">{grade.score.toFixed(2)}% · {grade.status}</p></div>) : <p className="text-sm text-slate-500">No term-grade snapshots yet.</p>}</div>
+        <div className="flex items-center gap-2"><Lock size={17} /><h2 className="font-semibold text-slate-900">{t("teacherUi.historicalTermGrades")}</h2></div>
+        <p className="mt-1 text-sm text-slate-500">{t("teacherUi.historicalGradesHelp")}</p>
+        <div className="mt-4 space-y-2">{grades.length ? grades.map((grade) => <div key={grade.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"><div><p className="font-medium">{subjectMap.get(grade.classSubjectId) ?? t("teacherUi.subjectLabel")}</p><p className="text-xs text-slate-500">{grade.finalizedAt ? t("teacherUi.finalized") + " " + new Date(grade.finalizedAt).toLocaleString() : t("teacherUi.draft")}</p></div><p className="font-semibold">{grade.score.toFixed(2)}% · {grade.status}</p></div>) : <p className="text-sm text-slate-500">{t("teacherUi.noTermGradeSnapshots")}</p>}</div>
       </section>
     </div>
   );
