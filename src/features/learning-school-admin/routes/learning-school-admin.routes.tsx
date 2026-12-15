@@ -42,7 +42,7 @@ function SchoolAdminNavigation() {
           "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
           isActive ? "bg-slate-900 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
         ].join(" ")}>
-          <Icon size={18} />{label}
+          <Icon size={18} />{t(labelKey)}
         </NavLink>
       ))}
     </nav>
