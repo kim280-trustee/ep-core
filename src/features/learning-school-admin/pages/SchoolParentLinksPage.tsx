@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 import { useAuthorization } from "@/features/auth/authorization/useAuthorization";
 import { learningParentService } from "@/features/learning-parent";
 import type { LearningParentStudentLink } from "@/features/learning-parent";
@@ -139,7 +138,6 @@ export default function SchoolParentLinksPage() {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6">
-      <div className="flex justify-end"><LearningLanguageSelector compact /></div>
       <header className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div><p className="text-sm text-slate-300">E&P Learning · {t("schoolAdmin.setup")}</p><h1 className="mt-1 text-2xl font-bold sm:text-3xl">{t("schoolAdmin.parentStudentLinks")}</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">{t("schoolAdmin.parentLinksDescription")}</p></div>
