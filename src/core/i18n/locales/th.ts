@@ -953,7 +953,6 @@ export const th = {
     answerQuestionSuffix: "",
     assessmentLoadError: "ไม่สามารถโหลดแบบประเมินนี้ได้",
     assessmentSubmitted: "ส่งแบบประเมินแล้ว",
-    maximumAttemptsReached: "คุณทำแบบประเมินนี้ครบจำนวนครั้งที่กำหนดแล้ว",
     score: "คะแนน",
     percentage: "ร้อยละ",
     result: "ผลลัพธ์",
