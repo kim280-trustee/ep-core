@@ -10,6 +10,7 @@ import { learningEnrollmentService } from "@/features/learning-enrollment";
 import { learningRuntimeService } from "@/features/learning-runtime";
 import { learningRewardsService, calculateLearningStreak, getVerifiedLearningActivityTimestamps } from "@/features/learning-rewards";
 import { learningVocabularyService } from "@/features/learning-vocabulary";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 function localDayKey(value: Date) {
   return value.getFullYear() + "-" + String(value.getMonth() + 1).padStart(2, "0") + "-" + String(value.getDate()).padStart(2, "0");
@@ -23,6 +24,7 @@ function formatDueDate(value: string | null | undefined) {
 }
 
 export default function LearningDailyHubPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const userId = user?.id ?? "";
   const [selectedOrganizationId, setSelectedOrganizationId] = useState("");
@@ -162,13 +164,13 @@ export default function LearningDailyHubPage() {
           <p className="mt-1 text-xs text-slate-300">{rewardsQuery.data.streak} day learning streak</p>
           {dailyXpGoalQuery.isSuccess && <div className="mt-3">
             <div className="flex items-center justify-between gap-3 text-xs text-slate-200">
-              <span>Today's XP goal</span>
+              <span>{t("studentUi.todaysXpGoal")}</span>
               <span className="font-semibold tabular-nums">{rewardsQuery.data.xpToday} / {dailyXpGoalQuery.data} XP</span>
             </div>
             <div
               className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/20"
               role="progressbar"
-              aria-label="Today's XP goal progress"
+              aria-label={t("studentUi.todaysXpGoalProgress")}
               aria-valuemin={0}
               aria-valuemax={dailyXpGoalQuery.data}
               aria-valuenow={Math.min(dailyXpGoalQuery.data, Math.max(0, rewardsQuery.data.xpToday))}
