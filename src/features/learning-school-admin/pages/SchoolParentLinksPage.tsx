@@ -78,7 +78,7 @@ export default function SchoolParentLinksPage() {
       setNotice(t("schoolAdmin.parentLinkSuccess"));
       await refreshLinks();
     },
-    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.parentWorkspaceLoadError"))); },
+    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.parentLinkSaveError"))); },
   });
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: "active" | "inactive" }) => learningParentService.setLinkStatus(id, status),
