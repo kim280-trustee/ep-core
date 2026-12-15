@@ -7,6 +7,7 @@ import { learningAssignmentsService } from "@/features/learning-assignments";
 import { learningActivityService } from "@/features/learning-activity";
 import { learningAssessmentService } from "@/features/learning-assessment";
 import { getAssessmentErrorMessage, isAssessmentSubmitDisabled } from "@/features/learning-dashboard/utils/assessmentSubmission.mjs";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 type QuestionDisplay = {
   id: string;
@@ -61,6 +62,7 @@ function answerPayload(value: string, questionType: string) {
 }
 
 export default function LearningAssessmentRuntimePage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { assignmentId, assessmentId } = useParams();
   const queryClient = useQueryClient();
@@ -731,7 +733,7 @@ export default function LearningAssessmentRuntimePage() {
                   rows={4}
                   maxLength={10000}
                   className="input min-h-28 w-full resize-y"
-                  placeholder="Write your answer here…"
+                  placeholder={t("studentUi.answerPlaceholder")}
                 />
                 <span className="mt-1 block text-xs text-slate-500">Your teacher will mark this written response.</span>
               </label>
@@ -754,7 +756,7 @@ export default function LearningAssessmentRuntimePage() {
 
         {attemptAnswersQuery.isError && (
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-red-600">
-            <span>Saved answers could not be restored. Retry before submitting.</span>
+            <span>{t("studentUi.answersRestoreError")}</span>
             <button type="button" onClick={() => void attemptAnswersQuery.refetch()} className="rounded-lg border border-red-200 px-2 py-1 font-semibold">Retry</button>
           </div>
         )}
