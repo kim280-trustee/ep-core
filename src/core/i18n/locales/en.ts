@@ -585,7 +585,8 @@ export const en = {
     prerequisitesLoadError: "Prerequisite links could not be loaded.",
     loadingObjectiveGraph: "Loading objective graph…",
     remove: "Remove",
-    noPrerequisites: "No prerequisites have been defined for this objective.",
+    noPrerequisites: "No prerequisites have been defined for this objective.",    roomExample: "e.g. Room 204",
+
   },
 
 };
