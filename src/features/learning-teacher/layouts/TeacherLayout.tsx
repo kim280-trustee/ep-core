@@ -45,7 +45,7 @@ function TeacherNavigation({ classes }: { classes: Array<{ classGroup: { id: str
   ].join(" ");
 
   return (
-    <nav className="space-y-5" aria-label="Teacher portal navigation">
+    <nav className="space-y-5" aria-label={t("learningShell.teacherNavigation")}>
       {navigationGroups.map((group) => (
         <div key={group.labelKey ?? "dashboard"}>
           {group.labelKey && <p className="px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">{t(group.labelKey)}</p>}
