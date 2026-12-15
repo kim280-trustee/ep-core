@@ -830,6 +830,8 @@ export const en = {
     vocabManageDictionary: "Manage Dictionary",
     vocabAssessmentBuilder: "Assessment Builder",
     vocabAssignmentAuthoring: "Assignment Authoring",
+    vocabCreatedSuccessPrefix: "Published graded vocabulary assignment created with ",
+    vocabCreatedSuccessSuffix: " questions. It is assigned to the selected class.",
   },
 
 
