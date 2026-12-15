@@ -480,7 +480,7 @@ export default function TeacherContentDetailPage() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
             >
               <ClipboardPlus size={17} />
-              {t("contentDetail.reuseInAssignment")}
+              {t("contentDetail.reuseAssignment")}
             </Link>
           </div>
         </section>
