@@ -7,10 +7,12 @@ import { learningGradebookService } from "../services/learning-gradebook.service
 import { GradebookBulkImportPanel } from "../components/GradebookBulkImportPanel";
 import { learningTeacherService } from "@/features/learning-teacher";
 import type { LearningGradebookEntry, LearningGradebookEntryStatus, LearningTermGrade } from "../types/learning-gradebook.types";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 const statuses: LearningGradebookEntryStatus[]=["graded","missing","absent","excused","pending"];
 
 export default function TeacherGradebookPage() {
+  const { t } = useTranslation();
   const { user }=useAuth(); const { classGroupId="" }=useParams(); const qc=useQueryClient();
   const [subjectId,setSubjectId]=useState(""); const [termId,setTermId]=useState(""); const [studentId,setStudentId]=useState("");
   const [title,setTitle]=useState(""); const [score,setScore]=useState(""); const [maxScore,setMaxScore]=useState("100"); const [categoryId,setCategoryId]=useState("");
@@ -245,15 +247,15 @@ function TermGradeDetails({ grade, entries: currentEntries }: { grade: LearningT
   return <details className="mt-2 max-w-[340px] whitespace-normal text-xs">
     <summary className="cursor-pointer font-semibold text-sky-800 underline">Calculation details</summary>
     <div className="mt-2 space-y-2 rounded-lg bg-slate-50 p-3 text-slate-700">
-      <p>The stored term calculation is a weighted average of the included record percentages.</p>
-      {calculatedScore !== null && <p>Calculated before any override: <b>{calculatedScore.toFixed(2)}%</b></p>}
-      {totalWeight !== null && <p>Total configured weight: <b>{totalWeight}</b></p>}
+      <p>{t("teacherUi.gradebookWeightedAverage")}</p>
+      {calculatedScore !== null && <p>{t("teacherUi.calculatedBeforeOverride")} <b>{calculatedScore.toFixed(2)}%</b></p>}
+      {totalWeight !== null && <p>{t("teacherUi.totalConfiguredWeight")} <b>{totalWeight}</b></p>}
       {calculatedAt && <p>Calculation snapshot: {new Date(calculatedAt).toLocaleString()}</p>}
       {grade.overrideScore !== null && <p>Teacher override: <b>{grade.overrideScore.toFixed(2)}%</b>{grade.overrideReason ? <span className="block mt-1">Reason: {grade.overrideReason}</span> : null}</p>}
       {changedAfterFinalization.length > 0 && <p role="status" className="rounded-md border border-amber-200 bg-amber-50 p-2 text-amber-950"> {changedAfterFinalization.length} current record{changedAfterFinalization.length === 1 ? " was" : "s were"} added or changed after this grade was finalized. The saved grade remains a snapshot and is not recalculated automatically. Reopen with an audit reason and recalculate only if school policy requires it.</p>}
       {calculationEntries.length > 0
         ? <ul className="space-y-1">{calculationEntries.map((entry, index) => <li key={entry.title + "-" + index} className="flex flex-wrap justify-between gap-2"><span>{entry.title}{entry.recordType ? " · " + entry.recordType : ""}</span><span>{entry.percentage.toFixed(2)}% × {entry.weight}</span></li>)}</ul>
-        : <p>The saved calculation does not include entry-level details. Review included records and configured weights before recalculating.</p>}
+        : <p>{t("teacherUi.noEntryDetails")}</p>}
       {grade.finalizedAt && <p className="border-t border-slate-200 pt-2">Finalized {new Date(grade.finalizedAt).toLocaleString()}.</p>}
     </div>
   </details>;
