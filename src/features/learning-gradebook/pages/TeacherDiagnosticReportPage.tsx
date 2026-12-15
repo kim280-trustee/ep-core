@@ -186,7 +186,7 @@ export default function TeacherDiagnosticReportPage() {
   });
 
   function exportStudentCsv() {
-    const csvRows: string[][] = [["student", "email", "latest_percentage", "attempt_number", "priority_objectives"]];
+    const csvRows: string[][] = [[t("teacherUi.student"), t("teacherUi.email"), t("teacherUi.latestResult"), t("teacherUi.attempt"), t("teacherUi.priorityObjectives")]];
     for (const { student, attempt, gaps } of visibleStudentRows) {
       csvRows.push([student.name, student.email, attempt ? String(attempt.percentage ?? 0) : "", attempt ? String(attempt.attemptNumber) : "", gaps.map((gap) => gap.name + " (" + gap.percentage + "%)").join("; ")]);
     }
