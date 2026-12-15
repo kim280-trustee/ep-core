@@ -49,6 +49,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { learningTeacherService } from "@/features/learning-teacher/services/learning-teacher.service";
 import {
+import { useTranslation } from "@/core/i18n/useTranslation";
   learningContentService,
   learningPackImportService,
   parseTeacherPackMarkdown,
@@ -516,6 +517,7 @@ const repositoryPackLanguages: Record<string, "en" | "th"> = {
 };
 
 export default function TeacherContentImportPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [classGroupId, setClassGroupId] = useState("");
@@ -907,10 +909,10 @@ export default function TeacherContentImportPage() {
     }
   }
 
-  if (!user) return <Panel>Sign in with an authorized teacher account to import curriculum materials.</Panel>;
+  if (!user) return <Panel>{t("teacherUi.contentImportSignIn")}</Panel>;
   if (classes.isPending || curricula.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
   if (classes.isError || !classes.data?.length || curricula.isError || subjects.isError) {
-    return <Panel>Teacher organization or curriculum access could not be loaded. No content has been imported.</Panel>;
+    return <Panel>{t("teacherUi.contentImportLoadError")}</Panel>;
   }
 
   const ready = Boolean(
@@ -970,8 +972,8 @@ export default function TeacherContentImportPage() {
           </Field>
           <Field label="Content language">
             <select value={languageCode} onChange={(event) => setLanguageCode(event.target.value as "en" | "th")} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
-              <option value="en">English (en)</option>
-              <option value="th">Thai (th)</option>
+              <option value="en">{t("studentUi.english")} (en)</option>
+              <option value="th">{t("studentUi.thai")} (th)</option>
             </select>
           </Field>
         </div>
