@@ -1048,6 +1048,7 @@ export const en = {
     bulkPreviewHelp: "Scores are still only a preview until you confirm the import.",
     bulkImporting: "Importing…",
     bulkConfirmImport: "Confirm import",
+    bulkCsvLine: "Line",
   },
 
 
