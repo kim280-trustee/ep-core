@@ -1040,6 +1040,9 @@ export const th = {
     levelDescription_legend: "แสดงความพยายามอย่างต่อเนื่องในระยะยาว",
     levelName_grandmaster: "ปรมาจารย์",
     levelDescription_grandmaster: "บรรลุเป้าหมายการเรียนรู้ระยะยาวในระดับยอดเยี่ยม",
+    dashboardContinueLearningHelp: "เรียนรู้ต่อ ทบทวนความก้าวหน้า และดูสิ่งที่ควรทำต่อไป",
+    completion: "ความสำเร็จ",
+    notStarted: "ยังไม่เริ่ม",
   },
 
   teacherUi: {
