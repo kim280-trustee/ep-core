@@ -806,6 +806,7 @@ export const en = {
     viewAssignments: "View assignments",
     recommendationReasonFallback: "This activity was selected to support your next learning step.",
     recommendationsLoadError: "Recommendations could not be loaded.",
+    of: "of",
   },
 
   teacherUi: {
