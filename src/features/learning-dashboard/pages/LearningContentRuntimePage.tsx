@@ -114,18 +114,18 @@ export default function LearningContentRuntimePage() {
     queryFn: async () => {
       const result = await learningAssignmentsService.getStudentAssignment(id, user!.id);
       const item = result.items.find((candidate) => candidate.contentItemId === content);
-      if (!item) throw new Error("This learning content is not part of the assignment.");
-      if (item.itemType !== "content") throw new Error("This assignment item is not learning content.");
+      if (!item) throw new Error(t("studentContentUi.notPartOfAssignment"));
+      if (item.itemType !== "content") throw new Error(t("studentContentUi.notLearningContent"));
 
       const contentItems = await learningContentService.listContent(result.assignment.organizationId ?? undefined);
       const currentContent = contentItems.find((candidate) => candidate.id === content);
       if (!currentContent || currentContent.status !== "published") {
-        throw new Error("This learning content is not available.");
+        throw new Error(t("studentContentUi.notAvailable"));
       }
 
       const versions = await learningContentService.listContentVersions(content);
       const publishedVersion = versions.find((version) => version.status === "published");
-      if (!publishedVersion) throw new Error("This learning content has no available version.");
+      if (!publishedVersion) throw new Error(t("studentContentUi.noAvailableVersion"));
 
       return {
         assignment: result.assignment,
@@ -212,7 +212,7 @@ export default function LearningContentRuntimePage() {
 
   const responseMutation = useMutation({
     mutationFn: async (status: "draft" | "submitted") => {
-      if (!user?.id || !query.data) throw new Error("You must be signed in.");
+      if (!user?.id || !query.data) throw new Error(t("studentContentUi.signIn"));
       // Fill-in activities keep their answers in the individual blank controls.
       // Build the persisted response from those controls instead of relying on the
       // separate free-text state, which is intentionally unused for fill-in lessons.
@@ -222,13 +222,13 @@ export default function LearningContentRuntimePage() {
           ? JSON.stringify({ kind: "project_submission", url: projectUrl.trim(), reflection: projectReflection.trim(), attachments: projectAttachments })
           : isFillInActivity ? buildFillInResponse(fillInAnswers).trim() : responseText.trim();
       if (isCodingActivity && (!codeDraft.trim() || !codeRunSucceeded)) {
-        throw new Error("Run your code successfully before saving or submitting it.");
+        throw new Error(t("studentContentUi.runCodeBeforeSubmit"));
       }
       if (isProjectActivity && (!isValidHttpsUrl(projectUrl) || !projectReflection.trim())) {
-        throw new Error("Enter a valid HTTPS project link and a short explanation of your work.");
+        throw new Error(t("studentContentUi.validProjectLink"));
       }
       if (!text || (isFillInActivity && !fillInComplete)) {
-        throw new Error(isFillInActivity ? "Complete every blank before saving." : "Write your response before saving.");
+        throw new Error(isFillInActivity ? t("studentContentUi.completeEveryBlank") : t("studentContentUi.writeResponseBeforeSaving"));
       }
       const uploadedPaths: string[] = [];
       try {
@@ -316,7 +316,7 @@ export default function LearningContentRuntimePage() {
 
   const completeMutation = useMutation({
     mutationFn: async () => {
-      if (!user?.id) throw new Error("You must be signed in.");
+      if (!user?.id) throw new Error(t("studentContentUi.signIn"));
       const wasCompleted = query.data?.progress?.status === "completed";
       const progress = await learningAssignmentsService.completeContentForStudent(id, content, user.id);
 
