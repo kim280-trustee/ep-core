@@ -1050,6 +1050,7 @@ export const th = {
     bulkPreviewHelp: "คะแนนจะแสดงเป็นตัวอย่างเท่านั้นจนกว่าคุณจะยืนยันการนำเข้า",
     bulkImporting: "กำลังนำเข้า…",
     bulkConfirmImport: "ยืนยันการนำเข้า",
+    bulkCsvLine: "บรรทัด",
   },
 
 
