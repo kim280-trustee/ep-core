@@ -18,7 +18,7 @@ const items = [
 function ParentNavigation({ unreadAnnouncementCount }: { unreadAnnouncementCount: number }) {
   const { t } = useTranslation();
   return (
-    <nav className="space-y-1" aria-label="Parent portal navigation">
+    <nav className="space-y-1" aria-label={t("learningShell.parentNavigation")}>
       {items.map(({ to, labelKey, icon: Icon, end }) => (
         <NavLink key={to} to={to} end={end} className={({ isActive }) => [
           "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
