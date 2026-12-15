@@ -227,7 +227,7 @@ export default function TeacherVocabularyAssignmentPage() {
         return { assignmentId: assignment.id, assessmentId: assessment.id, questionCount: createdQuestionIds.length };
       } catch (error) {
         const partial = assignmentId
-          ? " An assignment may have been created before publishing failed; inspect Authoring before retrying."
+          ? t("teacherUi.vocabPartialAssignment")
           : assessmentId
             ? t("teacherUi.vocabPartialAssessment")
             : "";
