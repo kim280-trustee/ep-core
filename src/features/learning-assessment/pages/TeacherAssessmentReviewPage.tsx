@@ -156,7 +156,7 @@ export default function TeacherAssessmentReviewPage() {
                           <h3 className="font-semibold text-slate-900">{prompt}</h3>
                           <span className="text-xs text-slate-500">{t("teacherUi.maximumPoints")} {points} {t("teacherUi.points")}</span>
                         </div>
-                        <div className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm leading-7 text-slate-800">{response || "{t("teacherUi.noWrittenResponse")}"}</div>
+                        <div className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm leading-7 text-slate-800">{response || t("teacherUi.noWrittenResponse")}</div>
                         {pending ? (
                           <div className="mt-4 grid gap-3 md:grid-cols-[9rem_1fr_auto] md:items-end">
                             <label className="text-sm font-medium text-slate-700">{t("teacherUi.awardedPoints")}
