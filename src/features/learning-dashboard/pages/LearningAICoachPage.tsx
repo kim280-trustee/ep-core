@@ -7,6 +7,7 @@ import { organizationService } from "@/core/organization";
 import { supabase } from "@/core/infrastructure/supabase/client";
 import { learningEnrollmentService } from "@/features/learning-enrollment";
 import { learningContentService } from "@/features/learning-content";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 type CoachResponse = {
   response: string;
@@ -55,6 +56,7 @@ function errorFrom(error: unknown) {
 }
 
 export default function LearningAICoachPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [selectedOrganizationId, setSelectedOrganizationId] = useState("");
   const [selectedContentItemId, setSelectedContentItemId] = useState("");
@@ -270,7 +272,7 @@ export default function LearningAICoachPage() {
           {contentQuery.isSuccess && publishedItems.length === 0 && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">No published learning items are available in this school yet. Ask your teacher to publish a lesson first.</p>}
           <label className={labelClass}>Response language
             <select className={fieldClass} value={language} onChange={(event) => setLanguage(event.target.value as typeof language)}>
-              <option value="English">English</option><option value="Thai">Thai</option><option value="English and Thai">English and Thai</option>
+              <option value="English">{t("studentUi.english")}</option><option value="Thai">{t("studentUi.thai")}</option><option value="English and Thai">{t("studentUi.englishThai")}</option>
             </select>
           </label>
           <label className={labelClass}>Your question
@@ -280,8 +282,8 @@ export default function LearningAICoachPage() {
             <div className="flex flex-wrap items-end gap-3">
               <label className={labelClass + " min-w-36 flex-1"}>Spoken language
                 <select className={fieldClass} value={speechLanguage} onChange={(event) => setSpeechLanguage(event.target.value as typeof speechLanguage)} disabled={isListening}>
-                  <option value="en-US">English</option>
-                  <option value="th-TH">Thai</option>
+                  <option value="en-US">{t("studentUi.english")}</option>
+                  <option value="th-TH">{t("studentUi.thai")}</option>
                 </select>
               </label>
               <button type="button" onClick={isListening ? stopListening : startListening} disabled={generate.isPending || (!speechRecognitionConstructor && !isListening)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-800 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50">
@@ -309,8 +311,8 @@ export default function LearningAICoachPage() {
               <div className="flex flex-wrap items-end gap-3">
                 <label className={labelClass + " min-w-36 flex-1"}>Read-aloud language
                   <select className={fieldClass} value={speechOutputLanguage} onChange={(event) => setSpeechOutputLanguage(event.target.value as typeof speechOutputLanguage)} disabled={isSpeaking}>
-                    <option value="en-US">English voice</option>
-                    <option value="th-TH">Thai voice</option>
+                    <option value="en-US">{t("studentUi.englishVoice")}</option>
+                    <option value="th-TH">{t("studentUi.thaiVoice")}</option>
                   </select>
                 </label>
                 <button type="button" onClick={isSpeaking ? stopSpeaking : readResponseAloud} className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-800 hover:bg-indigo-50">
