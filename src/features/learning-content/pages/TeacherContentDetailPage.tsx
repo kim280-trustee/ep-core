@@ -555,37 +555,37 @@ export default function TeacherContentDetailPage() {
           <form onSubmit={addContentObjective} className="mt-4 grid gap-3 md:grid-cols-2">
             <label className="block text-sm font-medium text-slate-700">Curriculum
               <select className="input mt-1 w-full" value={mappingCurriculumId} onChange={(event) => { setMappingCurriculumId(event.target.value); setMappingGradeLevelId(""); setMappingSubjectId(""); setMappingSkillId(""); setMappingTopicId(""); setMappingObjectiveId(""); }}>
-                <option value="">Choose curriculum</option>
+                <option value="">{t("schoolCatalog.chooseCurriculum")}</option>
                 {(objectiveAcademicContext.data?.curricula ?? []).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
             <label className="block text-sm font-medium text-slate-700">Grade
               <select className="input mt-1 w-full" value={mappingGradeLevelId} onChange={(event) => { setMappingGradeLevelId(event.target.value); setMappingObjectiveId(""); }} disabled={!mappingCurriculumId || mappingGradeLevels.isPending}>
-                <option value="">Choose grade</option>
+                <option value="">{t("schoolCatalog.chooseGrade")}</option>
                 {(mappingGradeLevels.data ?? []).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
             <label className="block text-sm font-medium text-slate-700">Subject
               <select className="input mt-1 w-full" value={mappingSubjectId} onChange={(event) => { setMappingSubjectId(event.target.value); setMappingSkillId(""); setMappingTopicId(""); setMappingObjectiveId(""); }} disabled={!mappingCurriculumId || mappingSubjects.isPending}>
-                <option value="">Choose subject</option>
+                <option value="">{t("schoolCatalog.chooseSubject")}</option>
                 {availableMappingSubjects.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
             <label className="block text-sm font-medium text-slate-700">Skill
               <select className="input mt-1 w-full" value={mappingSkillId} onChange={(event) => { setMappingSkillId(event.target.value); setMappingTopicId(""); setMappingObjectiveId(""); }} disabled={!mappingSubjectId || mappingSkills.isPending}>
-                <option value="">Choose skill</option>
+                <option value="">{t("schoolCatalog.chooseSkill")}</option>
                 {(mappingSkills.data ?? []).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
             <label className="block text-sm font-medium text-slate-700">Topic
               <select className="input mt-1 w-full" value={mappingTopicId} onChange={(event) => { setMappingTopicId(event.target.value); setMappingObjectiveId(""); }} disabled={!mappingSkillId || mappingTopics.isPending}>
-                <option value="">Choose topic</option>
+                <option value="">{t("schoolCatalog.chooseTopic")}</option>
                 {(mappingTopics.data ?? []).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
             <label className="block text-sm font-medium text-slate-700">Learning objective
               <select className="input mt-1 w-full" value={mappingObjectiveId} onChange={(event) => setMappingObjectiveId(event.target.value)} disabled={!mappingTopicId || mappingObjectives.isPending || mappingAlignments.isPending}>
-                <option value="">Choose aligned objective</option>
+                <option value="">{t("schoolCatalog.chooseAlignedObjective")}</option>
                 {availableMappingObjectives.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} ({entry.code})</option>)}
               </select>
             </label>
