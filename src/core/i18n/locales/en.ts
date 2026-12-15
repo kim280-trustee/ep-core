@@ -998,6 +998,13 @@ export const en = {
     gradebookStatus_absent: "Absent",
     gradebookStatus_excused: "Excused",
     gradebookStatus_pending: "Pending",
+    studentId: "Student ID",
+    title: "Title",
+    category: "Category",
+    includedInGrade: "Included in grade",
+    late: "Late",
+    comment: "Comment",
+    saving: "Saving…",
   },
 
 
