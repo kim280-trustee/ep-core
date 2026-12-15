@@ -1049,6 +1049,7 @@ export const en = {
     bulkImporting: "Importing…",
     bulkConfirmImport: "Confirm import",
     bulkCsvLine: "Line",
+
   },
 
 
