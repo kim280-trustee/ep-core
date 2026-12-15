@@ -1040,6 +1040,9 @@ export const en = {
     levelDescription_legend: "Show sustained effort over time.",
     levelName_grandmaster: "Grandmaster",
     levelDescription_grandmaster: "Reach an exceptional long-term learning milestone.",
+    dashboardContinueLearningHelp: "Continue your learning, review your progress, and see what should come next.",
+    completion: "completion",
+    notStarted: "not started",
   },
 
   teacherUi: {
