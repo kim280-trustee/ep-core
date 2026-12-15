@@ -151,11 +151,11 @@ export default function TeacherContentCreatePage() {
     }
 
     if (activityMode === "project" && (projectInstructions.length > 5000 || projectRequirements.length > 3000)) {
-      setError("Project instructions must be 5,000 characters or fewer and requirements must be 3,000 characters or fewer.");
+      setError(t("teacherUi.contentProjectLengthError"));
       return;
     }
     if (activityMode === "coding" && (codingInstructions.length > 5000 || starterCode.length > 12000)) {
-      setError("Coding instructions must be 5,000 characters or fewer and starter code must be 12,000 characters or fewer.");
+      setError(t("teacherUi.contentCodingLengthError"));
       return;
     }
 
@@ -348,19 +348,19 @@ export default function TeacherContentCreatePage() {
         </Section>
 
         <Section number="3" title={t("contentCreate.contentBody")} description={t("contentCreate.contentBodyHelp")} full>
-          <Field label="Activity format">
+          <Field label={t("teacherUi.contentActivityFormat")}>
             <select value={activityMode} onChange={(event) => { const nextMode = event.target.value as "lesson" | "coding" | "project"; setActivityMode(nextMode); if (nextMode !== "lesson") setContentType("interactive"); }} className="input w-full">
               <option value="lesson">{t("teacherContentUi.lessonReadingActivity")}</option>
               <option value="coding">{t("teacherContentUi.studentCodingActivity")}</option>
-              <option value="project">Practical project (link + reflection)</option>
+              <option value="project">{t("teacherUi.contentPracticalProject")}</option>
             </select>
           </Field>
           {activityMode === "coding" ? (
             <>
-              <Field label="Student instructions">
-                <textarea value={codingInstructions} onChange={(event) => setCodingInstructions(event.target.value)} maxLength={5000} className="input min-h-28 w-full resize-y" placeholder="Explain the task, what the student should build, and what they should observe." required />
+              <Field label={t("teacherUi.contentStudentInstructions")}>
+                <textarea value={codingInstructions} onChange={(event) => setCodingInstructions(event.target.value)} maxLength={5000} className="input min-h-28 w-full resize-y" placeholder={t("teacherUi.contentCodingInstructionsPlaceholder")} required />
               </Field>
-              <Field label="Starter-code template">
+              <Field label={t("teacherUi.contentStarterTemplate")}>
                 <select
                   value={codingTemplate}
                   onChange={(event) => {
@@ -383,32 +383,32 @@ export default function TeacherContentCreatePage() {
                   <option value="conditionals">{t("teacherContentUi.ifElseDecisions")}</option>
                   <option value="loops">{t("teacherContentUi.loops")}</option>
                   <option value="functions">{t("teacherContentUi.functions")}</option>
-                  <option value="arrays">Arrays</option>
+                  <option value="arrays">{t("teacherUi.contentArrays")}</option>
                 </select>
-                <p className="mt-1 text-xs text-slate-500">Selecting a template replaces the starter code below. You can edit it before saving.</p>
+                <p className="mt-1 text-xs text-slate-500">{t("teacherUi.contentStarterTemplateHelp")}</p>
               </Field>
-              <Field label="Starter code">
+              <Field label={t("teacherUi.contentStarterCode")}>
                 <textarea value={starterCode} onChange={(event) => setStarterCode(event.target.value)} maxLength={12000} spellCheck={false} className="input min-h-56 w-full resize-y font-mono text-sm" placeholder={'console.log("Hello, world!");'} required />
               </Field>
-              <p className="text-xs leading-5 text-slate-500">Students receive the instructions and starter code. Teacher-only notes and solutions must be stored in a separate teacher-only section, never in the student activity section.</p>
+              <p className="text-xs leading-5 text-slate-500">{t("teacherUi.contentStudentCodeSafety")}</p>
             </>
           ) : activityMode === "project" ? (
             <>
-              <Field label="Project instructions">
-                <textarea value={projectInstructions} onChange={(event) => setProjectInstructions(event.target.value)} maxLength={5000} className="input min-h-28 w-full resize-y" placeholder="Describe the practical task and what students must create." required />
+              <Field label={t("teacherUi.contentProjectInstructions")}>
+                <textarea value={projectInstructions} onChange={(event) => setProjectInstructions(event.target.value)} maxLength={5000} className="input min-h-28 w-full resize-y" placeholder={t("teacherUi.contentProjectInstructionsPlaceholder")} required />
               </Field>
-              <Field label="Submission requirements">
-                <textarea value={projectRequirements} onChange={(event) => setProjectRequirements(event.target.value)} maxLength={3000} className="input min-h-24 w-full resize-y" placeholder="Explain what the project link must show and what evidence students should include." required />
+              <Field label={t("teacherUi.contentSubmissionRequirements")}>
+                <textarea value={projectRequirements} onChange={(event) => setProjectRequirements(event.target.value)} maxLength={3000} className="input min-h-24 w-full resize-y" placeholder={t("teacherUi.contentSubmissionRequirementsPlaceholder")} required />
               </Field>
-              <p className="text-xs leading-5 text-slate-500">Students will submit a secure HTTPS project link and a short explanation. Do not include private student information in public project links.</p>
+              <p className="text-xs leading-5 text-slate-500">{t("teacherUi.contentProjectSafety")}</p>
             </>
           ) : (
             <Field label={t("contentCreate.learningContent")}>
               <textarea value={body} onChange={(e) => setBody(e.target.value)} className="input min-h-64 w-full resize-y" placeholder={t("contentCreate.bodyPlaceholder")} required />
             </Field>
           )}
-          <Field label="Teacher-only guidance / answer key (optional)">
-            <textarea value={teacherGuidance} onChange={(event) => setTeacherGuidance(event.target.value)} maxLength={10000} rows={4} className="input w-full resize-y" placeholder="Add teacher notes, expected solutions, marking guidance or safety reminders. Students cannot see this section." />
+          <Field label={t("teacherUi.contentTeacherGuidance")}>
+            <textarea value={teacherGuidance} onChange={(event) => setTeacherGuidance(event.target.value)} maxLength={10000} rows={4} className="input w-full resize-y" placeholder={t("teacherUi.contentTeacherGuidancePlaceholder")} />
           </Field>
           <Field label={t("contentCreate.changeSummary")}>
             <input value={changeSummary} onChange={(e) => setChangeSummary(e.target.value)} className="input w-full" placeholder={t("contentCreate.initialDraft")} />
