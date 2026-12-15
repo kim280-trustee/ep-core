@@ -108,21 +108,21 @@ export default function TeacherAssessmentReviewPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <Link to="/teacher/assessments" className="inline-flex items-center gap-2 text-sm font-medium text-slate-600">
-        <ArrowLeft size={16} />Back to assessments
+        <ArrowLeft size={16} />{t("teacherUi.assessmentBack")}
       </Link>
 
       <header className="rounded-2xl bg-slate-900 p-6 text-white">
-        <div className="flex items-center gap-2 text-sm text-slate-300"><ClipboardCheck size={17} />Teacher marking</div>
+        <div className="flex items-center gap-2 text-sm text-slate-300"><ClipboardCheck size={17} />{t("teacherUi.teacherMarking")}</div>
         <h1 className="mt-1 text-2xl font-bold">{assessmentQuery.data.title}</h1>
-        <p className="mt-2 text-sm text-slate-300">Review written responses and award marks using the published question's point value.</p>
+        <p className="mt-2 text-sm text-slate-300">{t("teacherUi.reviewWrittenResponses")}</p>
         <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-300">
-          <span>{reviewQuery.data?.length ?? 0} attempts</span>
-          <span>{pendingCount} responses awaiting review</span>
+          <span>{reviewQuery.data?.length ?? 0} {t("teacherUi.attempts")}</span>
+          <span>{pendingCount} {t("teacherUi.responsesAwaitingReview")}</span>
         </div>
       </header>
 
       {reviewQuery.isPending ? <div className="h-40 animate-pulse rounded-2xl bg-slate-100" /> : reviewQuery.isError ? (
-        <Panel><div className="flex flex-wrap items-center justify-between gap-3"><span>Student responses could not be loaded. Retry before leaving this page.</span><button type="button" onClick={() => void reviewQuery.refetch()} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">Retry loading responses</button></div></Panel>
+        <Panel><div className="flex flex-wrap items-center justify-between gap-3"><span>{t("teacherUi.studentResponsesLoadError")}</span><button type="button" onClick={() => void reviewQuery.refetch()} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">{t("teacherUi.retryLoadingResponses")}</button></div></Panel>
       ) : !reviewQuery.data?.length ? (
         <Panel>{t("teacherUi.noAttempts")}</Panel>
       ) : (
@@ -131,15 +131,15 @@ export default function TeacherAssessmentReviewPage() {
             <section key={attempt.id} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                 <div>
-                  <h2 className="font-semibold text-slate-900">Student account · {attempt.studentUserId.slice(-8)}</h2>
-                  <p className="mt-1 text-xs text-slate-500">Attempt {attempt.attemptNumber} · Submitted {attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleString() : "—"}</p>
+                  <h2 className="font-semibold text-slate-900">{t("teacherUi.studentAccount")} · {attempt.studentUserId.slice(-8)}</h2>
+                  <p className="mt-1 text-xs text-slate-500">{t("teacherUi.attempt")} {attempt.attemptNumber} · {t("teacherUi.submitted")} {attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleString() : "—"}</p>
                 </div>
                 <span className={attempt.status === "evaluated" ? "rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800" : "rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800"}>
-                  {attempt.status === "evaluated" ? "Marked" : "Awaiting review"}
+                  {attempt.status === "evaluated" ? t("teacherUi.marked") : t("teacherUi.awaitingReview")}
                 </span>
               </div>
               {!answers.length ? (
-                <p className="mt-4 text-sm text-slate-500">No written answers in this attempt.</p>
+                <p className="mt-4 text-sm text-slate-500">{t("teacherUi.noWrittenAnswers")}</p>
               ) : (
                 <div className="mt-4 space-y-4">
                   {answers.map(({ answer, points, prompt, response }) => {
@@ -154,16 +154,16 @@ export default function TeacherAssessmentReviewPage() {
                       <article key={answer.id} className="rounded-xl border border-slate-200 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h3 className="font-semibold text-slate-900">{prompt}</h3>
-                          <span className="text-xs text-slate-500">Maximum {points} points</span>
+                          <span className="text-xs text-slate-500">{t("teacherUi.maximumPoints")} {points} {t("teacherUi.points")}</span>
                         </div>
-                        <div className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm leading-7 text-slate-800">{response || "No written response provided."}</div>
+                        <div className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm leading-7 text-slate-800">{response || "{t("teacherUi.noWrittenResponse")}"}</div>
                         {pending ? (
                           <div className="mt-4 grid gap-3 md:grid-cols-[9rem_1fr_auto] md:items-end">
-                            <label className="text-sm font-medium text-slate-700">Awarded points
+                            <label className="text-sm font-medium text-slate-700">{t("teacherUi.awardedPoints")}
                               <input type="number" min="0" max={points} step="0.01" required aria-invalid={!validScore && draft.score.trim() !== ""} value={draft.score} onChange={(event) => setDrafts((current) => ({ ...current, [answer.id]: { ...draft, score: event.target.value } }))} className="input mt-1 w-full" />
                             </label>
-                            <label className="text-sm font-medium text-slate-700">Feedback
-                              <textarea rows={2} maxLength={2000} value={draft.feedback} onChange={(event) => setDrafts((current) => ({ ...current, [answer.id]: { ...draft, feedback: event.target.value } }))} className="input mt-1 w-full resize-y" placeholder="Give constructive feedback (optional)" />
+                            <label className="text-sm font-medium text-slate-700">{t("teacherUi.feedback")}
+                              <textarea rows={2} maxLength={2000} value={draft.feedback} onChange={(event) => setDrafts((current) => ({ ...current, [answer.id]: { ...draft, feedback: event.target.value } }))} className="input mt-1 w-full resize-y" placeholder={t("teacherUi.feedbackPlaceholder")} />
                               <span className="mt-1 block text-right text-xs text-slate-500">{draft.feedback.length}/2000</span>
                             </label>
                             <button type="button" disabled={!validScore || gradeMutation.isPending} onClick={() => gradeMutation.mutate({ answerId: answer.id, awardedPoints: score, teacherFeedback: draft.feedback, assignmentId: attempt.assignmentId ?? null, studentUserId: attempt.studentUserId })} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
@@ -172,7 +172,7 @@ export default function TeacherAssessmentReviewPage() {
                           </div>
                         ) : (
                           <div className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
-                            Marked: {answer.awardedPoints ?? 0} / {points}
+                            {t("teacherUi.markedLabel")} {answer.awardedPoints ?? 0} / {points}
                             {typeof answer.feedback?.teacher_feedback === "string" && answer.feedback.teacher_feedback && <p className="mt-1">{answer.feedback.teacher_feedback}</p>}
                           </div>
                         )}
@@ -182,14 +182,14 @@ export default function TeacherAssessmentReviewPage() {
                 </div>
               )}
               {attempt.status === "evaluated" && attempt.score !== null && (
-                <p className="mt-4 text-sm font-semibold text-emerald-800">Final result: {attempt.score} / {attempt.maxScore} ({attempt.percentage ?? 0}%)</p>
+                <p className="mt-4 text-sm font-semibold text-emerald-800">{t("teacherUi.finalResult")} {attempt.score} / {attempt.maxScore} ({attempt.percentage ?? 0}%)</p>
               )}
             </section>
           ))}
         </div>
       )}
-      {gradeMutation.isError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{gradeMutation.error instanceof Error ? gradeMutation.error.message : "Could not save the mark."}</p>}
-      {gradeMutation.isSuccess && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{gradeMutation.data?.status === "evaluated" ? "All written responses are marked. The final result and gradebook have been updated." : "Mark saved. Other written responses are still awaiting review."}</p>}
+      {gradeMutation.isError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{gradeMutation.error instanceof Error ? gradeMutation.error.message : t("teacherUi.couldNotSaveMark")}</p>}
+      {gradeMutation.isSuccess && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{gradeMutation.data?.status === "evaluated" ? t("teacherUi.allResponsesMarked") : t("teacherUi.markSavedPending")}</p>}
     </div>
   );
 }
