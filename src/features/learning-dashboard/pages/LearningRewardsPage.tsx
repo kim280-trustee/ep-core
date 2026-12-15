@@ -38,7 +38,7 @@ type RewardBadge = {
 };
 
 export default function LearningRewardsPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { user } = useAuth();
   const studentId = user?.id ?? "";
 
@@ -502,7 +502,7 @@ export default function LearningRewardsPage() {
           <div className="rounded-xl bg-amber-50 p-4">
             <p className="text-sm font-medium text-amber-900">{t("studentUi.bestXpDay")}</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{rewards.bestXpDay ? `+${rewards.bestXpDay[1]} XP` : "0 XP"}</p>
-            <p className="mt-1 text-sm text-slate-600">{rewards.bestXpDay ? new Date(`${rewards.bestXpDay[0]}T12:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : t("studentUi.earnXpToSetRecord")}</p>
+            <p className="mt-1 text-sm text-slate-600">{rewards.bestXpDay ? new Date(`${rewards.bestXpDay[0]}T12:00:00`).toLocaleDateString(language === "th" ? "th-TH" : "en-US", { year: "numeric", month: "short", day: "numeric" }) : t("studentUi.earnXpToSetRecord")}</p>
           </div>
           <div className="rounded-xl bg-indigo-50 p-4">
             <p className="text-sm font-medium text-indigo-900">{t("studentUi.bestXpWeek")}</p>
@@ -518,10 +518,10 @@ export default function LearningRewardsPage() {
             <h2 id="learning-activity-calendar-heading" className="text-lg font-semibold text-slate-900">{t("studentUi.yourLearningActivity")}</h2>
             <p className="mt-1 text-sm text-slate-500">{t("studentUi.learningActivityCalendarHelp")}</p>
           </div>
-          <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-800">{rewards.streak}-day current streak</span>
+          <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-800">{rewards.streak} {t("studentUi.dayCurrentStreak")}</span>
         </div>
         <div className="mt-5 grid grid-cols-7 gap-2" role="group" aria-label={t("studentUi.activityCalendarFiveWeeks")}>
-          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+          {[t("studentUi.weekdaySun"), t("studentUi.weekdayMon"), t("studentUi.weekdayTue"), t("studentUi.weekdayWed"), t("studentUi.weekdayThu"), t("studentUi.weekdayFri"), t("studentUi.weekdaySat")].map((day) => (
             <span key={day} className="text-center text-xs font-medium text-slate-500">{day}</span>
           ))}
           {rewards.activityCalendar.map((day) => {
@@ -529,8 +529,8 @@ export default function LearningRewardsPage() {
             return (
               <div
                 key={day.key}
-                title={`${day.date.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}: ${day.count} recorded ${day.count === 1 ? "activity" : "activities"}`}
-                aria-label={`${day.date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}: ${day.count} recorded ${day.count === 1 ? "activity" : "activities"}`}
+                title={`${day.date.toLocaleDateString(language === "th" ? "th-TH" : "en-US", { weekday: "long", month: "short", day: "numeric" })}: ${day.count} ${day.count === 1 ? t("studentUi.recordedActivity") : t("studentUi.recordedActivities")}`}
+                aria-label={`${day.date.toLocaleDateString(language === "th" ? "th-TH" : "en-US", { weekday: "long", month: "long", day: "numeric" })}: ${day.count} ${day.count === 1 ? t("studentUi.recordedActivity") : t("studentUi.recordedActivities")}`}
                 className={`flex aspect-square min-h-8 items-center justify-center rounded-lg border text-xs ${intensity} ${day.isToday ? "border-slate-900 ring-2 ring-slate-300" : "border-transparent"} ${day.count > 0 && day.count <= 3 ? "text-emerald-950" : day.count > 3 ? "text-white" : "text-slate-500"}`}
               >
                 {day.date.getDate()}
@@ -540,7 +540,7 @@ export default function LearningRewardsPage() {
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500">{t("studentUi.activityCalendarHelp")}</p>
-          <div className="flex items-center gap-1.5 text-xs text-slate-500" aria-label="Activity intensity legend">
+          <div className="flex items-center gap-1.5 text-xs text-slate-500" aria-label={t("studentUi.activityIntensityLegend")}>
             <span>{t("studentUi.less")}</span>
             <span className="h-3 w-3 rounded-sm bg-slate-100" />
             <span className="h-3 w-3 rounded-sm bg-emerald-200" />
@@ -734,9 +734,9 @@ export default function LearningRewardsPage() {
               <div className="bg-slate-50 p-4">
                 <h3 className="font-semibold text-slate-900">{competition.title}</h3>
                 <p className="mt-1 text-sm text-slate-600">{competition.description || t("studentUi.schoolWideLearningChallenge")}</p>
-                <p className="mt-1 text-xs text-slate-500">Target: {competition.target_value} {competition.target_type === "xp_earned" ? t("studentUi.xpPerClass") : t("studentUi.completedAssignmentsPerClass")} · +{competition.bonus_xp} XP for contributors · Ends {new Date(competition.ends_at).toLocaleDateString()}</p>
+                <p className="mt-1 text-xs text-slate-500">{t("studentUi.target")}: {competition.target_value} {competition.target_type === "xp_earned" ? t("studentUi.xpPerClass") : t("studentUi.completedAssignmentsPerClass")} · +{competition.bonus_xp} XP {t("studentUi.xpForContributors")} · {t("studentUi.ends")} {new Date(competition.ends_at).toLocaleDateString()}</p>
               </div>
-              {visible.length ? <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-white text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">{t("studentUi.rank")}</th><th className="px-4 py-3">Class</th><th className="px-4 py-3">{t("studentUi.progress")}</th><th className="px-4 py-3">{t("studentUi.status")}</th></tr></thead><tbody className="divide-y divide-slate-100">{visible.map(row => {
+              {visible.length ? <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-white text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">{t("studentUi.rank")}</th><th className="px-4 py-3">{t("studentUi.class")}</th><th className="px-4 py-3">{t("studentUi.progress")}</th><th className="px-4 py-3">{t("studentUi.status")}</th></tr></thead><tbody className="divide-y divide-slate-100">{visible.map(row => {
                 const isOwnClass = classGroupIds.includes(row.class_group_id);
                 return <tr key={row.class_group_id} className={isOwnClass ? "bg-indigo-50/70" : ""}>
                   <td className="px-4 py-3 font-semibold tabular-nums">#{row.rank}</td>
@@ -787,7 +787,7 @@ export default function LearningRewardsPage() {
           const stockAvailable = item.quantity_remaining === null || item.quantity_remaining > 0;
           return <article key={item.id} className="flex flex-col rounded-xl border border-slate-200 p-4"><div className="flex items-start justify-between gap-2"><h3 className="font-semibold text-slate-900">{item.name}</h3><span className="shrink-0 rounded-full bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800">{item.cost_xp} XP</span></div><p className="mt-2 flex-1 text-sm text-slate-600">{item.description || t("studentUi.rewardOfferedByTeacher")}</p><p className="mt-3 text-xs text-slate-500">{t("studentUi.yourSchoolBalance")}: {balance} XP {item.quantity_remaining !== null ? "· " + item.quantity_remaining + " " + t("studentUi.left") : ""}</p><button type="button" onClick={() => redeemMutation.mutate(item.id)} disabled={redeemMutation.isPending || balance < item.cost_xp || !stockAvailable} className="mt-3 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{!stockAvailable ? t("studentUi.outOfStock") : balance < item.cost_xp ? t("studentUi.keepEarningXp") : t("studentUi.requestReward")}</button></article>;
         })}</div>}
-        {(shopQuery.data?.redemptions ?? []).length > 0 && <div className="mt-5 border-t pt-4"><h3 className="font-semibold text-slate-900">{t("studentUi.yourRewardRequests")}</h3><ul className="mt-2 divide-y">{shopQuery.data?.redemptions.slice(0,6).map(entry => { const item = shopQuery.data?.items.find(candidate => candidate.id === entry.item_id); return <li key={entry.id} className="flex items-center justify-between gap-3 py-3 text-sm"><span>{item?.name ?? t("studentUi.reward")} · {entry.cost_xp} XP</span><span className={"rounded-full px-2 py-1 text-xs font-semibold capitalize " + (entry.status === "fulfilled" ? "bg-emerald-50 text-emerald-700" : entry.status === "rejected" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800")}>{entry.status}</span></li>; })}</ul></div>}
+        {(shopQuery.data?.redemptions ?? []).length > 0 && <div className="mt-5 border-t pt-4"><h3 className="font-semibold text-slate-900">{t("studentUi.yourRewardRequests")}</h3><ul className="mt-2 divide-y">{shopQuery.data?.redemptions.slice(0,6).map(entry => { const item = shopQuery.data?.items.find(candidate => candidate.id === entry.item_id); return <li key={entry.id} className="flex items-center justify-between gap-3 py-3 text-sm"><span>{item?.name ?? t("studentUi.reward")} · {entry.cost_xp} XP</span><span className={"rounded-full px-2 py-1 text-xs font-semibold capitalize " + (entry.status === "fulfilled" ? "bg-emerald-50 text-emerald-700" : entry.status === "rejected" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800")}>{entry.status === "fulfilled" ? t("studentUi.fulfilled") : entry.status === "rejected" ? t("studentUi.rejected") : t("studentUi.pending")}</span></li>; })}</ul></div>}
         <div className="mt-4 flex items-center gap-2 text-xs text-slate-500"><CheckCircle2 size={15}/> {t("studentUi.xpDeductionSecurity")}</div>
       </section>
 
@@ -833,7 +833,7 @@ export default function LearningRewardsPage() {
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-slate-900">{assignment ? t("studentUi.assignmentCompletedEvent") : mastery ? t("studentUi.objectiveMasteredEvent") : weeklyQuest ? t("studentUi.weeklyQuestCompletedEvent") : streakMilestone ? `${Number(entry.metadata.milestone_days) || 0}-day streak milestone` : challenge ? t("studentUi.classChallengeCompletedEvent") : t("studentUi.assessmentPassedEvent")}</p>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      {new Date(entry.occurredAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}
+                      {new Date(entry.occurredAt).toLocaleDateString(language === "th" ? "th-TH" : "en-US", { year: "numeric", month: "short", day: "numeric" })}
                     </p>
                   </div>
                   <span className="shrink-0 font-semibold tabular-nums text-emerald-700">+{entry.xpDelta} XP</span>
@@ -842,7 +842,7 @@ export default function LearningRewardsPage() {
             })}
           </ul>
         ) : (
-          <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Your XP activity appears here after assignments, passed assessments, mastered objectives, and completed weekly quests.</p>
+          <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{t("studentUi.xpActivityEmpty")}</p>
         )}
       </section>
 
