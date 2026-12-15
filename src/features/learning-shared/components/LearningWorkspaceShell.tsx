@@ -157,7 +157,7 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
               </button>
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-slate-950">E&P Learning</p>
-                <p className="truncate text-xs text-slate-500">{ROLE_LABELS[role]}</p>
+                <p className="truncate text-xs text-slate-500">{t(ROLE_LABELS[role])}</p>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
