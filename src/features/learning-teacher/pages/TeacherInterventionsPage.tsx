@@ -25,7 +25,7 @@ function initialDraft(item: LearningInterventionCase): CaseDraft {
 }
 
 export default function TeacherInterventionsPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [selectedClassId, setSelectedClassId] = useState("");
@@ -113,7 +113,7 @@ export default function TeacherInterventionsPage() {
     return matchesSearch && (priorityFilter === "all" || item.priority === priorityFilter);
   });
   const exportCasesCsv = () => {
-    const rows = [["class", "class_code", "student", "title", "category", "priority", "status", "review_date", "evidence_reference", "notes", "outcome"], ...visibleCases.map((item) => [item.className, item.classCode, item.studentName, item.title, item.category, item.priority, item.status, item.reviewDate ?? "", item.evidenceReference ?? "", item.notes, item.outcome ?? ""])];
+    const rows = [[t("teacherInterventions.csvClass"), t("teacherInterventions.csvClassCode"), t("teacherInterventions.csvStudent"), t("teacherInterventions.csvTitle"), t("teacherInterventions.csvCategory"), t("teacherInterventions.csvPriority"), t("teacherInterventions.csvStatus"), t("teacherInterventions.csvReviewDate"), t("teacherInterventions.csvEvidenceReference"), t("teacherInterventions.csvNotes"), t("teacherInterventions.csvOutcome")], ...visibleCases.map((item) => [item.className, item.classCode, item.studentName, item.title, item.category, item.priority, item.status, item.reviewDate ?? "", item.evidenceReference ?? "", item.notes, item.outcome ?? ""])];
     const csvCell = (value: string) => {
       const firstNonWhitespace = value.trimStart()[0];
       const safe = firstNonWhitespace && "=+-@".includes(firstNonWhitespace) ? "'" + value : value;
@@ -208,7 +208,7 @@ export default function TeacherInterventionsPage() {
       : <div className="mt-4 space-y-4">{visibleCases.map((item) => {
         const draft = getDraft(item);
         return <article key={item.id} className="rounded-2xl border border-slate-200 p-4 sm:p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{item.className} ({item.classCode}) · {item.studentName}</p><h3 className="mt-1 text-lg font-semibold text-slate-950">{item.title}</h3><p className="mt-1 text-xs text-slate-500">{t(categoryOptions.find((option) => option.value === item.category)?.labelKey ?? "teacherInterventions.other")} · {t("teacherInterventions.updated")} {new Date(item.updatedAt).toLocaleString()}</p></div><span className={item.status === "resolved" ? "rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800" : item.priority === "high" ? "rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-800" : "rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800"}>{statusLabel(item.status)} · {priorityLabel(item.priority)} {t("teacherInterventions.priority")}</span></div>
+          <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{item.className} ({item.classCode}) · {item.studentName}</p><h3 className="mt-1 text-lg font-semibold text-slate-950">{item.title}</h3><p className="mt-1 text-xs text-slate-500">{t(categoryOptions.find((option) => option.value === item.category)?.labelKey ?? "teacherInterventions.other")} · {t("teacherInterventions.updated")} {new Date(item.updatedAt).toLocaleString(language === "th" ? "th-TH" : "en-US")}</p></div><span className={item.status === "resolved" ? "rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800" : item.priority === "high" ? "rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-800" : "rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800"}>{statusLabel(item.status)} · {priorityLabel(item.priority)} {t("teacherInterventions.priority")}</span></div>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <label className="block text-sm font-medium text-slate-700">{t("teacherInterventions.followStatus")}<select value={draft.status} onChange={(event) => changeDraft(item, { status: event.target.value as LearningInterventionStatus })} className={inputClass}><option value="open">{t("teacherInterventions.open")}</option><option value="in_progress">{t("teacherInterventions.inProgress")}</option><option value="resolved">{t("teacherInterventions.resolved")}</option></select></label>
             <label className="block text-sm font-medium text-slate-700">{t("teacherInterventions.priority")}<select value={draft.priority} onChange={(event) => changeDraft(item, { priority: event.target.value as LearningInterventionPriority })} className={inputClass}><option value="low">{t("teacherInterventions.low")}</option><option value="normal">{t("teacherInterventions.normal")}</option><option value="high">{t("teacherInterventions.high")}</option></select></label>
