@@ -1282,7 +1282,7 @@ export const th = {
     noOutputRecorded: "ไม่มีการบันทึกผลลัพธ์",
     submittedProject: "โครงงานที่ส่ง",
     noAiSuggestion: "บริการ AI ไม่ได้ส่งคำแนะนำการให้คะแนนกลับมา",
-    submittedCode: "ส่งโค้ดภาษา {language} แล้ว",},
+    submittedCode: "ส่งโค้ดแล้ว",},
 
   assessmentBuilder: {
     created: "สร้างแบบประเมินฉบับร่างแล้ว",
