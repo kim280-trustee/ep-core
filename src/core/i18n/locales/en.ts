@@ -3900,6 +3900,7 @@ export const en = {
     assessmentPublished: "Assessment published.",
     createDraftAssessment: "Create draft assessment",
   },
+    questionSaved: "Question saved.",
   teacherCreateAssignment: {
     validationRequired: "Complete all required assignment details.",
     selectClass: "Select a class before creating the assignment.",
