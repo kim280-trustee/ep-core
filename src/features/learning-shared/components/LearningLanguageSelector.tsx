@@ -42,6 +42,7 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
   const handleChange = async (next: Language) => {
     if (saving || next === language) return;
     userChangedLanguage.current = true;
+    changeLanguage(next);
     setSaving(true);
     try {
       if (scope === "parent") {
@@ -50,9 +51,8 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
         const { error } = await supabase.auth.updateUser({ data: { learning_language: next } });
         if (error) throw error;
       }
-      changeLanguage(next);
     } catch {
-      // Do not change the interface when saving the preference fails.
+      // Keep the selected language active even if preference persistence fails.
     } finally {
       setSaving(false);
     }
