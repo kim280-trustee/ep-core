@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Languages } from "lucide-react";
 import { useAuth } from "@/core/auth";
 import { supabase } from "@/core/database";
@@ -15,6 +15,7 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
   const { user } = useAuth();
   const { language, changeLanguage, t } = useTranslation();
   const [saving, setSaving] = useState(false);
+  const userChangedLanguage = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -29,7 +30,7 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
           if (error) throw error;
           preferred = data.user?.user_metadata?.learning_language === "th" ? "th" : "en";
         }
-        if (active) changeLanguage(preferred);
+        if (active && !userChangedLanguage.current) changeLanguage(preferred);
       } catch {
         // Preserve the current language if preference loading fails.
       }
@@ -40,6 +41,7 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
 
   const handleChange = async (next: Language) => {
     if (saving || next === language) return;
+    userChangedLanguage.current = true;
     setSaving(true);
     try {
       if (scope === "parent") {
