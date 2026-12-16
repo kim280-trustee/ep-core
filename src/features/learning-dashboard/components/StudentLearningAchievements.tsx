@@ -95,7 +95,7 @@ export default function StudentLearningAchievements() {
         <p className="font-semibold text-slate-900">{t("studentAchievements.loadError")}</p>
         <p className="mt-1 text-sm text-slate-600">{t("studentAchievements.loadHelp")}</p>
         <button type="button" onClick={() => void query.refetch()} className="mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold">
-          <RefreshCw size={15} /> Try again
+          <RefreshCw size={15} /> {t("studentAchievements.tryAgain")}
         </button>
       </section>
     );
