@@ -2,18 +2,20 @@ import { BookOpen, FileText, FileQuestion, LayoutDashboard, LogOut, PlusCircle }
 import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "@/core/auth";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 const items = [
-  { to: "/teacher", label: "Teacher Dashboard", icon: LayoutDashboard },
-  { to: "/teacher/assignments/new", label: "Create Assignment", icon: PlusCircle },
-  { to: "/teacher/content", label: "Content Library", icon: FileText },
-  { to: "/teacher/authoring", label: "Authoring", icon: BookOpen },
-  { to: "/teacher/question-bank", label: "Question Bank", icon: FileQuestion },
+  { to: "/teacher", labelKey: "learning.navigation.teacherDashboard", icon: LayoutDashboard },
+  { to: "/teacher/assignments/new", labelKey: "learning.navigation.createAssignment", icon: PlusCircle },
+  { to: "/teacher/content", labelKey: "learning.navigation.contentLibrary", icon: FileText },
+  { to: "/teacher/authoring", labelKey: "learning.navigation.authoring", icon: BookOpen },
+  { to: "/teacher/question-bank", labelKey: "learning.navigation.questionBank", icon: FileQuestion },
 ];
 
 export function TeacherNavigation() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
   const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -43,12 +45,12 @@ export function TeacherNavigation() {
           className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <LogOut size={16} />
-          {loggingOut ? "Signing out..." : "Logout"}
+          {loggingOut ? t("learning.navigation.signingOut") : t("learning.navigation.logout")}
         </button>
       </div>
 
       <nav className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2">
-        {items.map(({ to, label, icon: Icon }) => (
+        {items.map(({ to, labelKey, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -59,7 +61,7 @@ export function TeacherNavigation() {
             }
           >
             <Icon size={17} />
-            {label}
+            {t(labelKey)}
           </NavLink>
         ))}
       </nav>
