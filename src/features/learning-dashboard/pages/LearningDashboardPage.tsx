@@ -17,10 +17,15 @@ function formatDate(value: string | null, noDueDate: string, language: string) {
   return new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-US", { month: "short", day: "numeric" }).format(new Date(value));
 }
 
-function activityLabel(type: string) {
-  return type.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+function activityLabel(type: string, t: (key: string) => string) {
+  const keys: Record<string, string> = {
+    content_viewed: "studentDashboard.activityContentViewed",
+    assessment_completed: "studentDashboard.activityAssessmentCompleted",
+    assignment_completed: "studentDashboard.activityAssignmentCompleted",
+    assessment_attempted: "studentDashboard.activityAssessmentAttempted",
+  };
+  return keys[type] ? t(keys[type]) : type.replaceAll("_", " ").replace(/\\b\\w/g, (c) => c.toUpperCase());
 }
-
 export default function LearningDashboardPage() {
   const { t, language } = useTranslation();
   const [now, setNow] = useState<number | null>(null);
