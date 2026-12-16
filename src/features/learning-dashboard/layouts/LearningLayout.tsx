@@ -2,6 +2,7 @@
 import { ProtectedRoute } from "@/core/auth";
 import { LearningNavigation } from "../components/LearningNavigation";
 import { useTranslation } from "@/core/i18n/useTranslation";
+import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 
 export default function LearningLayout() {
   const { t } = useTranslation();
