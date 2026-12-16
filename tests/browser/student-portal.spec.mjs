@@ -235,6 +235,14 @@ test.describe("Student Portal automated journey", () => {
     await expect(page.getByRole("heading", { name: /another students private assignment/i })).toHaveCount(0);
   });
 
+  test("uses Thai translation on the assignment detail back link", async ({ page }) => {
+    await signInAsStudent(page);
+    await page.locator("header select").first().selectOption("th");
+    await expect.poll(() => page.locator("html").getAttribute("lang")).toBe("th");
+    await page.goto("/learning/assignments/another-students-private-assignment");
+    await expect(page.getByRole("link", { name: "กลับไปยังงานที่ได้รับมอบหมาย" })).toBeVisible();
+  });
+
   test("denies access to teacher-only assessment marking routes", async ({ page }) => {
     await signInAsStudent(page);
     await page.goto("/teacher/assessments");
