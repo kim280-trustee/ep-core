@@ -2164,6 +2164,7 @@ export const th = {
     showingSchoolAttendanceLimit: "แสดงข้อมูลการเข้าเรียนเพียงบางส่วน โปรดเลือกช่วงวันที่ให้สั้นลงเพื่อจำกัดผลลัพธ์",
     startsOn: "เริ่มวันที่",
     students: "นักเรียน",
+    of: "จาก",
     studentsMarkedFor: "นักเรียนที่บันทึกสถานะสำหรับ",
     subjectAdded: "เพิ่มรายวิชาให้ชั้นเรียนแล้ว",
     subjectAlreadyExists: "รายวิชานี้ถูกมอบหมายให้ชั้นเรียนแล้ว",
