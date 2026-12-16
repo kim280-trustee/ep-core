@@ -660,6 +660,7 @@ export const th = {
     teacherNavigation: "เมนูนำทางครู",
     studentNavigation: "เมนูนำทางนักเรียน",
     parentNavigation: "เมนูนำทางผู้ปกครอง",
+    loadingPage: "กำลังโหลดหน้า…",
   },
 
   schoolNavigation: {
