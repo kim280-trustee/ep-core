@@ -201,6 +201,9 @@ test.describe("Student Portal automated journey", () => {
       await expect(page).toHaveURL(journey.path);
       await expect(page.getByRole("main")).toBeVisible();
       if (journey.heading) await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      if (journey.path.source.includes("vocabulary")) {
+        await expect(page.getByText(/\\{t\\("vocabularyUi\\.dueForReview"\\)\\}/)).toHaveCount(0);
+      }
     }
   });
 
