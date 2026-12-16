@@ -41,7 +41,7 @@ assert.ok(page.includes("if (!resolved.rows.length || resolved.errors.length) re
   "The import action must be blocked until objective mapping has no errors.");
 assert.ok(page.includes("findExistingImportCodes("),
   "Repository pack imports must retain duplicate preflight.");
-assert.ok(page.includes("All new items remain unpublished for teacher review") || page.includes("Nothing is published"),
+assert.ok(page.includes('t("teacherUi.contentImportUnpublishedDrafts")'),
   "The importer must retain draft-only publication safeguards.");
 
 const totalSecondary = expectedPacks.filter((pack) => pack.curriculum === "TH-MATH-M1-M6").reduce((sum, pack) => sum + pack.lessons, 0);
