@@ -2179,6 +2179,7 @@ export const th = {
     termCode: "รหัสภาคเรียน",
     termDateRange: "วันที่ของภาคเรียนต้องอยู่ภายในปีการศึกษา",
     termName: "ชื่อภาคเรียน",
+    termNamePlaceholder: "เช่น ภาคเรียนที่ 1",
     termRequiredFields: "กรุณากรอกชื่อและรหัสภาคเรียน",
     termSequencePositive: "ลำดับภาคเรียนต้องเป็นตัวเลขที่มากกว่าศูนย์",
     termWithinYearPrefix: "ภาคเรียนต้องอยู่ภายในปีการศึกษาที่เลือก",
