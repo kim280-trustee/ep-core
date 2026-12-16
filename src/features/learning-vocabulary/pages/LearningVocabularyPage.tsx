@@ -911,7 +911,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
                   </div>
                 )}
                 {isTeacher && csvMessage && <p role="status" className="mt-3 text-sm text-slate-700">{csvMessage}</p>}
-                <p className="mt-1 text-sm text-slate-500">{filteredEntries.length} {t("vocabularyUi.of")} {entries.length} {t("vocabularyUi.entries")}{!isTeacher ? ` · ${dueCount} {t("vocabularyUi.dueForReview")}` : ""}</p>
+                <p className="mt-1 text-sm text-slate-500">{filteredEntries.length} {t("vocabularyUi.of")} {entries.length} {t("vocabularyUi.entries")}{!isTeacher ? ` · ${dueCount} ${t("vocabularyUi.dueForReview")}` : ""}</p>
               </div>
               <label className="block w-full sm:max-w-sm"><span className="text-sm font-medium text-slate-700">{t("vocabularyUi.searchWordsLabel")}</span><input className={inputClass} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("vocabularyUi.searchVocabularyPlaceholder")} /></label>
               <label className="block min-w-40 text-sm font-medium text-slate-700">{t("vocabularyUi.topic")}<select className={inputClass} value={selectedTopic} onChange={(event) => setSelectedTopic(event.target.value)}><option value="all">{t("vocabularyUi.allTopics")}</option>{availableTopics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select></label>
