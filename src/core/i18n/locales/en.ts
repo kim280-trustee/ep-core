@@ -1219,7 +1219,15 @@ export const en = {
     reference: "Reference",
     other: "Other",
     status: {"draft":"Draft","review":"In review","published":"Published","retired":"Retired"},
-  },
+  
+    classSelectorLabel: "Organization access class",
+    importPack: "Import teacher pack",
+    curriculumLabel: "Curriculum",
+    allCurricula: "All curricula",
+    gradeLevelLabel: "Grade level",
+    allGrades: "All grades",
+    subjectLabel: "Subject",
+    allSubjects: "All subjects",},
 
   contentResponses: {
     noAssignment: "No assignment was selected.",
@@ -1268,7 +1276,12 @@ export const en = {
     inspectEvidenceNotice: "Open and inspect the project link and attached evidence before awarding a final mark.",
     aiSuggestionReview: "AI suggestion — teacher review required",
     useSuggestedFeedback: "Use suggested feedback as a draft",
-  },
+  
+    programOutput: "Program output",
+    noOutputRecorded: "No output recorded.",
+    submittedProject: "Submitted project",
+    noAiSuggestion: "The AI service returned no marking suggestion.",
+    submittedCode: "Submitted {language} code",},
 
   assessmentBuilder: {
     created: "Assessment draft created.",
@@ -1334,7 +1347,16 @@ export const en = {
     noPublishedQuestions: "No published questions are available. Create and publish questions in the",
     questionBankSingle: "Single choice",
     questionBankTrueFalse: "True / false",
-  },
+  
+    subject: "Subject",
+    selectClassSubject: "Select a class with an active subject first.",
+    requiredCodeTitle: "Assessment code and title are required.",
+    duplicateCode: "That assessment code already exists in this organization. Choose another code.",
+    chooseDraftBeforeAdding: "Choose an unpublished draft assessment before adding questions.",
+    draftScopeMismatchUnchanged: "This draft does not match the selected class, grade and subject. Create a new draft for this academic scope; the existing draft has been left unchanged.",
+    selectUnattachedQuestion: "Select at least one published question that is not already attached.",
+    chooseUnpublishedDraft: "Choose an unpublished draft assessment.",
+    draftScopeMismatch: "This draft does not match the selected class, grade and subject. Create a new draft for this academic scope.",},
 
   teacherDashboard: {
     signIn: "Sign in with your teacher account to open your teaching workspace.",
