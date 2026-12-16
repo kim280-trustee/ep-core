@@ -4,7 +4,7 @@ import { useAuth } from "@/core/auth";
 import { supabase } from "@/core/database";
 import { learningParentService } from "@/features/learning-parent";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import type { Language } from "@/core/i18n/i18n";
+import { hasStoredLanguagePreference, type Language } from "@/core/i18n/i18n";
 
 interface Props {
   scope?: "account" | "parent";
@@ -30,7 +30,7 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
           if (error) throw error;
           preferred = data.user?.user_metadata?.learning_language === "th" ? "th" : "en";
         }
-        if (active && !userChangedLanguage.current) changeLanguage(preferred);
+        if (active && !userChangedLanguage.current && !hasStoredLanguagePreference()) changeLanguage(preferred);
       } catch {
         // Preserve the current language if preference loading fails.
       }
