@@ -159,7 +159,7 @@ export default function SchoolTimetablePage() {
       setNotice(t("schoolAdmin.timetableEntryDeleted"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin", "timetable"] });
     },
-    onError: (error) => { setNotice(""); setErrorMessage(errorText(error)); },
+    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.timetableSaveError"))); },
   });
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
