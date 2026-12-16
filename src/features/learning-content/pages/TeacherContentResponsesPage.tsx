@@ -104,7 +104,7 @@ export default function TeacherContentResponsesPage() {
         const details = await context?.json?.().catch(() => null);
         throw new Error(details?.error || error.message || "AI marking suggestion failed.");
       }
-      if (!data || typeof data.draft !== "string" || !data.draft.trim()) throw new Error("The AI service returned no marking suggestion.");
+      if (!data || typeof data.draft !== "string" || !data.draft.trim()) throw new Error(t("contentResponses.noAiSuggestion"));
       return { responseId: input.responseId, draft: data.draft as string };
     },
     onSuccess: (result) => setAiSuggestions((current) => ({ ...current, [result.responseId]: result.draft })),
@@ -195,12 +195,12 @@ export default function TeacherContentResponsesPage() {
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("contentResponses.studentResponse")}</p>
                   {codeSubmission ? (
                     <div className="mt-3 space-y-3">
-                      <div><p className="text-xs font-semibold text-slate-600">Submitted {codeSubmission.language} code</p><pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-lg bg-slate-950 p-3 font-mono text-xs leading-5 text-emerald-100">{codeSubmission.code}</pre></div>
-                      <div><p className="text-xs font-semibold text-slate-600">Program output</p><pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-lg bg-slate-900 p-3 font-mono text-xs leading-5 text-slate-100">{codeSubmission.output || "No output recorded."}</pre></div>
+                      <div><p className="text-xs font-semibold text-slate-600">{t("contentResponses.submittedCode", { language: codeSubmission.language })}</p><pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-lg bg-slate-950 p-3 font-mono text-xs leading-5 text-emerald-100">{codeSubmission.code}</pre></div>
+                      <div><p className="text-xs font-semibold text-slate-600">{t("contentResponses.programOutput")}</p><pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-lg bg-slate-900 p-3 font-mono text-xs leading-5 text-slate-100">{codeSubmission.output || t("contentResponses.noOutputRecorded")}</pre></div>
                     </div>
                   ) : projectSubmission ? (
                     <div className="mt-3 space-y-3">
-                      <div><p className="text-xs font-semibold text-slate-600">Submitted project</p><a href={projectSubmission.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex break-all text-sm font-semibold text-blue-700 underline">{projectSubmission.url}</a></div>
+                      <div><p className="text-xs font-semibold text-slate-600">{t("contentResponses.submittedProject")}</p><a href={projectSubmission.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex break-all text-sm font-semibold text-blue-700 underline">{projectSubmission.url}</a></div>
                       <div><p className="text-xs font-semibold text-slate-600">{t("contentResponses.studentExplanation")}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-800">{projectSubmission.reflection}</p></div>
                       {r.responseAttachments.length > 0 && <div><p className="text-xs font-semibold text-slate-600">{t("contentResponses.attachedEvidence")}</p><ul className="mt-1 space-y-1">{r.responseAttachments.map((file) => <li key={file.path}>{file.signedUrl ? <a href={file.signedUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-blue-700 underline">{file.name}</a> : <span className="text-sm text-slate-600">{file.name} · {t("contentResponses.previewUnavailable")}</span>} <span className="text-xs text-slate-500">({(file.size / 1024 / 1024).toFixed(1)} MB)</span></li>)}</ul></div>}
                       <p className="text-xs text-amber-800">{t("contentResponses.inspectEvidenceNotice")}</p>
