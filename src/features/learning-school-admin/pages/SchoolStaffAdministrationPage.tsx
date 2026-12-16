@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 import { useAuthorization } from "@/features/auth/authorization/useAuthorization";
 import { learningSchoolAdminService } from "../services/learning-school-admin.service";
 
@@ -50,13 +49,13 @@ export default function SchoolStaffAdministrationPage() {
       learningSchoolAdminService.setStaffMembershipStatus(membershipId, status),
     onSuccess: async (_result, input) => {
       setActionError("");
-      setActionNotice(input.status === "inactive" ? "Staff membership deactivated." : "Staff membership reactivated.");
+      setActionNotice(input.status === "inactive" ? t("staffAdminUi.membershipDeactivated") : t("staffAdminUi.membershipReactivated"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin", "staff", organizationId] });
       await queryClient.invalidateQueries({ queryKey: ["school-admin"] });
     },
     onError: (error) => {
       setActionNotice("");
-      setActionError(error instanceof Error && error.message ? error.message : "Staff status could not be changed. Confirm your school-admin permission and try again.");
+      setActionError(error instanceof Error && error.message ? error.message : t("staffAdminUi.statusChangeFailed"));
     },
   });
   const visibleStaff = useMemo(() => {
@@ -87,7 +86,6 @@ export default function SchoolStaffAdministrationPage() {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6">
-      <div className="flex justify-end"><LearningLanguageSelector compact /></div>
       <header className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -107,8 +105,8 @@ export default function SchoolStaffAdministrationPage() {
 
       {actionError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{actionError}</div>}
       {actionNotice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{actionNotice}</div>}
-      {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolListLoadError")} <button className="ml-1 font-semibold underline" onClick={() => void organizationsQuery.refetch()}>Retry</button></div>}
-      {staffQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.staffLoadError")} <button className="ml-1 font-semibold underline" onClick={() => void staffQuery.refetch()}>Retry</button></div>}
+      {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolListLoadError")} <button className="ml-1 font-semibold underline" onClick={() => void organizationsQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
+      {staffQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.staffLoadError")} <button className="ml-1 font-semibold underline" onClick={() => void staffQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
 
       {organizationId && <>
         <section className="grid gap-4 sm:grid-cols-3">

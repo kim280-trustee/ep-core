@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 import { useAuthorization } from "@/features/auth/authorization/useAuthorization";
 import { learningAcademicService } from "@/features/learning-academic";
 import { learningEnrollmentService } from "@/features/learning-enrollment";
@@ -20,8 +19,8 @@ const weekdays = [
   { value: 5, label: "Friday" }, { value: 6, label: "Saturday" }, { value: 7, label: "Sunday" },
 ];
 
-function errorText(error: unknown): string {
-  return error instanceof Error && error.message ? error.message : "The timetable change could not be saved. Check your access and try again.";
+function errorText(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 function csvCell(value: string | null | undefined): string {
@@ -120,14 +119,14 @@ export default function SchoolTimetablePage() {
   const exportTimetable = () => {
     const selectedOrganization = organizations.find((item) => item.id === activeOrganizationId);
     const rows = [
-      ["school", selectedOrganization?.name ?? "", "school_code", selectedOrganization?.code ?? ""],
-      ["day", "start_time", "end_time", "class_code", "class_name", "subject", "teacher_name", "teacher_email", "room", "status", "notes"],
+      [t("schoolAdmin.csvSchool"), selectedOrganization?.name ?? "", t("schoolAdmin.csvSchoolCode"), selectedOrganization?.code ?? ""],
+      [t("schoolAdmin.csvDay"), t("schoolAdmin.csvStartTime"), t("schoolAdmin.csvEndTime"), t("schoolAdmin.csvClassCode"), t("schoolAdmin.csvClassName"), t("schoolAdmin.csvSubject"), t("schoolAdmin.csvTeacherName"), t("schoolAdmin.csvTeacherEmail"), t("schoolAdmin.csvRoom"), t("schoolAdmin.csvStatus"), t("schoolAdmin.csvNotes")],
       ...[...entries].sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startsAt.localeCompare(b.startsAt)).map((entry) => {
-        const day = weekdays.find((item) => item.value === entry.dayOfWeek)?.label ?? String(entry.dayOfWeek);
+        const day = localizedWeekdays.find((item) => item.value === entry.dayOfWeek)?.label ?? String(entry.dayOfWeek);
         const group = classById.get(entry.classGroupId);
         const subject = subjectById.get(entry.subjectId);
         const teacher = entry.teacherUserId ? userById.get(entry.teacherUserId) : undefined;
-        return [day, entry.startsAt.slice(0, 5), entry.endsAt.slice(0, 5), group?.code ?? "", group?.name ?? "", subject?.name ?? "", teacher?.name ?? (entry.teacherUserId ? "Teacher account"  : t("schoolAdmin.notAssigned")), teacher?.email ?? "", entry.room ?? "", entry.status, entry.notes ?? ""];
+        return [day, entry.startsAt.slice(0, 5), entry.endsAt.slice(0, 5), group?.code ?? "", group?.name ?? "", subject?.name ?? "", teacher?.name ?? (entry.teacherUserId ? t("schoolAdmin.teacher") : t("schoolAdmin.notAssigned")), teacher?.email ?? "", entry.room ?? "", entry.status, entry.notes ?? ""];
       }),
     ];
     const schoolCode = (selectedOrganization?.code || "school").trim().replace(/[^a-z0-9_-]+/gi, "-").replace(/^-+|-+$/g, "") || "school";
@@ -138,29 +137,29 @@ export default function SchoolTimetablePage() {
     mutationFn: learningTimetableService.create,
     onSuccess: async () => {
       setErrorMessage("");
-      setNotice("Timetable lesson saved.");
+      setNotice(t("schoolAdmin.timetableLessonSaved"));
       setNotes("");
       await queryClient.invalidateQueries({ queryKey: ["school-admin", "timetable"] });
     },
-    onError: (error) => { setNotice(""); setErrorMessage(errorText(error)); },
+    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.timetableSaveError"))); },
   });
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: LearningTimetableEntry["status"] }) => learningTimetableService.setStatus(id, status),
     onSuccess: async () => {
       setErrorMessage("");
-      setNotice("Timetable updated.");
+      setNotice(t("schoolAdmin.timetableUpdated"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin", "timetable"] });
     },
-    onError: (error) => { setNotice(""); setErrorMessage(errorText(error)); },
+    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.timetableSaveError"))); },
   });
   const deleteMutation = useMutation({
     mutationFn: learningTimetableService.delete,
     onSuccess: async () => {
       setErrorMessage("");
-      setNotice("Timetable entry deleted.");
+      setNotice(t("schoolAdmin.timetableEntryDeleted"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin", "timetable"] });
     },
-    onError: (error) => { setNotice(""); setErrorMessage(errorText(error)); },
+    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.timetableSaveError"))); },
   });
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -168,11 +167,11 @@ export default function SchoolTimetablePage() {
     setErrorMessage("");
     setNotice("");
     if (!activeOrganizationId || !user?.tenantId || !activeClassGroupId || !activeSubjectId) {
-      setErrorMessage("Select a school, class, and active class subject before adding a lesson.");
+      setErrorMessage(t("schoolAdmin.selectTimetableRequirements"));
       return;
     }
     if (!startsAt || !endsAt || endsAt <= startsAt) {
-      setErrorMessage("The lesson end time must be later than its start time.");
+      setErrorMessage(t("schoolAdmin.lessonEndAfterStart"));
       return;
     }
     const day = Number(dayOfWeek);
@@ -181,8 +180,8 @@ export default function SchoolTimetablePage() {
       return entry.classGroupId === activeClassGroupId || (teacherUserId !== "" && entry.teacherUserId === teacherUserId);
     });
     if (conflict) {
-      const reason = conflict.classGroupId === activeClassGroupId ? "This class already has a lesson during that time." : "This teacher is already scheduled during that time.";
-      setErrorMessage(reason + " Adjust the day or time before saving.");
+      const reason = conflict.classGroupId === activeClassGroupId ? t("schoolAdmin.classTimeConflict") : t("schoolAdmin.teacherTimeConflict");
+      setErrorMessage(reason + " " + t("schoolAdmin.adjustTimeBeforeSaving"));
       return;
     }
     try {
@@ -208,7 +207,6 @@ export default function SchoolTimetablePage() {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6">
-      <div className="flex justify-end"><LearningLanguageSelector compact /></div>
       <header className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div><p className="text-sm text-slate-300">E&P Learning · {t("schoolAdmin.setup")}</p><h1 className="mt-1 text-2xl font-bold sm:text-3xl">{t("schoolAdmin.timetableTitle")}</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">{t("schoolAdmin.timetableDescription")}</p></div>
@@ -223,8 +221,8 @@ export default function SchoolTimetablePage() {
 
       {errorMessage && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errorMessage}</div>}
       {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{notice}</div>}
-      {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolMembershipLoadError")} <button className="underline" onClick={() => void organizationsQuery.refetch()}>Retry</button></div>}
-      {workspaceQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.classSubjectLoadError")} <button className="underline" onClick={() => void workspaceQuery.refetch()}>Retry</button></div>}
+      {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolMembershipLoadError")} <button className="underline" onClick={() => void organizationsQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
+      {workspaceQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.classSubjectLoadError")} <button className="underline" onClick={() => void workspaceQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
       {!organizationsQuery.isPending && organizations.length === 0 && <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">{t("schoolAdmin.noActiveSchool")}</div>}
       {activeOrganizationId && (
         <>
@@ -238,7 +236,7 @@ export default function SchoolTimetablePage() {
               <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.day")}<select className={fieldClass} value={dayOfWeek} onChange={(event) => setDayOfWeek(event.target.value)}>{localizedWeekdays.map((day) => <option key={day.value} value={day.value}>{day.label}</option>)}</select></label>
               <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.startsAt")}<input className={fieldClass} type="time" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} required /></label>
               <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.endsAt")}<input className={fieldClass} type="time" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} required /></label>
-              <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.roomLocation")}<input className={fieldClass} value={room} onChange={(event) => setRoom(event.target.value)} maxLength={100} placeholder="e.g. Room 204" /></label>
+              <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.roomLocation")}<input className={fieldClass} value={room} onChange={(event) => setRoom(event.target.value)} maxLength={100} placeholder={t("schoolCatalog.roomExample")} /></label>
               <label className="text-sm font-medium text-slate-700 lg:col-span-2">{t("schoolAdmin.notes")}<input className={fieldClass} value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} placeholder={t("schoolAdmin.optionalNotes")} /></label>
               <div className="flex items-end"><button className={buttonClass} type="submit" disabled={saveMutation.isPending || !activeClassGroupId || !activeSubjectId}>{saveMutation.isPending ? t("schoolAdmin.saving") : t("schoolAdmin.addToTimetable")}</button></div>
             </form>
