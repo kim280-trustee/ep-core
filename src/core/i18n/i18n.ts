@@ -4,7 +4,12 @@ import { th } from "./locales/th";
 export const languages = { en, th };
 export type Language = keyof typeof languages;
 
-let currentLanguage: Language = "en";
+const LANGUAGE_STORAGE_KEY = "ep-learning-language";
+function readStoredLanguage(): Language {
+  if (typeof window === "undefined") return "en";
+  return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) === "th" ? "th" : "en";
+}
+let currentLanguage: Language = readStoredLanguage();
 const listeners = new Set<() => void>();
 
 const supplementalTranslations: Partial<Record<Language, Record<string, string>>> = {
@@ -3986,8 +3991,16 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
 };
 
 export function setLanguage(language: Language) {
+  if (currentLanguage === language) return;
   currentLanguage = language;
+  if (typeof window !== "undefined") {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  }
   listeners.forEach((listener) => listener());
+}
+
+export function hasStoredLanguagePreference(): boolean {
+  return typeof window !== "undefined" && window.localStorage.getItem(LANGUAGE_STORAGE_KEY) !== null;
 }
 
 export function getLanguage(): Language {
@@ -3996,6 +4009,18 @@ export function getLanguage(): Language {
 
 export function subscribeToLanguage(listener: () => void) {
   listeners.add(listener);
+  if (typeof window !== "undefined") {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== LANGUAGE_STORAGE_KEY || (event.newValue !== "en" && event.newValue !== "th")) return;
+      currentLanguage = event.newValue;
+      listener();
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      listeners.delete(listener);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }
   return () => listeners.delete(listener);
 }
 
