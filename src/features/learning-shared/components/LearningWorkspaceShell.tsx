@@ -14,7 +14,7 @@ interface Props {
   children: ReactNode;
 }
 
-const PORTALS: Array<{ path: LoginDestination; label: string }> = [
+const PORTALS: Array<{ path: LoginDestination; labelKey: string }> = [
   { path: "/learning", labelKey: "learningShell.studentPortal" },
   { path: "/teacher", labelKey: "learningShell.teacherPortal" },
   { path: "/parent", labelKey: "learningShell.parentPortal" },
