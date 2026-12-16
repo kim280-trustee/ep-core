@@ -202,7 +202,7 @@ test.describe("Student Portal automated journey", () => {
       await expect(page.getByRole("main")).toBeVisible();
       if (journey.heading) await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       if (journey.path.source.includes("vocabulary")) {
-        await expect(page.getByText(/\\{t\\("vocabularyUi\\.dueForReview"\\)\\}/)).toHaveCount(0);
+        await expect(page.getByText('{t("vocabularyUi.dueForReview")}')).toHaveCount(0);
       }
     }
   });
@@ -210,6 +210,7 @@ test.describe("Student Portal automated journey", () => {
   test("retains the selected English interface language after refresh", async ({ page }) => {
     await signInAsStudent(page);
     const selector = page.locator("header select").first();
+    await expect(selector).toHaveValue("en");
 
     await selector.selectOption("th");
     await expect.poll(() => page.locator("html").getAttribute("lang")).toBe("th");
