@@ -1251,6 +1251,8 @@ export const en = {
     nameOrEmail: "Name or email",
     studentStatus: "Student status",
     hasPriorityObjectives: "Has priority objectives",
+    override: "Override",
+    weight: "Weight",
     noPriorityGapDetected: "No priority gap detected",
     awaitingAttempt: "Awaiting attempt",
     showing: "Showing",
