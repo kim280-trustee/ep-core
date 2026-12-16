@@ -500,6 +500,7 @@ export const th = {
   },
 
   learning: {
+    parentLinks: "ลิงก์ผู้ปกครอง",
     language: "ภาษา",
     english: "English",
     thai: "ไทย",
