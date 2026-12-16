@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
-import { useTranslation } from "@/core/i18n/useTranslation";
 import { learningMarketplaceService } from "../services/learning-marketplace.service";
 import type { BookingRequest, DeliveryMode, EligibleStudent, Offering, TeacherOffering } from "../types/learning-marketplace.types";
 import OfferingAvailability from "../components/OfferingAvailability";
@@ -15,9 +14,6 @@ const field = "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2
 const label = "block text-sm font-medium text-slate-700";
 export default function LearningMarketplacePage() {
   const { user } = useAuth();
-  const { language } = useTranslation();
-  const th = language === "th";
-  const tx = (en: string, thai: string) => th ? thai : en;
   const qc = useQueryClient();
   const [editId, setEditId] = useState<string | null>(null);
   const [orgId, setOrgId] = useState("");
