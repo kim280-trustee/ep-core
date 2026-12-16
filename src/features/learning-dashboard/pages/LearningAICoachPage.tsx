@@ -7,6 +7,7 @@ import { organizationService } from "@/core/organization";
 import { supabase } from "@/core/infrastructure/supabase/client";
 import { learningEnrollmentService } from "@/features/learning-enrollment";
 import { learningContentService } from "@/features/learning-content";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 type CoachResponse = {
   response: string;
@@ -48,13 +49,12 @@ type SpeechRecognitionInstance = {
 };
 type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 
-function errorFrom(error: unknown) {
-  return error instanceof Error && error.message
-    ? error.message
-    : "The AI coach could not respond. Check your access and try again.";
+function errorFrom(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 export default function LearningAICoachPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [selectedOrganizationId, setSelectedOrganizationId] = useState("");
   const [selectedContentItemId, setSelectedContentItemId] = useState("");
@@ -87,7 +87,7 @@ export default function LearningAICoachPage() {
 
   const startListening = () => {
     if (!speechRecognitionConstructor) {
-      setSpeechError("Speech recognition is not supported in this browser. Type your question instead.");
+      setSpeechError(t("studentUi.aiCoachSpeechUnsupported"));
       return;
     }
     if (generate.isPending) return;
@@ -110,8 +110,8 @@ export default function LearningAICoachPage() {
     };
     recognition.onerror = (event) => {
       setSpeechError(event.error === "not-allowed"
-        ? "Microphone access was denied. Allow access in your browser settings or type your question."
-        : "Speech recognition stopped. You can type or edit your question instead.");
+        ? t("studentUi.aiCoachMicrophoneDenied")
+        : t("studentUi.aiCoachSpeechStopped"));
       setIsListening(false);
       recognitionRef.current = null;
     };
@@ -128,7 +128,7 @@ export default function LearningAICoachPage() {
     } catch {
       recognitionRef.current = null;
       setIsListening(false);
-      setSpeechError("The microphone could not start. Check browser permissions and try again.");
+      setSpeechError(t("studentUi.aiCoachMicrophoneStartError"));
     }
   };
 
@@ -137,7 +137,7 @@ export default function LearningAICoachPage() {
   const readResponseAloud = () => {
     const response = generate.data?.response;
     if (!response || typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setSpeechError("Read-aloud is not supported on this device. You can read the response on screen.");
+      setSpeechError(t("studentUi.aiCoachReadAloudUnsupported"));
       return;
     }
     window.speechSynthesis.cancel();
@@ -147,7 +147,7 @@ export default function LearningAICoachPage() {
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => {
       setIsSpeaking(false);
-      setSpeechError("Audio playback stopped. The written response is still available.");
+      setSpeechError(t("studentUi.aiCoachAudioStopped"));
     };
     setSpeechError("");
     setIsSpeaking(true);
@@ -197,7 +197,7 @@ export default function LearningAICoachPage() {
   const generate = useMutation({
     mutationFn: async (): Promise<CoachResponse> => {
       if (!organizationId || !contentItemId) {
-        throw new Error("Choose a published learning item first.");
+        throw new Error(t("studentUi.aiCoachChooseLesson"));
       }
       const { data, error } = await supabase.functions.invoke("learning-student-ai-coach", {
         body: {
@@ -210,10 +210,10 @@ export default function LearningAICoachPage() {
       if (error) {
         const context = (error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
         const details = await context?.json?.().catch(() => null);
-        throw new Error(details?.error || error.message || "The AI coach could not respond.");
+        throw new Error(details?.error || error.message || t("studentUi.aiCoachError"));
       }
       if (!data || typeof data.response !== "string" || !data.response.trim()) {
-        throw new Error("The AI coach returned an invalid response. Please try again.");
+        throw new Error(t("studentUi.aiCoachInvalidResponse"));
       }
       return data as CoachResponse;
     },
@@ -223,27 +223,27 @@ export default function LearningAICoachPage() {
   const labelClass = "block text-sm font-medium text-slate-700";
 
   if (!user) {
-    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">AI Learning Coach</h1><p className="mt-2 text-sm text-slate-600">Sign in with your student account to continue.</p></section>;
+    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">{t("studentUi.aiCoachTitle")}</h1><p className="mt-2 text-sm text-slate-600">{t("studentUi.aiCoachSignIn")}</p></section>;
   }
 
   if (membershipsQuery.isPending || organizationsQuery.isPending) {
-    return <div className="h-56 animate-pulse rounded-2xl bg-slate-200" aria-label="Loading your learning materials" />;
+    return <div className="h-56 animate-pulse rounded-2xl bg-slate-200" aria-label={t("studentUi.aiCoachLoading")} />;
   }
 
   if (membershipsQuery.isError || organizationsQuery.isError) {
-    return <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5" role="alert"><h1 className="font-semibold text-slate-900">Your learning access could not be loaded.</h1><p className="mt-1 text-sm text-amber-900">Your saved learning data has not been changed. Refresh and try again.</p></section>;
+    return <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5" role="alert"><h1 className="font-semibold text-slate-900">{t("studentUi.aiCoachAccessError")}</h1><p className="mt-1 text-sm text-amber-900">{t("studentUi.aiCoachAccessHelp")}</p></section>;
   }
 
   if (!studentMemberships.length) {
-    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">AI Learning Coach</h1><p className="mt-2 text-sm text-slate-600">An active student enrollment is required. Ask your school administrator if you believe this is a mistake.</p></section>;
+    return <section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">{t("studentUi.aiCoachTitle")}</h1><p className="mt-2 text-sm text-slate-600">{t("studentUi.aiCoachEnrollmentRequired")}</p></section>;
   }
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header className="rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-800 p-6 text-white sm:p-8">
-        <div className="flex items-center gap-2 text-indigo-200"><Sparkles size={19} /><span className="text-sm font-semibold">Guided practice</span></div>
-        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">AI Learning Coach</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">Ask about a published lesson. The coach uses that material to explain a concept, give you a hint, and help you practise step by step.</p>
+        <div className="flex items-center gap-2 text-indigo-200"><Sparkles size={19} /><span className="text-sm font-semibold">{t("studentUi.aiCoachGuidedPractice")}</span></div>
+        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{t("studentUi.aiCoachTitle")}</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{t("studentUi.aiCoachIntro")}</p>
       </header>
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
@@ -251,75 +251,75 @@ export default function LearningAICoachPage() {
           className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
           onSubmit={(event) => { event.preventDefault(); generate.mutate(); }}
         >
-          <h2 className="font-bold text-slate-900">What are you learning?</h2>
-          <label className={labelClass}>School
+          <h2 className="font-bold text-slate-900">{t("studentUi.aiCoachWhatLearning")}</h2>
+          <label className={labelClass}>{t("studentUi.school")}
             <select className={fieldClass} value={organizationId} onChange={(event) => { setSelectedOrganizationId(event.target.value); setSelectedContentItemId(""); generate.reset(); }} required>
               {organizationIds.map((id) => {
                 const organization = (organizationsQuery.data ?? []).find((item) => item.id === id);
-                return <option key={id} value={id}>{organization?.name ?? "School " + id.slice(0, 8)}</option>;
+                return <option key={id} value={id}>{organization?.name ?? t("studentUi.schoolFallback") + " " + id.slice(0, 8)}</option>;
               })}
             </select>
           </label>
-          <label className={labelClass}>Published lesson
+          <label className={labelClass}>{t("studentUi.publishedLesson")}
             <select className={fieldClass} value={contentItemId} onChange={(event) => { setSelectedContentItemId(event.target.value); generate.reset(); }} disabled={contentQuery.isPending || publishedItems.length === 0} required>
               {publishedItems.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
             </select>
           </label>
-          {contentQuery.isPending && <p className="text-xs text-slate-500">Loading published lessons…</p>}
-          {contentQuery.isError && <p className="text-sm text-red-700" role="alert">Published lessons could not be loaded. Retry after checking your school access.</p>}
-          {contentQuery.isSuccess && publishedItems.length === 0 && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">No published learning items are available in this school yet. Ask your teacher to publish a lesson first.</p>}
-          <label className={labelClass}>Response language
+          {contentQuery.isPending && <p className="text-xs text-slate-500">{t("studentUi.aiCoachLoadingLessons")}</p>}
+          {contentQuery.isError && <p className="text-sm text-red-700" role="alert">{t("studentUi.aiCoachLessonsLoadError")}</p>}
+          {contentQuery.isSuccess && publishedItems.length === 0 && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{t("studentUi.aiCoachNoPublishedLessons")}</p>}
+          <label className={labelClass}>{t("studentUi.responseLanguage")}
             <select className={fieldClass} value={language} onChange={(event) => setLanguage(event.target.value as typeof language)}>
-              <option value="English">English</option><option value="Thai">Thai</option><option value="English and Thai">English and Thai</option>
+              <option value="English">{t("studentUi.english")}</option><option value="Thai">{t("studentUi.thai")}</option><option value="English and Thai">{t("studentUi.englishThai")}</option>
             </select>
           </label>
-          <label className={labelClass}>Your question
-            <textarea className={fieldClass} rows={5} value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={600} required placeholder="Type a question, or use the microphone to speak." />
+          <label className={labelClass}>{t("studentUi.yourQuestion")}
+            <textarea className={fieldClass} rows={5} value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={600} required placeholder={t("studentUi.aiCoachQuestionPlaceholder")} />
           </label>
           <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <div className="flex flex-wrap items-end gap-3">
-              <label className={labelClass + " min-w-36 flex-1"}>Spoken language
+              <label className={labelClass + " min-w-36 flex-1"}>{t("studentUi.aiCoachSpokenLanguage")}
                 <select className={fieldClass} value={speechLanguage} onChange={(event) => setSpeechLanguage(event.target.value as typeof speechLanguage)} disabled={isListening}>
-                  <option value="en-US">English</option>
-                  <option value="th-TH">Thai</option>
+                  <option value="en-US">{t("studentUi.english")}</option>
+                  <option value="th-TH">{t("studentUi.thai")}</option>
                 </select>
               </label>
               <button type="button" onClick={isListening ? stopListening : startListening} disabled={generate.isPending || (!speechRecognitionConstructor && !isListening)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-800 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50">
                 {isListening ? <MicOff size={17} /> : <Mic size={17} />}
-                {isListening ? "Stop microphone" : "Speak your question"}
+                {isListening ? t("studentUi.aiCoachStopMicrophone") : t("studentUi.aiCoachSpeakQuestion")}
               </button>
             </div>
-            {isListening && <p className="text-sm font-medium text-indigo-800" role="status">Listening… speak clearly, then stop when you are finished.</p>}
+            {isListening && <p className="text-sm font-medium text-indigo-800" role="status">{t("studentUi.aiCoachListening")}</p>}
             {speechError && <p className="text-sm text-red-700" role="alert">{speechError}</p>}
-            {!speechRecognitionConstructor && <p className="text-xs text-slate-600">This browser does not provide speech recognition. You can still type your question.</p>}
-            <p className="text-xs leading-5 text-slate-600">Review and edit the transcript before submitting. Speech recognition is handled by your browser or device and may use the browser provider's service; E&P sends the text you submit to the coach, not a stored audio recording.</p>
+            {!speechRecognitionConstructor && <p className="text-xs text-slate-600">{t("studentUi.aiCoachNoSpeechRecognition")}</p>}
+            <p className="text-xs leading-5 text-slate-600">{t("studentUi.aiCoachSpeechPrivacy")}</p>
           </div>
-          <p className="text-xs leading-5 text-slate-500">Do not enter your full name, address, phone number, password, or other personal information.</p>
+          <p className="text-xs leading-5 text-slate-500">{t("studentUi.aiCoachPersonalInfoWarning")}</p>
           <button type="submit" disabled={generate.isPending || !contentItemId || !question.trim() || contentQuery.isError} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-700 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50">
-            <MessageCircle size={17} />{generate.isPending ? "Preparing your practice…" : "Help me understand"}
+            <MessageCircle size={17} />{generate.isPending ? t("studentUi.aiCoachPreparing") : t("studentUi.aiCoachHelpMeUnderstand")}
           </button>
-          <p className="text-xs text-slate-500">The coach is a practice aid, not a replacement for your teacher. E&P Learning does not save your prompt or response as chat history; minimal usage-limit metadata is retained.</p>
+          <p className="text-xs text-slate-500">{t("studentUi.aiCoachDisclaimer")}</p>
         </form>
 
         <section className="min-h-72 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-live="polite">
-          <div className="flex items-center gap-3"><span className="rounded-xl bg-indigo-50 p-2 text-indigo-700"><BookOpen size={20} /></span><div><h2 className="font-bold text-slate-900">Your learning help</h2><p className="text-xs text-slate-500">Based on the selected published lesson</p></div></div>
-          {generate.isError && <div className="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" /><p className="text-sm">{errorFrom(generate.error)}</p></div>}
-          {!generate.data && !generate.isError && <div className="mt-8 rounded-xl border border-dashed border-slate-300 p-6 text-center"><Sparkles className="mx-auto text-slate-400" size={26} /><p className="mt-3 font-semibold text-slate-800">Ready when you are</p><p className="mt-1 text-sm text-slate-500">Choose a published lesson and ask one clear question to get a hint and guided practice.</p><Link to="/learning/assignments" className="mt-4 inline-flex text-sm font-semibold text-indigo-700 hover:text-indigo-900">Review your assignments</Link></div>}
-          {generate.data && <div className="mt-5 space-y-4"><div className="rounded-xl bg-indigo-50 p-4"><p className="text-xs font-semibold uppercase tracking-wide text-indigo-800">Lesson</p><p className="mt-1 font-semibold text-slate-900">{generate.data.contentTitle}</p></div><div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div className="flex items-center gap-3"><span className="rounded-xl bg-indigo-50 p-2 text-indigo-700"><BookOpen size={20} /></span><div><h2 className="font-bold text-slate-900">{t("studentUi.aiCoachLearningHelp")}</h2><p className="text-xs text-slate-500">{t("studentUi.aiCoachBasedOnLesson")}</p></div></div>
+          {generate.isError && <div className="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" /><p className="text-sm">{errorFrom(generate.error, t("studentUi.aiCoachError"))}</p></div>}
+          {!generate.data && !generate.isError && <div className="mt-8 rounded-xl border border-dashed border-slate-300 p-6 text-center"><Sparkles className="mx-auto text-slate-400" size={26} /><p className="mt-3 font-semibold text-slate-800">{t("studentUi.aiCoachReady")}</p><p className="mt-1 text-sm text-slate-500">{t("studentUi.aiCoachReadyHelp")}</p><Link to="/learning/assignments" className="mt-4 inline-flex text-sm font-semibold text-indigo-700 hover:text-indigo-900">{t("studentUi.aiCoachReviewAssignments")}</Link></div>}
+          {generate.data && <div className="mt-5 space-y-4"><div className="rounded-xl bg-indigo-50 p-4"><p className="text-xs font-semibold uppercase tracking-wide text-indigo-800">{t("studentUi.lesson")}</p><p className="mt-1 font-semibold text-slate-900">{generate.data.contentTitle}</p></div><div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex flex-wrap items-end gap-3">
-                <label className={labelClass + " min-w-36 flex-1"}>Read-aloud language
+                <label className={labelClass + " min-w-36 flex-1"}>{t("studentUi.aiCoachReadAloudLanguage")}
                   <select className={fieldClass} value={speechOutputLanguage} onChange={(event) => setSpeechOutputLanguage(event.target.value as typeof speechOutputLanguage)} disabled={isSpeaking}>
-                    <option value="en-US">English voice</option>
-                    <option value="th-TH">Thai voice</option>
+                    <option value="en-US">{t("studentUi.englishVoice")}</option>
+                    <option value="th-TH">{t("studentUi.thaiVoice")}</option>
                   </select>
                 </label>
                 <button type="button" onClick={isSpeaking ? stopSpeaking : readResponseAloud} className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-800 hover:bg-indigo-50">
                   {isSpeaking ? <MicOff size={17} /> : <Volume2 size={17} />}
-                  {isSpeaking ? "Stop audio" : "Read response aloud"}
+                  {isSpeaking ? t("studentUi.aiCoachStopAudio") : t("studentUi.aiCoachReadResponseAloud")}
                 </button>
               </div>
-              <p className="mt-2 text-xs leading-5 text-slate-600">Audio uses your browser or device's built-in speech synthesis. Available voices depend on the device and selected language.</p>
-            </div><div className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-800">{generate.data.response}</div>{generate.data.usage && <p className="border-t pt-3 text-xs text-slate-500">{generate.data.usage.remainingRequests} of {generate.data.usage.dailyLimit} AI coach requests remaining in the rolling 24-hour window.</p>}<p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">Check your understanding with your teacher. If the lesson does not answer your question, ask your teacher for help.</p></div>}
+              <p className="mt-2 text-xs leading-5 text-slate-600">{t("studentUi.aiCoachAudioHelp")}</p>
+            </div><div className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-800">{generate.data.response}</div>{generate.data.usage && <p className="border-t pt-3 text-xs text-slate-500">{generate.data.usage.remainingRequests} {t("studentUi.aiCoachRequestsOf")} {generate.data.usage.dailyLimit} {t("studentUi.aiCoachRequestsRemaining")}</p>}<p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">{t("studentUi.aiCoachTeacherHelp")}</p></div>}
         </section>
       </section>
     </div>

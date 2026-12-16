@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/core/auth";
+import { useTranslation } from "@/core/i18n/useTranslation";
 import { organizationService } from "@/core/organization";
 import { learningEnrollmentService } from "@/features/learning-enrollment";
 import { learningContentService } from "@/features/learning-content";
@@ -35,7 +36,7 @@ const vocabularyCsvHeaders = [
   "difficulty", "wordForms", "synonyms", "antonyms",
 ] as const;
 
-function parseCsv(text: string): string[][] {
+function parseCsv(text: string, t: (key: string) => string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
@@ -54,7 +55,7 @@ function parseCsv(text: string): string[][] {
       cell += char;
     }
   }
-  if (quoted) throw new Error("The CSV file has an unclosed quoted field.");
+  if (quoted) throw new Error(t("vocabularyUi.csvUnclosedQuote"));
   if (cell.length || row.length) { row.push(cell); rows.push(row); }
   return rows.filter((item) => item.some((value) => value.trim() !== ""));
 }
@@ -121,22 +122,23 @@ function parseWordList(value: string): string[] {
   return [...new Set(value.split(/[\n,;]/).map((item) => item.trim()).filter(Boolean))];
 }
 
-function errorMessage(error: unknown) {
+function errorMessage(error: unknown, fallback: string) {
   if (error instanceof Error && error.message) return error.message;
-  return "The request failed. Check your access and the entered values, then try again.";
+  return fallback;
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="block text-sm font-medium text-slate-700">{label}{children}</label>;
 }
 
-function statusLabel(status: VocabularyProgressStatus | undefined) {
-  if (status === "known") return "Known";
-  if (status === "learning") return "Needs practice";
-  return "Not studied";
+function statusLabel(status: VocabularyProgressStatus | undefined, t: (key: string) => string) {
+  if (status === "known") return t("vocabularyUi.statusKnown");
+  if (status === "learning") return t("vocabularyUi.statusNeedsPractice");
+  return t("vocabularyUi.statusNotStudied");
 }
 
 export function LearningVocabularyPage({ audience }: { audience: "teacher" | "student" }) {
+  const { t } = useTranslation();
   const { user, loading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const isTeacher = audience === "teacher";
@@ -261,14 +263,14 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
 
   const playWordAudio = (word: string, languageCode: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setSpeechNotice("Audio playback is not supported by this browser.");
+      setSpeechNotice(t("vocabularyUi.audioUnsupported"));
       return;
     }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(word);
     utterance.lang = languageCode || "en";
     window.speechSynthesis.speak(utterance);
-    setSpeechNotice("Playing browser-generated pronunciation audio.");
+    setSpeechNotice(t("vocabularyUi.audioPlaying"));
   };
 
   const checkSpokenWord = (word: string, languageCode: string) => {
@@ -278,7 +280,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
     };
     const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
     if (!Recognition) {
-      setSpeechNotice("Speech recognition is not supported by this browser. You can still listen to the word.");
+      setSpeechNotice(t("vocabularyUi.speechUnsupported"));
       return;
     }
     const recognition = new Recognition();
@@ -286,21 +288,21 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     let receivedResult = false;
-    setSpeechNotice("Listening. Allow microphone access and say the word clearly.");
+    setSpeechNotice(t("vocabularyUi.speechListening"));
     recognition.onresult = (event) => {
       receivedResult = true;
       const transcript = event.results[0]?.[0]?.transcript ?? "";
       const normalize = (value: string) => value.normalize("NFKD").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
       const matched = normalize(transcript) === normalize(word);
       setSpeechNotice(matched
-        ? "Speech recognition matched the target word. This is a transcript match, not a phoneme-level pronunciation score."
-        : "Speech recognition heard “" + transcript + "”. The word did not match exactly; listen again and retry. This is not a phoneme-level pronunciation score.");
+        ? t("vocabularyUi.speechMatched")
+        : t("vocabularyUi.speechHeardPrefix") + transcript + t("vocabularyUi.speechHeardSuffix"));
     };
-    recognition.onerror = () => setSpeechNotice("Speech recognition failed or microphone access was denied. Try listening and speaking again.");
+    recognition.onerror = () => setSpeechNotice(t("vocabularyUi.speechFailed"));
     recognition.onend = () => {
-      if (!receivedResult) setSpeechNotice("No clear word was recognized. Try again.");
+      if (!receivedResult) setSpeechNotice(t("vocabularyUi.speechNoWord"));
     };
-    try { recognition.start(); } catch { setSpeechNotice("Speech recognition could not start. Try again."); }
+    try { recognition.start(); } catch { setSpeechNotice(t("vocabularyUi.speechStartFailed")); }
   };
 
 
@@ -308,7 +310,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
     mutationFn: (action: () => Promise<unknown>) => action(),
     onSuccess: async () => {
       setActionError("");
-      setActionNotice("Vocabulary changes saved.");
+      setActionNotice(t("vocabularyUi.changesSaved"));
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["learning-vocabulary", "entries", organizationId] }),
         queryClient.invalidateQueries({ queryKey: ["learning-vocabulary", "teacher-analytics", organizationId] }),
@@ -321,7 +323,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
     },
     onError: (error) => {
       setActionNotice("");
-      setActionError(errorMessage(error));
+      setActionError(errorMessage(error, t("vocabularyUi.requestFailed")));
     },
   });
 
@@ -338,10 +340,10 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
     onSuccess: async (result, input) => {
       setActionError("");
       setActionNotice(result.status === "known"
-        ? "Word mastered. Spaced review will continue to reinforce it."
+        ? t("vocabularyUi.wordMastered")
         : input.status === "known"
-          ? "Correct answer recorded. Keep practicing to master this word."
-          : "Review recorded. This word is scheduled for another practice soon.");
+          ? t("vocabularyUi.correctRecorded")
+          : t("vocabularyUi.reviewRecorded"));
       await queryClient.invalidateQueries({ queryKey: ["learning-vocabulary", "progress", input.organizationId, user?.id] });
       const currentIndex = orderedFilteredEntries.findIndex((entry) => entry.id === input.vocabularyEntryId);
       setPracticeEntryId(orderedFilteredEntries[currentIndex + 1]?.id ?? "");
@@ -349,7 +351,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
     },
     onError: (error) => {
       setActionNotice("");
-      setActionError(errorMessage(error));
+      setActionError(errorMessage(error, t("vocabularyUi.requestFailed")));
     },
   });
 
@@ -362,12 +364,12 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
     setActionNotice("");
     let imported = 0;
     try {
-      const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ""));
-      if (rows.length < 2) throw new Error("The CSV must include a header row and at least one vocabulary row.");
-      if (rows.length - 1 > 500) throw new Error("Import is limited to 500 vocabulary entries per file.");
+      const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ""), t);
+      if (rows.length < 2) throw new Error(t("vocabularyUi.csvHeaderAndRowRequired"));
+      if (rows.length - 1 > 500) throw new Error(t("vocabularyUi.csvMaxEntries"));
       const headers = rows[0].map((value) => value.trim());
       if (!headers.includes("word") || !headers.includes("definition")) {
-        throw new Error('Required CSV columns are "word" and "definition". Download the template to see all supported columns.');
+        throw new Error(t("vocabularyUi.csvRequiredColumns"));
       }
       const column = (row: string[], name: string) => {
         const index = headers.indexOf(name);
@@ -380,11 +382,11 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
         const definition = column(row, "definition");
         const languageCode = (column(row, "languageCode") || "en").toLowerCase();
         const difficultyText = column(row, "difficulty") || "beginner";
-        if (!word || !definition) throw new Error("Row " + (index + 2) + ": word and definition are required.");
-        if (!languagePattern.test(languageCode)) throw new Error("Row " + (index + 2) + ": invalid languageCode.");
-        if (!validDifficulties.has(difficultyText as VocabularyDifficulty)) throw new Error("Row " + (index + 2) + ": difficulty must be beginner, intermediate, or advanced.");
+        if (!word || !definition) throw new Error(t("vocabularyUi.csvRow") + " " + (index + 2) + ": " + t("vocabularyUi.csvWordDefinitionRequired"));
+        if (!languagePattern.test(languageCode)) throw new Error(t("vocabularyUi.csvRow") + " " + (index + 2) + ": " + t("vocabularyUi.csvInvalidLanguageCode"));
+        if (!validDifficulties.has(difficultyText as VocabularyDifficulty)) throw new Error(t("vocabularyUi.csvRow") + " " + (index + 2) + ": " + t("vocabularyUi.csvInvalidDifficulty"));
         const translationLanguageCode = column(row, "translationLanguageCode").toLowerCase();
-        if (translationLanguageCode && !languagePattern.test(translationLanguageCode)) throw new Error("Row " + (index + 2) + ": invalid translationLanguageCode.");
+        if (translationLanguageCode && !languagePattern.test(translationLanguageCode)) throw new Error(t("vocabularyUi.csvRow") + " " + (index + 2) + ": " + t("vocabularyUi.csvInvalidTranslationLanguageCode"));
         return {
           word, definition, languageCode, translationLanguageCode: translationLanguageCode || null,
           exampleSentence: column(row, "exampleSentence") || null,
@@ -402,8 +404,8 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
       const seenKeys = new Set<string>();
       importRows.forEach((item, index) => {
         const key = item.word.trim().toLocaleLowerCase() + "::" + item.languageCode.toLowerCase();
-        if (existingKeys.has(key)) throw new Error("Row " + (index + 2) + ": \"" + item.word + "\" already exists for language " + item.languageCode + ". Remove or rename the duplicate before importing.");
-        if (seenKeys.has(key)) throw new Error("Row " + (index + 2) + ": duplicate word/language pair \"" + item.word + "\" in this CSV.");
+        if (existingKeys.has(key)) throw new Error(t("vocabularyUi.csvRow") + " " + (index + 2) + ": \"" + item.word + "\" " + t("vocabularyUi.csvDuplicateExisting") + " " + item.languageCode + ". " + t("vocabularyUi.csvDuplicateExistingHelp"));
+        if (seenKeys.has(key)) throw new Error(t("vocabularyUi.csvRow") + " " + (index + 2) + ": \"" + item.word + "\" " + t("vocabularyUi.csvDuplicateInFile"));
         seenKeys.add(key);
       });
       for (const item of importRows) {
@@ -417,12 +419,12 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
         });
         imported += 1;
       }
-      setCsvMessage(imported + " entries imported as drafts. Review them and publish only when ready.");
+      setCsvMessage(imported + " " + t("vocabularyUi.csvImportedAsDrafts"));
       await queryClient.invalidateQueries({ queryKey: ["learning-vocabulary", "entries", organizationId] });
     } catch (error) {
       setCsvMessage(imported > 0
-        ? imported + " entries were saved as drafts before the import stopped. Do not rerun the full file unchanged; check the vocabulary bank and import only the remaining rows. " + errorMessage(error)
-        : errorMessage(error) + " No rows were imported by this attempt.");
+        ? imported + " " + t("vocabularyUi.csvPartialImportHelp") + " " + errorMessage(error, t("vocabularyUi.requestFailed"))
+        : errorMessage(error, t("vocabularyUi.requestFailed")) + " " + t("vocabularyUi.csvNoRowsImported"));
     } finally {
       setCsvBusy(false);
       if (csvInputRef.current) csvInputRef.current.value = "";
@@ -433,16 +435,16 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
     event.preventDefault();
     if (!user || !organizationId) return;
     if (!form.word.trim() || !form.definition.trim()) {
-      setActionError("A word and definition are required.");
+      setActionError(t("vocabularyUi.wordDefinitionRequired"));
       return;
     }
     const languageCodePattern = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
     if (!languageCodePattern.test(form.languageCode.trim().toLowerCase())) {
-      setActionError("Enter a valid language code, such as en or th.");
+      setActionError(t("vocabularyUi.validLanguageCode"));
       return;
     }
     if (form.translationLanguageCode.trim() && !languageCodePattern.test(form.translationLanguageCode.trim().toLowerCase())) {
-      setActionError("Enter a valid translation language code, such as th.");
+      setActionError(t("vocabularyUi.validTranslationLanguageCode"));
       return;
     }
     const input = {
@@ -507,7 +509,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
     if (!user || !organizationId || !detailsEntryId || !translationForm.translation.trim()) return;
     const languageCode = translationForm.languageCode.trim().toLowerCase();
     if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(languageCode)) {
-      setActionError("Enter a valid translation language code, such as th or sw.");
+      setActionError(t("vocabularyUi.validTranslationLanguageCodeExample"));
       return;
     }
     try {
@@ -541,7 +543,7 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
     const translationLanguageCode = exampleForm.translationLanguageCode.trim().toLowerCase();
     const validCode = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
     if (!validCode.test(languageCode) || (translationLanguageCode && !validCode.test(translationLanguageCode))) {
-      setActionError("Enter valid language codes for the example and its translation.");
+      setActionError(t("vocabularyUi.validExampleLanguageCodes"));
       return;
     }
     try {
@@ -628,21 +630,21 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
     return <div className="h-36 animate-pulse rounded-2xl bg-slate-200" />;
   }
   if (!user) {
-    return <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Sign in to use vocabulary learning.</div>;
+    return <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">{t("vocabularyUi.signIn")}</div>;
   }
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <header className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
-        <p className="text-sm font-semibold text-slate-300">E&P Learning · Vocabulary</p>
-        <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{isTeacher ? "Vocabulary library" : "Vocabulary practice"}</h1>
+        <p className="text-sm font-semibold text-slate-300">E&P Learning · {t("vocabularyUi.vocabulary")}</p>
+        <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{isTeacher ? t("vocabularyUi.vocabularyLibrary") : t("vocabularyUi.vocabularyPractice")}</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
           {isTeacher
-            ? "Create a reusable school vocabulary bank. Draft entries remain teacher-only until published."
-            : "Study published words, reveal meanings, and record whether each word is known or needs more practice."}
+            ? t("vocabularyUi.teacherIntro")
+            : t("vocabularyUi.studentIntro")}
         </p>
         {organizationOptions.length > 1 && (
-          <label className="mt-5 block max-w-xl text-sm font-medium text-slate-200">School
+          <label className="mt-5 block max-w-xl text-sm font-medium text-slate-200">{t("vocabularyUi.school")}
             <select className="mt-1 w-full rounded-xl border border-white/20 bg-slate-800 px-3 py-2.5 text-sm text-white" value={organizationId} onChange={(event) => { setSelectedOrganizationId(event.target.value); setPracticeEntryId(""); setAnswerRevealed(false); setEditingEntryId(""); setForm(emptyForm); }}>
               {organizationOptions.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
             </select>
@@ -650,30 +652,30 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
         )}
       </header>
 
-      {actionError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"><div className="flex items-start justify-between gap-3"><p>{actionError}</p><button type="button" className="font-semibold" onClick={() => setActionError("")}>Dismiss</button></div></div>}
-      {actionNotice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"><div className="flex items-start justify-between gap-3"><p>{actionNotice}</p><button type="button" className="font-semibold" onClick={() => setActionNotice("")}>Dismiss</button></div></div>}
+      {actionError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"><div className="flex items-start justify-between gap-3"><p>{actionError}</p><button type="button" className="font-semibold" onClick={() => setActionError("")}>{t("vocabularyUi.dismiss")}</button></div></div>}
+      {actionNotice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"><div className="flex items-start justify-between gap-3"><p>{actionNotice}</p><button type="button" className="font-semibold" onClick={() => setActionNotice("")}>{t("vocabularyUi.dismiss")}</button></div></div>}
 
-      {membershipsQuery.isPending && <div className="rounded-xl bg-white p-5 text-sm text-slate-500">Loading your class memberships…</div>}
-      {membershipsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">Your class memberships could not be loaded. <button type="button" className="font-semibold underline" onClick={() => void membershipsQuery.refetch()}>Retry</button></div>}
+      {membershipsQuery.isPending && <div className="rounded-xl bg-white p-5 text-sm text-slate-500">{t("vocabularyUi.loadingMemberships")}</div>}
+      {membershipsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">{t("vocabularyUi.membershipsLoadError")} <button type="button" className="font-semibold underline" onClick={() => void membershipsQuery.refetch()}>{t("vocabularyUi.retry")}</button></div>}
       {!membershipsQuery.isPending && !membershipsQuery.isError && !organizationIds.length && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
-          {isTeacher ? "No active teacher class membership was found. Ask your school administrator to assign you to a class." : "No active student class membership was found. Ask your school administrator to assign you to a class."}
+          {isTeacher ? t("vocabularyUi.noTeacherMembership") : t("vocabularyUi.noStudentMembership")}
         </div>
       )}
       {organizationId && entriesQuery.isPending && <div className="h-32 animate-pulse rounded-2xl bg-slate-200" />}
-      {organizationId && entriesQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">Vocabulary could not be loaded. <button type="button" className="font-semibold underline" onClick={() => void entriesQuery.refetch()}>Retry</button></div>}
-      {!isTeacher && organizationId && progressQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">Your review schedule could not be loaded. <button type="button" className="font-semibold underline" onClick={() => void progressQuery.refetch()}>Retry</button></div>}
+      {organizationId && entriesQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">{t("vocabularyUi.entriesLoadError")} <button type="button" className="font-semibold underline" onClick={() => void entriesQuery.refetch()}>{t("vocabularyUi.retry")}</button></div>}
+      {!isTeacher && organizationId && progressQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("vocabularyUi.progressLoadError")} <button type="button" className="font-semibold underline" onClick={() => void progressQuery.refetch()}>{t("vocabularyUi.retry")}</button></div>}
 
       {organizationId && !entriesQuery.isPending && !entriesQuery.isError && (
         <>
           {isTeacher && (
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="mb-4">
-                <h2 className="text-lg font-semibold text-slate-950">Student word-review analytics</h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">School-level aggregates for published words only. Individual student review histories remain private.</p>
+                <h2 className="text-lg font-semibold text-slate-950">{t("vocabularyUi.studentReviewAnalytics")}</h2>
+                <p className="mt-1 text-sm leading-6 text-slate-500">{t("vocabularyUi.analyticsPrivacyHelp")}</p>
               </div>
-              {teacherAnalyticsQuery.isPending && <p className="text-sm text-slate-500">Loading vocabulary analytics…</p>}
-              {teacherAnalyticsQuery.isError && <p role="alert" className="text-sm text-red-700">Analytics could not be loaded. <button type="button" className="underline" onClick={() => void teacherAnalyticsQuery.refetch()}>Retry</button></p>}
+              {teacherAnalyticsQuery.isPending && <p className="text-sm text-slate-500">{t("vocabularyUi.loadingAnalytics")}</p>}
+              {teacherAnalyticsQuery.isError && <p role="alert" className="text-sm text-red-700">{t("vocabularyUi.analyticsLoadError")} <button type="button" className="underline" onClick={() => void teacherAnalyticsQuery.refetch()}>{t("vocabularyUi.retry")}</button></p>}
               {teacherAnalyticsQuery.data && (() => {
                 const stats = teacherAnalyticsQuery.data;
                 const totals = stats.reduce((sum, item) => ({
@@ -690,18 +692,18 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
                 return <>
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     {[
-                      { label: "Published words", value: stats.length },
-                      { label: "Review attempts", value: totals.reviews },
-                      { label: "Correct answers", value: accuracy + "%" },
-                      { label: "Due reviews", value: totals.due },
+                      { label: t("vocabularyUi.publishedWords"), value: stats.length },
+                      { label: t("vocabularyUi.reviewAttempts"), value: totals.reviews },
+                      { label: t("vocabularyUi.correctAnswers"), value: accuracy + "%" },
+                      { label: t("vocabularyUi.dueReviews"), value: totals.due },
                     ].map((item) => <div key={item.label} className="rounded-xl bg-slate-50 p-4"><p className="text-sm text-slate-500">{item.label}</p><p className="mt-1 text-2xl font-semibold text-slate-950">{item.value}</p></div>)}
                   </div>
                   <div className="mt-5 overflow-x-auto">
                     <table className="min-w-full text-left text-sm">
-                      <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">Word</th><th className="px-3 py-3">Topic</th><th className="px-3 py-3">Practiced</th><th className="px-3 py-3">Known</th><th className="px-3 py-3">Due</th><th className="px-3 py-3">Reviews</th><th className="px-3 py-3">Accuracy</th></tr></thead>
+                      <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">{t("vocabularyUi.word")}</th><th className="px-3 py-3">{t("vocabularyUi.topic")}</th><th className="px-3 py-3">{t("vocabularyUi.practiced")}</th><th className="px-3 py-3">{t("vocabularyUi.known")}</th><th className="px-3 py-3">{t("vocabularyUi.due")}</th><th className="px-3 py-3">{t("vocabularyUi.reviews")}</th><th className="px-3 py-3">{t("vocabularyUi.accuracy")}</th></tr></thead>
                       <tbody className="divide-y divide-slate-100">
                         {stats.map((item) => <tr key={item.vocabularyEntryId}><td className="px-3 py-3 font-medium text-slate-900">{item.word}</td><td className="px-3 py-3 text-slate-600">{item.topic || "—"}</td><td className="px-3 py-3 tabular-nums">{item.studentsPracticed}</td><td className="px-3 py-3 tabular-nums">{item.studentsKnown}</td><td className="px-3 py-3 tabular-nums">{item.studentsDue}</td><td className="px-3 py-3 tabular-nums">{item.reviewCount}</td><td className="px-3 py-3 tabular-nums">{item.accuracyPercent}%</td></tr>)}
-                        {!stats.length && <tr><td className="px-3 py-4 text-slate-500" colSpan={7}>Publish vocabulary entries to begin collecting review analytics.</td></tr>}
+                        {!stats.length && <tr><td className="px-3 py-4 text-slate-500" colSpan={7}>{t("vocabularyUi.publishToCollectAnalytics")}</td></tr>}
                       </tbody>
                     </table>
                   </div>
@@ -713,28 +715,28 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-950">{editingEntryId ? "Edit vocabulary entry" : "Add vocabulary entry"}</h2>
-                  <p className="mt-1 text-sm leading-6 text-slate-500">Entries are shared with active classes in this school when published. Duplicate words in the same language are prevented by the database.</p>
+                  <h2 className="text-lg font-semibold text-slate-950">{editingEntryId ? t("vocabularyUi.editVocabularyEntry") : t("vocabularyUi.addVocabularyEntry")}</h2>
+                  <p className="mt-1 text-sm leading-6 text-slate-500">{t("vocabularyUi.teacherEntryHelp")}</p>
                 </div>
               </div>
               <form className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" onSubmit={submitEntry}>
-                <Field label="Word / phrase"><input className={inputClass} required maxLength={120} value={form.word} onChange={(event) => setForm((current) => ({ ...current, word: event.target.value }))} placeholder="environment" /></Field>
-                <Field label="Part of speech"><input className={inputClass} maxLength={40} value={form.partOfSpeech} onChange={(event) => setForm((current) => ({ ...current, partOfSpeech: event.target.value }))} placeholder="noun, verb, adjective…" /></Field>
-                <Field label="Topic"><input className={inputClass} maxLength={120} value={form.topic} onChange={(event) => setForm((current) => ({ ...current, topic: event.target.value }))} placeholder="Nature and the environment" /></Field>
-                <Field label="Word forms"><input className={inputClass} maxLength={500} value={form.wordForms} onChange={(event) => setForm((current) => ({ ...current, wordForms: event.target.value }))} placeholder="create, created, creating" /><span className="mt-1 block text-xs font-normal text-slate-500">Separate forms with commas, e.g. plural or verb forms.</span></Field>
-                <Field label="Synonyms"><input className={inputClass} maxLength={500} value={form.synonyms} onChange={(event) => setForm((current) => ({ ...current, synonyms: event.target.value }))} placeholder="similar, related" /></Field>
-                <Field label="Antonyms"><input className={inputClass} maxLength={500} value={form.antonyms} onChange={(event) => setForm((current) => ({ ...current, antonyms: event.target.value }))} placeholder="opposite meaning" /></Field>
-                <Field label="Language code"><input className={inputClass} required maxLength={20} value={form.languageCode} onChange={(event) => setForm((current) => ({ ...current, languageCode: event.target.value }))} placeholder="en" /></Field>
-                <Field label="Translation"><input className={inputClass} maxLength={500} value={form.translation} onChange={(event) => setForm((current) => ({ ...current, translation: event.target.value }))} placeholder="Optional translation" /></Field>
-                <Field label="Translation language code"><input className={inputClass} maxLength={20} value={form.translationLanguageCode} onChange={(event) => setForm((current) => ({ ...current, translationLanguageCode: event.target.value }))} placeholder="th (optional)" /></Field>
-                <Field label="Pronunciation / phonetics"><input className={inputClass} maxLength={200} value={form.pronunciation} onChange={(event) => setForm((current) => ({ ...current, pronunciation: event.target.value }))} placeholder="Optional pronunciation guide" /></Field>
-                <Field label="Difficulty"><select className={inputClass} value={form.difficulty} onChange={(event) => setForm((current) => ({ ...current, difficulty: event.target.value as VocabularyDifficulty }))}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></Field>
-                <Field label="Publication status"><select className={inputClass} value={form.status} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as VocabularyEntryStatus }))}><option value="draft">Draft (teachers only)</option><option value="published">Published (students can study)</option><option value="archived">Archived</option></select></Field>
-                <div className="md:col-span-2 xl:col-span-3"><Field label="Definition"><textarea className={inputClass} required rows={3} maxLength={3000} value={form.definition} onChange={(event) => setForm((current) => ({ ...current, definition: event.target.value }))} placeholder="Explain the word clearly for learners." /></Field></div>
-                <div className="md:col-span-2 xl:col-span-3"><Field label="Example sentence"><textarea className={inputClass} rows={2} maxLength={2000} value={form.exampleSentence} onChange={(event) => setForm((current) => ({ ...current, exampleSentence: event.target.value }))} placeholder="Use the word in a natural sentence." /></Field></div>
+                <Field label={t("vocabularyUi.wordPhrase")}><input className={inputClass} required maxLength={120} value={form.word} onChange={(event) => setForm((current) => ({ ...current, word: event.target.value }))} placeholder={t("vocabularyUi.wordPlaceholder")} /></Field>
+                <Field label={t("vocabularyUi.partOfSpeech")}><input className={inputClass} maxLength={40} value={form.partOfSpeech} onChange={(event) => setForm((current) => ({ ...current, partOfSpeech: event.target.value }))} placeholder={t("vocabularyUi.partOfSpeechPlaceholder")} /></Field>
+                <Field label={t("vocabularyUi.topic")}><input className={inputClass} maxLength={120} value={form.topic} onChange={(event) => setForm((current) => ({ ...current, topic: event.target.value }))} placeholder={t("vocabularyUi.topicPlaceholder")} /></Field>
+                <Field label={t("vocabularyUi.wordForms")}><input className={inputClass} maxLength={500} value={form.wordForms} onChange={(event) => setForm((current) => ({ ...current, wordForms: event.target.value }))} placeholder={t("vocabularyUi.wordFormsPlaceholder")} /><span className="mt-1 block text-xs font-normal text-slate-500">{t("vocabularyUi.wordFormsHelp")}</span></Field>
+                <Field label={t("vocabularyUi.synonyms")}><input className={inputClass} maxLength={500} value={form.synonyms} onChange={(event) => setForm((current) => ({ ...current, synonyms: event.target.value }))} placeholder={t("vocabularyUi.synonymsPlaceholder")} /></Field>
+                <Field label={t("vocabularyUi.antonyms")}><input className={inputClass} maxLength={500} value={form.antonyms} onChange={(event) => setForm((current) => ({ ...current, antonyms: event.target.value }))} placeholder={t("vocabularyUi.antonymsPlaceholder")} /></Field>
+                <Field label={t("vocabularyUi.languageCode")}><input className={inputClass} required maxLength={20} value={form.languageCode} onChange={(event) => setForm((current) => ({ ...current, languageCode: event.target.value }))} placeholder="en" /></Field>
+                <Field label={t("vocabularyUi.translation")}><input className={inputClass} maxLength={500} value={form.translation} onChange={(event) => setForm((current) => ({ ...current, translation: event.target.value }))} placeholder={t("vocabularyUi.optionalTranslationPlaceholder")} /></Field>
+                <Field label={t("vocabularyUi.translationLanguageCode")}><input className={inputClass} maxLength={20} value={form.translationLanguageCode} onChange={(event) => setForm((current) => ({ ...current, translationLanguageCode: event.target.value }))} placeholder={t("vocabularyUi.translationLanguageOptionalPlaceholder")} /></Field>
+                <Field label={t("vocabularyUi.pronunciation")}><input className={inputClass} maxLength={200} value={form.pronunciation} onChange={(event) => setForm((current) => ({ ...current, pronunciation: event.target.value }))} placeholder={t("vocabularyUi.pronunciationPlaceholder")} /></Field>
+                <Field label={t("vocabularyUi.difficulty")}><select className={inputClass} value={form.difficulty} onChange={(event) => setForm((current) => ({ ...current, difficulty: event.target.value as VocabularyDifficulty }))}><option value="beginner">{t("vocabularyUi.beginner")}</option><option value="intermediate">{t("vocabularyUi.intermediate")}</option><option value="advanced">{t("vocabularyUi.advanced")}</option></select></Field>
+                <Field label={t("vocabularyUi.publicationStatus")}><select className={inputClass} value={form.status} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as VocabularyEntryStatus }))}><option value="draft">{t("vocabularyUi.draftTeacherOnly")}</option><option value="published">{t("vocabularyUi.publishedStudentVisible")}</option><option value="archived">{t("vocabularyUi.archived")}</option></select></Field>
+                <div className="md:col-span-2 xl:col-span-3"><Field label={t("vocabularyUi.definition")}><textarea className={inputClass} required rows={3} maxLength={3000} value={form.definition} onChange={(event) => setForm((current) => ({ ...current, definition: event.target.value }))} placeholder={t("vocabularyUi.definitionPlaceholder")} /></Field></div>
+                <div className="md:col-span-2 xl:col-span-3"><Field label={t("vocabularyUi.exampleSentence")}><textarea className={inputClass} rows={2} maxLength={2000} value={form.exampleSentence} onChange={(event) => setForm((current) => ({ ...current, exampleSentence: event.target.value }))} placeholder={t("vocabularyUi.exampleSentencePlaceholder")} /></Field></div>
                 <div className="flex flex-wrap items-end gap-2 md:col-span-2 xl:col-span-3">
-                  <button type="submit" className={primaryButton} disabled={saveMutation.isPending}>{saveMutation.isPending ? "Saving…" : editingEntryId ? "Save entry" : "Create entry"}</button>
-                  {editingEntryId && <button type="button" className={secondaryButton} onClick={() => { setEditingEntryId(""); setForm(emptyForm); }}>Cancel edit</button>}
+                  <button type="submit" className={primaryButton} disabled={saveMutation.isPending}>{saveMutation.isPending ? t("vocabularyUi.saving") : editingEntryId ? t("vocabularyUi.saveEntry") : t("vocabularyUi.createEntry")}</button>
+                  {editingEntryId && <button type="button" className={secondaryButton} onClick={() => { setEditingEntryId(""); setForm(emptyForm); }}>{t("vocabularyUi.cancelEdit")}</button>}
                 </div>
               </form>
             </section>
@@ -744,32 +746,32 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
             <section className="rounded-2xl border border-indigo-200 bg-indigo-50 p-6 sm:p-8" aria-labelledby="practice-card-title">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Flashcard practice</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">{t("vocabularyUi.flashcardPractice")}</p>
                   <h2 id="practice-card-title" className="mt-2 text-2xl font-bold text-slate-950">{practiceEntry.word}</h2>
                   {practiceEntry.partOfSpeech && <p className="mt-1 text-sm text-slate-600">{practiceEntry.partOfSpeech}</p>}
-                  {practiceEntry.pronunciation && <p className="mt-2 text-sm text-slate-600">Pronunciation: {practiceEntry.pronunciation}</p>}
+                  {practiceEntry.pronunciation && <p className="mt-2 text-sm text-slate-600">{t("vocabularyUi.pronunciation")}: {practiceEntry.pronunciation}</p>}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" className={secondaryButton} onClick={() => playWordAudio(practiceEntry.word, practiceEntry.languageCode)}>Listen to pronunciation</button>
-                    <button type="button" className={secondaryButton} onClick={() => checkSpokenWord(practiceEntry.word, practiceEntry.languageCode)}>Check spoken word</button>
+                    <button type="button" className={secondaryButton} onClick={() => playWordAudio(practiceEntry.word, practiceEntry.languageCode)}>{t("vocabularyUi.listenPronunciation")}</button>
+                    <button type="button" className={secondaryButton} onClick={() => checkSpokenWord(practiceEntry.word, practiceEntry.languageCode)}>{t("vocabularyUi.checkSpokenWord")}</button>
                   </div>
                   {speechNotice && <p role="status" className="mt-2 max-w-xl text-xs leading-5 text-slate-600">{speechNotice}</p>}
                 </div>
-                <button type="button" className={secondaryButton} onClick={() => { setPracticeEntryId(""); setAnswerRevealed(false); setSpeechNotice(""); }}>Close practice</button>
+                <button type="button" className={secondaryButton} onClick={() => { setPracticeEntryId(""); setAnswerRevealed(false); setSpeechNotice(""); }}>{t("vocabularyUi.closePractice")}</button>
               </div>
               {!answerRevealed ? (
-                <button type="button" className={primaryButton + " mt-5"} onClick={() => setAnswerRevealed(true)}>Reveal meaning</button>
+                <button type="button" className={primaryButton + " mt-5"} onClick={() => setAnswerRevealed(true)}>{t("vocabularyUi.revealMeaning")}</button>
               ) : (
                 <>
                   <div className="mt-5 rounded-xl border border-indigo-100 bg-white p-4">
-                    <h3 className="font-semibold text-slate-900">Definition</h3>
+                    <h3 className="font-semibold text-slate-900">{t("vocabularyUi.definition")}</h3>
                     <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">{practiceEntry.definition}</p>
-                    {practiceEntry.translation && <p className="mt-3 text-sm text-slate-700"><span className="font-semibold">Translation:</span> {practiceEntry.translation}</p>}
-                    {practiceEntry.exampleSentence && <p className="mt-3 text-sm text-slate-700"><span className="font-semibold">Example:</span> {practiceEntry.exampleSentence}</p>}
+                    {practiceEntry.translation && <p className="mt-3 text-sm text-slate-700"><span className="font-semibold">{t("vocabularyUi.translation")}:</span> {practiceEntry.translation}</p>}
+                    {practiceEntry.exampleSentence && <p className="mt-3 text-sm text-slate-700"><span className="font-semibold">{t("vocabularyUi.example")}:</span> {practiceEntry.exampleSentence}</p>}
                   </div>
-                  <p className="mt-4 text-sm text-slate-600">How well did you know this word?</p>
+                  <p className="mt-4 text-sm text-slate-600">{t("vocabularyUi.howWellKnowWord")}</p>
                   <div className="mt-3 flex flex-wrap gap-3">
-                    <button type="button" className={primaryButton} disabled={progressMutation.isPending} onClick={() => progressMutation.mutate({ organizationId, vocabularyEntryId: practiceEntry.id, status: "known" })}>I knew it</button>
-                    <button type="button" className={secondaryButton} disabled={progressMutation.isPending} onClick={() => progressMutation.mutate({ organizationId, vocabularyEntryId: practiceEntry.id, status: "learning" })}>Need more practice</button>
+                    <button type="button" className={primaryButton} disabled={progressMutation.isPending} onClick={() => progressMutation.mutate({ organizationId, vocabularyEntryId: practiceEntry.id, status: "known" })}>{t("vocabularyUi.iKnewIt")}</button>
+                    <button type="button" className={secondaryButton} disabled={progressMutation.isPending} onClick={() => progressMutation.mutate({ organizationId, vocabularyEntryId: practiceEntry.id, status: "learning" })}>{t("vocabularyUi.needMorePractice")}</button>
                   </div>
                 </>
               )}
@@ -780,55 +782,55 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="vocabulary-details-heading">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Reusable dictionary details</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t("vocabularyUi.dictionaryDetails")}</p>
                   <h2 id="vocabulary-details-heading" className="mt-1 text-xl font-bold text-slate-950">{detailsEntry.word}</h2>
-                  <p className="mt-1 text-sm text-slate-500">Translations and example sentences are stored separately so one word can support several languages.</p>
+                  <p className="mt-1 text-sm text-slate-500">{t("vocabularyUi.dictionaryDetailsHelp")}</p>
                 </div>
-                <button type="button" className={secondaryButton} onClick={() => { setDetailsEntryId(""); setEditingTranslationId(""); setEditingExampleId(""); }}>Close details</button>
+                <button type="button" className={secondaryButton} onClick={() => { setDetailsEntryId(""); setEditingTranslationId(""); setEditingExampleId(""); }}>{t("vocabularyUi.closeDetails")}</button>
               </div>
               <div className="mt-5 grid gap-6 xl:grid-cols-2">
                 <div className="space-y-4">
                   <div>
-                    <h3 className="font-semibold text-slate-900">Translations</h3>
-                    {translationsQuery.isPending && <p className="mt-2 text-sm text-slate-500">Loading translations…</p>}
-                    {translationsQuery.isError && <p role="alert" className="mt-2 text-sm text-red-700">Translations could not be loaded. <button type="button" className="underline" onClick={() => void translationsQuery.refetch()}>Retry</button></p>}
+                    <h3 className="font-semibold text-slate-900">{t("vocabularyUi.translations")}</h3>
+                    {translationsQuery.isPending && <p className="mt-2 text-sm text-slate-500">{t("vocabularyUi.loadingTranslations")}</p>}
+                    {translationsQuery.isError && <p role="alert" className="mt-2 text-sm text-red-700">{t("vocabularyUi.translationsLoadError")} <button type="button" className="underline" onClick={() => void translationsQuery.refetch()}>{t("vocabularyUi.retry")}</button></p>}
                     {translationsQuery.data?.map((translation) => (
                       <article key={translation.id} className="mt-2 rounded-xl border border-slate-200 p-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="font-semibold text-slate-900">{translation.translation} <span className="text-xs font-normal text-slate-500">({translation.languageCode})</span></p>
-                            {translation.transliteration && <p className="mt-1 text-sm text-slate-600">Transliteration: {translation.transliteration}</p>}
-                            {translation.pronunciation && <p className="mt-1 text-sm text-slate-600">Pronunciation: {translation.pronunciation}</p>}
-                            {translation.audioUrl && <audio className="mt-2 max-w-full" controls preload="none" src={translation.audioUrl}>Audio playback is not supported.</audio>}
+                            {translation.transliteration && <p className="mt-1 text-sm text-slate-600">{t("vocabularyUi.transliteration")}: {translation.transliteration}</p>}
+                            {translation.pronunciation && <p className="mt-1 text-sm text-slate-600">{t("vocabularyUi.pronunciation")}: {translation.pronunciation}</p>}
+                            {translation.audioUrl && <audio className="mt-2 max-w-full" controls preload="none" src={translation.audioUrl}>{t("vocabularyUi.audioNotSupported")}</audio>}
                           </div>
-                          {isTeacher && <button type="button" className={secondaryButton} onClick={() => editTranslation(translation)}>Edit</button>}
+                          {isTeacher && <button type="button" className={secondaryButton} onClick={() => editTranslation(translation)}>{t("vocabularyUi.edit")}</button>}
                         </div>
                       </article>
                     ))}
-                    {!translationsQuery.isPending && !translationsQuery.isError && !translationsQuery.data?.length && <p className="mt-2 text-sm text-slate-500">No additional translations have been added.</p>}
+                    {!translationsQuery.isPending && !translationsQuery.isError && !translationsQuery.data?.length && <p className="mt-2 text-sm text-slate-500">{t("vocabularyUi.noAdditionalTranslations")}</p>}
                   </div>
                   {isTeacher && (
                     <form className="rounded-xl bg-slate-50 p-4" onSubmit={(event) => void submitTranslation(event)}>
-                      <h4 className="font-semibold text-slate-900">{editingTranslationId ? "Edit translation" : "Add translation"}</h4>
+                      <h4 className="font-semibold text-slate-900">{editingTranslationId ? t("vocabularyUi.editTranslation") : t("vocabularyUi.addTranslation")}</h4>
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                        <Field label="Language code"><input className={inputClass} required disabled={Boolean(editingTranslationId)} maxLength={20} value={translationForm.languageCode} onChange={(event) => setTranslationForm((current) => ({ ...current, languageCode: event.target.value }))} placeholder="th, sw, fr…" /></Field>
-                        <Field label="Translation"><input className={inputClass} required maxLength={1000} value={translationForm.translation} onChange={(event) => setTranslationForm((current) => ({ ...current, translation: event.target.value }))} /></Field>
-                        <Field label="Pronunciation"><input className={inputClass} maxLength={200} value={translationForm.pronunciation} onChange={(event) => setTranslationForm((current) => ({ ...current, pronunciation: event.target.value }))} /></Field>
-                        <Field label="Transliteration"><input className={inputClass} maxLength={200} value={translationForm.transliteration} onChange={(event) => setTranslationForm((current) => ({ ...current, transliteration: event.target.value }))} /></Field>
-                        <div className="sm:col-span-2"><Field label="Audio URL"><input className={inputClass} type="url" maxLength={2000} value={translationForm.audioUrl} onChange={(event) => setTranslationForm((current) => ({ ...current, audioUrl: event.target.value }))} placeholder="https://…" /></Field></div>
+                        <Field label={t("vocabularyUi.languageCode")}><input className={inputClass} required disabled={Boolean(editingTranslationId)} maxLength={20} value={translationForm.languageCode} onChange={(event) => setTranslationForm((current) => ({ ...current, languageCode: event.target.value }))} placeholder={t("vocabularyUi.languageCodePlaceholder")} /></Field>
+                        <Field label={t("vocabularyUi.translation")}><input className={inputClass} required maxLength={1000} value={translationForm.translation} onChange={(event) => setTranslationForm((current) => ({ ...current, translation: event.target.value }))} /></Field>
+                        <Field label={t("vocabularyUi.pronunciation")}><input className={inputClass} maxLength={200} value={translationForm.pronunciation} onChange={(event) => setTranslationForm((current) => ({ ...current, pronunciation: event.target.value }))} /></Field>
+                        <Field label={t("vocabularyUi.transliteration")}><input className={inputClass} maxLength={200} value={translationForm.transliteration} onChange={(event) => setTranslationForm((current) => ({ ...current, transliteration: event.target.value }))} /></Field>
+                        <div className="sm:col-span-2"><Field label={t("vocabularyUi.audioUrl")}><input className={inputClass} type="url" maxLength={2000} value={translationForm.audioUrl} onChange={(event) => setTranslationForm((current) => ({ ...current, audioUrl: event.target.value }))} placeholder="https://…" /></Field></div>
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <button type="submit" className={primaryButton} disabled={saveMutation.isPending}>{saveMutation.isPending ? "Saving…" : editingTranslationId ? "Save translation" : "Add translation"}</button>
-                        {editingTranslationId && <button type="button" className={secondaryButton} onClick={() => { setEditingTranslationId(""); setTranslationForm({ languageCode: "th", translation: "", pronunciation: "", transliteration: "", audioUrl: "" }); }}>Cancel</button>}
+                        <button type="submit" className={primaryButton} disabled={saveMutation.isPending}>{saveMutation.isPending ? t("vocabularyUi.saving") : editingTranslationId ? t("vocabularyUi.saveTranslation") : t("vocabularyUi.addTranslation")}</button>
+                        {editingTranslationId && <button type="button" className={secondaryButton} onClick={() => { setEditingTranslationId(""); setTranslationForm({ languageCode: "th", translation: "", pronunciation: "", transliteration: "", audioUrl: "" }); }}>{t("vocabularyUi.cancel")}</button>}
                       </div>
                     </form>
                   )}
                 </div>
                 <div className="space-y-4">
                   <div>
-                    <h3 className="font-semibold text-slate-900">Example sentences</h3>
-                    {examplesQuery.isPending && <p className="mt-2 text-sm text-slate-500">Loading examples…</p>}
-                    {examplesQuery.isError && <p role="alert" className="mt-2 text-sm text-red-700">Examples could not be loaded. <button type="button" className="underline" onClick={() => void examplesQuery.refetch()}>Retry</button></p>}
+                    <h3 className="font-semibold text-slate-900">{t("vocabularyUi.exampleSentences")}</h3>
+                    {examplesQuery.isPending && <p className="mt-2 text-sm text-slate-500">{t("vocabularyUi.loadingExamples")}</p>}
+                    {examplesQuery.isError && <p role="alert" className="mt-2 text-sm text-red-700">{t("vocabularyUi.examplesLoadError")} <button type="button" className="underline" onClick={() => void examplesQuery.refetch()}>{t("vocabularyUi.retry")}</button></p>}
                     {examplesQuery.data?.map((example) => (
                       <article key={example.id} className="mt-2 rounded-xl border border-slate-200 p-3">
                         <div className="flex items-start justify-between gap-3">
@@ -836,41 +838,41 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
                             <p className="text-sm leading-6 text-slate-800">{example.sentence}</p>
                             {example.translatedSentence && <p className="mt-1 text-sm text-slate-600">{example.translatedSentence} <span className="text-xs">({example.translationLanguageCode})</span></p>}
                           </div>
-                          {isTeacher && <div className="flex gap-2"><button type="button" className={secondaryButton} onClick={() => editExample(example)}>Edit</button><button type="button" className={secondaryButton} disabled={saveMutation.isPending} onClick={() => saveMutation.mutate(() => learningVocabularyService.deleteExample(example.id))}>Delete</button></div>}
+                          {isTeacher && <div className="flex gap-2"><button type="button" className={secondaryButton} onClick={() => editExample(example)}>{t("vocabularyUi.edit")}</button><button type="button" className={secondaryButton} disabled={saveMutation.isPending} onClick={() => saveMutation.mutate(() => learningVocabularyService.deleteExample(example.id))}>{t("vocabularyUi.delete")}</button></div>}
                         </div>
                       </article>
                     ))}
-                    {!examplesQuery.isPending && !examplesQuery.isError && !examplesQuery.data?.length && <p className="mt-2 text-sm text-slate-500">No example sentences have been added.</p>}
+                    {!examplesQuery.isPending && !examplesQuery.isError && !examplesQuery.data?.length && <p className="mt-2 text-sm text-slate-500">{t("vocabularyUi.noExampleSentences")}</p>}
                   </div>
                   {isTeacher && (
                     <form className="rounded-xl bg-slate-50 p-4" onSubmit={(event) => void submitExample(event)}>
-                      <h4 className="font-semibold text-slate-900">{editingExampleId ? "Edit example" : "Add example sentence"}</h4>
+                      <h4 className="font-semibold text-slate-900">{editingExampleId ? t("vocabularyUi.editExample") : t("vocabularyUi.addExampleSentence")}</h4>
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                        <Field label="Sentence language"><input className={inputClass} required maxLength={20} value={exampleForm.languageCode} onChange={(event) => setExampleForm((current) => ({ ...current, languageCode: event.target.value }))} /></Field>
-                        <Field label="Sequence"><input className={inputClass} type="number" min={1} required value={exampleForm.sequenceNo} onChange={(event) => setExampleForm((current) => ({ ...current, sequenceNo: Number(event.target.value) }))} /></Field>
-                        <div className="sm:col-span-2"><Field label="Example sentence"><textarea className={inputClass} required rows={2} maxLength={2000} value={exampleForm.sentence} onChange={(event) => setExampleForm((current) => ({ ...current, sentence: event.target.value }))} /></Field></div>
-                        <Field label="Translation language"><input className={inputClass} maxLength={20} value={exampleForm.translationLanguageCode} onChange={(event) => setExampleForm((current) => ({ ...current, translationLanguageCode: event.target.value }))} /></Field>
-                        <Field label="Translated example"><input className={inputClass} maxLength={2000} value={exampleForm.translatedSentence} onChange={(event) => setExampleForm((current) => ({ ...current, translatedSentence: event.target.value }))} /></Field>
+                        <Field label={t("vocabularyUi.sentenceLanguage")}><input className={inputClass} required maxLength={20} value={exampleForm.languageCode} onChange={(event) => setExampleForm((current) => ({ ...current, languageCode: event.target.value }))} /></Field>
+                        <Field label={t("vocabularyUi.sequence")}><input className={inputClass} type="number" min={1} required value={exampleForm.sequenceNo} onChange={(event) => setExampleForm((current) => ({ ...current, sequenceNo: Number(event.target.value) }))} /></Field>
+                        <div className="sm:col-span-2"><Field label={t("vocabularyUi.exampleSentence")}><textarea className={inputClass} required rows={2} maxLength={2000} value={exampleForm.sentence} onChange={(event) => setExampleForm((current) => ({ ...current, sentence: event.target.value }))} /></Field></div>
+                        <Field label={t("vocabularyUi.translationLanguage")}><input className={inputClass} maxLength={20} value={exampleForm.translationLanguageCode} onChange={(event) => setExampleForm((current) => ({ ...current, translationLanguageCode: event.target.value }))} /></Field>
+                        <Field label={t("vocabularyUi.translatedExample")}><input className={inputClass} maxLength={2000} value={exampleForm.translatedSentence} onChange={(event) => setExampleForm((current) => ({ ...current, translatedSentence: event.target.value }))} /></Field>
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <button type="submit" className={primaryButton} disabled={saveMutation.isPending}>{saveMutation.isPending ? "Saving…" : editingExampleId ? "Save example" : "Add example"}</button>
-                        {editingExampleId && <button type="button" className={secondaryButton} onClick={() => { setEditingExampleId(""); setExampleForm({ languageCode: "en", sentence: "", translationLanguageCode: "th", translatedSentence: "", sequenceNo: (examplesQuery.data?.length ?? 0) + 1 }); }}>Cancel</button>}
+                        <button type="submit" className={primaryButton} disabled={saveMutation.isPending}>{saveMutation.isPending ? t("vocabularyUi.saving") : editingExampleId ? t("vocabularyUi.saveExample") : t("vocabularyUi.addExample")}</button>
+                        {editingExampleId && <button type="button" className={secondaryButton} onClick={() => { setEditingExampleId(""); setExampleForm({ languageCode: "en", sentence: "", translationLanguageCode: "th", translatedSentence: "", sequenceNo: (examplesQuery.data?.length ?? 0) + 1 }); }}>{t("vocabularyUi.cancel")}</button>}
                       </div>
                     </form>
                   )}
                 </div>
               </div>
               <div className="mt-6 border-t border-slate-200 pt-5">
-                <h3 className="font-semibold text-slate-900">Curriculum alignment</h3>
-                <p className="mt-1 text-sm text-slate-500">Link this vocabulary item to one or more learning objectives so it can be reused by lessons and curriculum-based recommendations.</p>
-                {objectiveLinksQuery.isPending && <p className="mt-2 text-sm text-slate-500">Loading objective links…</p>}
-                {objectiveLinksQuery.isError && <p role="alert" className="mt-2 text-sm text-red-700">Objective links could not be loaded. <button type="button" className="underline" onClick={() => void objectiveLinksQuery.refetch()}>Retry</button></p>}
+                <h3 className="font-semibold text-slate-900">{t("vocabularyUi.curriculumAlignment")}</h3>
+                <p className="mt-1 text-sm text-slate-500">{t("vocabularyUi.curriculumAlignmentHelp")}</p>
+                {objectiveLinksQuery.isPending && <p className="mt-2 text-sm text-slate-500">{t("vocabularyUi.loadingObjectiveLinks")}</p>}
+                {objectiveLinksQuery.isError && <p role="alert" className="mt-2 text-sm text-red-700">{t("vocabularyUi.objectiveLinksLoadError")} <button type="button" className="underline" onClick={() => void objectiveLinksQuery.refetch()}>{t("vocabularyUi.retry")}</button></p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {objectiveLinksQuery.data?.map((link) => {
                     const objective = objectivesQuery.data?.find((item) => item.id === link.objectiveId);
-                    return <span key={link.id} className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700">{objective ? `${objective.code} · ${objective.name}` : `Objective ${link.objectiveId.slice(0, 8)}`}{isTeacher && <button type="button" className="font-bold" aria-label="Remove objective link" onClick={() => saveMutation.mutate(() => learningVocabularyService.unlinkObjective(link.id))}>×</button>}</span>;
+                    return <span key={link.id} className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700">{objective ? `${objective.code} · ${objective.name}` : t("vocabularyUi.objective") + " " + link.objectiveId.slice(0, 8)}{isTeacher && <button type="button" className="font-bold" aria-label={t("vocabularyUi.removeObjectiveLink")} onClick={() => saveMutation.mutate(() => learningVocabularyService.unlinkObjective(link.id))}>×</button>}</span>;
                   })}
-                  {!objectiveLinksQuery.isPending && !objectiveLinksQuery.isError && !objectiveLinksQuery.data?.length && <p className="text-sm text-slate-500">No curriculum objectives linked yet.</p>}
+                  {!objectiveLinksQuery.isPending && !objectiveLinksQuery.isError && !objectiveLinksQuery.data?.length && <p className="text-sm text-slate-500">{t("vocabularyUi.noCurriculumObjectives")}</p>}
                 </div>
                 {isTeacher && (
                   <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={(event) => {
@@ -882,16 +884,16 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
                     }));
                     setObjectiveId("");
                   }}>
-                    <label className="min-w-0 flex-1 text-sm font-medium text-slate-700">Learning objective
+                    <label className="min-w-0 flex-1 text-sm font-medium text-slate-700">{t("vocabularyUi.learningObjective")}
                       <select className={inputClass} value={objectiveId} required onChange={(event) => setObjectiveId(event.target.value)}>
-                        <option value="">Choose an objective…</option>
+                        <option value="">{t("vocabularyUi.chooseObjective")}</option>
                         {(objectivesQuery.data ?? []).map((objective) => <option key={objective.id} value={objective.id}>{objective.code} · {objective.name}</option>)}
                       </select>
                     </label>
-                    <button type="submit" className={primaryButton} disabled={saveMutation.isPending || objectivesQuery.isPending}>{saveMutation.isPending ? "Saving…" : "Link objective"}</button>
+                    <button type="submit" className={primaryButton} disabled={saveMutation.isPending || objectivesQuery.isPending}>{saveMutation.isPending ? t("vocabularyUi.saving") : t("vocabularyUi.linkObjective")}</button>
                   </form>
                 )}
-                {isTeacher && objectivesQuery.isError && <p role="alert" className="mt-2 text-sm text-red-700">Learning objectives could not be loaded. <button type="button" className="underline" onClick={() => void objectivesQuery.refetch()}>Retry</button></p>}
+                {isTeacher && objectivesQuery.isError && <p role="alert" className="mt-2 text-sm text-red-700">{t("vocabularyUi.objectivesLoadError")} <button type="button" className="underline" onClick={() => void objectivesQuery.refetch()}>{t("vocabularyUi.retry")}</button></p>}
               </div>
             </section>
           )}
@@ -899,22 +901,22 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-slate-950">{isTeacher ? "School vocabulary bank" : "Words to study"}</h2>
+                <h2 className="text-lg font-semibold text-slate-950">{isTeacher ? t("vocabularyUi.schoolVocabularyBank") : t("vocabularyUi.wordsToStudy")}</h2>
                 {isTeacher && (
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" className={secondaryButton} onClick={() => downloadVocabularyCsv(entries, "ep-learning-vocabulary.csv")} disabled={!entries.length}>Export CSV</button>
-                    <button type="button" className={secondaryButton} onClick={() => downloadVocabularyCsv([], "ep-learning-vocabulary-template.csv")}>Download CSV template</button>
-                    <button type="button" className={secondaryButton} onClick={() => csvInputRef.current?.click()} disabled={csvBusy}>{csvBusy ? "Importing…" : "Import CSV"}</button>
+                    <button type="button" className={secondaryButton} onClick={() => downloadVocabularyCsv(entries, "ep-learning-vocabulary.csv")} disabled={!entries.length}>{t("vocabularyUi.exportCsv")}</button>
+                    <button type="button" className={secondaryButton} onClick={() => downloadVocabularyCsv([], "ep-learning-vocabulary-template.csv")}>{t("vocabularyUi.downloadCsvTemplate")}</button>
+                    <button type="button" className={secondaryButton} onClick={() => csvInputRef.current?.click()} disabled={csvBusy}>{csvBusy ? t("vocabularyUi.importing") : t("vocabularyUi.importCsv")}</button>
                     <input ref={csvInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void importVocabularyCsv(file); }} />
                   </div>
                 )}
                 {isTeacher && csvMessage && <p role="status" className="mt-3 text-sm text-slate-700">{csvMessage}</p>}
-                <p className="mt-1 text-sm text-slate-500">{filteredEntries.length} of {entries.length} entries{!isTeacher ? ` · ${dueCount} due for review` : ""}</p>
+                <p className="mt-1 text-sm text-slate-500">{filteredEntries.length} {t("vocabularyUi.of")} {entries.length} {t("vocabularyUi.entries")}{!isTeacher ? ` · ${dueCount} {t("vocabularyUi.dueForReview")}` : ""}</p>
               </div>
-              <label className="block w-full sm:max-w-sm"><span className="text-sm font-medium text-slate-700">Search words, definitions, translations, or topics</span><input className={inputClass} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search vocabulary…" /></label>
-              <label className="block min-w-40 text-sm font-medium text-slate-700">Topic<select className={inputClass} value={selectedTopic} onChange={(event) => setSelectedTopic(event.target.value)}><option value="all">All topics</option>{availableTopics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select></label>
-              <label className="block min-w-40 text-sm font-medium text-slate-700">Difficulty<select className={inputClass} value={selectedDifficulty} onChange={(event) => setSelectedDifficulty(event.target.value as "all" | VocabularyDifficulty)}><option value="all">All levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
-              {!isTeacher && <button type="button" className={secondaryButton + " self-end"} aria-pressed={showDueOnly} onClick={() => setShowDueOnly((current) => !current)}>{showDueOnly ? "Show all words" : "Due reviews only"}</button>}
+              <label className="block w-full sm:max-w-sm"><span className="text-sm font-medium text-slate-700">{t("vocabularyUi.searchWordsLabel")}</span><input className={inputClass} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("vocabularyUi.searchVocabularyPlaceholder")} /></label>
+              <label className="block min-w-40 text-sm font-medium text-slate-700">{t("vocabularyUi.topic")}<select className={inputClass} value={selectedTopic} onChange={(event) => setSelectedTopic(event.target.value)}><option value="all">{t("vocabularyUi.allTopics")}</option>{availableTopics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select></label>
+              <label className="block min-w-40 text-sm font-medium text-slate-700">{t("vocabularyUi.difficulty")}<select className={inputClass} value={selectedDifficulty} onChange={(event) => setSelectedDifficulty(event.target.value as "all" | VocabularyDifficulty)}><option value="all">{t("vocabularyUi.allLevels")}</option><option value="beginner">{t("vocabularyUi.beginner")}</option><option value="intermediate">{t("vocabularyUi.intermediate")}</option><option value="advanced">{t("vocabularyUi.advanced")}</option></select></label>
+              {!isTeacher && <button type="button" className={secondaryButton + " self-end"} aria-pressed={showDueOnly} onClick={() => setShowDueOnly((current) => !current)}>{showDueOnly ? t("vocabularyUi.showAllWords") : t("vocabularyUi.dueReviewsOnly")}</button>}
             </div>
             <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {orderedFilteredEntries.map((entry) => {
@@ -926,29 +928,29 @@ export function LearningVocabularyPage({ audience }: { audience: "teacher" | "st
                         <h3 className="break-words text-lg font-semibold text-slate-950">{entry.word}</h3>
                         {entry.partOfSpeech && <p className="mt-0.5 text-xs text-slate-500">{entry.partOfSpeech}</p>}
                       </div>
-                      <span className={"shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold " + (entry.status === "published" ? "bg-emerald-50 text-emerald-800" : entry.status === "draft" ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600")}>{entry.status}</span>
+                      <span className={"shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold " + (entry.status === "published" ? "bg-emerald-50 text-emerald-800" : entry.status === "draft" ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600")}>{t("vocabularyUi.entryStatus_" + entry.status)}</span>
                     </div>
                     <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-700">{entry.definition}</p>
-                    {entry.translation && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">Translation:</span> {entry.translation}</p>}
-                    {entry.wordForms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">Word forms:</span> {entry.wordForms.join(", ")}</p>}
-                    {entry.synonyms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">Synonyms:</span> {entry.synonyms.join(", ")}</p>}
-                    {entry.antonyms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">Antonyms:</span> {entry.antonyms.join(", ")}</p>}
-                    {entry.topic && <p className="mt-2 text-xs text-slate-500">Topic: {entry.topic}</p>}
+                    {entry.translation && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">{t("vocabularyUi.translation")}:</span> {entry.translation}</p>}
+                    {entry.wordForms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">{t("vocabularyUi.wordForms")}:</span> {entry.wordForms.join(", ")}</p>}
+                    {entry.synonyms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">{t("vocabularyUi.synonyms")}:</span> {entry.synonyms.join(", ")}</p>}
+                    {entry.antonyms.length > 0 && <p className="mt-2 text-sm text-slate-600"><span className="font-medium">{t("vocabularyUi.antonyms")}:</span> {entry.antonyms.join(", ")}</p>}
+                    {entry.topic && <p className="mt-2 text-xs text-slate-500">{t("vocabularyUi.topic")}: {entry.topic}</p>}
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
                       {isTeacher ? (
-                        <div className="flex flex-wrap gap-2"><button type="button" className={secondaryButton} onClick={() => openDetails(entry.id)}>Translations & examples</button><button type="button" className={secondaryButton} onClick={() => editEntry(entry)}>Edit</button>{entry.status !== "archived" && <button type="button" className={secondaryButton} disabled={saveMutation.isPending} onClick={() => archiveEntry(entry)}>Archive</button>}</div>
+                        <div className="flex flex-wrap gap-2"><button type="button" className={secondaryButton} onClick={() => openDetails(entry.id)}>{t("vocabularyUi.translationsAndExamples")}</button><button type="button" className={secondaryButton} onClick={() => editEntry(entry)}>{t("vocabularyUi.edit")}</button>{entry.status !== "archived" && <button type="button" className={secondaryButton} disabled={saveMutation.isPending} onClick={() => archiveEntry(entry)}>{t("vocabularyUi.archive")}</button>}</div>
                       ) : (
                         <>
-                          <span className={"rounded-full px-2.5 py-1 text-xs font-semibold " + (progressItem?.status === "known" ? "bg-emerald-50 text-emerald-800" : progressItem?.status === "learning" ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600")}>{statusLabel(progressItem?.status)}</span>
-                          <div className="flex flex-wrap gap-2"><button type="button" className={primaryButton} onClick={() => { setPracticeEntryId(entry.id); setAnswerRevealed(false); }}>Practice</button><button type="button" className={secondaryButton} onClick={() => openDetails(entry.id)}>Translations & examples</button></div>
+                          <span className={"rounded-full px-2.5 py-1 text-xs font-semibold " + (progressItem?.status === "known" ? "bg-emerald-50 text-emerald-800" : progressItem?.status === "learning" ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600")}>{statusLabel(progressItem?.status, t)}</span>
+                          <div className="flex flex-wrap gap-2"><button type="button" className={primaryButton} onClick={() => { setPracticeEntryId(entry.id); setAnswerRevealed(false); }}>{t("vocabularyUi.practice")}</button><button type="button" className={secondaryButton} onClick={() => openDetails(entry.id)}>{t("vocabularyUi.translationsAndExamples")}</button></div>
                         </>
                       )}
                     </div>
                   </article>
                 );
               })}
-              {!filteredEntries.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 md:col-span-2 xl:col-span-3">{entries.length ? "No vocabulary matches your search." : isTeacher ? "No entries yet. Add a word above, then publish it for students." : "No published vocabulary is available for your classes yet. Ask your teacher to publish a vocabulary list."}</div>}
-              {filteredEntries.length > 0 && !orderedFilteredEntries.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 md:col-span-2 xl:col-span-3">No words are due for review right now. Switch back to all words or return when your next review is due.</div>}
+              {!filteredEntries.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 md:col-span-2 xl:col-span-3">{entries.length ? t("vocabularyUi.noVocabularyMatches") : isTeacher ? t("vocabularyUi.noEntriesYet") : t("vocabularyUi.noPublishedVocabulary")}</div>}
+              {filteredEntries.length > 0 && !orderedFilteredEntries.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 md:col-span-2 xl:col-span-3">{t("vocabularyUi.noWordsDue")}</div>}
             </div>
           </section>
         </>

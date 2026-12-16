@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 import { useAuthorization } from "@/features/auth/authorization/useAuthorization";
 import { learningAcademicService } from "@/features/learning-academic";
 import { learningSchoolAdminService } from "../services/learning-school-admin.service";
@@ -12,9 +11,6 @@ import { learningEnrollmentService } from "@/features/learning-enrollment";
 const fieldClass = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900";
 const buttonClass = "inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50";
 
-function errorText(error: unknown) {
-  return error instanceof Error && error.message ? error.message : "The student invitation could not be sent. Check your school access and try again.";
-}
 
 export default function SchoolStudentAdmissionsPage() {
   const { user, loading: authLoading } = useAuth();
@@ -46,7 +42,7 @@ export default function SchoolStudentAdmissionsPage() {
   const inviteMutation = useMutation({
     mutationFn: () => {
       if (!organizationId || !classGroupId || !studentName.trim() || !studentEmail.trim()) {
-        throw new Error("Enter the student's name and email, then select a class.");
+        throw new Error(t("admissionsUi.completeRequiredFields"));
       }
       return learningEnrollmentService.inviteStudent({
         organizationId,
@@ -66,7 +62,7 @@ export default function SchoolStudentAdmissionsPage() {
     },
     onError: (error) => {
       setNotice("");
-      setErrorMessage(errorText(error));
+      setErrorMessage(error instanceof Error && error.message ? error.message : t("admissionsUi.invitationFailed"));
     },
   });
 
@@ -78,7 +74,6 @@ export default function SchoolStudentAdmissionsPage() {
 
   return (
     <main className="mx-auto max-w-5xl space-y-6">
-      <div className="flex justify-end"><LearningLanguageSelector compact /></div>
       <header className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
         <p className="text-sm text-slate-300">E&P Learning · {t("schoolAdmin.setup")}</p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{t("schoolAdmin.newAdmissions")}</h1>

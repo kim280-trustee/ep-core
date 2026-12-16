@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 import { useAuthorization } from "@/features/auth/authorization/useAuthorization";
 import { learningAcademicService } from "@/features/learning-academic";
 import { learningContentService } from "@/features/learning-content";
@@ -38,9 +37,9 @@ function localDateValue(): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-function errorText(error: unknown): string {
+function errorText(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message) return error.message;
-  return "The operation could not be completed. Check your access and the entered values, then try again.";
+  return fallback;
 }
 
 function attendanceCsvCell(value: string): string {
@@ -316,7 +315,7 @@ export default function SchoolAdministrationPage() {
       ["class_code", "class_name", "date", "present", "absent", "late", "excused", "marked"],
       ...rows.map((row) => {
         const group = rowsByClass.get(row.classGroupId);
-        return [row.classCode || group?.code || row.classGroupId, row.className || group?.name || "Class", row.attendanceDate, String(row.presentCount), String(row.absentCount), String(row.lateCount), String(row.excusedCount), String(row.markedCount)];
+        return [row.classCode || group?.code || row.classGroupId, row.className || group?.name || t("schoolAdmin.classFallback"), row.attendanceDate, String(row.presentCount), String(row.absentCount), String(row.lateCount), String(row.excusedCount), String(row.markedCount)];
       }),
     ]);
   };
@@ -366,7 +365,7 @@ export default function SchoolAdministrationPage() {
       ["account_name", "email", "user_id", "class_role", "membership_status"],
       ...roster.map((member) => {
         const account = userById.get(member.userId);
-        return [account?.name ?? "School account", account?.email ?? "", member.userId, member.membershipType, member.status];
+        return [account?.name ?? t("schoolAdmin.schoolAccountFallback"), account?.email ?? "", member.userId, member.membershipType, member.status];
       }),
     ];
     const safeClass = (selectedClass?.code || selectedClass?.name || "class").replace(/[^a-z0-9_-]+/gi, "-");
@@ -385,14 +384,14 @@ export default function SchoolAdministrationPage() {
         ["class_code", "class_name", "account_name", "email", "user_id", "class_role", "membership_status"],
         ...classRosters.flatMap(({ group, members }) => members.map((member) => {
           const account = userById.get(member.userId);
-          return [group.code, group.name, account?.name ?? "School account", account?.email ?? "", member.userId, member.membershipType, member.status];
+          return [group.code, group.name, account?.name ?? t("schoolAdmin.schoolAccountFallback"), account?.email ?? "", member.userId, member.membershipType, member.status];
         })),
       ];
       const safeYear = (selectedYear?.code || selectedYear?.name || "academic-year").replace(/[^a-z0-9_-]+/gi, "-");
       downloadAttendanceCsv("school-rosters-" + safeYear + ".csv", rows);
-      setActionNotice("Exported " + classRosters.reduce((total, item) => total + item.members.length, 0) + " class memberships across " + classRosters.length + " classes, including inactive memberships.");
+      setActionNotice(t("schoolSetup.rosterExportedPrefix") + classRosters.reduce((total, item) => total + item.members.length, 0) + t("schoolSetup.rosterExportedMiddle") + classRosters.length + t("schoolSetup.rosterExportedSuffix"));
     } catch (error) {
-      setActionError("School roster export failed: " + errorText(error));
+      setActionError(t("schoolSetup.schoolRosterExportFailed") + errorText(error, t("schoolSetup.operationFailed")));
     }
   };
   const existingMembershipKeys = new Set(roster.map((item) => item.userId + ":" + item.membershipType));
@@ -405,19 +404,19 @@ export default function SchoolAdministrationPage() {
     mutationFn: (action: () => Promise<unknown>) => action(),
     onSuccess: async () => {
       setActionError("");
-      setActionNotice("Changes saved successfully.");
+      setActionNotice(t("schoolSetup.changesSaved"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin"] });
     },
-    onError: (error) => { setActionNotice(""); setActionError(errorText(error)); },
+    onError: (error) => { setActionNotice(""); setActionError(errorText(error, t("schoolSetup.operationFailed"))); },
   });
   const submitAttendanceMutation = useMutation({
     mutationFn: (sessionId: string) => learningAttendanceService.submitRegister(sessionId),
     onSuccess: async () => {
       setActionError("");
-      setActionNotice("Attendance register submitted successfully.");
+      setActionNotice(t("schoolSetup.attendanceSubmitted"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin"] });
     },
-    onError: (error) => { setActionNotice(""); setActionError(errorText(error)); },
+    onError: (error) => { setActionNotice(""); setActionError(errorText(error, t("schoolSetup.operationFailed"))); },
   });
 
   const submitNewGradeLevel = async (event: FormEvent<HTMLFormElement>) => {
@@ -426,11 +425,11 @@ export default function SchoolAdministrationPage() {
     const name = newGradeForm.name.trim();
     const sequenceNo = Number(newGradeForm.sequenceNo);
     if (!catalogCurriculumIdValue || !code || !name || !Number.isInteger(sequenceNo) || sequenceNo < 1) {
-      setActionError("Choose a curriculum and enter a grade code, name, and positive whole-number sequence.");
+      setActionError(t("schoolSetup.gradeLevelRequiredFields"));
       return;
     }
     if (catalogGradeLevels.some((item) => item.code.toUpperCase() === code || item.sequenceNo === sequenceNo)) {
-      setActionError("That grade code or sequence number is already used in this curriculum.");
+      setActionError(t("schoolSetup.gradeCodeSequenceExists"));
       return;
     }
     try {
@@ -438,7 +437,7 @@ export default function SchoolAdministrationPage() {
         curriculumId: catalogCurriculumIdValue, code, name, sequenceNo, description: newGradeForm.description,
       }));
       setNewGradeForm({ code: "", name: "", sequenceNo: String(sequenceNo + 1), description: "" });
-      setActionNotice("Grade level added to the selected curriculum.");
+      setActionNotice(t("schoolSetup.gradeLevelAdded"));
     } catch { /* The mutation displays the failure above the forms. */ }
   };
 
@@ -446,15 +445,15 @@ export default function SchoolAdministrationPage() {
     event.preventDefault();
     const sequenceNo = Number(alignmentForm.sequenceNo);
     if (!catalogCurriculumIdValue || !alignmentGradeLevelIdValue || !alignmentSubjectIdValue || !alignmentForm.objectiveId || !Number.isInteger(sequenceNo) || sequenceNo < 1) {
-      setActionError("Choose a curriculum, grade, subject, learning objective, and positive whole-number sequence.");
+      setActionError(t("schoolSetup.objectiveAlignmentRequiredFields"));
       return;
     }
     if (curriculumGradeAlignmentsQuery.isError || alignmentKnowledgeQuery.isError) {
-      setActionError("Refresh the curriculum alignment data before saving.");
+      setActionError(t("schoolSetup.alignmentRefreshRequired"));
       return;
     }
     if ((curriculumGradeAlignmentsQuery.data ?? []).some((item) => item.objectiveId === alignmentForm.objectiveId)) {
-      setActionError("This learning objective is already aligned to the selected curriculum grade.");
+      setActionError(t("schoolSetup.objectiveAlreadyAligned"));
       return;
     }
     try {
@@ -467,29 +466,29 @@ export default function SchoolAdministrationPage() {
         notes: alignmentForm.notes,
       }));
       setAlignmentForm({ objectiveId: "", sequenceNo: String(sequenceNo + 1), required: true, notes: "" });
-      setActionNotice("Learning objective aligned to the selected curriculum grade.");
+      setActionNotice(t("schoolSetup.objectiveAligned"));
     } catch { /* The mutation displays the failure above the forms. */ }
   };
 
   const submitObjectivePrerequisite = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!objectiveGraphObjectiveIdValue || !objectiveGraphPrerequisiteIdValue || objectiveGraphObjectiveIdValue === objectiveGraphPrerequisiteIdValue) {
-      setActionError("Choose two different learning objectives.");
+      setActionError(t("schoolSetup.chooseDifferentObjectives"));
       return;
     }
     if (objectiveGraphQuery.isError || alignmentKnowledgeQuery.isError) {
-      setActionError("Refresh the objective graph before saving.");
+      setActionError(t("schoolSetup.prerequisiteGraphRefresh"));
       return;
     }
     const selectedPrerequisite = alignmentObjectives.find((item) => item.id === objectiveGraphPrerequisiteIdValue);
     const prerequisiteTopic = selectedPrerequisite ? objectiveTopicById.get(selectedPrerequisite.topicId) : undefined;
     const prerequisiteSubjectId = prerequisiteTopic ? skillById.get(prerequisiteTopic.skillId)?.subjectId : undefined;
     if (!objectiveGraphSelectedSubjectId || prerequisiteSubjectId !== objectiveGraphSelectedSubjectId) {
-      setActionError("A prerequisite must belong to the same subject as the selected learning objective.");
+      setActionError(t("schoolSetup.prerequisiteSameSubject"));
       return;
     }
     if (objectiveGraphCurrentPrerequisites.some((item) => item.prerequisiteObjectiveId === objectiveGraphPrerequisiteIdValue)) {
-      setActionError("That prerequisite is already linked to this objective.");
+      setActionError(t("schoolSetup.prerequisiteAlreadyLinked"));
       return;
     }
     try {
@@ -498,14 +497,14 @@ export default function SchoolAdministrationPage() {
         prerequisiteObjectiveId: objectiveGraphPrerequisiteIdValue,
       }));
       setObjectiveGraphPrerequisiteId("");
-      setActionNotice("Objective prerequisite added.");
+      setActionNotice(t("schoolSetup.prerequisiteAdded"));
     } catch { /* The shared mutation displays the failure. */ }
   };
 
   const removeObjectivePrerequisite = async (prerequisiteObjectiveId: string) => {
     try {
       await saveMutation.mutateAsync(() => learningContentService.removePrerequisite(objectiveGraphObjectiveIdValue, prerequisiteObjectiveId));
-      setActionNotice("Objective prerequisite removed.");
+      setActionNotice(t("schoolSetup.prerequisiteRemoved"));
     } catch { /* The shared mutation displays the failure. */ }
   };
 
@@ -514,11 +513,11 @@ export default function SchoolAdministrationPage() {
     const code = newSubjectForm.code.trim().toUpperCase();
     const name = newSubjectForm.name.trim();
     if (!code || !name) {
-      setActionError("Enter both a subject code and subject name.");
+      setActionError(t("schoolSetup.subjectCodeNameRequired"));
       return;
     }
     if (subjects.some((item) => item.code.toUpperCase() === code || item.name.trim().toLowerCase() === name.toLowerCase())) {
-      setActionError("A subject with that code or name already exists.");
+      setActionError(t("schoolSetup.subjectAlreadyExists"));
       return;
     }
     try {
@@ -527,7 +526,7 @@ export default function SchoolAdministrationPage() {
       })) as { id: string };
       setNewSubjectForm({ code: "", name: "", description: "" });
       setCatalogSubjectId(created.id);
-      setActionNotice("Subject created. Select a curriculum below to include it in that curriculum.");
+      setActionNotice(t("schoolSetup.subjectCreated"));
     } catch { /* The mutation displays the failure above the forms. */ }
   };
 
@@ -539,18 +538,18 @@ export default function SchoolAdministrationPage() {
         subjectId: catalogSubjectId,
       }));
       setCatalogSubjectId("");
-      setActionNotice("Subject added to the selected curriculum.");
+      setActionNotice(t("schoolSetup.subjectAdded"));
     } catch { /* The mutation displays the failure above the forms. */ }
   };
 
   const submitYear = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!organizationId || !yearForm.name.trim() || !yearForm.code.trim() || !yearForm.startsOn || !yearForm.endsOn) {
-      setActionError("Complete every required academic-year field.");
+      setActionError(t("schoolSetup.yearRequiredFields"));
       return;
     }
     if (yearForm.endsOn < yearForm.startsOn) {
-      setActionError("The academic-year end date must be on or after the start date.");
+      setActionError(t("schoolSetup.yearDateRange"));
       return;
     }
     const values = {
@@ -575,20 +574,20 @@ export default function SchoolAdministrationPage() {
   const submitTerm = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!organizationId || !academicYearId || !termForm.name.trim() || !termForm.code.trim() || !termForm.startsOn || !termForm.endsOn) {
-      setActionError("Complete every required term field.");
+      setActionError(t("schoolSetup.termRequiredFields"));
       return;
     }
     const sequenceNo = Number(termForm.sequenceNo);
     if (!Number.isInteger(sequenceNo) || sequenceNo < 1) {
-      setActionError("Term sequence must be a positive whole number.");
+      setActionError(t("schoolSetup.termSequencePositive"));
       return;
     }
     if (termForm.endsOn < termForm.startsOn) {
-      setActionError("The term end date must be on or after the start date.");
+      setActionError(t("schoolSetup.termDateRange"));
       return;
     }
     if (selectedYear && (termForm.startsOn < selectedYear.startsOn || termForm.endsOn > selectedYear.endsOn)) {
-      setActionError("Term dates must fall within " + selectedYear.name + ".");
+      setActionError(t("schoolSetup.termWithinYearPrefix") + selectedYear.name + t("schoolSetup.termWithinYearSuffix"));
       return;
     }
     const values = {
@@ -616,7 +615,7 @@ export default function SchoolAdministrationPage() {
     const selectedIds = selectedUserIds.filter((id) => addableUsers.some((candidate) => candidate.id === id));
     if (!selectedIds.length) {
       setSelectedUserIds([]);
-      setActionError("Select at least one account that is not already assigned this class role.");
+      setActionError(t("schoolSetup.selectUnassignedAccounts"));
       return;
     }
     setActionError("");
@@ -631,16 +630,16 @@ export default function SchoolAdministrationPage() {
       const succeeded = results.filter((result) => result.status === "fulfilled").length;
       const failedIds = selectedIds.filter((_, index) => results[index].status === "rejected");
       setSelectedUserIds(failedIds);
-      setActionNotice(`${succeeded} ${membershipType}${succeeded === 1 ? "" : "s"} added to the class${failedIds.length ? `; ${failedIds.length} failed and remain selected for retry.` : "."}`);
+      setActionNotice(t("schoolSetup.membershipAddedPrefix") + succeeded + " " + (membershipType === "student" ? t("schoolSetup.students") : t("schoolSetup.teachers")) + (failedIds.length ? t("schoolSetup.membershipAddedFailedPrefix") + failedIds.length + t("schoolSetup.membershipAddedFailedSuffix") : t("schoolSetup.membershipAddedSuffix")));
     } catch (error) {
-      setActionError(errorText(error));
+      setActionError(errorText(error, t("schoolSetup.operationFailed")));
     }
   };
 
   const submitClass = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!organizationId || !academicYearId || !classCurriculumId || !classGradeLevelId || !classForm.code.trim() || !classForm.name.trim()) {
-      setActionError("Complete every required class field.");
+      setActionError(t("schoolSetup.classRequiredFields"));
       return;
     }
     const values = {
@@ -695,7 +694,6 @@ export default function SchoolAdministrationPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <div className="flex justify-end"><LearningLanguageSelector compact /></div>
       <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-teal-900 p-5 text-white shadow-xl shadow-indigo-950/10 sm:p-7 lg:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 -z-10 h-64 w-64 rounded-full border-[28px] border-white/[0.05]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-1/3 -z-10 h-56 w-56 rounded-full bg-teal-400/10 blur-3xl" />
@@ -757,7 +755,7 @@ export default function SchoolAdministrationPage() {
       {actionNotice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"><div className="flex items-start justify-between gap-3"><p>{actionNotice}</p><button type="button" className="font-semibold" onClick={() => setActionNotice("")}>{t("schoolSetup.dismiss")}</button></div></div>}
       {termsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolSetup.termsLoadError")} <button type="button" className="font-semibold underline" onClick={() => void termsQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
       {classSubjectsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolSetup.classSubjectsLoadError")} <button type="button" className="font-semibold underline" onClick={() => void classSubjectsQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
-      {curriculumSubjectsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">Curriculum subjects could not be loaded. Retry before assigning subjects. <button type="button" className="font-semibold underline" onClick={() => void curriculumSubjectsQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
+      {curriculumSubjectsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolCatalog.curriculumSubjectsLoadError")} {t("schoolCatalog.retryBeforeAssigningSubjects")} <button type="button" className="font-semibold underline" onClick={() => void curriculumSubjectsQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
       {rosterQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolSetup.rosterLoadError")} <button type="button" className="font-semibold underline" onClick={() => void rosterQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
       {eligibleUsersQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolSetup.accountsLoadError")} <button type="button" className="font-semibold underline" onClick={() => void eligibleUsersQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
       {rosterUsersQuery.isError && <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{t("schoolSetup.rosterDetailsLoadError")} <button type="button" className="font-semibold underline" onClick={() => void rosterUsersQuery.refetch()}>{t("schoolSetup.retryAccountLookup")}</button></div>}
@@ -771,103 +769,103 @@ export default function SchoolAdministrationPage() {
           {workspaceQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">{t("schoolSetup.academicSetupLoadError")} <button type="button" className="font-semibold underline" onClick={() => void workspaceQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></div>}
           {workspace && (
             <>
-              <Section title="Curriculum grade levels" description="Define the grades or year levels available in each curriculum. These become the grade choices when creating school classes.">
+              <Section title={t("schoolCatalog.gradeLevelsTitle")} description={t("schoolCatalog.gradeLevelsDescription")}>
                 <div className="grid gap-5 lg:grid-cols-2">
                   <div className="space-y-3 rounded-xl border border-slate-200 p-4">
-                    <h3 className="font-semibold text-slate-900">Grades in this curriculum</h3>
-                    <Field label="Curriculum"><select className={fieldClass} value={catalogCurriculumIdValue} onChange={(event) => { setCatalogCurriculumId(event.target.value); setNewGradeForm({ code: "", name: "", sequenceNo: "1", description: "" }); }}><option value="">Choose curriculum</option>{curricula.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
-                    {catalogGradeLevelsQuery.isError && <p role="alert" className="text-sm text-red-700">Grade levels could not be loaded. <button type="button" className="font-semibold underline" onClick={() => void catalogGradeLevelsQuery.refetch()}>Try again</button></p>}
-                    {catalogGradeLevelsQuery.isPending ? <p className="text-sm text-slate-500">Loading grade levels…</p> : <div className="space-y-2">{catalogGradeLevels.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2"><span className="text-sm font-medium text-slate-800">{item.sequenceNo}. {item.name}</span><span className="text-xs text-slate-500">{item.code}</span></div>)}{!catalogGradeLevelsQuery.isError && !catalogGradeLevels.length && <p className="text-sm text-slate-500">No grade levels are configured for this curriculum yet.</p>}</div>}
+                    <h3 className="font-semibold text-slate-900">{t("schoolCatalog.gradesInCurriculum")}</h3>
+                    <Field label={t("schoolCatalog.curriculum")}><select className={fieldClass} value={catalogCurriculumIdValue} onChange={(event) => { setCatalogCurriculumId(event.target.value); setNewGradeForm({ code: "", name: "", sequenceNo: "1", description: "" }); }}><option value="">{t("schoolCatalog.chooseCurriculum")}</option>{curricula.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
+                    {catalogGradeLevelsQuery.isError && <p role="alert" className="text-sm text-red-700">{t("schoolCatalog.gradeLevelsLoadError")} <button type="button" className="font-semibold underline" onClick={() => void catalogGradeLevelsQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></p>}
+                    {catalogGradeLevelsQuery.isPending ? <p className="text-sm text-slate-500">{t("schoolCatalog.loadingGradeLevels")}</p> : <div className="space-y-2">{catalogGradeLevels.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2"><span className="text-sm font-medium text-slate-800">{item.sequenceNo}. {item.name}</span><span className="text-xs text-slate-500">{item.code}</span></div>)}{!catalogGradeLevelsQuery.isError && !catalogGradeLevels.length && <p className="text-sm text-slate-500">{t("schoolCatalog.noGradeLevels")}</p>}</div>}
                   </div>
                   <form className="space-y-3 rounded-xl border border-slate-200 p-4" onSubmit={submitNewGradeLevel}>
-                    <h3 className="font-semibold text-slate-900">Add a grade level</h3>
-                    <Field label="Grade code"><input className={fieldClass} required maxLength={30} value={newGradeForm.code} onChange={(event) => setNewGradeForm((current) => ({ ...current, code: event.target.value.toUpperCase().replace(/\s+/g, "_") }))} placeholder="M1" /></Field>
-                    <Field label="Grade name"><input className={fieldClass} required maxLength={100} value={newGradeForm.name} onChange={(event) => setNewGradeForm((current) => ({ ...current, name: event.target.value }))} placeholder="Mathayom 1" /></Field>
-                    <Field label="Sequence number"><input className={fieldClass} type="number" min="1" step="1" required value={newGradeForm.sequenceNo} onChange={(event) => setNewGradeForm((current) => ({ ...current, sequenceNo: event.target.value }))} /></Field>
-                    <Field label="Description (optional)"><textarea className={fieldClass} rows={2} maxLength={500} value={newGradeForm.description} onChange={(event) => setNewGradeForm((current) => ({ ...current, description: event.target.value }))} /></Field>
-                    <button type="submit" className={buttonClass} disabled={!catalogCurriculumIdValue || catalogGradeLevelsQuery.isError || saveMutation.isPending}>{saveMutation.isPending ? "Saving…" : "Add grade level"}</button>
+                    <h3 className="font-semibold text-slate-900">{t("schoolCatalog.addGradeLevel")}</h3>
+                    <Field label={t("schoolCatalog.gradeCode")}><input className={fieldClass} required maxLength={30} value={newGradeForm.code} onChange={(event) => setNewGradeForm((current) => ({ ...current, code: event.target.value.toUpperCase().replace(/\s+/g, "_") }))} placeholder="M1" /></Field>
+                    <Field label={t("schoolCatalog.gradeName")}><input className={fieldClass} required maxLength={100} value={newGradeForm.name} onChange={(event) => setNewGradeForm((current) => ({ ...current, name: event.target.value }))} placeholder={t("schoolCatalog.gradeNameExample")} /></Field>
+                    <Field label={t("schoolCatalog.sequenceNumber")}><input className={fieldClass} type="number" min="1" step="1" required value={newGradeForm.sequenceNo} onChange={(event) => setNewGradeForm((current) => ({ ...current, sequenceNo: event.target.value }))} /></Field>
+                    <Field label={t("schoolCatalog.optionalDescription")}><textarea className={fieldClass} rows={2} maxLength={500} value={newGradeForm.description} onChange={(event) => setNewGradeForm((current) => ({ ...current, description: event.target.value }))} /></Field>
+                    <button type="submit" className={buttonClass} disabled={!catalogCurriculumIdValue || catalogGradeLevelsQuery.isError || saveMutation.isPending}>{saveMutation.isPending ? t("schoolCatalog.saving") : t("schoolCatalog.addGradeLevelAction")}</button>
                   </form>
                 </div>
               </Section>
 
-              <Section title="Subject catalogue" description="Create reusable subjects and include them in a curriculum before assigning them to classes.">
+              <Section title={t("schoolCatalog.subjectCatalogue")} description={t("schoolCatalog.subjectCatalogueDescription")}>
                 <div className="grid gap-5 lg:grid-cols-2">
                   <form className="space-y-3 rounded-xl border border-slate-200 p-4" onSubmit={submitNewSubject}>
-                    <h3 className="font-semibold text-slate-900">Create a global subject</h3>
-                    <Field label="Subject code"><input className={fieldClass} required maxLength={30} value={newSubjectForm.code} onChange={(event) => setNewSubjectForm((current) => ({ ...current, code: event.target.value.toUpperCase().replace(/\s+/g, "_") }))} placeholder="MATH" /></Field>
-                    <Field label="Subject name"><input className={fieldClass} required maxLength={100} value={newSubjectForm.name} onChange={(event) => setNewSubjectForm((current) => ({ ...current, name: event.target.value }))} placeholder="Mathematics" /></Field>
-                    <Field label="Description (optional)"><textarea className={fieldClass} rows={2} maxLength={500} value={newSubjectForm.description} onChange={(event) => setNewSubjectForm((current) => ({ ...current, description: event.target.value }))} /></Field>
-                    <button type="submit" className={buttonClass} disabled={saveMutation.isPending || !newSubjectForm.code.trim() || !newSubjectForm.name.trim()}>{saveMutation.isPending ? "Saving…" : "Create subject"}</button>
+                    <h3 className="font-semibold text-slate-900">{t("schoolCatalog.createGlobalSubject")}</h3>
+                    <Field label={t("schoolCatalog.subjectCode")}><input className={fieldClass} required maxLength={30} value={newSubjectForm.code} onChange={(event) => setNewSubjectForm((current) => ({ ...current, code: event.target.value.toUpperCase().replace(/\s+/g, "_") }))} placeholder="MATH" /></Field>
+                    <Field label={t("schoolCatalog.subjectName")}><input className={fieldClass} required maxLength={100} value={newSubjectForm.name} onChange={(event) => setNewSubjectForm((current) => ({ ...current, name: event.target.value }))} placeholder={t("schoolCatalog.subjectNameExample")} /></Field>
+                    <Field label={t("schoolCatalog.optionalDescription")}><textarea className={fieldClass} rows={2} maxLength={500} value={newSubjectForm.description} onChange={(event) => setNewSubjectForm((current) => ({ ...current, description: event.target.value }))} /></Field>
+                    <button type="submit" className={buttonClass} disabled={saveMutation.isPending || !newSubjectForm.code.trim() || !newSubjectForm.name.trim()}>{saveMutation.isPending ? t("schoolCatalog.saving") : t("schoolCatalog.createSubject")}</button>
                   </form>
                   <div className="space-y-3 rounded-xl border border-slate-200 p-4">
-                    <h3 className="font-semibold text-slate-900">Add a subject to a curriculum</h3>
-                    <Field label="Curriculum"><select className={fieldClass} value={catalogCurriculumIdValue} onChange={(event) => { setCatalogCurriculumId(event.target.value); setCatalogSubjectId(""); }}><option value="">Choose curriculum</option>{curricula.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
+                    <h3 className="font-semibold text-slate-900">{t("schoolCatalog.addSubjectToCurriculum")}</h3>
+                    <Field label={t("schoolCatalog.curriculum")}><select className={fieldClass} value={catalogCurriculumIdValue} onChange={(event) => { setCatalogCurriculumId(event.target.value); setCatalogSubjectId(""); }}><option value="">{t("schoolCatalog.chooseCurriculum")}</option>{curricula.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
                     <div className="flex flex-wrap gap-2">
-                      <select aria-label="Subject to include in curriculum" className={fieldClass + " min-w-0 flex-1"} value={catalogSubjectId} onChange={(event) => setCatalogSubjectId(event.target.value)} disabled={!catalogCurriculumIdValue || catalogCurriculumSubjectsQuery.isPending || catalogCurriculumSubjectsQuery.isError}>
-                        <option value="">Choose an existing subject</option>
+                      <select aria-label={t("schoolCatalog.subjectToInclude")} className={fieldClass + " min-w-0 flex-1"} value={catalogSubjectId} onChange={(event) => setCatalogSubjectId(event.target.value)} disabled={!catalogCurriculumIdValue || catalogCurriculumSubjectsQuery.isPending || catalogCurriculumSubjectsQuery.isError}>
+                        <option value="">{t("schoolCatalog.chooseExistingSubject")}</option>
                         {subjectsAvailableForCurriculum.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
                       </select>
-                      <button type="button" className={buttonClass} disabled={!catalogSubjectId || !catalogCurriculumIdValue || catalogCurriculumSubjectsQuery.isPending || catalogCurriculumSubjectsQuery.isError || saveMutation.isPending} onClick={() => void addCatalogSubjectToCurriculum()}>{saveMutation.isPending ? "Saving…" : "Add to curriculum"}</button>
+                      <button type="button" className={buttonClass} disabled={!catalogSubjectId || !catalogCurriculumIdValue || catalogCurriculumSubjectsQuery.isPending || catalogCurriculumSubjectsQuery.isError || saveMutation.isPending} onClick={() => void addCatalogSubjectToCurriculum()}>{saveMutation.isPending ? t("schoolCatalog.saving") : t("schoolCatalog.addToCurriculum")}</button>
                     </div>
-                    {catalogCurriculumSubjectsQuery.isError && <p role="alert" className="text-sm text-red-700">Curriculum subjects could not be loaded. <button type="button" className="font-semibold underline" onClick={() => void catalogCurriculumSubjectsQuery.refetch()}>Try again</button></p>}
+                    {catalogCurriculumSubjectsQuery.isError && <p role="alert" className="text-sm text-red-700">{t("schoolCatalog.curriculumSubjectsLoadError")} <button type="button" className="font-semibold underline" onClick={() => void catalogCurriculumSubjectsQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></p>}
                     <div className="space-y-2">
-                      {catalogCurriculumSubjectsQuery.isPending ? <p className="text-sm text-slate-500">Loading curriculum subjects…</p> : catalogCurriculumSubjects.map((item) => {
+                      {catalogCurriculumSubjectsQuery.isPending ? <p className="text-sm text-slate-500">{t("schoolCatalog.loadingCurriculumSubjects")}</p> : catalogCurriculumSubjects.map((item) => {
                         const subject = subjects.find((candidate) => candidate.id === item.subjectId);
-                        return <div key={item.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm"><span className="font-medium text-slate-800">{subject?.name ?? item.name ?? "Subject"} <span className="text-xs text-slate-500">({subject?.code ?? item.code ?? "—"})</span></span><span className="text-xs text-slate-500">{item.status}</span></div>;
+                        return <div key={item.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm"><span className="font-medium text-slate-800">{subject?.name ?? item.name ?? t("schoolCatalog.subjectFallback")} <span className="text-xs text-slate-500">({subject?.code ?? item.code ?? "—"})</span></span><span className="text-xs text-slate-500">{item.status === "active" ? t("schoolAdmin.active") : item.status}</span></div>;
                       })}
-                      {!catalogCurriculumSubjectsQuery.isPending && !catalogCurriculumSubjectsQuery.isError && !catalogCurriculumSubjects.length && <p className="text-sm text-slate-500">No subjects are linked to this curriculum yet.</p>}
+                      {!catalogCurriculumSubjectsQuery.isPending && !catalogCurriculumSubjectsQuery.isError && !catalogCurriculumSubjects.length && <p className="text-sm text-slate-500">{t("schoolCatalog.noSubjectsLinked")}</p>}
                     </div>
                   </div>
                 </div>
               </Section>
 
-              <Section title="Curriculum learning-objective alignment" description="Map each subject's existing learning objectives to the grades where they are taught. These mappings are used to validate academic content and assessments.">
+              <Section title={t("schoolCatalog.objectiveAlignmentTitle")} description={t("schoolCatalog.objectiveAlignmentDescription")}>
                 <div className="grid gap-5 xl:grid-cols-2">
                   <form className="space-y-3 rounded-xl border border-slate-200 p-4" onSubmit={submitObjectiveAlignment}>
-                    <h3 className="font-semibold text-slate-900">Add an objective to a grade</h3>
-                    <Field label="Curriculum"><select className={fieldClass} value={catalogCurriculumIdValue} onChange={(event) => { setCatalogCurriculumId(event.target.value); setAlignmentGradeLevelId(""); setAlignmentSubjectId(""); setAlignmentSkillId(""); setAlignmentTopicId(""); setAlignmentForm({ objectiveId: "", sequenceNo: "1", required: true, notes: "" }); }}><option value="">Choose curriculum</option>{curricula.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
-                    <Field label="Grade level"><select className={fieldClass} value={alignmentGradeLevelIdValue} onChange={(event) => setAlignmentGradeLevelId(event.target.value)} disabled={!catalogGradeLevels.length}><option value="">Choose grade</option>{catalogGradeLevels.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
-                    <Field label="Subject"><select className={fieldClass} value={alignmentSubjectIdValue} onChange={(event) => { setAlignmentSubjectId(event.target.value); setAlignmentSkillId(""); setAlignmentTopicId(""); setAlignmentForm((current) => ({ ...current, objectiveId: "" })); }} disabled={!catalogCurriculumSubjects.length}><option value="">Choose subject</option>{catalogCurriculumSubjects.map((item) => { const subject = subjects.find((candidate) => candidate.id === item.subjectId); return <option key={item.subjectId} value={item.subjectId}>{subject?.name ?? item.name ?? "Subject"}</option>; })}</select></Field>
-                    {alignmentKnowledgeQuery.isError && <p role="alert" className="text-sm text-red-700">Learning objectives could not be loaded. <button type="button" className="font-semibold underline" onClick={() => void alignmentKnowledgeQuery.refetch()}>Try again</button></p>}
-                    <Field label="Skill"><select className={fieldClass} value={alignmentSkillIdValue} onChange={(event) => { setAlignmentSkillId(event.target.value); setAlignmentTopicId(""); setAlignmentForm((current) => ({ ...current, objectiveId: "" })); }} disabled={!alignmentSubjectSkills.length}><option value="">Choose skill</option>{alignmentSubjectSkills.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
-                    <Field label="Topic"><select className={fieldClass} value={alignmentTopicIdValue} onChange={(event) => { setAlignmentTopicId(event.target.value); setAlignmentForm((current) => ({ ...current, objectiveId: "" })); }} disabled={!alignmentSkillTopics.length}><option value="">Choose topic</option>{alignmentSkillTopics.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
-                    <Field label="Learning objective"><select className={fieldClass} required value={alignmentForm.objectiveId} onChange={(event) => setAlignmentForm((current) => ({ ...current, objectiveId: event.target.value }))} disabled={!alignmentTopicObjectives.length}><option value="">Choose objective</option>{alignmentTopicObjectives.map((item) => <option key={item.id} value={item.id}>{item.code} — {item.name}</option>)}</select></Field>
+                    <h3 className="font-semibold text-slate-900">{t("schoolCatalog.addObjectiveToGrade")}</h3>
+                    <Field label={t("schoolCatalog.curriculum")}><select className={fieldClass} value={catalogCurriculumIdValue} onChange={(event) => { setCatalogCurriculumId(event.target.value); setAlignmentGradeLevelId(""); setAlignmentSubjectId(""); setAlignmentSkillId(""); setAlignmentTopicId(""); setAlignmentForm({ objectiveId: "", sequenceNo: "1", required: true, notes: "" }); }}><option value="">{t("schoolCatalog.chooseCurriculum")}</option>{curricula.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
+                    <Field label={t("schoolCatalog.gradeLevel")}><select className={fieldClass} value={alignmentGradeLevelIdValue} onChange={(event) => setAlignmentGradeLevelId(event.target.value)} disabled={!catalogGradeLevels.length}><option value="">{t("schoolCatalog.chooseGrade")}</option>{catalogGradeLevels.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
+                    <Field label={t("schoolCatalog.subject")}><select className={fieldClass} value={alignmentSubjectIdValue} onChange={(event) => { setAlignmentSubjectId(event.target.value); setAlignmentSkillId(""); setAlignmentTopicId(""); setAlignmentForm((current) => ({ ...current, objectiveId: "" })); }} disabled={!catalogCurriculumSubjects.length}><option value="">{t("schoolCatalog.chooseSubject")}</option>{catalogCurriculumSubjects.map((item) => { const subject = subjects.find((candidate) => candidate.id === item.subjectId); return <option key={item.subjectId} value={item.subjectId}>{subject?.name ?? item.name ?? t("schoolCatalog.subjectFallback")}</option>; })}</select></Field>
+                    {alignmentKnowledgeQuery.isError && <p role="alert" className="text-sm text-red-700">{t("schoolCatalog.objectivesLoadError")} <button type="button" className="font-semibold underline" onClick={() => void alignmentKnowledgeQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></p>}
+                    <Field label={t("schoolCatalog.skill")}><select className={fieldClass} value={alignmentSkillIdValue} onChange={(event) => { setAlignmentSkillId(event.target.value); setAlignmentTopicId(""); setAlignmentForm((current) => ({ ...current, objectiveId: "" })); }} disabled={!alignmentSubjectSkills.length}><option value="">{t("schoolCatalog.chooseSkill")}</option>{alignmentSubjectSkills.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
+                    <Field label={t("schoolCatalog.topic")}><select className={fieldClass} value={alignmentTopicIdValue} onChange={(event) => { setAlignmentTopicId(event.target.value); setAlignmentForm((current) => ({ ...current, objectiveId: "" })); }} disabled={!alignmentSkillTopics.length}><option value="">{t("schoolCatalog.chooseTopic")}</option>{alignmentSkillTopics.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
+                    <Field label={t("schoolCatalog.learningObjective")}><select className={fieldClass} required value={alignmentForm.objectiveId} onChange={(event) => setAlignmentForm((current) => ({ ...current, objectiveId: event.target.value }))} disabled={!alignmentTopicObjectives.length}><option value="">{t("schoolCatalog.chooseObjective")}</option>{alignmentTopicObjectives.map((item) => <option key={item.id} value={item.id}>{item.code} — {item.name}</option>)}</select></Field>
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <Field label="Sequence number"><input className={fieldClass} type="number" min="1" step="1" required value={alignmentForm.sequenceNo} onChange={(event) => setAlignmentForm((current) => ({ ...current, sequenceNo: event.target.value }))} /></Field>
-                      <label className="flex items-center gap-2 pt-7 text-sm font-medium text-slate-700"><input type="checkbox" checked={alignmentForm.required} onChange={(event) => setAlignmentForm((current) => ({ ...current, required: event.target.checked }))} /> Required learning objective</label>
+                      <Field label={t("schoolCatalog.sequenceNumber")}><input className={fieldClass} type="number" min="1" step="1" required value={alignmentForm.sequenceNo} onChange={(event) => setAlignmentForm((current) => ({ ...current, sequenceNo: event.target.value }))} /></Field>
+                      <label className="flex items-center gap-2 pt-7 text-sm font-medium text-slate-700"><input type="checkbox" checked={alignmentForm.required} onChange={(event) => setAlignmentForm((current) => ({ ...current, required: event.target.checked }))} /> {t("schoolCatalog.requiredObjective")}</label>
                     </div>
-                    <Field label="Notes (optional)"><textarea className={fieldClass} rows={2} maxLength={500} value={alignmentForm.notes} onChange={(event) => setAlignmentForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Teaching expectations or curriculum notes" /></Field>
-                    <button type="submit" className={buttonClass} disabled={!catalogCurriculumIdValue || !alignmentGradeLevelIdValue || !alignmentSubjectIdValue || !alignmentForm.objectiveId || alignmentKnowledgeQuery.isError || curriculumGradeAlignmentsQuery.isError || saveMutation.isPending}>{saveMutation.isPending ? "Saving…" : "Align learning objective"}</button>
-                    {!catalogCurriculumSubjects.length && <p className="text-xs text-amber-700">Add at least one subject to this curriculum before aligning objectives.</p>}
-                    {!alignmentSubjectSkills.length && alignmentSubjectIdValue && !alignmentKnowledgeQuery.isPending && <p className="text-xs text-amber-700">No skills are configured for this subject yet.</p>}
+                    <Field label={t("schoolCatalog.optionalNotes")}><textarea className={fieldClass} rows={2} maxLength={500} value={alignmentForm.notes} onChange={(event) => setAlignmentForm((current) => ({ ...current, notes: event.target.value }))} placeholder={t("schoolCatalog.teachingNotesPlaceholder")} /></Field>
+                    <button type="submit" className={buttonClass} disabled={!catalogCurriculumIdValue || !alignmentGradeLevelIdValue || !alignmentSubjectIdValue || !alignmentForm.objectiveId || alignmentKnowledgeQuery.isError || curriculumGradeAlignmentsQuery.isError || saveMutation.isPending}>{saveMutation.isPending ? t("schoolCatalog.saving") : t("schoolCatalog.alignObjective")}</button>
+                    {!catalogCurriculumSubjects.length && <p className="text-xs text-amber-700">{t("schoolCatalog.addSubjectBeforeAlignment")}</p>}
+                    {!alignmentSubjectSkills.length && alignmentSubjectIdValue && !alignmentKnowledgeQuery.isPending && <p className="text-xs text-amber-700">{t("schoolCatalog.noSkillsConfigured")}</p>}
                   </form>
                   <div className="space-y-3 rounded-xl border border-slate-200 p-4">
-                    <div><h3 className="font-semibold text-slate-900">Aligned objectives</h3><p className="mt-1 text-xs text-slate-500">{catalogGradeLevels.find((item) => item.id === alignmentGradeLevelIdValue)?.name ?? "Select a grade"} · {subjects.find((item) => item.id === alignmentSubjectIdValue)?.name ?? "Select a subject"}</p></div>
-                    {curriculumGradeAlignmentsQuery.isError && <p role="alert" className="text-sm text-red-700">Grade alignments could not be loaded. <button type="button" className="font-semibold underline" onClick={() => void curriculumGradeAlignmentsQuery.refetch()}>Try again</button></p>}
-                    {curriculumGradeAlignmentsQuery.isPending || alignmentKnowledgeQuery.isPending ? <p className="text-sm text-slate-500">Loading aligned objectives…</p> : curriculumGradeAlignments.map((item) => {
+                    <div><h3 className="font-semibold text-slate-900">{t("schoolCatalog.alignedObjectives")}</h3><p className="mt-1 text-xs text-slate-500">{catalogGradeLevels.find((item) => item.id === alignmentGradeLevelIdValue)?.name ?? t("schoolCatalog.selectGrade")} · {subjects.find((item) => item.id === alignmentSubjectIdValue)?.name ?? t("schoolCatalog.selectSubject")}</p></div>
+                    {curriculumGradeAlignmentsQuery.isError && <p role="alert" className="text-sm text-red-700">{t("schoolCatalog.gradeAlignmentsLoadError")} <button type="button" className="font-semibold underline" onClick={() => void curriculumGradeAlignmentsQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></p>}
+                    {curriculumGradeAlignmentsQuery.isPending || alignmentKnowledgeQuery.isPending ? <p className="text-sm text-slate-500">{t("schoolCatalog.loadingAlignedObjectives")}</p> : curriculumGradeAlignments.map((item) => {
                       const objective = alignmentObjectives.find((candidate) => candidate.id === item.objectiveId);
-                      return <div key={item.id} className="flex items-start justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2"><div><p className="text-sm font-medium text-slate-800">{objective ? objective.code + " — " + objective.name : item.objectiveId}</p>{item.notes && <p className="mt-1 text-xs text-slate-500">{item.notes}</p>}</div><span className="shrink-0 text-xs text-slate-500">{item.sequenceNo} · {item.required ? "Required" : "Optional"}</span></div>;
+                      return <div key={item.id} className="flex items-start justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2"><div><p className="text-sm font-medium text-slate-800">{objective ? objective.code + " — " + objective.name : item.objectiveId}</p>{item.notes && <p className="mt-1 text-xs text-slate-500">{item.notes}</p>}</div><span className="shrink-0 text-xs text-slate-500">{item.sequenceNo} · {item.required ? t("schoolCatalog.required") : t("schoolCatalog.optional")}</span></div>;
                     })}
-                    {!curriculumGradeAlignmentsQuery.isPending && !alignmentKnowledgeQuery.isPending && !curriculumGradeAlignmentsQuery.isError && !curriculumGradeAlignments.length && <p className="text-sm text-slate-500">No objectives are aligned for this subject and grade yet.</p>}
+                    {!curriculumGradeAlignmentsQuery.isPending && !alignmentKnowledgeQuery.isPending && !curriculumGradeAlignmentsQuery.isError && !curriculumGradeAlignments.length && <p className="text-sm text-slate-500">{t("schoolCatalog.noObjectivesAligned")}</p>}
                   </div>
                 </div>
               </Section>
 
-              <Section title="Objective prerequisite graph" description="Define which learning objectives students should understand before progressing to another objective. Circular prerequisite chains are blocked by the database.">
+              <Section title={t("schoolCatalog.prerequisiteGraphTitle")} description={t("schoolCatalog.prerequisiteGraphDescription")}>
                 <div className="grid gap-5 xl:grid-cols-2">
                   <form className="space-y-3 rounded-xl border border-slate-200 p-4" onSubmit={submitObjectivePrerequisite}>
-                    <h3 className="font-semibold text-slate-900">Add a prerequisite</h3>
-                    <Field label="Learning objective"><select className={fieldClass} required value={objectiveGraphObjectiveIdValue} onChange={(event) => { setObjectiveGraphObjectiveId(event.target.value); setObjectiveGraphPrerequisiteId(""); }} disabled={!alignmentObjectives.length}><option value="">Choose objective</option>{alignmentObjectives.map((item) => <option key={item.id} value={item.id}>{objectiveGraphLabel(item.id)}</option>)}</select></Field>
-                    <Field label="Must be completed first"><select className={fieldClass} required value={objectiveGraphPrerequisiteIdValue} onChange={(event) => setObjectiveGraphPrerequisiteId(event.target.value)} disabled={!objectiveGraphCandidates.length}><option value="">Choose prerequisite objective</option>{objectiveGraphCandidates.map((item) => <option key={item.id} value={item.id}>{objectiveGraphLabel(item.id)}</option>)}</select></Field>
-                    <button type="submit" className={buttonClass} disabled={!objectiveGraphObjectiveIdValue || !objectiveGraphPrerequisiteIdValue || objectiveGraphQuery.isError || alignmentKnowledgeQuery.isError || saveMutation.isPending}>{saveMutation.isPending ? "Saving…" : "Add prerequisite"}</button>
-                    <p className="text-xs text-slate-500">Prerequisites must belong to the same subject. Example: “Fractions” can be a prerequisite for “Adding fractions”. An objective cannot depend on itself or form a circular chain.</p>
-                    {!alignmentObjectives.length && !alignmentKnowledgeQuery.isPending && <p className="text-xs text-amber-700">Create learning objectives before defining prerequisites.</p>}
+                    <h3 className="font-semibold text-slate-900">{t("schoolCatalog.addPrerequisite")}</h3>
+                    <Field label={t("schoolCatalog.learningObjective")}><select className={fieldClass} required value={objectiveGraphObjectiveIdValue} onChange={(event) => { setObjectiveGraphObjectiveId(event.target.value); setObjectiveGraphPrerequisiteId(""); }} disabled={!alignmentObjectives.length}><option value="">{t("schoolCatalog.chooseObjective")}</option>{alignmentObjectives.map((item) => <option key={item.id} value={item.id}>{objectiveGraphLabel(item.id)}</option>)}</select></Field>
+                    <Field label={t("schoolCatalog.mustCompleteFirst")}><select className={fieldClass} required value={objectiveGraphPrerequisiteIdValue} onChange={(event) => setObjectiveGraphPrerequisiteId(event.target.value)} disabled={!objectiveGraphCandidates.length}><option value="">{t("schoolCatalog.choosePrerequisite")}</option>{objectiveGraphCandidates.map((item) => <option key={item.id} value={item.id}>{objectiveGraphLabel(item.id)}</option>)}</select></Field>
+                    <button type="submit" className={buttonClass} disabled={!objectiveGraphObjectiveIdValue || !objectiveGraphPrerequisiteIdValue || objectiveGraphQuery.isError || alignmentKnowledgeQuery.isError || saveMutation.isPending}>{saveMutation.isPending ? t("schoolCatalog.saving") : t("schoolCatalog.addPrerequisite")}</button>
+                    <p className="text-xs text-slate-500">{t("schoolCatalog.prerequisiteHelp")}</p>
+                    {!alignmentObjectives.length && !alignmentKnowledgeQuery.isPending && <p className="text-xs text-amber-700">{t("schoolCatalog.createObjectivesFirst")}</p>}
                   </form>
                   <div className="space-y-3 rounded-xl border border-slate-200 p-4">
-                    <div><h3 className="font-semibold text-slate-900">Existing prerequisites</h3><p className="mt-1 text-xs text-slate-500">Select an objective to view what students should learn first.</p></div>
-                    {objectiveGraphQuery.isError && <p role="alert" className="text-sm text-red-700">Prerequisite links could not be loaded. <button type="button" className="font-semibold underline" onClick={() => void objectiveGraphQuery.refetch()}>Try again</button></p>}
-                    {objectiveGraphQuery.isPending || alignmentKnowledgeQuery.isPending ? <p className="text-sm text-slate-500">Loading objective graph…</p> : objectiveGraphCurrentPrerequisites.map((item) => <div key={item.objectiveId + item.prerequisiteObjectiveId} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2"><span className="min-w-0 text-sm text-slate-800">{objectiveGraphLabel(item.prerequisiteObjectiveId)}</span><button type="button" className="shrink-0 text-xs font-semibold text-red-700 underline disabled:opacity-50" disabled={saveMutation.isPending} onClick={() => void removeObjectivePrerequisite(item.prerequisiteObjectiveId)}>Remove</button></div>)}
-                    {!objectiveGraphQuery.isPending && !alignmentKnowledgeQuery.isPending && !objectiveGraphQuery.isError && !objectiveGraphCurrentPrerequisites.length && <p className="text-sm text-slate-500">No prerequisites have been defined for this objective.</p>}
+                    <div><h3 className="font-semibold text-slate-900">{t("schoolCatalog.existingPrerequisites")}</h3><p className="mt-1 text-xs text-slate-500">{t("schoolCatalog.selectObjectiveHelp")}</p></div>
+                    {objectiveGraphQuery.isError && <p role="alert" className="text-sm text-red-700">{t("schoolCatalog.prerequisitesLoadError")} <button type="button" className="font-semibold underline" onClick={() => void objectiveGraphQuery.refetch()}>{t("schoolAdmin.tryAgain")}</button></p>}
+                    {objectiveGraphQuery.isPending || alignmentKnowledgeQuery.isPending ? <p className="text-sm text-slate-500">{t("schoolCatalog.loadingObjectiveGraph")}</p> : objectiveGraphCurrentPrerequisites.map((item) => <div key={item.objectiveId + item.prerequisiteObjectiveId} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2"><span className="min-w-0 text-sm text-slate-800">{objectiveGraphLabel(item.prerequisiteObjectiveId)}</span><button type="button" className="shrink-0 text-xs font-semibold text-red-700 underline disabled:opacity-50" disabled={saveMutation.isPending} onClick={() => void removeObjectivePrerequisite(item.prerequisiteObjectiveId)}>{t("schoolCatalog.remove")}</button></div>)}
+                    {!objectiveGraphQuery.isPending && !alignmentKnowledgeQuery.isPending && !objectiveGraphQuery.isError && !objectiveGraphCurrentPrerequisites.length && <p className="text-sm text-slate-500">{t("schoolCatalog.noPrerequisites")}</p>}
                   </div>
                 </div>
               </Section>
@@ -912,9 +910,9 @@ export default function SchoolAdministrationPage() {
                   <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                     <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">{classGroups.map((group) => <div key={group.id} className={"flex flex-wrap items-center justify-between gap-3 p-4 " + (group.id === classGroupId ? "bg-slate-50" : "")}><div><p className="font-semibold text-slate-900">{group.name}</p><p className="mt-1 text-xs text-slate-500">{group.code} · {translateAcademicStatus(group.status)}</p></div><div className="flex gap-2"><button type="button" className={secondaryButtonClass} onClick={() => { setSelectedClassGroupId(group.id); setSelectedUserIds([]); setEditingClassId(""); setClassForm(emptyClassForm); setSubjectToAdd(""); setUserToAdd(""); }}>{t("schoolSetup.select")}</button><button type="button" className={secondaryButtonClass} onClick={() => editClass(group)}>{t("schoolSetup.edit")}</button></div></div>)}{!classGroups.length && <p className="p-4 text-sm text-slate-500">{t("schoolSetup.noClasses")}</p>}</div>
                     <div className="rounded-xl border border-slate-200 p-4">
-                      <h3 className="font-semibold text-slate-900">{classGroups.find((group) => group.id === classGroupId)?.name ?? t("schoolSetup.selectClass")} · Subjects</h3>
+                      <h3 className="font-semibold text-slate-900">{classGroups.find((group) => group.id === classGroupId)?.name ?? t("schoolSetup.selectClass")} · {t("schoolSetup.subjects")}</h3>
                       {classGroupId ? <>
-                        <div className="mt-3 flex flex-wrap gap-2"><select aria-label={t("schoolSetup.subjectToAdd")} className={fieldClass + " min-w-0 flex-1"} value={subjectToAdd} onChange={(event) => setSubjectToAdd(event.target.value)} disabled={curriculumSubjectsQuery.isPending || curriculumSubjectsQuery.isError}><option value="">{curriculumSubjectsQuery.isPending ? "Loading curriculum subjects…" : t("schoolSetup.chooseSubject")}</option>{availableSubjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name} ({subject.code})</option>)}</select><button type="button" className={buttonClass} disabled={!subjectToAdd || curriculumSubjectsQuery.isPending || curriculumSubjectsQuery.isError || saveMutation.isPending} onClick={async () => { const id = subjectToAdd; try { await saveMutation.mutateAsync(() => learningAcademicService.activateClassSubject(organizationId, classGroupId, id)); setSubjectToAdd(""); } catch { /* The mutation displays the failure above the forms. */ } }}>{t("schoolSetup.addSubject")}</button></div>
+                        <div className="mt-3 flex flex-wrap gap-2"><select aria-label={t("schoolSetup.subjectToAdd")} className={fieldClass + " min-w-0 flex-1"} value={subjectToAdd} onChange={(event) => setSubjectToAdd(event.target.value)} disabled={curriculumSubjectsQuery.isPending || curriculumSubjectsQuery.isError}><option value="">{curriculumSubjectsQuery.isPending ? t("schoolCatalog.loadingCurriculumSubjects") : t("schoolSetup.chooseSubject")}</option>{availableSubjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name} ({subject.code})</option>)}</select><button type="button" className={buttonClass} disabled={!subjectToAdd || curriculumSubjectsQuery.isPending || curriculumSubjectsQuery.isError || saveMutation.isPending} onClick={async () => { const id = subjectToAdd; try { await saveMutation.mutateAsync(() => learningAcademicService.activateClassSubject(organizationId, classGroupId, id)); setSubjectToAdd(""); } catch { /* The mutation displays the failure above the forms. */ } }}>{t("schoolSetup.addSubject")}</button></div>
                         <div className="mt-4 space-y-2">{classSubjectsQuery.isPending ? <p className="text-sm text-slate-500">{t("schoolSetup.loadingSubjects")}</p> : classSubjects.map((item) => { const subject = subjects.find((candidate) => candidate.id === item.subjectId); return <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2"><div><p className="text-sm font-medium text-slate-800">{subject?.name ?? t("schoolSetup.unknownSubject")}</p><p className="text-xs text-slate-500">{translateAcademicStatus(item.status)}</p></div><button type="button" className={secondaryButtonClass} disabled={saveMutation.isPending} onClick={() => saveMutation.mutate(() => learningAcademicService.updateClassSubjectStatus(item.id, item.status === "active" ? "archived" : "active"))}>{item.status === "active" ? t("schoolSetup.archive") : t("schoolSetup.reactivate")}</button></div>; })}{!classSubjectsQuery.isPending && !classSubjectsQuery.isError && !classSubjects.length && <p className="text-sm text-slate-500">{t("schoolSetup.noSubjectsAssigned")}</p>}</div>
                       </> : <p className="mt-3 text-sm text-slate-500">{t("schoolSetup.selectClassManageSubjects")}</p>}
                     </div>
@@ -997,7 +995,7 @@ export default function SchoolAdministrationPage() {
                       }}>{submitAttendanceMutation.isPending ? t("schoolSetup.submitting") : t("schoolSetup.submitRegister")}</button>
                     ) : null}
                   </div>
-                  {attendanceQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.loadingAttendance")}</p> : attendanceQuery.isError ? <p className="mt-4 text-sm text-red-700">{t("schoolSetup.registerLoadError")} {errorText(attendanceQuery.error)}</p> : activeStudents.length ? (
+                  {attendanceQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.loadingAttendance")}</p> : attendanceQuery.isError ? <p className="mt-4 text-sm text-red-700">{t("schoolSetup.registerLoadError")} {errorText(attendanceQuery.error, t("schoolSetup.operationFailed"))}</p> : activeStudents.length ? (
                     <>
                       <p className="mt-3 text-xs text-slate-500">{activeStudents.filter((student) => getAttendanceStatus(student.userId) !== "unmarked").length} of {activeStudents.length} {t("schoolSetup.studentsMarkedFor")} {attendanceDate}.</p>
                       {savedAttendance?.sessionStatus === "submitted" ? <p className="mt-2 text-xs font-semibold text-emerald-700">{t("schoolSetup.registerSubmitted")}</p> : savedAttendance?.sessionId ? <p className="mt-2 text-xs text-slate-500">{t("schoolSetup.registerSavedOpen")}</p> : null}
@@ -1018,8 +1016,8 @@ export default function SchoolAdministrationPage() {
                               const account = userById.get(student.userId);
                               return <tr key={student.userId}>
                                 <td className="px-3 py-3"><p className="font-medium text-slate-900">{account?.name ?? t("schoolAdmin.studentAccountFallback")}</p><p className="text-xs text-slate-500">{account?.email ?? student.userId}</p></td>
-                                <td className="px-3 py-3"><select aria-label={`Attendance for ${account?.name ?? "student"}`} className={fieldClass + " min-w-36"} value={getAttendanceStatus(student.userId)} onChange={(event) => updateAttendanceDraft(student.userId, { status: event.target.value as LearningAttendanceStatus })}><option value="unmarked">{t("schoolSetup.notMarked")}</option><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="excused">Excused</option></select></td>
-                                <td className="px-3 py-3"><input aria-label={`Attendance note for ${account?.name ?? "student"}`} className={fieldClass + " min-w-48"} maxLength={300} value={getAttendanceNote(student.userId)} onChange={(event) => updateAttendanceDraft(student.userId, { note: event.target.value })} placeholder={t("schoolSetup.optionalNote")} /></td>
+                                <td className="px-3 py-3"><select aria-label={`Attendance for ${account?.name ?? t("schoolAdmin.student")}`} className={fieldClass + " min-w-36"} value={getAttendanceStatus(student.userId)} onChange={(event) => updateAttendanceDraft(student.userId, { status: event.target.value as LearningAttendanceStatus })}><option value="unmarked">{t("schoolSetup.notMarked")}</option><option value="present">{t("schoolAdmin.present")}</option><option value="absent">{t("schoolAdmin.absent")}</option><option value="late">{t("schoolAdmin.late")}</option><option value="excused">{t("schoolAdmin.excused")}</option></select></td>
+                                <td className="px-3 py-3"><input aria-label={`Attendance note for ${account?.name ?? t("schoolAdmin.student")}`} className={fieldClass + " min-w-48"} maxLength={300} value={getAttendanceNote(student.userId)} onChange={(event) => updateAttendanceDraft(student.userId, { note: event.target.value })} placeholder={t("schoolSetup.optionalNote")} /></td>
                               </tr>;
                             })}
                           </tbody>
@@ -1036,14 +1034,14 @@ export default function SchoolAdministrationPage() {
                   <Field label={t("schoolSetup.toDate")}><input type="date" className={fieldClass} value={historyEndDate} min={historyStartDate || undefined} onChange={(event) => setHistoryEndDate(event.target.value)} /></Field>
                   <div className="flex items-end"><button type="button" className={secondaryButtonClass} disabled={!attendanceHistoryQuery.data?.length} onClick={() => exportAttendanceHistory(attendanceHistoryQuery.data ?? [])}>{t("schoolSetup.exportHistoryCsv")}</button></div>
                 </div>
-                {historyStartDate > historyEndDate ? <p role="alert" className="mt-4 text-sm text-red-700">{t("schoolSetup.dateRangeInvalid")}</p> : attendanceHistoryQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.loadingAttendanceHistory")}</p> : attendanceHistoryQuery.isError ? <p role="alert" className="mt-4 text-sm text-red-700">{t("schoolSetup.attendanceHistoryLoadError")} {errorText(attendanceHistoryQuery.error)}</p> : !(attendanceHistoryQuery.data ?? []).length ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.noSavedAttendanceHistory")}</p> : <div className="mt-4 overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">{t("schoolAdmin.date")}</th><th className="px-3 py-3">Present</th><th className="px-3 py-3">Absent</th><th className="px-3 py-3">Late</th><th className="px-3 py-3">Excused</th><th className="px-3 py-3">{t("schoolAdmin.marked")}</th></tr></thead><tbody className="divide-y divide-slate-100">{(attendanceHistoryQuery.data ?? []).map((row) => <tr key={row.date}><td className="px-3 py-3 font-medium text-slate-900">{row.date}</td><td className="px-3 py-3 tabular-nums">{row.present}</td><td className="px-3 py-3 tabular-nums">{row.absent}</td><td className="px-3 py-3 tabular-nums">{row.late}</td><td className="px-3 py-3 tabular-nums">{row.excused}</td><td className="px-3 py-3 tabular-nums">{row.marked}</td></tr>)}</tbody></table><p className="mt-3 text-xs text-slate-500">{t("schoolSetup.attendanceHistoryNote")}</p></div>}
+                {historyStartDate > historyEndDate ? <p role="alert" className="mt-4 text-sm text-red-700">{t("schoolSetup.dateRangeInvalid")}</p> : attendanceHistoryQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.loadingAttendanceHistory")}</p> : attendanceHistoryQuery.isError ? <p role="alert" className="mt-4 text-sm text-red-700">{t("schoolSetup.attendanceHistoryLoadError")} {errorText(attendanceHistoryQuery.error, t("schoolSetup.operationFailed"))}</p> : !(attendanceHistoryQuery.data ?? []).length ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.noSavedAttendanceHistory")}</p> : <div className="mt-4 overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">{t("schoolAdmin.date")}</th><th className="px-3 py-3">{t("schoolAdmin.present")}</th><th className="px-3 py-3">{t("schoolAdmin.absent")}</th><th className="px-3 py-3">{t("schoolAdmin.late")}</th><th className="px-3 py-3">{t("schoolAdmin.excused")}</th><th className="px-3 py-3">{t("schoolAdmin.marked")}</th></tr></thead><tbody className="divide-y divide-slate-100">{(attendanceHistoryQuery.data ?? []).map((row) => <tr key={row.date}><td className="px-3 py-3 font-medium text-slate-900">{row.date}</td><td className="px-3 py-3 tabular-nums">{row.present}</td><td className="px-3 py-3 tabular-nums">{row.absent}</td><td className="px-3 py-3 tabular-nums">{row.late}</td><td className="px-3 py-3 tabular-nums">{row.excused}</td><td className="px-3 py-3 tabular-nums">{row.marked}</td></tr>)}</tbody></table><p className="mt-3 text-xs text-slate-500">{t("schoolSetup.attendanceHistoryNote")}</p></div>}
               </Section>
               <Section title={t("schoolSetup.schoolAttendanceReport")} description={t("schoolSetup.schoolAttendanceReportDescription")}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm text-slate-500">{t("schoolSetup.showingSchoolAttendanceLimit")}</p>
                   <button type="button" className={secondaryButtonClass} disabled={!organizationAttendanceHistoryQuery.data?.length} onClick={() => exportOrganizationAttendanceHistory(organizationAttendanceHistoryQuery.data ?? [])}>{t("schoolSetup.exportSchoolAttendanceCsv")}</button>
                 </div>
-                {historyStartDate > historyEndDate ? <p role="alert" className="mt-4 text-sm text-red-700">{t("schoolSetup.dateRangeInvalid")}</p> : organizationAttendanceHistoryQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.loadingSchoolAttendance")}</p> : organizationAttendanceHistoryQuery.isError ? <p role="alert" className="mt-4 text-sm text-red-700">{t("schoolSetup.schoolAttendanceLoadError")} {errorText(organizationAttendanceHistoryQuery.error)}</p> : !(organizationAttendanceHistoryQuery.data ?? []).length ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.noSavedAttendanceHistory")}</p> : <div className="mt-4 overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">{t("schoolAdmin.class")}</th><th className="px-3 py-3">{t("schoolAdmin.date")}</th><th className="px-3 py-3">Present</th><th className="px-3 py-3">Absent</th><th className="px-3 py-3">Late</th><th className="px-3 py-3">Excused</th><th className="px-3 py-3">{t("schoolAdmin.marked")}</th></tr></thead><tbody className="divide-y divide-slate-100">{(organizationAttendanceHistoryQuery.data ?? []).map((row) => <tr key={row.classGroupId + ":" + row.attendanceDate}><td className="px-3 py-3 font-medium text-slate-900">{row.className || row.classCode || "Class"}</td><td className="px-3 py-3">{row.attendanceDate}</td><td className="px-3 py-3 tabular-nums">{row.presentCount}</td><td className="px-3 py-3 tabular-nums">{row.absentCount}</td><td className="px-3 py-3 tabular-nums">{row.lateCount}</td><td className="px-3 py-3 tabular-nums">{row.excusedCount}</td><td className="px-3 py-3 tabular-nums">{row.markedCount}</td></tr>)}</tbody></table><p className="mt-3 text-xs text-slate-500">{t("schoolSetup.schoolAttendanceNote")}</p></div>}
+                {historyStartDate > historyEndDate ? <p role="alert" className="mt-4 text-sm text-red-700">{t("schoolSetup.dateRangeInvalid")}</p> : organizationAttendanceHistoryQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.loadingSchoolAttendance")}</p> : organizationAttendanceHistoryQuery.isError ? <p role="alert" className="mt-4 text-sm text-red-700">{t("schoolSetup.schoolAttendanceLoadError")} {errorText(organizationAttendanceHistoryQuery.error, t("schoolSetup.operationFailed"))}</p> : !(organizationAttendanceHistoryQuery.data ?? []).length ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.noSavedAttendanceHistory")}</p> : <div className="mt-4 overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">{t("schoolAdmin.class")}</th><th className="px-3 py-3">{t("schoolAdmin.date")}</th><th className="px-3 py-3">{t("schoolAdmin.present")}</th><th className="px-3 py-3">{t("schoolAdmin.absent")}</th><th className="px-3 py-3">{t("schoolAdmin.late")}</th><th className="px-3 py-3">{t("schoolAdmin.excused")}</th><th className="px-3 py-3">{t("schoolAdmin.marked")}</th></tr></thead><tbody className="divide-y divide-slate-100">{(organizationAttendanceHistoryQuery.data ?? []).map((row) => <tr key={row.classGroupId + ":" + row.attendanceDate}><td className="px-3 py-3 font-medium text-slate-900">{row.className || row.classCode || t("schoolAdmin.class")}</td><td className="px-3 py-3">{row.attendanceDate}</td><td className="px-3 py-3 tabular-nums">{row.presentCount}</td><td className="px-3 py-3 tabular-nums">{row.absentCount}</td><td className="px-3 py-3 tabular-nums">{row.lateCount}</td><td className="px-3 py-3 tabular-nums">{row.excusedCount}</td><td className="px-3 py-3 tabular-nums">{row.markedCount}</td></tr>)}</tbody></table><p className="mt-3 text-xs text-slate-500">{t("schoolSetup.schoolAttendanceNote")}</p></div>}
               </Section>
               </>
           )}

@@ -162,7 +162,7 @@ export default function TeacherAIAssistantPage() {
         throw new Error(t("teacherAI.objectiveRequired"));
       }
       if (request.objectiveId !== objectiveId || request.curriculumId !== curriculumId || request.gradeLevelId !== gradeLevelId || request.subjectId !== subjectId || request.skillId !== skillId || request.topicId !== topicId) {
-        throw new Error("The curriculum selection changed after generation. Generate the material again before saving it.");
+        throw new Error(t("teacherAI.selectionChanged"));
       }
       if (objectiveAlignments.isPending) {
         throw new Error(t("teacherAI.alignmentPending"));
@@ -342,7 +342,7 @@ export default function TeacherAIAssistantPage() {
       "<pre>" + escapeHtml(generate.data.draft) + "</pre></body></html>",
     ].join("");
     downloadTextFile(exportBaseName() + "-" + format + ".doc", documentHtml, "application/msword;charset=utf-8");
-    setCopyMessage("Word-compatible document downloaded.");
+    setCopyMessage(t("teacherAI.wordDownloaded"));
   };
 
   const downloadJsonPack = () => {
@@ -359,7 +359,7 @@ export default function TeacherAIAssistantPage() {
       },
     };
     downloadTextFile(`${exportBaseName()}-${format}.json`, JSON.stringify(pack, null, 2), "application/json;charset=utf-8");
-    setCopyMessage("Lesson pack downloaded as JSON.");
+    setCopyMessage(t("teacherAI.jsonDownloaded"));
   };
 
   const fieldClass = "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
@@ -398,7 +398,7 @@ export default function TeacherAIAssistantPage() {
               <input className={fieldClass} value={subject} onChange={(event) => setSubject(event.target.value)} maxLength={100} required placeholder={t("teacherAI.subjectPlaceholder")} />
             </label>
             <label className={labelClass}>{t("teacherAI.grade")}
-              <input className={fieldClass} value={gradeLevel} onChange={(event) => setGradeLevel(event.target.value)} maxLength={80} required placeholder="M1 / Grade 7" />
+              <input className={fieldClass} value={gradeLevel} onChange={(event) => setGradeLevel(event.target.value)} maxLength={80} required placeholder={t("teacherAI.gradePlaceholder")} />
             </label>
             <label className={labelClass}>{t("teacherAI.topic")}
               <input className={fieldClass} value={topic} onChange={(event) => setTopic(event.target.value)} maxLength={200} required placeholder={t("teacherAI.topicPlaceholder")} />
@@ -409,12 +409,12 @@ export default function TeacherAIAssistantPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>{t("teacherAI.materialType")}
                 <select className={fieldClass} value={format} onChange={(event) => setFormat(event.target.value as MaterialFormat)}>
-                  <option value="lesson">{t("teacherAI.lesson")}</option><option value="worksheet">{t("teacherAI.worksheet")}</option><option value="quiz">{t("teacherAI.quiz")}</option><option value="lesson_plan">{t("teacherAI.lessonPlan")}</option><option value="differentiated_pack">{t("teacherAI.differentiatedPack")}</option><option value="exam">Exam paper / ข้อสอบ</option>
+                  <option value="lesson">{t("teacherAI.lesson")}</option><option value="worksheet">{t("teacherAI.worksheet")}</option><option value="quiz">{t("teacherAI.quiz")}</option><option value="lesson_plan">{t("teacherAI.lessonPlan")}</option><option value="differentiated_pack">{t("teacherAI.differentiatedPack")}</option><option value="exam">{t("teacherAI.examPaper")}</option>
                 </select>
               </label>
               <label className={labelClass}>{t("teacherAI.language")}
                 <select className={fieldClass} value={language} onChange={(event) => setLanguage(event.target.value as DraftRequest["language"])}>
-                  <option value="English">English</option><option value="Thai">Thai</option><option value="English and Thai">{t("teacherAI.bilingualLanguage")}</option>
+                  <option value="English">{t("studentUi.english")}</option><option value="Thai">{t("studentUi.thai")}</option><option value="English and Thai">{t("teacherAI.bilingualLanguage")}</option>
                 </select>
               </label>
             </div>
@@ -428,7 +428,7 @@ export default function TeacherAIAssistantPage() {
             </div>
             <section className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
               <div><h3 className="text-sm font-semibold text-slate-800">{t("teacherAI.linkObjectives")}</h3><p className="mt-1 text-xs leading-5 text-slate-600">{t("teacherAI.alignmentHelp")}</p></div>
-              <label className={labelClass}>Curriculum
+              <label className={labelClass}>{t("teacherAI.curriculum")}
                 <select className={fieldClass} value={curriculumId} onChange={(event) => { setCurriculumId(event.target.value); setGradeLevelId(""); setSubjectId(""); setSkillId(""); setTopicId(""); setObjectiveId(""); }}><option value="">{t("teacherAI.selectCurriculum")}</option>{(curricula.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}{item.version ? ` (${item.version})` : ""}</option>)}</select>
               </label>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -451,14 +451,14 @@ export default function TeacherAIAssistantPage() {
               {objectiveId && objectiveAlignments.isPending && <p className="text-xs text-slate-500">{t("teacherAI.checking")}</p>}
               {objectiveId && !objectiveAlignments.isPending && !alignedObjectiveIds.has(objectiveId) && <p role="alert" className="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">{t("teacherAI.notAligned")}</p>}
             </section>
-            {format === "exam" && <section className="grid gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 sm:grid-cols-3"><div className="sm:col-span-3"><h3 className="text-sm font-semibold text-slate-900">Exam paper settings / ตั้งค่าข้อสอบ</h3><p className="mt-1 text-xs text-slate-600">The generator creates a student paper and a separate teacher answer key, marking scheme and rubric. Review everything before use.</p></div><label className={labelClass}>Number of questions<input className={fieldClass} type="number" min={5} max={80} step={1} value={questionCount} onChange={(event) => setQuestionCount(event.target.value)} /></label><label className={labelClass}>Total marks<input className={fieldClass} type="number" min={5} max={300} step={1} value={totalMarks} onChange={(event) => setTotalMarks(event.target.value)} /></label><label className={labelClass}>Exam time (minutes)<input className={fieldClass} type="number" min={10} max={240} step={5} value={examDurationMinutes} onChange={(event) => setExamDurationMinutes(event.target.value)} /></label></section>}
-            <label className={labelClass}>Curriculum reference (optional)
+            {format === "exam" && <section className="grid gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 sm:grid-cols-3"><div className="sm:col-span-3"><h3 className="text-sm font-semibold text-slate-900">{t("teacherAI.examSettings")}</h3><p className="mt-1 text-xs text-slate-600">{t("teacherAI.examSettingsHelp")}</p></div><label className={labelClass}>{t("teacherAI.numberOfQuestions")}<input className={fieldClass} type="number" min={5} max={80} step={1} value={questionCount} onChange={(event) => setQuestionCount(event.target.value)} /></label><label className={labelClass}>{t("teacherAI.totalMarks")}<input className={fieldClass} type="number" min={5} max={300} step={1} value={totalMarks} onChange={(event) => setTotalMarks(event.target.value)} /></label><label className={labelClass}>{t("teacherAI.examTime")}<input className={fieldClass} type="number" min={10} max={240} step={5} value={examDurationMinutes} onChange={(event) => setExamDurationMinutes(event.target.value)} /></label></section>}
+            <label className={labelClass}>{t("teacherAI.curriculumReferenceOptional")}
               <input className={fieldClass} value={curriculumReference} onChange={(event) => setCurriculumReference(event.target.value)} maxLength={500} placeholder={t("teacherAI.referencePlaceholder")} />
             </label>
-            <label className={labelClass}>Lesson duration (minutes)
+            <label className={labelClass}>{t("teacherAI.lessonDuration")}
               <input className={fieldClass} type="number" min={5} max={240} step={1} value={durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} required />
             </label>
-            <label className={labelClass}>Learners' prior knowledge (optional)
+            <label className={labelClass}>{t("teacherAI.priorKnowledgeOptional")}
               <textarea className={fieldClass} value={priorKnowledge} onChange={(event) => setPriorKnowledge(event.target.value)} maxLength={1000} rows={2} placeholder={t("teacherAI.priorPlaceholder")} />
             </label>
             <label className={labelClass}>{t("teacherAI.materials")}
@@ -483,7 +483,7 @@ export default function TeacherAIAssistantPage() {
         <section className="min-h-[28rem] rounded-2xl border border-slate-200 bg-white p-5 shadow-sm print:border-0 print:p-0 print:shadow-none">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><h2 className="text-base font-bold text-slate-900">{t("teacherAI.generated")}</h2><p className="mt-1 text-xs text-slate-500">{t("teacherAI.notSaved")}</p></div>
-            {generate.data && <div className="flex flex-wrap gap-2 print:hidden"><button type="button" onClick={() => void copyDraft()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Copy size={14} />{t("teacherAI.copy")}</button><button type="button" onClick={downloadMarkdownPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Download size={14} />{t("teacherAI.markdown")}</button><button type="button" onClick={downloadJsonPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><FileJson size={14} />{t("teacherAI.json")}</button><button type="button" onClick={downloadWordDocument} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Word document</button><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Print / Save PDF</button></div>}
+            {generate.data && <div className="flex flex-wrap gap-2 print:hidden"><button type="button" onClick={() => void copyDraft()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Copy size={14} />{t("teacherAI.copy")}</button><button type="button" onClick={downloadMarkdownPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Download size={14} />{t("teacherAI.markdown")}</button><button type="button" onClick={downloadJsonPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><FileJson size={14} />{t("teacherAI.json")}</button><button type="button" onClick={downloadWordDocument} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.wordDocument")}</button><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.printSavePdf")}</button></div>}
           </div>
           {copyMessage && <p role="status" className="mt-3 text-xs text-slate-600">{copyMessage}</p>}
           {generate.isPending ? <div className="mt-6 space-y-3" aria-label={t("teacherAI.generatingDraft")}><div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" /><div className="h-4 w-full animate-pulse rounded bg-slate-200" /><div className="h-4 w-5/6 animate-pulse rounded bg-slate-200" /><div className="h-32 animate-pulse rounded-xl bg-slate-100" /></div>

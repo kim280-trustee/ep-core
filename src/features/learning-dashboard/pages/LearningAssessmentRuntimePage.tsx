@@ -6,6 +6,7 @@ import { useAuth } from "@/core/auth";
 import { learningAssignmentsService } from "@/features/learning-assignments";
 import { learningActivityService } from "@/features/learning-activity";
 import { learningAssessmentService } from "@/features/learning-assessment";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 type QuestionDisplay = {
   id: string;
@@ -60,6 +61,7 @@ function answerPayload(value: string, questionType: string) {
 }
 
 export default function LearningAssessmentRuntimePage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { assignmentId, assessmentId } = useParams();
   const queryClient = useQueryClient();
@@ -91,12 +93,12 @@ export default function LearningAssessmentRuntimePage() {
       const current = assessmentRows.find((item) => item.id === assessment);
 
       if (!current || current.status !== "published") {
-        throw new Error("This assessment is not available.");
+        throw new Error(t("studentUi.assessmentNotAvailable"));
       }
 
       const assignment = await learningAssignmentsService.getStudentAssignment(id, user!.id);
       if (!assignment.items.some((item) => item.itemType === "assessment" && item.assessmentId === assessment)) {
-        throw new Error("This assessment is not part of the selected assignment.");
+        throw new Error(t("studentUi.assessmentNotInAssignment"));
       }
 
       const assessmentQuestions =
@@ -116,10 +118,10 @@ export default function LearningAssessmentRuntimePage() {
           );
 
           if (!question) {
-            throw new Error("A question could not be loaded.");
+            throw new Error(t("studentUi.assessmentQuestionLoadError"));
           }
           if (question.questionType !== "single_choice" && question.questionType !== "true_false" && question.questionType !== "short_answer") {
-            throw new Error("This assessment contains a question type that is not supported yet. Please contact your teacher.");
+            throw new Error(t("studentUi.assessmentUnsupportedQuestionType"));
           }
 
           const prompt = textFromJson(version.prompt);
@@ -128,7 +130,7 @@ export default function LearningAssessmentRuntimePage() {
             id: version.id,
             assessmentQuestionId: assessmentQuestion.id,
             questionType: question.questionType,
-            prompt: prompt || "Question",
+            prompt: prompt || t("studentAssessmentUi.questionFallback"),
             options: optionsFromConfiguration(version.configuration),
             points: assessmentQuestion.points,
             required: assessmentQuestion.required,
@@ -185,12 +187,12 @@ export default function LearningAssessmentRuntimePage() {
 
   const startMutation = useMutation({
     mutationFn: async () => {
-      if (!user?.id) throw new Error("You must be signed in.");
+      if (!user?.id) throw new Error(t("studentUi.assessmentSignInRequired"));
       if (!assignmentQuery.data) {
-        throw new Error("Assignment information is unavailable.");
+        throw new Error(t("studentUi.assignmentInfoUnavailable"));
       }
       if (!assessmentQuery.data) {
-        throw new Error("Assessment information is unavailable.");
+        throw new Error(t("studentUi.assessmentInfoUnavailable"));
       }
 
       const maxAttempts = assignmentQuery.data.assignment.maxAttempts;
@@ -200,7 +202,7 @@ export default function LearningAssessmentRuntimePage() {
         // The database applies max_attempts per assignment (including legacy
         // unlinked attempts), while attempt_number is sequenced per assessment.
         if (maxAttempts !== null && attemptsCountedForLimit.length >= maxAttempts) {
-          throw new Error("You have reached the maximum number of attempts.");
+          throw new Error(t("studentUi.maximumAttemptsReached"));
         }
 
         const previousAttempt = [...allAssessmentAttempts].sort(
@@ -256,7 +258,7 @@ export default function LearningAssessmentRuntimePage() {
       value: string;
       questionType: string;
     }) => {
-      if (!attemptId) throw new Error("Assessment attempt has not started.");
+      if (!attemptId) throw new Error(t("studentUi.assessmentAttemptNotStarted"));
 
       return learningAssessmentService.saveAnswer({
         attemptId,
@@ -285,7 +287,7 @@ export default function LearningAssessmentRuntimePage() {
 
   const submitMutation = useMutation({
     mutationFn: async () => {
-      if (!attemptId) throw new Error("Assessment attempt has not started.");
+      if (!attemptId) throw new Error(t("studentUi.assessmentAttemptNotStarted"));
 
       const questions = assessmentQuery.data?.questions ?? [];
 
@@ -293,7 +295,7 @@ export default function LearningAssessmentRuntimePage() {
         const value = answers[question.assessmentQuestionId];
 
         if (question.required && !value?.trim()) {
-          throw new Error(`Please answer question ${questions.indexOf(question) + 1}.`);
+          throw new Error(t("studentUi.answerQuestionPrefix") + (questions.indexOf(question) + 1) + t("studentUi.answerQuestionSuffix"));
         }
 
         if (value?.trim()) {
@@ -399,7 +401,7 @@ export default function LearningAssessmentRuntimePage() {
   if (!user) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        Sign in to take this assessment.
+        {t("studentUi.assessmentSignInRequired")}
       </div>
     );
   }
@@ -421,17 +423,17 @@ export default function LearningAssessmentRuntimePage() {
           className="inline-flex items-center gap-2 text-sm text-slate-600"
         >
           <ArrowLeft size={16} />
-          Back to assignment
+          {t("studentUi.backToAssignment")}
         </Link>
 
         <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800">
           <AlertCircle size={20} />
           <div>
-            <p className="font-semibold">This assessment could not be loaded.</p>
+            <p className="font-semibold">{t("studentUi.assessmentLoadError")}</p>
             <p className="mt-1 text-sm">
               {attemptsQuery.isError
-                ? "Attempt history could not be loaded. We cannot safely verify your remaining attempts until it is available."
-                : "It may not be available to your account."}
+                ? t("studentUi.assessmentAttemptHistoryUnavailable")
+                : t("studentUi.assessmentUnavailableToAccount")}
             </p>
 
             {loadError instanceof Error && (
@@ -448,7 +450,7 @@ export default function LearningAssessmentRuntimePage() {
               }}
               className="mt-3 rounded-lg bg-white px-3 py-2 text-sm font-medium shadow-sm"
             >
-              Try again
+              {t("studentUi.tryAgain")}
             </button>
           </div>
         </div>
@@ -471,9 +473,9 @@ export default function LearningAssessmentRuntimePage() {
 
         <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
           <CheckCircle2 size={28} />
-          <h1 className="mt-3 text-2xl font-bold">Assessment submitted</h1>
+          <h1 className="mt-3 text-2xl font-bold">{t("studentUi.assessmentSubmitted")}</h1>
           <p className="mt-2 text-sm text-slate-300">
-            {submittedAttempt.status === "evaluated" ? "Your answers were marked and evaluated." : "Your answers were submitted. Your teacher will review the written responses."}
+            {submittedAttempt.status === "evaluated" ? t("studentUi.assessmentAnswersEvaluated") : t("studentUi.assessmentAnswersSubmittedForReview")}
           </p>
         </section>
 
@@ -482,13 +484,13 @@ export default function LearningAssessmentRuntimePage() {
             {submittedAttempt.status === "evaluated" ? (
               <>
                 <div>
-                  <p className="text-sm text-slate-500">Score</p>
+                  <p className="text-sm text-slate-500">{t("studentUi.score")}</p>
                   <p className="mt-1 text-2xl font-bold text-slate-900">
                     {submittedAttempt.score ?? 0} / {submittedAttempt.maxScore ?? 0}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-slate-500">Percentage</p>
+                  <p className="text-sm text-slate-500">{t("studentUi.percentage")}</p>
                   <p className="mt-1 text-2xl font-bold text-slate-900">
                     {submittedAttempt.percentage ?? 0}%
                   </p>
@@ -496,12 +498,12 @@ export default function LearningAssessmentRuntimePage() {
               </>
             ) : (
               <div className="sm:col-span-2">
-                <p className="text-sm text-slate-500">Result</p>
-                <p className="mt-1 text-lg font-semibold text-amber-700">Awaiting teacher review</p>
+                <p className="text-sm text-slate-500">{t("studentUi.result")}</p>
+                <p className="mt-1 text-lg font-semibold text-amber-700">{t("studentUi.awaitingTeacherReview")}</p>
               </div>
             )}
             <div>
-              <p className="text-sm text-slate-500">Status</p>
+              <p className="text-sm text-slate-500">{t("studentUi.status")}</p>
               <p className="mt-1 text-2xl font-bold capitalize text-slate-900">
                 {submittedAttempt.status.replace("_", " ")}
               </p>
@@ -514,14 +516,14 @@ export default function LearningAssessmentRuntimePage() {
               className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white"
             >
               <ArrowLeft size={17} />
-              Back to assignment
+              {t("studentUi.backToAssignment")}
             </Link>
 
             <Link
               to="/learning/progress"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700"
             >
-              View progress
+              {t("studentUi.viewProgress")}
             </Link>
           </div>
         </section>
@@ -538,11 +540,11 @@ export default function LearningAssessmentRuntimePage() {
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-600"
         >
           <ArrowLeft size={16} />
-          Back to assignment
+          {t("studentUi.backToAssignment")}
         </Link>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-          <p className="text-sm font-medium text-slate-500">Assessment</p>
+          <p className="text-sm font-medium text-slate-500">{t("studentUi.assessment")}</p>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">
             {currentAssessment.title}
           </h1>
@@ -553,19 +555,19 @@ export default function LearningAssessmentRuntimePage() {
           {latestEvaluatedAttempt && (
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <div>
-                <p className="text-sm text-slate-500">Latest score</p>
+                <p className="text-sm text-slate-500">{t("studentUi.latestScore")}</p>
                 <p className="mt-1 text-2xl font-bold text-slate-900">
                   {latestEvaluatedAttempt.score ?? 0} / {latestEvaluatedAttempt.maxScore ?? 0}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-slate-500">Percentage</p>
+                <p className="text-sm text-slate-500">{t("studentUi.percentage")}</p>
                 <p className="mt-1 text-2xl font-bold text-slate-900">
                   {latestEvaluatedAttempt.percentage ?? 0}%
                 </p>
               </div>
               <div>
-                <p className="text-sm text-slate-500">Attempts used</p>
+                <p className="text-sm text-slate-500">{t("studentUi.attemptsUsed")}</p>
                 <p className="mt-1 text-2xl font-bold text-slate-900">
                   {existingAttempts.length}
                 </p>
@@ -579,13 +581,13 @@ export default function LearningAssessmentRuntimePage() {
               className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white"
             >
               <ArrowLeft size={17} />
-              Back to assignment
+              {t("studentUi.backToAssignment")}
             </Link>
             <Link
               to="/learning/progress"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700"
             >
-              View progress
+              {t("studentUi.viewProgress")}
             </Link>
           </div>
         </section>
@@ -602,16 +604,16 @@ export default function LearningAssessmentRuntimePage() {
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-600"
         >
           <ArrowLeft size={16} />
-          Back to assignment
+          {t("studentUi.backToAssignment")}
         </Link>
 
         <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
-          <p className="text-sm text-slate-300">Assessment</p>
+          <p className="text-sm text-slate-300">{t("studentUi.assessment")}</p>
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
             {currentAssessment.title}
           </h1>
           <p className="mt-2 text-sm text-slate-300">
-            {currentAssessment.description || "Complete the assessment and submit your answers."}
+            {currentAssessment.description || t("studentUi.assessmentCompleteAndSubmit")}
           </p>
 
           <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-300">
@@ -619,7 +621,7 @@ export default function LearningAssessmentRuntimePage() {
               <Clock3 size={16} />
               {questions.length} {questions.length === 1 ? "question" : "questions"}
             </span>
-            <span>{attemptsRemaining === null ? "Unlimited attempts" : `${attemptsRemaining} attempt(s) remaining`}</span>
+            <span>{attemptsRemaining === null ? t("studentUi.unlimitedAttempts") : `${attemptsRemaining} ${t("studentUi.attemptsRemaining")}`}</span>
           </div>
         </section>
 
@@ -630,7 +632,7 @@ export default function LearningAssessmentRuntimePage() {
             onClick={() => startMutation.mutate()}
             className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {startMutation.isPending ? "Starting..." : questions.length === 0 ? "No questions available" : attemptsRemaining === 0 && !resumableAttempt ? "No attempts remaining" : resumableAttempt ? "Resume assessment" : "Start assessment"}
+            {startMutation.isPending ? t("studentUi.assessmentStarting") : questions.length === 0 ? t("studentUi.assessmentNoQuestions") : attemptsRemaining === 0 && !resumableAttempt ? t("studentUi.assessmentNoAttemptsRemaining") : resumableAttempt ? t("studentUi.assessmentResume") : t("studentUi.assessmentStart")}
           </button>
 
           {questions.length === 0 && (
@@ -643,7 +645,7 @@ export default function LearningAssessmentRuntimePage() {
             <p className="mt-3 text-sm text-red-600">
               {startMutation.error instanceof Error
                 ? startMutation.error.message
-                : "Could not start the assessment."}
+                : t("studentUi.assessmentStartError")}
             </p>
           )}
         </section>
@@ -655,7 +657,7 @@ export default function LearningAssessmentRuntimePage() {
     <div className="space-y-6">
 
       <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
-        <p className="text-sm text-slate-300">Assessment attempt</p>
+        <p className="text-sm text-slate-300">{t("studentUi.assessmentAttempt")}</p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
           {currentAssessment.title}
         </h1>
@@ -716,7 +718,7 @@ export default function LearningAssessmentRuntimePage() {
 
             {question.questionType === "short_answer" && (
               <label className="mt-5 block">
-                <span className="mb-2 block text-sm font-medium text-slate-700">Your written answer</span>
+                <span className="mb-2 block text-sm font-medium text-slate-700">{t("studentUi.yourWrittenAnswer")}</span>
                 <textarea
                   value={answers[question.assessmentQuestionId] ?? ""}
                   disabled={submitMutation.isPending || Boolean(submittedAttempt)}
@@ -730,9 +732,9 @@ export default function LearningAssessmentRuntimePage() {
                   rows={4}
                   maxLength={10000}
                   className="input min-h-28 w-full resize-y"
-                  placeholder="Write your answer here…"
+                  placeholder={t("studentUi.answerPlaceholder")}
                 />
-                <span className="mt-1 block text-xs text-slate-500">Your teacher will mark this written response.</span>
+                <span className="mt-1 block text-xs text-slate-500">{t("studentUi.teacherWillMarkResponse")}</span>
               </label>
             )}
 

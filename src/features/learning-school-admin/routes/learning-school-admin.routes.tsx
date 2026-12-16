@@ -5,6 +5,7 @@ import { NavLink } from "react-router-dom";
 import { BarChart3, CalendarDays, ClipboardCheck, GraduationCap, LayoutDashboard, Megaphone, Users } from "lucide-react";
 import { LearningRoleRoute } from "@/core/auth";
 import { LearningWorkspaceShell } from "@/features/learning-shared/components/LearningWorkspaceShell";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 const SchoolAdministrationPage = lazy(() => import("../pages/SchoolAdministrationPage"));
 const SchoolAnalyticsPage = lazy(() => import("../pages/SchoolAnalyticsPage"));
@@ -17,30 +18,31 @@ const SchoolAttendanceReportPage = lazy(() => import("../pages/SchoolAttendanceR
 const SchoolAnnouncementsPage = lazy(() => import("../pages/SchoolAnnouncementsPage"));
 const SchoolTeacherLeaveManagementPage = lazy(() => import("../pages/SchoolTeacherLeaveManagementPage"));
 
-type SchoolAdminNavigationItem = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean };
+type SchoolAdminNavigationItem = { to: string; labelKey: string; icon: typeof LayoutDashboard; end?: boolean };
 
 const adminItems: SchoolAdminNavigationItem[] = [
-  { to: "/school-admin", label: "School Overview", icon: LayoutDashboard, end: true },
-  { to: "/school-admin/analytics", label: "School Analytics", icon: BarChart3 },
-  { to: "/school-admin/admissions", label: "Student Admissions", icon: GraduationCap },
-  { to: "/school-admin/parents", label: "Parent Links", icon: Users },
-  { to: "/student/invite", label: "Invite Student", icon: Users },
-  { to: "/school-admin/staff", label: "Staff Management", icon: Users },
-  { to: "/school-admin/timetable", label: "School Timetable", icon: CalendarDays },
-  { to: "/school-admin/attendance-report", label: "Attendance Reports", icon: ClipboardCheck },
-  { to: "/school-admin/announcements", label: "Announcements", icon: Megaphone },
-  { to: "/school-admin/teacher-leave", label: "Teacher Leave", icon: CalendarDays },
+  { to: "/school-admin", labelKey: "schoolNavigation.overview", icon: LayoutDashboard, end: true },
+  { to: "/school-admin/analytics", labelKey: "schoolNavigation.analytics", icon: BarChart3 },
+  { to: "/school-admin/admissions", labelKey: "schoolNavigation.admissions", icon: GraduationCap },
+  { to: "/school-admin/parents", labelKey: "schoolNavigation.parentLinks", icon: Users },
+  { to: "/student/invite", labelKey: "schoolNavigation.inviteStudent", icon: Users },
+  { to: "/school-admin/staff", labelKey: "schoolNavigation.staff", icon: Users },
+  { to: "/school-admin/timetable", labelKey: "schoolNavigation.timetable", icon: CalendarDays },
+  { to: "/school-admin/attendance-report", labelKey: "schoolNavigation.attendance", icon: ClipboardCheck },
+  { to: "/school-admin/announcements", labelKey: "schoolNavigation.announcements", icon: Megaphone },
+  { to: "/school-admin/teacher-leave", labelKey: "schoolNavigation.teacherLeave", icon: CalendarDays },
 ];
 
 function SchoolAdminNavigation() {
+  const { t } = useTranslation();
   return (
-    <nav className="space-y-1" aria-label="School Admin portal navigation">
-      {adminItems.map(({ to, label, icon: Icon, end }) => (
+    <nav className="space-y-1" aria-label={t("learningShell.schoolAdminNavigation")}>
+      {adminItems.map(({ to, labelKey, icon: Icon, end }) => (
         <NavLink key={to} to={to} end={end} className={({ isActive }) => [
           "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
           isActive ? "bg-slate-900 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
         ].join(" ")}>
-          <Icon size={18} />{label}
+          <Icon size={18} />{t(labelKey)}
         </NavLink>
       ))}
     </nav>

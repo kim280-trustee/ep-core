@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/core/auth";
 import { learningGradebookService } from "../services/learning-gradebook.service";
 import { learningTeacherService } from "@/features/learning-teacher";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 type ReportRow = {
   student: { membership: { id: string; userId: string }; name: string; email: string };
@@ -19,6 +20,7 @@ function csvCell(value: string | number) {
 }
 
 export default function TeacherGradebookReportsPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { classGroupId = "" } = useParams();
   const [selectedTermId, setSelectedTermId] = useState("");
@@ -99,7 +101,7 @@ export default function TeacherGradebookReportsPage() {
 
   const counts = new Map<string, number>();
   for (const row of rows) {
-    const label = row.grade?.letterGrade ?? "Ungraded";
+    const label = row.grade?.letterGrade ?? t("teacherUi.ungraded");
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
   const distribution = [...counts.entries()];
@@ -110,7 +112,7 @@ export default function TeacherGradebookReportsPage() {
 
   function exportCsv() {
     const csvRows = [
-      ["rank", "student", "email", "percentage", "grade", "status"],
+      [t("teacherUi.rank"), t("teacherUi.student"), t("teacherUi.email"), t("teacherUi.percentage"), t("teacherUi.grade"), t("teacherUi.status")],
       ...visibleRows.map((row) => [
         row.grade?.status === "finalized"
           ? rankByStudentId.get(row.student.membership.userId) ?? ""
@@ -119,7 +121,7 @@ export default function TeacherGradebookReportsPage() {
         row.student.email,
         row.grade?.score.toFixed(2) ?? "",
         row.grade?.letterGrade ?? "",
-        row.grade?.status ?? "ungraded",
+        row.grade?.status === "finalized" ? t("teacherUi.finalized") : row.grade?.status === "draft" ? t("teacherUi.draft") : t("teacherUi.ungraded"),
       ]),
     ];
     const csv = "\uFEFF" + csvRows.map((row) => row.map(csvCell).join(",")).join("\r\n");
@@ -135,7 +137,7 @@ export default function TeacherGradebookReportsPage() {
   }
 
   if (!user) {
-    return <div className="p-6">Sign in required.</div>;
+    return <div className="p-6">{t("teacherUi.gradeReportSignIn")}</div>;
   }
 
   if (classQ.isPending || termsQ.isPending) {
@@ -145,8 +147,8 @@ export default function TeacherGradebookReportsPage() {
   if (classQ.isError || termsQ.isError) {
     return (
       <section className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800">
-        <h1 className="font-semibold">The gradebook report could not be loaded.</h1>
-        <p className="mt-1 text-sm">Refresh the page. If the problem continues, verify your class access and term configuration.</p>
+        <h1 className="font-semibold">{t("teacherUi.gradeReportLoadError")}</h1>
+        <p className="mt-1 text-sm">{t("teacherUi.gradeReportRefreshHelp")}</p>
       </section>
     );
   }
@@ -155,11 +157,11 @@ export default function TeacherGradebookReportsPage() {
     return (
       <section className="space-y-3 rounded-2xl border bg-white p-6">
         <Link to={`/teacher/classes/${classGroupId}/gradebook`} className="inline-flex items-center gap-2 text-sm text-slate-600">
-          <ArrowLeft size={16} /> Back to Gradebook
+          <ArrowLeft size={16} /> {t("teacherUi.backToGradebook")}
         </Link>
-        <h1 className="text-xl font-bold">Report setup is incomplete</h1>
+        <h1 className="text-xl font-bold">{t("teacherUi.reportSetupIncomplete")}</h1>
         <p className="text-sm text-slate-600">
-          {!term ? "Create or activate an academic term for this organization." : "Assign at least one subject to this class before generating a report."}
+          {!term ? t("teacherUi.createActivateTerm") : t("teacherUi.assignSubjectForReport")}
         </p>
       </section>
     );
@@ -172,8 +174,8 @@ export default function TeacherGradebookReportsPage() {
   if (gradesQ.isError) {
     return (
       <section className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800">
-        <h1 className="font-semibold">Grades could not be loaded.</h1>
-        <p className="mt-1 text-sm">Check your access to this class, term and subject, then retry.</p>
+        <h1 className="font-semibold">{t("teacherUi.gradesLoadError")}</h1>
+        <p className="mt-1 text-sm">{t("teacherUi.gradeReportAccessHelp")}</p>
       </section>
     );
   }
@@ -185,21 +187,21 @@ export default function TeacherGradebookReportsPage() {
           to={`/teacher/classes/${classGroupId}/gradebook`}
           className="inline-flex items-center gap-2 text-sm text-slate-500"
         >
-          <ArrowLeft size={16} /> Back to Gradebook
+          <ArrowLeft size={16} /> {t("teacherUi.backToGradebook")}
         </Link>
-        <div className="flex gap-2"><Link to={`/teacher/classes/${classGroupId}/analytics`} className="rounded-xl border px-3 py-2 text-sm font-semibold">Learning analytics</Link>
+        <div className="flex gap-2"><Link to={`/teacher/classes/${classGroupId}/analytics`} className="rounded-xl border px-3 py-2 text-sm font-semibold">{t("teacherUi.learningAnalytics")}</Link>
           <button type="button" onClick={() => window.print()} className="rounded-xl border px-3 py-2 text-sm font-semibold">
-            <Printer size={15} className="mr-1 inline" /> Print
+            <Printer size={15} className="mr-1 inline" /> {t("teacherUi.print")}
           </button>
           <button type="button" onClick={exportCsv} disabled={!students.length} className="rounded-xl border px-3 py-2 text-sm font-semibold disabled:opacity-50">
-            <Download size={15} className="mr-1 inline" /> Export CSV
+            <Download size={15} className="mr-1 inline" /> {t("teacherUi.exportCsv")}
           </button>
         </div>
       </div>
 
       <section className="grid gap-3 rounded-2xl border bg-white p-4 sm:grid-cols-2 print:hidden">
         <label className="text-sm font-medium text-slate-700">
-          Academic term
+          {t("teacherUi.academicTerm")}
           <select
             value={term.id}
             onChange={(event) => setSelectedTermId(event.target.value)}
@@ -211,7 +213,7 @@ export default function TeacherGradebookReportsPage() {
           </select>
         </label>
         <label className="text-sm font-medium text-slate-700">
-          Subject
+          {t("teacherUi.subjectLabel")}
           <select
             value={subject.id}
             onChange={(event) => setSelectedSubjectId(event.target.value)}
@@ -226,27 +228,27 @@ export default function TeacherGradebookReportsPage() {
 
       <section className="grid gap-3 rounded-2xl border bg-white p-4 sm:grid-cols-3 print:hidden">
         <label className="text-sm font-medium text-slate-700">
-          Search students
-          <input type="search" value={studentSearch} onChange={(event) => setStudentSearch(event.target.value)} placeholder="Name or email" className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 font-normal" />
+          {t("teacherUi.searchStudents")}
+          <input type="search" value={studentSearch} onChange={(event) => setStudentSearch(event.target.value)} placeholder={t("teacherUi.nameOrEmail")} className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 font-normal" />
         </label>
         <label className="text-sm font-medium text-slate-700">
-          Grade status
+          {t("teacherUi.gradeStatus")}
           <select value={gradeStatusFilter} onChange={(event) => setGradeStatusFilter(event.target.value as typeof gradeStatusFilter)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-normal">
-            <option value="all">All students</option><option value="finalized">Finalized</option><option value="draft">Draft</option><option value="ungraded">Ungraded</option>
+            <option value="all">{t("teacherUi.allStudents")}</option><option value="finalized">{t("teacherUi.finalized")}</option><option value="draft">{t("teacherUi.draft")}</option><option value="ungraded">{t("teacherUi.ungraded")}</option>
           </select>
         </label>
         <label className="text-sm font-medium text-slate-700">
-          Sort students
+          {t("teacherUi.sortStudents")}
           <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as typeof sortOrder)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-normal">
-            <option value="rank">Rank / score</option><option value="name">Name A–Z</option><option value="score-low">Lowest score</option><option value="score-high">Highest score</option>
+            <option value="rank">{t("teacherUi.rankScore")}</option><option value="name">{t("teacherUi.nameAZ")}</option><option value="score-low">{t("teacherUi.lowestScore")}</option><option value="score-high">{t("teacherUi.highestScore")}</option>
           </select>
         </label>
-        {(studentSearch || gradeStatusFilter !== "all" || sortOrder !== "rank") && <button type="button" onClick={() => { setStudentSearch(""); setGradeStatusFilter("all"); setSortOrder("rank"); }} className="justify-self-start rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold sm:col-span-3">Clear filters</button>}
-        <p className="text-xs text-slate-500 sm:col-span-3" aria-live="polite">Showing {visibleRows.length} of {rows.length} students.</p>
+        {(studentSearch || gradeStatusFilter !== "all" || sortOrder !== "rank") && <button type="button" onClick={() => { setStudentSearch(""); setGradeStatusFilter("all"); setSortOrder("rank"); }} className="justify-self-start rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold sm:col-span-3">{t("teacherUi.clearFilters")}</button>}
+        <p className="text-xs text-slate-500 sm:col-span-3" aria-live="polite">{t("teacherUi.showing")} {visibleRows.length} {t("teacherUi.of")} {rows.length} {t("teacherUi.students")}.</p>
       </section>
 
       <section className="rounded-2xl bg-slate-900 p-6 text-white print:bg-white print:p-0 print:text-black">
-        <p className="text-sm text-slate-300 print:text-slate-500">Academic report</p>
+        <p className="text-sm text-slate-300 print:text-slate-500">{t("teacherUi.academicReport")}</p>
         <h1 className="mt-1 text-2xl font-bold">{classQ.data?.classInfo.classGroup.name}</h1>
         <p className="mt-2 text-sm text-slate-300 print:text-slate-600">
           {subject.subject.name} · {term.name}
@@ -254,19 +256,19 @@ export default function TeacherGradebookReportsPage() {
       </section>
 
       <section className="grid gap-3 md:grid-cols-4">
-        <Metric label="Students" value={String(students.length)} />
-        <Metric label="With grades" value={String(visibleGrades.length)} />
-        <Metric label="Finalized average" value={finalizedAverage === null ? "—" : `${finalizedAverage.toFixed(2)}%`} />
-        <Metric label="Finalized" value={String(finalizedGrades.length)} />
+        <Metric label={t("teacherUi.students")} value={String(students.length)} />
+        <Metric label={t("teacherUi.withGrades")} value={String(visibleGrades.length)} />
+        <Metric label={t("teacherUi.finalizedAverage")} value={finalizedAverage === null ? "—" : `${finalizedAverage.toFixed(2)}%`} />
+        <Metric label={t("teacherUi.finalized")} value={String(finalizedGrades.length)} />
       </section>
 
       <section className="rounded-2xl border bg-white p-5">
-        <h2 className="font-semibold">Grade distribution</h2>
+        <h2 className="font-semibold">{t("teacherUi.gradeDistribution")}</h2>
         <div className="mt-4 grid gap-2 md:grid-cols-4">
           {distribution.map(([grade, count]) => (
             <div key={grade} className="rounded-xl bg-slate-50 p-3">
               <b>{grade}</b>
-              <p className="text-sm text-slate-500">{count} student{count === 1 ? "" : "s"}</p>
+              <p className="text-sm text-slate-500">{count} {count === 1 ? t("teacherUi.studentSingular") : t("teacherUi.studentPlural")}</p>
             </div>
           ))}
         </div>
@@ -274,21 +276,21 @@ export default function TeacherGradebookReportsPage() {
 
       <section className="rounded-2xl border bg-white">
         <div className="border-b p-5">
-          <h2 className="font-semibold">Class result report</h2>
+          <h2 className="font-semibold">{t("teacherUi.classResultReport")}</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Only finalized grades are ranked. Draft grades remain visible to authorized teachers but are not included in the finalized average or ranking.
+            {t("teacherUi.finalizedRankingHelp")}
           </p>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
-                <th className="px-5 py-3">Rank</th>
-                <th className="px-5 py-3">Student</th>
-                <th className="px-5 py-3">Email</th>
-                <th className="px-5 py-3">Percentage</th>
-                <th className="px-5 py-3">Grade</th>
-                <th className="px-5 py-3">Status</th>
+                <th className="px-5 py-3">{t("teacherUi.rank")}</th>
+                <th className="px-5 py-3">{t("teacherUi.student")}</th>
+                <th className="px-5 py-3">{t("teacherUi.email")}</th>
+                <th className="px-5 py-3">{t("teacherUi.percentage")}</th>
+                <th className="px-5 py-3">{t("teacherUi.grade")}</th>
+                <th className="px-5 py-3">{t("teacherUi.status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -301,11 +303,11 @@ export default function TeacherGradebookReportsPage() {
                   <td className="px-5 py-3 text-slate-500">{row.student.email}</td>
                   <td className="px-5 py-3">{row.grade ? `${row.grade.score.toFixed(2)}%` : "—"}</td>
                   <td className="px-5 py-3">{row.grade?.letterGrade ?? "—"}</td>
-                  <td className="px-5 py-3">{row.grade?.status ?? "ungraded"}</td>
+                  <td className="px-5 py-3">{row.grade?.status === "finalized" ? t("teacherUi.finalized") : row.grade?.status === "draft" ? t("teacherUi.draft") : t("teacherUi.ungraded")}</td>
                 </tr>
               ))}
               {!visibleRows.length && (
-                <tr><td colSpan={6} className="px-5 py-8 text-center text-slate-500">No students match these filters.</td></tr>
+                <tr><td colSpan={6} className="px-5 py-8 text-center text-slate-500">{t("teacherUi.noStudentsMatch")}</td></tr>
               )}
             </tbody>
           </table>
@@ -313,7 +315,7 @@ export default function TeacherGradebookReportsPage() {
       </section>
 
       <p className="text-xs text-slate-400 print:hidden">
-        This report is for the selected term and subject. Official school templates and academic-year aggregation must be validated against the pilot school's requirements.
+        {t("teacherUi.gradeReportDisclaimer")}
       </p>
     </div>
   );
