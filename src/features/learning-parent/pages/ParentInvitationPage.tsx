@@ -44,7 +44,7 @@ export default function ParentInvitationPage() {
   const { refreshUser } = useAuth();
   const { language } = useTranslation();
   const copy = invitationCopy[language === "th" ? "th" : "en"];
-  const [status, setStatus] = useState(copy.accepting);
+  const [status, setStatus] = useState<string>(copy.accepting);
   const [error, setError] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [password, setPassword] = useState("");
