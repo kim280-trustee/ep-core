@@ -12,17 +12,22 @@ import { calculateLearningStreak, getVerifiedLearningActivityTimestamps, LEARNIN
 import type { LearningAssignmentProgress } from "@/features/learning-assignments";
 import StudentLearningAchievements from "@/features/learning-dashboard/components/StudentLearningAchievements";
 
-function formatDate(value: string | null, noDueDate: string) {
+function formatDate(value: string | null, noDueDate: string, language: string) {
   if (!value) return noDueDate;
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-US", { month: "short", day: "numeric" }).format(new Date(value));
 }
 
-function activityLabel(type: string) {
-  return type.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+function activityLabel(type: string, t: (key: string) => string) {
+  const keys: Record<string, string> = {
+    content_viewed: "studentDashboard.activityContentViewed",
+    assessment_completed: "studentDashboard.activityAssessmentCompleted",
+    assignment_completed: "studentDashboard.activityAssignmentCompleted",
+    assessment_attempted: "studentDashboard.activityAssessmentAttempted",
+  };
+  return keys[type] ? t(keys[type]) : type.replaceAll("_", " ").replace(/\\b\\w/g, (c) => c.toUpperCase());
 }
-
 export default function LearningDashboardPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const initial = window.setTimeout(() => setNow(Date.now()), 0);
@@ -179,8 +184,8 @@ export default function LearningDashboardPage() {
           <span className="rounded-xl bg-amber-100 p-3 text-amber-800"><Zap size={22} aria-hidden="true" /></span>
           <div>
             <p className="text-sm font-medium text-amber-800">{t("studentDashboard.rewards")}</p>
-            <h2 id="dashboard-rewards-heading" className="mt-0.5 text-xl font-bold text-slate-900">{currentRewardLevel.name} · {rewardXp} XP</h2>
-            <p className="mt-1 text-sm text-slate-600">{currentRewardLevel.description}</p>
+            <h2 id="dashboard-rewards-heading" className="mt-0.5 text-xl font-bold text-slate-900">{t(`studentDashboard.rewardLevel${currentRewardLevel.minXp}Name`)} · {rewardXp} XP</h2>
+            <p className="mt-1 text-sm text-slate-600">{t(`studentDashboard.rewardLevel${currentRewardLevel.minXp}Description`)}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -192,12 +197,12 @@ export default function LearningDashboardPage() {
         </div>
       </div>
       {nextRewardLevel ? <div className="mt-5">
-        <div role="progressbar" aria-label={`${t("studentDashboard.progressToNext")} ${nextRewardLevel.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={rewardLevelProgress} className="h-2.5 overflow-hidden rounded-full bg-amber-100">
+        <div role="progressbar" aria-label={`${t("studentDashboard.progressToNext")} ${t(`studentDashboard.rewardLevel${nextRewardLevel.minXp}Name`)}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={rewardLevelProgress} className="h-2.5 overflow-hidden rounded-full bg-amber-100">
           <div className="h-full rounded-full bg-amber-500 transition-[width]" style={{ width: `${rewardLevelProgress}%` }} />
         </div>
         <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-slate-600">
           <span>{rewardLevelProgress}% {t("studentDashboard.progressToNext")}</span>
-          <span>{nextRewardLevel.minXp - rewardXp} {t("studentDashboard.xpTo")}{nextRewardLevel.name}</span>
+          <span>{nextRewardLevel.minXp - rewardXp} {t("studentDashboard.xpTo")}{t(`studentDashboard.rewardLevel${nextRewardLevel.minXp}Name`)}</span>
         </div>
       </div> : <p className="mt-4 text-sm font-medium text-slate-700">{t("studentDashboard.highestLevel")}</p>}
     </section>}
@@ -206,7 +211,7 @@ export default function LearningDashboardPage() {
       <div className="space-y-3">{dueAlerts.map((assignment) => {
         const overdue = now !== null && new Date(assignment.dueAt!).getTime() < now;
         return <Link key={assignment.id} to={`/learning/assignments/${assignment.id}`} className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 p-4 hover:bg-slate-50">
-          <div><p className="font-medium text-slate-900">{assignment.title}</p><p className="mt-1 text-xs text-slate-500">{t("studentDashboard.due")} {formatDate(assignment.dueAt, t("studentDashboard.noDueDate"))}</p></div>
+          <div><p className="font-medium text-slate-900">{assignment.title}</p><p className="mt-1 text-xs text-slate-500">{t("studentDashboard.due")} {formatDate(assignment.dueAt, t("studentDashboard.noDueDate"), language)}</p></div>
           <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${overdue ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>{overdue ? t("studentDashboard.overdue") : t("studentDashboard.dueWithinSeven")}</span>
         </Link>;
       })}</div>
@@ -225,7 +230,7 @@ export default function LearningDashboardPage() {
     </div>
     <div className="grid gap-6 lg:grid-cols-2">
       <DashboardCard title={t("studentDashboard.assignments")} icon={<Clock3 size={20} />}>{dueAssignments.length ? <div className="divide-y divide-slate-100">{dueAssignments.map((assignment) => <Link key={assignment.id} to={`/learning/assignments/${assignment.id}`} className="flex items-center justify-between gap-4 rounded-xl py-4 first:pt-0 last:pb-0 hover:bg-slate-50"><div><p className="font-medium text-slate-900">{assignment.title}</p><p className="mt-1 text-xs text-slate-500">{assignment.dueAt ? t("studentDashboard.due") + " " + formatDate(assignment.dueAt, t("studentDashboard.noDueDate")) : t("studentDashboard.noDueDate")}</p></div><span className="text-xs font-medium capitalize text-slate-500">{t("studentDashboard.published")}</span></Link>)}</div> : <EmptyState text={t("studentDashboard.noPublished")} />}</DashboardCard>
-      <DashboardCard title={t("studentDashboard.recentActivity")} icon={<TrendingUp size={20} />}>{overview.recentActivity.length ? <div className="divide-y divide-slate-100">{overview.recentActivity.slice(0, 5).map((event) => <div key={event.id} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"><div><p className="font-medium text-slate-900">{activityLabel(event.activityType)}</p><p className="mt-1 text-xs text-slate-500">{formatDate(event.occurredAt, t("studentDashboard.noDueDate"))}</p></div><span className="text-xs text-slate-400">{t("studentDashboard.learningActivity")}</span></div>)}</div> : <EmptyState text={t("studentDashboard.activityEmpty")} />}</DashboardCard>
+      <DashboardCard title={t("studentDashboard.recentActivity")} icon={<TrendingUp size={20} />}>{overview.recentActivity.length ? <div className="divide-y divide-slate-100">{overview.recentActivity.slice(0, 5).map((event) => <div key={event.id} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"><div><p className="font-medium text-slate-900">{activityLabel(event.activityType, t)}</p><p className="mt-1 text-xs text-slate-500">{formatDate(event.occurredAt, t("studentDashboard.noDueDate"), language)}</p></div><span className="text-xs text-slate-400">{t("studentDashboard.learningActivity")}</span></div>)}</div> : <EmptyState text={t("studentDashboard.activityEmpty")} />}</DashboardCard>
     </div>
   </div>;
 }

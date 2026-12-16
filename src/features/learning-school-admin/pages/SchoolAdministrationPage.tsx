@@ -75,7 +75,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 export default function SchoolAdministrationPage() {
   const { user, loading: authLoading } = useAuth();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const translateAcademicStatus = (status: string) => status === "planned" ? t("schoolSetup.planned") : status === "active" ? t("schoolAdmin.active") : status === "closed" ? t("schoolSetup.closed") : status === "archived" ? t("schoolSetup.archived") : status;
   const authorization = useAuthorization();
   const queryClient = useQueryClient();
@@ -693,7 +693,7 @@ export default function SchoolAdministrationPage() {
   if (!canManage) return <div className="mx-auto max-w-4xl rounded-2xl border border-amber-200 bg-amber-50 p-8 text-amber-950"><h1 className="text-xl font-semibold">{t("schoolAdmin.accessRequired")}</h1><p className="mt-2 text-sm">{t("schoolSetup.permissionDescription")}</p><Link className="mt-4 inline-block text-sm font-semibold underline" to="/teacher">{t("learning.teacherWorkspace")}</Link></div>;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div lang={language === "th" ? "th-TH" : "en-US"} className="mx-auto max-w-7xl space-y-6">
       <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-teal-900 p-5 text-white shadow-xl shadow-indigo-950/10 sm:p-7 lg:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 -z-10 h-64 w-64 rounded-full border-[28px] border-white/[0.05]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-1/3 -z-10 h-56 w-56 rounded-full bg-teal-400/10 blur-3xl" />
@@ -885,7 +885,7 @@ export default function SchoolAdministrationPage() {
               <Section title={t("schoolSetup.termsSection")} description={selectedYear ? t("schoolSetup.manageTermsWithin") + " " + selectedYear.name + "." : t("schoolSetup.createYearBeforeTerms")}>
                 {!selectedYear ? <p className="text-sm text-slate-500">{t("schoolSetup.selectYearToContinue")}</p> : <>
                   <form className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" onSubmit={submitTerm}>
-                    <Field label={t("schoolSetup.termName")}><input className={fieldClass} required maxLength={100} value={termForm.name} onChange={(event) => setTermForm((form) => ({ ...form, name: event.target.value }))} placeholder="Term 1" /></Field>
+                    <Field label={t("schoolSetup.termName")}><input className={fieldClass} required maxLength={100} value={termForm.name} onChange={(event) => setTermForm((form) => ({ ...form, name: event.target.value }))} placeholder={t("schoolSetup.termNamePlaceholder")} /></Field>
                     <Field label={t("schoolSetup.termCode")}><input className={fieldClass} required maxLength={40} value={termForm.code} onChange={(event) => setTermForm((form) => ({ ...form, code: event.target.value }))} placeholder="T1" /></Field>
                     <Field label={t("schoolSetup.sequence")}><input className={fieldClass} type="number" min={1} step={1} required value={termForm.sequenceNo} onChange={(event) => setTermForm((form) => ({ ...form, sequenceNo: event.target.value }))} /></Field>
                     <Field label={t("schoolAdmin.status")}><select className={fieldClass} value={termForm.status} onChange={(event) => setTermForm((form) => ({ ...form, status: event.target.value as AcademicPeriodStatus }))}><option value="planned">{t("schoolSetup.planned")}</option><option value="active">{t("schoolAdmin.active")}</option><option value="closed">{t("schoolSetup.closed")}</option></select></Field>
@@ -997,7 +997,7 @@ export default function SchoolAdministrationPage() {
                   </div>
                   {attendanceQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.loadingAttendance")}</p> : attendanceQuery.isError ? <p className="mt-4 text-sm text-red-700">{t("schoolSetup.registerLoadError")} {errorText(attendanceQuery.error, t("schoolSetup.operationFailed"))}</p> : activeStudents.length ? (
                     <>
-                      <p className="mt-3 text-xs text-slate-500">{activeStudents.filter((student) => getAttendanceStatus(student.userId) !== "unmarked").length} of {activeStudents.length} {t("schoolSetup.studentsMarkedFor")} {attendanceDate}.</p>
+                      <p className="mt-3 text-xs text-slate-500">{activeStudents.filter((student) => getAttendanceStatus(student.userId) !== "unmarked").length} {t("schoolSetup.of")} {activeStudents.length} {t("schoolSetup.studentsMarkedFor")} {attendanceDate}.</p>
                       {savedAttendance?.sessionStatus === "submitted" ? <p className="mt-2 text-xs font-semibold text-emerald-700">{t("schoolSetup.registerSubmitted")}</p> : savedAttendance?.sessionId ? <p className="mt-2 text-xs text-slate-500">{t("schoolSetup.registerSavedOpen")}</p> : null}
                       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
                         {([

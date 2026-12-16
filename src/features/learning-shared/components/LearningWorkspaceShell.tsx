@@ -155,7 +155,7 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
               >
                 {mobileOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
-              <div className="min-w-0">
+              <div className="min-w-0 lg:hidden">
                 <p className="truncate text-sm font-bold text-slate-950">E&P Learning</p>
                 <p className="truncate text-xs text-slate-500">{t(ROLE_LABELS[role])}</p>
               </div>

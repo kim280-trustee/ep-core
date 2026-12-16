@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Languages } from "lucide-react";
 import { useAuth } from "@/core/auth";
 import { supabase } from "@/core/database";
 import { learningParentService } from "@/features/learning-parent";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import type { Language } from "@/core/i18n/i18n";
+import { hasStoredLanguagePreference, type Language } from "@/core/i18n/i18n";
 
 interface Props {
   scope?: "account" | "parent";
@@ -15,6 +15,7 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
   const { user } = useAuth();
   const { language, changeLanguage, t } = useTranslation();
   const [saving, setSaving] = useState(false);
+  const userChangedLanguage = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -29,7 +30,7 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
           if (error) throw error;
           preferred = data.user?.user_metadata?.learning_language === "th" ? "th" : "en";
         }
-        if (active) changeLanguage(preferred);
+        if (active && !userChangedLanguage.current && !hasStoredLanguagePreference()) changeLanguage(preferred);
       } catch {
         // Preserve the current language if preference loading fails.
       }
@@ -40,6 +41,8 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
 
   const handleChange = async (next: Language) => {
     if (saving || next === language) return;
+    userChangedLanguage.current = true;
+    changeLanguage(next);
     setSaving(true);
     try {
       if (scope === "parent") {
@@ -48,9 +51,8 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
         const { error } = await supabase.auth.updateUser({ data: { learning_language: next } });
         if (error) throw error;
       }
-      changeLanguage(next);
     } catch {
-      // Do not change the interface when saving the preference fails.
+      // Keep the selected language active even if preference persistence fails.
     } finally {
       setSaving(false);
     }

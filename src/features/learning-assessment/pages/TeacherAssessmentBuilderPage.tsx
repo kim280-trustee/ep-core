@@ -148,11 +148,11 @@ export default function TeacherAssessmentBuilderPage() {
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      if (!user || !organizationId || !selectedClass || !selectedSubjectId) throw new Error("Select a class with an active subject first.");
+      if (!user || !organizationId || !selectedClass || !selectedSubjectId) throw new Error(t("assessmentBuilder.selectClassSubject"));
       const normalizedCode = assessmentCode.trim().toUpperCase();
-      if (!normalizedCode || !assessmentTitle.trim()) throw new Error("Assessment code and title are required.");
+      if (!normalizedCode || !assessmentTitle.trim()) throw new Error(t("assessmentBuilder.requiredCodeTitle"));
       if ((assessmentsQuery.data ?? []).some((item) => item.code.toUpperCase() === normalizedCode)) {
-        throw new Error("That assessment code already exists in this organization. Choose another code.");
+        throw new Error(t("assessmentBuilder.duplicateCode"));
       }
       return learningAssessmentService.createAssessment({
         organizationId,
@@ -183,13 +183,13 @@ export default function TeacherAssessmentBuilderPage() {
   const addQuestionsMutation = useMutation({
     mutationFn: async () => {
       if (!activeAssessment || activeAssessment.status === "published") {
-        throw new Error("Choose an unpublished draft assessment before adding questions.");
+        throw new Error(t("assessmentBuilder.chooseDraftBeforeAdding"));
       }
       if (activeAssessment.curriculumId !== selectedClass?.classGroup.curriculumId || activeAssessment.gradeLevelId !== selectedClass?.classGroup.gradeLevelId || activeAssessment.subjectId !== selectedSubjectId) {
-        throw new Error("This draft does not match the selected class, grade and subject. Create a new draft for this academic scope; the existing draft has been left unchanged.");
+        throw new Error(t("assessmentBuilder.draftScopeMismatchUnchanged"));
       }
       if (!pendingQuestionOptions.length) {
-        throw new Error("Select at least one published question that is not already attached.");
+        throw new Error(t("assessmentBuilder.selectUnattachedQuestion"));
       }
       return learningAssessmentService.addAssessmentQuestions({
         assessmentId: activeAssessment.id,
@@ -213,9 +213,9 @@ export default function TeacherAssessmentBuilderPage() {
 
   const publishMutation = useMutation({
     mutationFn: async () => {
-      if (!activeAssessment || activeAssessment.status === "published") throw new Error("Choose an unpublished draft assessment.");
+      if (!activeAssessment || activeAssessment.status === "published") throw new Error(t("assessmentBuilder.chooseUnpublishedDraft"));
       if (activeAssessment.curriculumId !== selectedClass?.classGroup.curriculumId || activeAssessment.gradeLevelId !== selectedClass?.classGroup.gradeLevelId || activeAssessment.subjectId !== selectedSubjectId) {
-        throw new Error("This draft does not match the selected class, grade and subject. Create a new draft for this academic scope.");
+        throw new Error(t("assessmentBuilder.draftScopeMismatch"));
       }
       return learningAssessmentService.publishAssessment(activeAssessment.id, user!.id);
     },
@@ -261,11 +261,11 @@ export default function TeacherAssessmentBuilderPage() {
           </select>
         </label>
         <label className="mt-3 block max-w-xl space-y-2">
-          <span className="text-sm font-medium text-slate-700">Subject</span>
+          <span className="text-sm font-medium text-slate-700">{t("assessmentBuilder.subject")}</span>
           <select value={selectedSubjectId} onChange={(event) => { setSubjectId(event.target.value); setActiveAssessmentId(""); setSelectedVersionIds([]); setMessage(null); }} className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" disabled={!selectedClass?.subjects.length}>
             {selectedClass?.subjects.map((item) => <option key={item.subjectId} value={item.subjectId}>{item.subject.name}</option>)}
           </select>
-          {!selectedClass?.subjects.length && <span className="text-xs text-amber-700">This class has no active subjects assigned.</span>}
+          {!selectedClass?.subjects.length && <span className="text-xs text-amber-700">{t("assessmentBuilder.noSubjects")}</span>}
         </label>
       </section>
 
@@ -277,7 +277,7 @@ export default function TeacherAssessmentBuilderPage() {
           </div>
           <form onSubmit={(event) => { event.preventDefault(); setMessage(null); createMutation.mutate(); }} className="space-y-4">
             <Field label={t("assessmentBuilder.code")}><input required value={assessmentCode} onChange={(event) => setAssessmentCode(event.target.value)} className="input" placeholder="ENG-M1-DIAG-001" /></Field>
-            <Field label={t("assessmentBuilder.createTitle")}><input required value={assessmentTitle} onChange={(event) => setAssessmentTitle(event.target.value)} className="input" placeholder="Present simple diagnostic" /></Field>
+            <Field label={t("assessmentBuilder.createTitle")}><input required value={assessmentTitle} onChange={(event) => setAssessmentTitle(event.target.value)} className="input" placeholder={t("assessmentBuilder.titlePlaceholder")} /></Field>
             <Field label={t("assessmentBuilder.type")}><select value={assessmentType} onChange={(event) => setAssessmentType(event.target.value as LearningAssessmentType)} className="input">{assessmentTypes.map((type) => <option key={type} value={type}>{t(assessmentTypeTranslationKeys[type])}</option>)}</select></Field>
             <Field label={t("assessmentBuilder.instructions")}><textarea value={assessmentDescription} onChange={(event) => setAssessmentDescription(event.target.value)} rows={3} className="input" placeholder={t("assessmentBuilder.instructionsPlaceholder")} /></Field>
             <button type="submit" disabled={createMutation.isPending || !organizationId || !selectedSubjectId} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
@@ -300,7 +300,7 @@ export default function TeacherAssessmentBuilderPage() {
               </div>
               {publishedAssessments.length > 0 && (
                 <div className="mt-5 border-t border-slate-200 pt-4">
-                  <h4 className="text-sm font-semibold text-slate-900">Published assessments · written-response marking</h4>
+                  <h4 className="text-sm font-semibold text-slate-900">{t("assessmentBuilder.publishedWrittenMarking")}</h4>
                   <div className="mt-2 space-y-2">
                     {publishedAssessments.map((assessment) => (
                       <div key={assessment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
@@ -308,7 +308,7 @@ export default function TeacherAssessmentBuilderPage() {
                           <p className="truncate text-sm font-semibold text-slate-900">{assessment.title}</p>
                           <p className="text-xs text-slate-500">{assessment.code}</p>
                         </div>
-                        <Link to={`/teacher/assessments/${assessment.id}/review`} className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Review responses</Link>
+                        <Link to={`/teacher/assessments/${assessment.id}/review`} className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t("assessmentBuilder.reviewResponses")}</Link>
                       </div>
                     ))}
                   </div>
@@ -342,7 +342,7 @@ export default function TeacherAssessmentBuilderPage() {
                   <input type="search" value={questionSearch} onChange={(event) => setQuestionSearch(event.target.value)} placeholder={t("assessmentBuilder.searchPlaceholder")} className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 font-normal" />
                 </label>
                 <label className="text-sm font-medium text-slate-700">{t("assessmentBuilder.questionType")}
-                  <select value={questionTypeFilter} onChange={(event) => setQuestionTypeFilter(event.target.value as typeof questionTypeFilter)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-normal"><option value="all">{t("assessmentBuilder.allTypes")}</option><option value="single_choice">{t("questionBank.single")}</option><option value="true_false">{t("questionBank.trueFalse")}</option><option value="short_answer">Short answer (teacher-marked)</option></select>
+                  <select value={questionTypeFilter} onChange={(event) => setQuestionTypeFilter(event.target.value as typeof questionTypeFilter)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-normal"><option value="all">{t("assessmentBuilder.allTypes")}</option><option value="single_choice">{t("assessmentBuilder.questionBankSingle")}</option><option value="true_false">{t("assessmentBuilder.questionBankTrueFalse")}</option><option value="short_answer">{t("assessmentBuilder.shortAnswerTeacherMarked")}</option></select>
                 </label>
                 <p className="text-xs text-slate-500 sm:col-span-2" aria-live="polite">{t("assessmentBuilder.showing")} {visibleQuestionOptions.length} {t("assessmentBuilder.ofCount")} {questionsQuery.data?.length ?? 0} {t("assessmentBuilder.questions")} · {selectedVersionIds.length} {t("assessmentBuilder.selected")} · {pendingQuestionOptions.length} {t("assessmentBuilder.readyToAdd")}</p>
                 {(questionSearch || questionTypeFilter !== "all" || selectedVersionIds.length > 0) && <div className="flex flex-wrap gap-2 sm:col-span-2"><button type="button" onClick={() => { setQuestionSearch(""); setQuestionTypeFilter("all"); }} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold">{t("assessmentBuilder.clearFilters")}</button>{selectedVersionIds.length > 0 && <button type="button" onClick={() => setSelectedVersionIds([])} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold">{t("assessmentBuilder.clearSelection")}</button>}</div>}
@@ -355,13 +355,13 @@ export default function TeacherAssessmentBuilderPage() {
                   <label key={question.versionId} className={`flex gap-3 rounded-xl border p-3 ${attached ? "border-emerald-200 bg-emerald-50/60" : checked ? "border-indigo-300 bg-indigo-50/60" : "border-slate-200"}`}>
                     <input type="checkbox" checked={checked} disabled={!activeAssessment || activeAssessment.status === "published" || attached} onChange={(event) => setSelectedVersionIds((current) => event.target.checked ? [...current, question.versionId] : current.filter((id) => id !== question.versionId))} className="mt-1 size-4 accent-indigo-600" />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-xs font-semibold text-slate-500">{question.code} · {question.type === "single_choice" ? t("questionBank.single") : question.type === "true_false" ? t("questionBank.trueFalse") : "Short answer · teacher-marked"}{attached ? ` · ${t("assessmentBuilder.alreadyAttached")}` : ""}</span>
+                      <span className="block text-xs font-semibold text-slate-500">{question.code} · {question.type === "single_choice" ? t("assessmentBuilder.questionBankSingle") : question.type === "true_false" ? t("assessmentBuilder.questionBankTrueFalse") : "Short answer · teacher-marked"}{attached ? ` · ${t("assessmentBuilder.alreadyAttached")}` : ""}</span>
                       <span className="mt-1 block text-sm font-medium text-slate-900">{question.prompt}</span>
                     </span>
                   </label>
                 );
               })}
-              {!questionsQuery.data?.length && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">No published questions are available. Create and publish questions in the <Link className="font-semibold underline" to="/teacher/question-bank">{t("assessmentBuilder.questionBank")}</Link>{" "}{t("assessmentBuilder.first")}</p>}
+              {!questionsQuery.data?.length && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{t("assessmentBuilder.noPublishedQuestions")} <Link className="font-semibold underline" to="/teacher/question-bank">{t("assessmentBuilder.questionBank")}</Link>{" "}{t("assessmentBuilder.first")}</p>}
               {Boolean(questionsQuery.data?.length) && !visibleQuestionOptions.length && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{t("assessmentBuilder.noMatches")}</p>}
               </div>
             </>

@@ -14,9 +14,9 @@ const contentTypes: Array<LearningContentType | "all"> = [
 ];
 const statuses: Array<LearningContentStatus | "all"> = ["all", "draft", "review", "published", "retired"];
 const typeLabels: Record<LearningContentType, string> = {
-  lesson: "contentLibrary.lesson", explanation: "contentLibrary.explanation", reading: "contentLibrary.reading", listening: "contentLibrary.listening",
-  speaking: "contentLibrary.speaking", writing: "contentLibrary.writing", worksheet: "contentLibrary.worksheet", video: "contentLibrary.video",
-  audio: "contentLibrary.audio", interactive: "contentLibrary.interactive", reference: "contentLibrary.reference", other: "contentLibrary.other",
+  lesson: "teacherContentLibrary.lesson", explanation: "teacherContentLibrary.explanation", reading: "teacherContentLibrary.reading", listening: "teacherContentLibrary.listening",
+  speaking: "teacherContentLibrary.speaking", writing: "teacherContentLibrary.writing", worksheet: "teacherContentLibrary.worksheet", video: "teacherContentLibrary.video",
+  audio: "teacherContentLibrary.audio", interactive: "teacherContentLibrary.interactive", reference: "teacherContentLibrary.reference", other: "teacherContentLibrary.other",
 };
 const statusClasses: Record<LearningContentStatus, string> = {
   draft: "bg-slate-100 text-slate-700", review: "bg-amber-100 text-amber-800",
@@ -168,42 +168,42 @@ export default function TeacherContentLibraryPage() {
   const academicFiltersError = curricula.isError || subjects.isError || gradeLevels.isError || academicCatalog.isError ||
     (Boolean(curriculumId) && objectiveAlignments.isError) || (Boolean(gradeLevelId) && gradeObjectiveAlignments.isError) || contentObjectiveMap.isError;
 
-  if (!user) return <EmptyState text={t("contentLibrary.signIn")} />;
+  if (!user) return <EmptyState text={t("teacherContentLibrary.signIn")} />;
   if (classes.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
-  if (classes.isError) return <ErrorState text={t("contentLibrary.teacherContextError")} onRetry={() => void classes.refetch()} retryLabel={t("contentLibrary.tryAgain")} />;
-  if (!classes.data?.length) return <EmptyState text={t("contentLibrary.noClass")} />;
+  if (classes.isError) return <ErrorState text={t("teacherContentLibrary.teacherContextError")} onRetry={() => void classes.refetch()} retryLabel={t("teacherContentLibrary.tryAgain")} />;
+  if (!classes.data?.length) return <EmptyState text={t("teacherContentLibrary.noClass")} />;
 
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div><div className="flex items-center gap-2 text-sm font-medium text-slate-500"><BookOpen size={18} />{t("contentLibrary.teacherContent")}</div><h1 className="mt-1 text-2xl font-bold text-slate-900">{t("contentLibrary.title")}</h1><p className="mt-2 max-w-2xl text-sm text-slate-500">{t("contentLibrary.intro")}</p></div>
+          <div><div className="flex items-center gap-2 text-sm font-medium text-slate-500"><BookOpen size={18} />{t("teacherContentLibrary.teacherContent")}</div><h1 className="mt-1 text-2xl font-bold text-slate-900">{t("teacherContentLibrary.title")}</h1><p className="mt-2 max-w-2xl text-sm text-slate-500">{t("teacherContentLibrary.intro")}</p></div>
           <div className="flex flex-wrap items-center gap-2">
             <label className="block">
-              <span className="sr-only">Organization access class</span>
+              <span className="sr-only">{t("teacherContentLibrary.classSelectorLabel")}</span>
               <select value={activeClassGroupId} onChange={(event) => { setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); }} className="input max-w-56">
                 {(classes.data ?? []).map((item) => <option key={item.classGroup.id} value={item.classGroup.id}>{item.classGroup.name}</option>)}
               </select>
             </label>
-            <Link to="/teacher/content/import" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Plus size={17} />Import teacher pack</Link>
-            <Link to="/teacher/content/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"><Plus size={17} />{t("contentLibrary.create")}</Link>
+            <Link to="/teacher/content/import" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Plus size={17} />{t("teacherContentLibrary.importPack")}</Link>
+            <Link to="/teacher/content/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"><Plus size={17} />{t("teacherContentLibrary.create")}</Link>
           </div>
         </div>
       </section>
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
-          <label className="relative block xl:col-span-2"><span className="sr-only">{t("contentLibrary.search")}</span><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("contentLibrary.searchPlaceholder")} className="input w-full pl-10" /></label>
-          <label><span className="sr-only">Curriculum</span><select value={curriculumId} onChange={(event) => changeCurriculum(event.target.value)} className="input w-full"><option value="">All curricula</option>{(curricula.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-          <label><span className="sr-only">Grade level</span><select value={gradeLevelId} onChange={(event) => setGradeLevelId(event.target.value)} className="input w-full" disabled={!curriculumId || gradeLevels.isPending || !gradeLevels.data?.length}><option value="">All grades</option>{(gradeLevels.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-          <label><span className="sr-only">Subject</span><select value={subjectId} onChange={(event) => setSubjectId(event.target.value)} className="input w-full" disabled={subjects.isPending || !subjects.data?.length}><option value="">All subjects</option>{(subjects.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-          <label><span className="sr-only">{t("contentLibrary.filterStatus")}</span><select value={status} onChange={(event) => setStatus(event.target.value as LearningContentStatus | "all")} className="input w-full">{statuses.map((value) => <option key={value} value={value}>{value === "all" ? t("contentLibrary.allStatuses") : t(`contentLibrary.status.${value}`)}</option>)}</select></label>
-          <label><span className="sr-only">{t("contentLibrary.filterType")}</span><select value={contentType} onChange={(event) => setContentType(event.target.value as LearningContentType | "all")} className="input w-full"><option value="all">{t("contentLibrary.allTypes")}</option>{contentTypes.filter((value): value is LearningContentType => value !== "all").map((value) => <option key={value} value={value}>{t(typeLabels[value])}</option>)}</select></label>
+          <label className="relative block xl:col-span-2"><span className="sr-only">{t("teacherContentLibrary.search")}</span><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("teacherContentLibrary.searchPlaceholder")} className="input w-full pl-10" /></label>
+          <label><span className="sr-only">{t("teacherContentLibrary.curriculumLabel")}</span><select value={curriculumId} onChange={(event) => changeCurriculum(event.target.value)} className="input w-full"><option value="">{t("teacherContentLibrary.allCurricula")}</option>{(curricula.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label><span className="sr-only">{t("teacherContentLibrary.gradeLevelLabel")}</span><select value={gradeLevelId} onChange={(event) => setGradeLevelId(event.target.value)} className="input w-full" disabled={!curriculumId || gradeLevels.isPending || !gradeLevels.data?.length}><option value="">{t("teacherContentLibrary.allGrades")}</option>{(gradeLevels.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label><span className="sr-only">{t("teacherContentLibrary.subjectLabel")}</span><select value={subjectId} onChange={(event) => setSubjectId(event.target.value)} className="input w-full" disabled={subjects.isPending || !subjects.data?.length}><option value="">{t("teacherContentLibrary.allSubjects")}</option>{(subjects.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label><span className="sr-only">{t("teacherContentLibrary.filterStatus")}</span><select value={status} onChange={(event) => setStatus(event.target.value as LearningContentStatus | "all")} className="input w-full">{statuses.map((value) => <option key={value} value={value}>{value === "all" ? t("teacherContentLibrary.allStatuses") : t(`teacherContentLibrary.status.${value}`)}</option>)}</select></label>
+          <label><span className="sr-only">{t("teacherContentLibrary.filterType")}</span><select value={contentType} onChange={(event) => setContentType(event.target.value as LearningContentType | "all")} className="input w-full"><option value="all">{t("teacherContentLibrary.allTypes")}</option>{contentTypes.filter((value): value is LearningContentType => value !== "all").map((value) => <option key={value} value={value}>{t(typeLabels[value])}</option>)}</select></label>
         </div>
-        {academicFiltersError && <p role="alert" className="mt-3 text-sm text-red-700">Academic filters could not be fully loaded. Refresh and try again.</p>}
+        {academicFiltersError && <p role="alert" className="mt-3 text-sm text-red-700">{t("teacherContentLibrary.academicFiltersError")}</p>}
       </section>
-      {content.isPending || academicFiltersPending ? <div className="h-72 animate-pulse rounded-2xl bg-slate-200" /> : content.isError ? <ErrorState text={t("contentLibrary.loadError")} onRetry={() => void content.refetch()} retryLabel={t("contentLibrary.tryAgain")} /> : (
+      {content.isPending || academicFiltersPending ? <div className="h-72 animate-pulse rounded-2xl bg-slate-200" /> : content.isError ? <ErrorState text={t("teacherContentLibrary.loadError")} onRetry={() => void content.refetch()} retryLabel={t("teacherContentLibrary.tryAgain")} /> : (
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4"><div><h2 className="font-semibold text-slate-900">{t("contentLibrary.materials")}</h2><p className="mt-1 text-xs text-slate-500">{filteredContent.length} / {(content.data ?? []).length} {t("contentLibrary.items")}</p></div><button type="button" onClick={() => { void content.refetch(); void contentObjectiveMap.refetch(); }} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900" title={t("contentLibrary.refresh")}><RefreshCw size={17} /></button></div>
+          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4"><div><h2 className="font-semibold text-slate-900">{t("teacherContentLibrary.materials")}</h2><p className="mt-1 text-xs text-slate-500">{filteredContent.length} / {(content.data ?? []).length} {t("teacherContentLibrary.items")}</p></div><button type="button" onClick={() => { void content.refetch(); void contentObjectiveMap.refetch(); }} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900" title={t("teacherContentLibrary.refresh")}><RefreshCw size={17} /></button></div>
           {filteredContent.length ? <div className="divide-y divide-slate-100">{filteredContent.map((item) => (
             <Link key={item.id} to={`/teacher/content/${item.id}`} className="flex flex-col gap-3 px-5 py-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
@@ -219,9 +219,9 @@ export default function TeacherContentLibraryPage() {
                   {(academicGradeNamesByContent.get(item.id) ?? []).map((name) => <span key={`grade-${name}`} className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">Grade: {name}</span>)}
                 </div>
               </div>
-              <div className="flex items-center gap-3"><span className={`inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[item.status]}`}>{t(`contentLibrary.status.${item.status}`)}</span><ExternalLink size={16} className="text-slate-400" /></div>
+              <div className="flex items-center gap-3"><span className={`inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[item.status]}`}>{t(`teacherContentLibrary.status.${item.status}`)}</span><ExternalLink size={16} className="text-slate-400" /></div>
             </Link>
-          ))}</div> : <div className="px-5 py-12 text-center"><BookOpen size={28} className="mx-auto text-slate-300" /><p className="mt-3 font-medium text-slate-700">{t("contentLibrary.noMatching")}</p><p className="mt-1 text-sm text-slate-500">{t("contentLibrary.changeFilters")}</p></div>}
+          ))}</div> : <div className="px-5 py-12 text-center"><BookOpen size={28} className="mx-auto text-slate-300" /><p className="mt-3 font-medium text-slate-700">{t("teacherContentLibrary.noMatching")}</p><p className="mt-1 text-sm text-slate-500">{t("teacherContentLibrary.changeFilters")}</p></div>}
         </section>
       )}
     </div>
