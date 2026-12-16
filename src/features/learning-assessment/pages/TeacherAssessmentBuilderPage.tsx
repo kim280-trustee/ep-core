@@ -148,11 +148,11 @@ export default function TeacherAssessmentBuilderPage() {
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      if (!user || !organizationId || !selectedClass || !selectedSubjectId) throw new Error("Select a class with an active subject first.");
+      if (!user || !organizationId || !selectedClass || !selectedSubjectId) throw new Error(t("assessmentBuilder.selectClassSubject"));
       const normalizedCode = assessmentCode.trim().toUpperCase();
-      if (!normalizedCode || !assessmentTitle.trim()) throw new Error("Assessment code and title are required.");
+      if (!normalizedCode || !assessmentTitle.trim()) throw new Error(t("assessmentBuilder.requiredCodeTitle"));
       if ((assessmentsQuery.data ?? []).some((item) => item.code.toUpperCase() === normalizedCode)) {
-        throw new Error("That assessment code already exists in this organization. Choose another code.");
+        throw new Error(t("assessmentBuilder.duplicateCode"));
       }
       return learningAssessmentService.createAssessment({
         organizationId,
@@ -183,13 +183,13 @@ export default function TeacherAssessmentBuilderPage() {
   const addQuestionsMutation = useMutation({
     mutationFn: async () => {
       if (!activeAssessment || activeAssessment.status === "published") {
-        throw new Error("Choose an unpublished draft assessment before adding questions.");
+        throw new Error(t("assessmentBuilder.chooseDraftBeforeAdding"));
       }
       if (activeAssessment.curriculumId !== selectedClass?.classGroup.curriculumId || activeAssessment.gradeLevelId !== selectedClass?.classGroup.gradeLevelId || activeAssessment.subjectId !== selectedSubjectId) {
-        throw new Error("This draft does not match the selected class, grade and subject. Create a new draft for this academic scope; the existing draft has been left unchanged.");
+        throw new Error(t("assessmentBuilder.draftScopeMismatchUnchanged"));
       }
       if (!pendingQuestionOptions.length) {
-        throw new Error("Select at least one published question that is not already attached.");
+        throw new Error(t("assessmentBuilder.selectUnattachedQuestion"));
       }
       return learningAssessmentService.addAssessmentQuestions({
         assessmentId: activeAssessment.id,
@@ -213,9 +213,9 @@ export default function TeacherAssessmentBuilderPage() {
 
   const publishMutation = useMutation({
     mutationFn: async () => {
-      if (!activeAssessment || activeAssessment.status === "published") throw new Error("Choose an unpublished draft assessment.");
+      if (!activeAssessment || activeAssessment.status === "published") throw new Error(t("assessmentBuilder.chooseUnpublishedDraft"));
       if (activeAssessment.curriculumId !== selectedClass?.classGroup.curriculumId || activeAssessment.gradeLevelId !== selectedClass?.classGroup.gradeLevelId || activeAssessment.subjectId !== selectedSubjectId) {
-        throw new Error("This draft does not match the selected class, grade and subject. Create a new draft for this academic scope.");
+        throw new Error(t("assessmentBuilder.draftScopeMismatch"));
       }
       return learningAssessmentService.publishAssessment(activeAssessment.id, user!.id);
     },
@@ -261,7 +261,7 @@ export default function TeacherAssessmentBuilderPage() {
           </select>
         </label>
         <label className="mt-3 block max-w-xl space-y-2">
-          <span className="text-sm font-medium text-slate-700">Subject</span>
+          <span className="text-sm font-medium text-slate-700">{t("assessmentBuilder.subject")}</span>
           <select value={selectedSubjectId} onChange={(event) => { setSubjectId(event.target.value); setActiveAssessmentId(""); setSelectedVersionIds([]); setMessage(null); }} className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" disabled={!selectedClass?.subjects.length}>
             {selectedClass?.subjects.map((item) => <option key={item.subjectId} value={item.subjectId}>{item.subject.name}</option>)}
           </select>
