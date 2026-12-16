@@ -111,7 +111,7 @@ export default function SchoolParentLinksPage() {
       setParentEmail("");
       await refreshLinks();
     },
-    onError: (error) => { setNotice(""); setErrorMessage(errorText(error)); },
+    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.parentLinkSaveError"))); },
   });
 
   const submitLink = (event: FormEvent<HTMLFormElement>) => {
