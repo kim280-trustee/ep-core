@@ -10,7 +10,7 @@ import type { LearningNotification } from "../types/learning-notification.types"
 function dateLabel(value: string, language: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
-    ? "Date unavailable"
+    ? t("notifications.dateUnavailable")
     : new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
