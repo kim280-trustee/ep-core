@@ -3,7 +3,6 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "@/core/auth";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 
 const items = [
   { to: "/learning", label: "learning.dashboard", icon: LayoutDashboard, end: true },
