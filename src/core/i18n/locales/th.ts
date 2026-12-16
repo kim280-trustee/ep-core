@@ -506,6 +506,7 @@ export const th = {
     thai: "ไทย",
     navigation: {
       dashboard: "แดชบอร์ด",
+      teacherDashboard: "แดชบอร์ดครู",
       dailyHub: "ศูนย์การเรียนรู้ประจำวัน",
       aiCoach: "โค้ช AI",
       assignments: "งานที่ได้รับมอบหมาย",
@@ -667,7 +668,7 @@ export const th = {
     admissions: "การรับนักเรียนใหม่",
     parentLinks: "ลิงก์ผู้ปกครอง",
     inviteStudent: "เชิญนักเรียน",
-    staff: "การจัดการบุคลากร",
+    staff: "รายชื่อบุคลากร",
     timetable: "ตารางเรียน",
     attendance: "รายงานการเข้าเรียน",
     announcements: "ประกาศ",
