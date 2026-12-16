@@ -150,7 +150,7 @@ export default function SchoolTimetablePage() {
       setNotice(t("schoolAdmin.timetableUpdated"));
       await queryClient.invalidateQueries({ queryKey: ["school-admin", "timetable"] });
     },
-    onError: (error) => { setNotice(""); setErrorMessage(errorText(error)); },
+    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.timetableSaveError"))); },
   });
   const deleteMutation = useMutation({
     mutationFn: learningTimetableService.delete,
