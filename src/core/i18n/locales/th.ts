@@ -3900,6 +3900,7 @@ export const th = {
     assessmentPublished: "เผยแพร่การประเมินผลแล้ว",
     createDraftAssessment: "สร้างฉบับร่างการประเมินผล"
   },
+    questionSaved: "บันทึกคำถามแล้ว",
   teacherCreateAssignment: {
     validationRequired: "กรอกรายละเอียดงานที่จำเป็นให้ครบ",
     selectClass: "เลือกชั้นเรียนก่อนสร้างงาน",
