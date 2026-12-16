@@ -40,8 +40,8 @@ assert.ok(page.includes("if (!resolved.rows.length || resolved.errors.length) re
   "The import action must be blocked until objective mapping has no errors.");
 assert.ok(page.includes("findExistingImportCodes("),
   "Repository pack imports must retain duplicate preflight.");
-assert.ok(page.includes("All new items remain unpublished for teacher review") || page.includes("Nothing is published"),
-  "The importer must retain draft-only publication safeguards.");
+assert.ok(page.includes('t("teacherUi.contentImportLessonDraftHelp")') && page.includes('t("teacherUi.contentImportQuestionDraftHelp")') && page.includes('t("teacherUi.contentImportImportValidatedDrafts")'),
+  "The importer must retain localized draft-only import guidance and actions.");
 
 const totalSecondary = expectedPacks.filter((pack) => pack.curriculum === "TH-MATH-M1-M6").reduce((sum, pack) => sum + pack.lessons, 0);
 const totalPrimary = expectedPacks.filter((pack) => pack.curriculum === "TH-MATH-P1-P6").reduce((sum, pack) => sum + pack.lessons, 0);
