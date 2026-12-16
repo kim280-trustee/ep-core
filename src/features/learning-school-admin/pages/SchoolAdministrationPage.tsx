@@ -630,7 +630,7 @@ export default function SchoolAdministrationPage() {
       const succeeded = results.filter((result) => result.status === "fulfilled").length;
       const failedIds = selectedIds.filter((_, index) => results[index].status === "rejected");
       setSelectedUserIds(failedIds);
-      setActionNotice(t("schoolSetup.membershipAddedPrefix") + succeeded + " " + (membershipType === "student" ? t("schoolSetup.students") : t("schoolSetup.teachers")) + (failedIds.length ? t("schoolSetup.membershipAddedFailedPrefix") + failedIds.length + t("schoolSetup.membershipAddedFailedSuffix") : t("schoolSetup.membershipAddedSuffix"));
+      setActionNotice(t("schoolSetup.membershipAddedPrefix") + succeeded + " " + (membershipType === "student" ? t("schoolSetup.students") : t("schoolSetup.teachers")) + (failedIds.length ? t("schoolSetup.membershipAddedFailedPrefix") + failedIds.length + t("schoolSetup.membershipAddedFailedSuffix") : t("schoolSetup.membershipAddedSuffix")));
     } catch (error) {
       setActionError(errorText(error, t("schoolSetup.operationFailed")));
     }
