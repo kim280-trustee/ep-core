@@ -42,7 +42,7 @@ export default function TeacherClassPage() {
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7">
           <QuickAction icon={<ClipboardList size={18} />} label={t("teacherClass.assignments")} description={t("teacherClass.assignmentHelp")} to={"/teacher/classes/" + classGroupId + "/assignments/history"} />
-          <QuickAction icon={<ClipboardCheck size={18} />} label={t("teacherAttendance.title")} description={t("teacherAttendance.attendanceActions")} to={"/teacher/classes/" + classGroupId + "/attendance"} />
+          <QuickAction icon={<ClipboardCheck size={18} />} label={t("teacherAttendance.title")} description={t("teacherClass.attendanceActions")} to={"/teacher/classes/" + classGroupId + "/attendance"} />
           <QuickAction icon={<Users size={18} />} label={t("teacherClass.students")} description={t("teacherClass.studentsHelp")} href="#students" />
           <QuickAction icon={<GraduationCap size={18} />} label={t("teacherClass.gradebook")} description={t("teacherClass.gradebookHelp")} to={"/teacher/classes/" + classGroupId + "/gradebook"} />
           <QuickAction icon={<BookOpen size={18} />} label={t("teacherClass.contentLibrary")} description={t("teacherClass.contentHelp")} to="/teacher/content" />
