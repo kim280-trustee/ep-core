@@ -659,6 +659,7 @@ export const en = {
     teacherNavigation: "Teacher portal navigation",
     studentNavigation: "Student portal navigation",
     parentNavigation: "Parent portal navigation",
+    loadingPage: "Loading page…",
   },
 
   schoolNavigation: {
