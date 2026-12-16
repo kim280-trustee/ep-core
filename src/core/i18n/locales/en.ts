@@ -2164,6 +2164,7 @@ export const en = {
     showingSchoolAttendanceLimit: "Showing a limited set of attendance records. Choose a shorter date range to narrow the results.",
     startsOn: "Starts on",
     students: "Students",
+    of: "of",
     studentsMarkedFor: "students marked for",
     subjectAdded: "Subject added to class.",
     subjectAlreadyExists: "This subject is already assigned to the class.",
