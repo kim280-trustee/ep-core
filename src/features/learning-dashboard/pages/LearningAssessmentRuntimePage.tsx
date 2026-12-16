@@ -401,7 +401,7 @@ export default function LearningAssessmentRuntimePage() {
   if (!user) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        Sign in to take this assessment.
+        {t("studentUi.assessmentSignInRequired")}
       </div>
     );
   }
@@ -423,7 +423,7 @@ export default function LearningAssessmentRuntimePage() {
           className="inline-flex items-center gap-2 text-sm text-slate-600"
         >
           <ArrowLeft size={16} />
-          Back to assignment
+          {t("studentUi.backToAssignment")}
         </Link>
 
         <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800">
@@ -450,7 +450,7 @@ export default function LearningAssessmentRuntimePage() {
               }}
               className="mt-3 rounded-lg bg-white px-3 py-2 text-sm font-medium shadow-sm"
             >
-              Try again
+              {t("studentUi.tryAgain")}
             </button>
           </div>
         </div>
@@ -516,14 +516,14 @@ export default function LearningAssessmentRuntimePage() {
               className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white"
             >
               <ArrowLeft size={17} />
-              Back to assignment
+              {t("studentUi.backToAssignment")}
             </Link>
 
             <Link
               to="/learning/progress"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700"
             >
-              View progress
+              {t("studentUi.viewProgress")}
             </Link>
           </div>
         </section>
@@ -540,7 +540,7 @@ export default function LearningAssessmentRuntimePage() {
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-600"
         >
           <ArrowLeft size={16} />
-          Back to assignment
+          {t("studentUi.backToAssignment")}
         </Link>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
@@ -581,13 +581,13 @@ export default function LearningAssessmentRuntimePage() {
               className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white"
             >
               <ArrowLeft size={17} />
-              Back to assignment
+              {t("studentUi.backToAssignment")}
             </Link>
             <Link
               to="/learning/progress"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700"
             >
-              View progress
+              {t("studentUi.viewProgress")}
             </Link>
           </div>
         </section>
@@ -604,7 +604,7 @@ export default function LearningAssessmentRuntimePage() {
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-600"
         >
           <ArrowLeft size={16} />
-          Back to assignment
+          {t("studentUi.backToAssignment")}
         </Link>
 
         <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
