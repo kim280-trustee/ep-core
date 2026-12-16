@@ -3660,6 +3660,9 @@ export const th = {
     gradedByTeacher: "ตรวจให้คะแนนโดยครูแล้ว",
     awaitingGrading: "ส่งคำตอบแล้วและกำลังรอครูตรวจให้คะแนน",
     teacherFeedback: "ข้อเสนอแนะจากครู",
+    savedDraft: "ฉบับร่างที่บันทึกไว้",
+    readyToUpload: "พร้อมอัปโหลด",
+    remove: "นำออก",
     returnToAssignment: "กลับไปยังงานที่ได้รับมอบหมาย",
   },
 
