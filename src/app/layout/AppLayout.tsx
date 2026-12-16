@@ -18,9 +18,9 @@ export function AppLayout({ children }: Props) {
   const { changeLanguage, t } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const isLearningRoute =
-    location.pathname === "/learning" ||
-    location.pathname.startsWith("/learning/") ||
+  const isLearningRoute = location.pathname === "/learning" || location.pathname.startsWith("/learning/");
+  const isLearningAccountRoute =
+    isLearningRoute ||
     location.pathname.startsWith("/teacher") ||
     location.pathname.startsWith("/parent") ||
     location.pathname.startsWith("/school-admin");
@@ -28,7 +28,7 @@ export function AppLayout({ children }: Props) {
   useEffect(() => {
     // Learning has its own account-level language preference; POS store settings
     // must never overwrite the language selected inside a Learning workspace.
-    if (isLearningRoute) {
+    if (isLearningAccountRoute) {
       return;
     }
 
@@ -45,7 +45,7 @@ export function AppLayout({ children }: Props) {
     } else {
       changeLanguage("en");
     }
-  }, [changeLanguage, isLearningRoute]);
+  }, [changeLanguage, isLearningAccountRoute]);
 
   useEffect(() => {
     if (!mobileMenuOpen) {
@@ -76,7 +76,7 @@ export function AppLayout({ children }: Props) {
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen((open) => !open)}
-                  aria-label={isLearningRoute ? (mobileMenuOpen ? t("learningShell.closeNavigation") : t("learningShell.openNavigation")) : (mobileMenuOpen ? "Close navigation" : "Open navigation")}
+                  aria-label={isLearningAccountRoute ? (mobileMenuOpen ? t("learningShell.closeNavigation") : t("learningShell.openNavigation")) : (mobileMenuOpen ? "Close navigation" : "Open navigation")}
                   aria-expanded={mobileMenuOpen}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 >
@@ -90,7 +90,7 @@ export function AppLayout({ children }: Props) {
             <div className="fixed inset-0 z-50 lg:hidden">
               <button
                 type="button"
-                aria-label={isLearningRoute ? t("learningShell.closeNavigation") : "Close navigation"}
+                aria-label={isLearningAccountRoute ? t("learningShell.closeNavigation") : "Close navigation"}
                 onClick={() => setMobileMenuOpen(false)}
                 className="absolute inset-0 bg-slate-950/40"
               />
