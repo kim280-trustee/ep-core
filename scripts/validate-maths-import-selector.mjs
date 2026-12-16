@@ -25,7 +25,6 @@ assert.ok(page.includes("pack.curriculumCode === activeCurriculumCode && pack.su
   "Repository packs must be filtered by both selected curriculum and Mathematics subject.");
 assert.ok(page.includes("queryFn: () => learningContentService.listCurricula()"),
   "The selector must use the application's active curriculum catalogue.");
-assert.ok(page.includes("Primary P1–P6 packs remain unavailable here until their separate curriculum receives academic approval"),
 assert.ok(page.includes('t("teacherUi.contentImportRepositoryHelp")'), "The primary curriculum approval gate must remain visible through the localized repository guidance.");
 assert.ok(page.includes('setRepositoryPackId("");') && page.includes("setParsedLessons([])"),
   "Changing academic scope must clear the selected repository pack and parsed preview.");
