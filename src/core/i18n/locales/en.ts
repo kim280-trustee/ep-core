@@ -1356,7 +1356,8 @@ export const en = {
     draftScopeMismatchUnchanged: "This draft does not match the selected class, grade and subject. Create a new draft for this academic scope; the existing draft has been left unchanged.",
     selectUnattachedQuestion: "Select at least one published question that is not already attached.",
     chooseUnpublishedDraft: "Choose an unpublished draft assessment.",
-    draftScopeMismatch: "This draft does not match the selected class, grade and subject. Create a new draft for this academic scope.",},
+    draftScopeMismatch: "This draft does not match the selected class, grade and subject. Create a new draft for this academic scope.",
+    titlePlaceholder: "e.g. Present simple diagnostic",},
 
   teacherDashboard: {
     signIn: "Sign in with your teacher account to open your teaching workspace.",
