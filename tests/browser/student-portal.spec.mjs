@@ -190,12 +190,14 @@ test.describe("Student Portal automated journey", () => {
 
     const navigation = page.getByRole("navigation");
     const journeys = [
+      { label: /daily|today/i, path: /\/learning\/today$/, heading: false },
+      { label: /coach/i, path: /\/learning\/coach$/, heading: false },
       { label: /assignments/i, path: /\/learning\/assignments$/, heading: true },
       { label: /progress/i, path: /\/learning\/progress$/, heading: true },
+      { label: /recommendations/i, path: /\/learning\/recommendations$/, heading: false },
       { label: /rewards/i, path: /\/learning\/rewards$/, heading: true },
       { label: /vocabulary/i, path: /\/learning\/vocabulary$/, heading: true },
     ];
-
     for (const journey of journeys) {
       await navigation.getByRole("link", { name: journey.label }).click();
       await expect(page).toHaveURL(journey.path);
