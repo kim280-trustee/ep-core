@@ -16,15 +16,15 @@ function localDayKey(value: Date) {
   return value.getFullYear() + "-" + String(value.getMonth() + 1).padStart(2, "0") + "-" + String(value.getDate()).padStart(2, "0");
 }
 
-function formatDueDate(value: string | null | undefined, t: (key: string) => string) {
+function formatDueDate(value: string | null | undefined, t: (key: string) => string, language: string) {
   if (!value) return t("studentUi.noDueDate");
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return t("studentUi.dueDateUnavailable");
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-US", { month: "short", day: "numeric" }).format(date);
 }
 
 export default function LearningDailyHubPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { user } = useAuth();
   const userId = user?.id ?? "";
   const [selectedOrganizationId, setSelectedOrganizationId] = useState("");
@@ -234,7 +234,7 @@ export default function LearningDailyHubPage() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-2"><BookOpen size={20} className="text-slate-500" /><h2 className="text-lg font-semibold text-slate-900">{t("studentUi.assignmentsToContinue")}</h2></div>
-        {openAssignments.length ? <div className="mt-4 space-y-3">{openAssignments.slice(0, 5).map((assignment) => <Link key={assignment.id} to={`/learning/assignments/${assignment.id}`} className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 p-4 hover:bg-slate-50"><div><h3 className="font-semibold text-slate-900">{assignment.title}</h3><p className="mt-1 text-sm text-slate-500">{assignment.description || t("studentUi.continueLearningActivity")}</p></div><span className="shrink-0 text-xs text-slate-500">{formatDueDate(assignment.dueAt, t)}</span></Link>)}</div>
+        {openAssignments.length ? <div className="mt-4 space-y-3">{openAssignments.slice(0, 5).map((assignment) => <Link key={assignment.id} to={`/learning/assignments/${assignment.id}`} className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 p-4 hover:bg-slate-50"><div><h3 className="font-semibold text-slate-900">{assignment.title}</h3><p className="mt-1 text-sm text-slate-500">{assignment.description || t("studentUi.continueLearningActivity")}</p></div><span className="shrink-0 text-xs text-slate-500">{formatDueDate(assignment.dueAt, t, language)}</span></Link>)}</div>
           : <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{t("studentUi.noUnfinishedAssignments")}</div>}
         <Link to="/learning/assignments" className="mt-4 inline-flex font-semibold text-slate-900 underline">{t("studentUi.viewAllAssignments")}</Link>
       </section>
