@@ -178,3 +178,14 @@ jobs:
       - name: Run ESLint
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run lint
+
+      - name: Upload Student Portal browser diagnostics
+        if: ${{ always() && steps.playwright_install.outcome == 'success' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: student-portal-browser-diagnostics
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
