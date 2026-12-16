@@ -87,7 +87,7 @@ export default function SchoolParentLinksPage() {
       setNotice(input.status === "active" ? t("schoolAdmin.parentLinkReactivated") : t("schoolAdmin.parentLinkDeactivated"));
       await refreshLinks();
     },
-    onError: (error) => { setNotice(""); setErrorMessage(errorText(error)); },
+    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.parentLinkSaveError"))); },
   });
   const inviteMutation = useMutation({
     mutationFn: () => {
