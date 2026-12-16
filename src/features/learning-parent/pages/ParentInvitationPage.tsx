@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/core/infrastructure/supabase/client";
 import { learningParentService } from "../services/learning-parent.service";
 
-;
 
 export default function ParentInvitationPage() {
   const navigate = useNavigate();
@@ -17,7 +16,6 @@ export default function ParentInvitationPage() {
     let redirectTimer: number | undefined;
 
     async function accept() {
-      
       try {
         const { data, error: sessionError } = await supabase.auth.getSession();
         if (sessionError) throw sessionError;
