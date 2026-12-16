@@ -158,6 +158,8 @@ function ReviewCard({ profile, pending, onReview }: {
   pending: boolean;
   onReview: (status: "verified" | "rejected", note: string) => void;
 }) {
+  const { language } = useTranslation();
+  const tx = (en: string, thai: string) => language === "th" ? thai : en;
   const [note, setNote] = useState("");
   return (
     <article className="rounded-xl border p-4">
