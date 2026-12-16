@@ -1220,7 +1220,15 @@ export const th = {
     reference: "เอกสารอ้างอิง",
     other: "อื่น ๆ",
     status: {"draft":"ฉบับร่าง","review":"รอตรวจทาน","published":"เผยแพร่แล้ว","retired":"เลิกใช้งานแล้ว"},
-  },
+  
+    classSelectorLabel: "ชั้นเรียนที่เข้าถึงได้ในองค์กร",
+    importPack: "นำเข้าชุดเนื้อหาสำหรับครู",
+    curriculumLabel: "หลักสูตร",
+    allCurricula: "ทุกหลักสูตร",
+    gradeLevelLabel: "ระดับชั้น",
+    allGrades: "ทุกระดับชั้น",
+    subjectLabel: "รายวิชา",
+    allSubjects: "ทุกรายวิชา",},
 
   contentResponses: {
     noAssignment: "ยังไม่ได้เลือกงานที่มอบหมาย",
@@ -1269,7 +1277,12 @@ export const th = {
     inspectEvidenceNotice: "เปิดและตรวจสอบลิงก์โครงงานกับหลักฐานที่แนบก่อนให้คะแนนขั้นสุดท้าย",
     aiSuggestionReview: "คำแนะนำจาก AI — ครูต้องตรวจทาน",
     useSuggestedFeedback: "ใช้ความคิดเห็นที่แนะนำเป็นฉบับร่าง",
-  },
+  
+    programOutput: "ผลลัพธ์ของโปรแกรม",
+    noOutputRecorded: "ไม่มีการบันทึกผลลัพธ์",
+    submittedProject: "โครงงานที่ส่ง",
+    noAiSuggestion: "บริการ AI ไม่ได้ส่งคำแนะนำการให้คะแนนกลับมา",
+    submittedCode: "ส่งโค้ดภาษา {language} แล้ว",},
 
   assessmentBuilder: {
     created: "สร้างแบบประเมินฉบับร่างแล้ว",
@@ -1335,7 +1348,16 @@ export const th = {
     noPublishedQuestions: "ยังไม่มีข้อคำถามที่เผยแพร่แล้ว โปรดสร้างและเผยแพร่ข้อคำถามใน",
     questionBankSingle: "ปรนัยเลือกคำตอบเดียว",
     questionBankTrueFalse: "ถูก / ผิด",
-  },
+  
+    subject: "รายวิชา",
+    selectClassSubject: "โปรดเลือกชั้นเรียนที่มีรายวิชาที่เปิดใช้งานก่อน",
+    requiredCodeTitle: "จำเป็นต้องกรอกรหัสและชื่อแบบประเมิน",
+    duplicateCode: "มีการใช้รหัสแบบประเมินนี้ในองค์กรแล้ว โปรดเลือกรหัสอื่น",
+    chooseDraftBeforeAdding: "โปรดเลือกแบบประเมินฉบับร่างที่ยังไม่เผยแพร่ก่อนเพิ่มข้อคำถาม",
+    draftScopeMismatchUnchanged: "ฉบับร่างนี้ไม่ตรงกับชั้นเรียน ระดับชั้น และรายวิชาที่เลือก โปรดสร้างฉบับร่างใหม่สำหรับขอบเขตทางวิชาการนี้ โดยฉบับร่างเดิมจะไม่เปลี่ยนแปลง",
+    selectUnattachedQuestion: "โปรดเลือกข้อคำถามที่เผยแพร่แล้วอย่างน้อยหนึ่งข้อซึ่งยังไม่ได้เพิ่มไว้",
+    chooseUnpublishedDraft: "โปรดเลือกแบบประเมินฉบับร่างที่ยังไม่เผยแพร่",
+    draftScopeMismatch: "ฉบับร่างนี้ไม่ตรงกับชั้นเรียน ระดับชั้น และรายวิชาที่เลือก โปรดสร้างฉบับร่างใหม่สำหรับขอบเขตทางวิชาการนี้",},
 
   teacherDashboard: {
     signIn: "เข้าสู่ระบบด้วยบัญชีครูเพื่อเปิดพื้นที่ทำงานการสอน",
