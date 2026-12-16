@@ -9,6 +9,6 @@ assert.ok(runtime.includes(".catch(() => undefined)\n      .then(async () => {")
 assert.ok(runtime.includes("isAssessmentSubmitDisabled({"), "submission must use the shared submission guard");
 assert.ok(runtime.includes("isRestoringAnswers: attemptAnswersQuery.isPending || attemptAnswersQuery.isError"), "submission must wait until saved answers are restored");
 assert.ok(!runtime.includes("pendingAnswerSaves > 0 || saveAnswerMutation.isError"), "a failed answer save must not permanently block a retry");
-assert.ok(runtime.includes('pendingAnswerSaves > 0 ? "Saving answers..." '), "the submit control must show the saving state");
+assert.ok(runtime.includes('pendingAnswerSaves > 0 ? t("studentUi.savingAnswers")'), "the submit control must show the localized saving state");
 
 console.log("Learning assessment runtime contract passed: answer writes are serialized and submission waits for persistence.");
