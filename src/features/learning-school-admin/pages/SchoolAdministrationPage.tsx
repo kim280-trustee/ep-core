@@ -997,7 +997,7 @@ export default function SchoolAdministrationPage() {
                   </div>
                   {attendanceQuery.isPending ? <p className="mt-4 text-sm text-slate-500">{t("schoolSetup.loadingAttendance")}</p> : attendanceQuery.isError ? <p className="mt-4 text-sm text-red-700">{t("schoolSetup.registerLoadError")} {errorText(attendanceQuery.error, t("schoolSetup.operationFailed"))}</p> : activeStudents.length ? (
                     <>
-                      <p className="mt-3 text-xs text-slate-500">{activeStudents.filter((student) => getAttendanceStatus(student.userId) !== "unmarked").length} of {activeStudents.length} {t("schoolSetup.studentsMarkedFor")} {attendanceDate}.</p>
+                      <p className="mt-3 text-xs text-slate-500">{activeStudents.filter((student) => getAttendanceStatus(student.userId) !== "unmarked").length} {t("schoolSetup.of")} {activeStudents.length} {t("schoolSetup.studentsMarkedFor")} {attendanceDate}.</p>
                       {savedAttendance?.sessionStatus === "submitted" ? <p className="mt-2 text-xs font-semibold text-emerald-700">{t("schoolSetup.registerSubmitted")}</p> : savedAttendance?.sessionId ? <p className="mt-2 text-xs text-slate-500">{t("schoolSetup.registerSavedOpen")}</p> : null}
                       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
                         {([
