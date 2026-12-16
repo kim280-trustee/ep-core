@@ -23,7 +23,7 @@ function isCorrectionEvent(event: { evidence: Record<string, unknown> }) {
 }
 
 export default function LearningProgressPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { user } = useAuth();
   const id = user?.id ?? "";
   const [masterySearch, setMasterySearch] = useState("");
@@ -180,7 +180,7 @@ export default function LearningProgressPage() {
               <div>
                 <p className="text-sm font-medium text-slate-800">{t("studentProgress.assessmentAttempt")}</p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {t("studentProgress.evaluated")}{new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(result.evaluatedAt))}
+                  {t("studentProgress.evaluated")}{new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(result.evaluatedAt))}
                 </p>
               </div>
               <div className="text-right">
@@ -284,7 +284,7 @@ export default function LearningProgressPage() {
                     <p className="text-sm font-medium text-slate-800">
                       {correction
                         ? t("studentProgress.correction")
-                        : `Objective ${event.objectiveId}`}
+                        : `${t("studentProgress.objectiveLabel")} ${event.objectiveId}`}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
                       {correction
@@ -296,7 +296,7 @@ export default function LearningProgressPage() {
                   </div>
                   <span className="text-sm text-slate-600">
                     {event.previousScore == null
-                      ? "New"
+                      ? t("studentProgress.new")
                       : `${Math.round(event.previousScore)}% → ${Math.round(event.newScore)}%`}
                   </span>
                 </div>
