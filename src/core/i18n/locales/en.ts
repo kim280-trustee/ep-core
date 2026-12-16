@@ -3896,6 +3896,9 @@ export const en = {
     publishingAssignment: "Publishing assignment… checking its content, assessment and class permissions.",
     assignmentPublished: "Assignment published successfully and is ready for students.",
     assignmentPublishFailed: "Assignment was not published",
+    contentPublished: "Content published.",
+    assessmentPublished: "Assessment published.",
+    createDraftAssessment: "Create draft assessment",
   },
   teacherCreateAssignment: {
     validationRequired: "Complete all required assignment details.",
