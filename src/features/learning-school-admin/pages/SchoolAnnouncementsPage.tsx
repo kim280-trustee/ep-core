@@ -4,7 +4,6 @@ import { AlertCircle, ArrowLeft, BellRing, Megaphone, Plus, Send } from "lucide-
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 import { useAuthorization } from "@/features/auth/authorization/useAuthorization";
 import { learningAcademicService } from "@/features/learning-academic";
 import { learningSchoolAdminService } from "../services/learning-school-admin.service";
@@ -97,7 +96,6 @@ export default function SchoolAnnouncementsPage() {
   if (!canManage) return <main className="mx-auto max-w-5xl p-6"><section role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950"><h1 className="font-bold">{t("schoolAdmin.accessRequired")}</h1><p className="mt-2 text-sm">{t("schoolAdmin.announcementPermissionDescription")}</p><Link to="/school-admin" className="mt-4 inline-flex font-semibold underline">{t("schoolAdmin.return")}</Link></section></main>;
 
   return <main className="mx-auto max-w-5xl space-y-6">
-    <div className="flex justify-end"><LearningLanguageSelector compact /></div>
     <header>
       <Link to="/school-admin" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-900"><ArrowLeft size={16}/> {t("schoolAdmin.setup")}</Link>
       <p className="mt-4 text-sm font-semibold text-indigo-700">{t("schoolAdmin.parentEngagement")}</p>
