@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Award, CheckCircle2, RefreshCw, Sparkles, Target, Trophy } from "lucide-react";
 import { useAuth } from "@/core/auth";
+import { useTranslation } from "@/core/i18n/useTranslation";
 import { learningActivityService } from "@/features/learning-activity";
 import { learningAssessmentService } from "@/features/learning-assessment";
 import { learningRewardsService } from "@/features/learning-rewards";
@@ -46,10 +47,10 @@ async function getAchievementSummary(studentUserId: string) {
   const assessmentIds = new Set(evaluatedAttempts.map((attempt) => attempt.assessmentId));
   const evidenceCount = lessonIds.size + assessmentIds.size;
   const badgeProgress: Omit<Achievement, "awardedAt">[] = [
-    { id: "first_steps", title: "First Steps", description: "Complete your first lesson or evaluated assessment.", progress: Math.min(evidenceCount, 1), goal: 1 },
-    { id: "content_explorer", title: "Content Explorer", description: "Complete three different lessons.", progress: Math.min(lessonIds.size, 3), goal: 3 },
-    { id: "assessment_achiever", title: "Assessment Achiever", description: "Finish three different evaluated assessments.", progress: Math.min(assessmentIds.size, 3), goal: 3 },
-    { id: "learning_champion", title: "Learning Champion", description: "Build a record of ten distinct learning completions.", progress: Math.min(evidenceCount, 10), goal: 10 },
+    { id: "first_steps", title: "firstSteps", description: "firstStepsDescription", progress: Math.min(evidenceCount, 1), goal: 1 },
+    { id: "content_explorer", title: "contentExplorer", description: "contentExplorerDescription", progress: Math.min(lessonIds.size, 3), goal: 3 },
+    { id: "assessment_achiever", title: "assessmentAchiever", description: "assessmentAchieverDescription", progress: Math.min(assessmentIds.size, 3), goal: 3 },
+    { id: "learning_champion", title: "learningChampion", description: "learningChampionDescription", progress: Math.min(evidenceCount, 10), goal: 10 },
   ];
   const awardsByCode = new Map(awards.map((award) => [award.badgeCode, award]));
   const badges: Achievement[] = badgeProgress.map((badge) => {
@@ -79,6 +80,7 @@ async function getAchievementSummary(studentUserId: string) {
 
 export default function StudentLearningAchievements() {
   const { user } = useAuth();
+  const { t, language } = useTranslation();
   const query = useQuery({
     queryKey: ["learning", "student-achievements", user?.id],
     queryFn: () => getAchievementSummary(user!.id),
@@ -90,8 +92,8 @@ export default function StudentLearningAchievements() {
   if (query.isError) {
     return (
       <section className="rounded-2xl border border-rose-200 bg-white p-5" role="alert">
-        <p className="font-semibold text-slate-900">Learning achievements could not be loaded.</p>
-        <p className="mt-1 text-sm text-slate-600">Your learning activity is still available. Badge history may need a database update.</p>
+        <p className="font-semibold text-slate-900">{t("studentAchievements.loadError")}</p>
+        <p className="mt-1 text-sm text-slate-600">{t("studentAchievements.loadHelp")}</p>
         <button type="button" onClick={() => void query.refetch()} className="mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold">
           <RefreshCw size={15} /> Try again
         </button>
@@ -107,11 +109,11 @@ export default function StudentLearningAchievements() {
     <section aria-labelledby="student-achievements-heading" className="rounded-2xl border border-violet-100 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="flex items-center gap-2 text-sm font-semibold text-violet-700"><Sparkles size={16} /> Learning milestones</p>
-          <h2 id="student-achievements-heading" className="mt-1 text-xl font-bold text-slate-900">Your achievements</h2>
-          <p className="mt-1 text-sm text-slate-600">Earned badges are saved against verified lesson completions and evaluated assessment results.</p>
+          <p className="flex items-center gap-2 text-sm font-semibold text-violet-700"><Sparkles size={16} /> {t("studentAchievements.milestones")}</p>
+          <h2 id="student-achievements-heading" className="mt-1 text-xl font-bold text-slate-900">{t("studentAchievements.title")}</h2>
+          <p className="mt-1 text-sm text-slate-600">{t("studentAchievements.intro")}</p>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-bold text-violet-800"><Award size={16} /> {earned}/{badges.length} earned</span>
+        <span className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-bold text-violet-800"><Award size={16} /> {earned}/{badges.length} {t("studentAchievements.earned")}</span>
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -122,12 +124,12 @@ export default function StudentLearningAchievements() {
             <article key={badge.id} className={`rounded-xl border p-4 ${isEarned ? "border-emerald-200 bg-emerald-50/70" : "border-slate-200 bg-slate-50"}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className={`rounded-lg p-2 ${isEarned ? "bg-white text-emerald-700" : "bg-white text-slate-500"}`}><Icon size={18} /></span>
-                {isEarned && <span className="text-xs font-bold text-emerald-700">Earned</span>}
+                {isEarned && <span className="text-xs font-bold text-emerald-700">{t("studentAchievements.earned")}</span>}
               </div>
-              <h3 className="mt-3 font-bold text-slate-900">{badge.title}</h3>
-              <p className="mt-1 min-h-10 text-xs leading-5 text-slate-600">{badge.description}</p>
-              {isEarned && badge.awardedAt && <p className="mt-2 text-xs text-emerald-800">Awarded {new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(new Date(badge.awardedAt))}</p>}
-              <div className="mt-3 flex items-center justify-between text-xs font-semibold text-slate-600"><span>Progress</span><span>{badge.progress}/{badge.goal}</span></div>
+              <h3 className="mt-3 font-bold text-slate-900">{t(`studentAchievements.${badge.title}`)}</h3>
+              <p className="mt-1 min-h-10 text-xs leading-5 text-slate-600">{t(`studentAchievements.${badge.description}`)}</p>
+              {isEarned && badge.awardedAt && <p className="mt-2 text-xs text-emerald-800">{t("studentAchievements.awarded")} {new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(badge.awardedAt))}</p>}
+              <div className="mt-3 flex items-center justify-between text-xs font-semibold text-slate-600"><span>{t("studentAchievements.progress")}</span><span>{badge.progress}/{badge.goal}</span></div>
               <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white"><div className={`h-full rounded-full ${isEarned ? "bg-emerald-500" : "bg-violet-500"}`} style={{ width: `${Math.min(100, badge.progress / badge.goal * 100)}%` }} /></div>
             </article>
           );
@@ -136,11 +138,11 @@ export default function StudentLearningAchievements() {
 
       <div className="mt-5 rounded-xl bg-violet-50 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><p className="font-semibold text-slate-900">Daily learning quest</p><p className="mt-1 text-sm text-slate-600">Complete three distinct lessons or evaluated assessments today.</p></div>
+          <div><p className="font-semibold text-slate-900">{t("studentAchievements.dailyQuest")}</p><p className="mt-1 text-sm text-slate-600">{t("studentAchievements.dailyQuestHelp")}</p></div>
           <span className="text-sm font-bold text-violet-800">{questProgress}/{dailyGoal}</span>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-violet-500" style={{ width: `${questProgress / dailyGoal * 100}%` }} /></div>
-        {questProgress >= dailyGoal && <p className="mt-2 text-sm font-semibold text-emerald-700">Daily quest completed.</p>}
+        {questProgress >= dailyGoal && <p className="mt-2 text-sm font-semibold text-emerald-700">{t("studentAchievements.dailyQuestCompleted")}</p>}
       </div>
     </section>
   );
