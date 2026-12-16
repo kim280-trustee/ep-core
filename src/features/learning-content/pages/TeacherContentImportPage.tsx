@@ -497,21 +497,21 @@ export default function TeacherContentImportPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header className="flex items-center gap-3">
-        <Link to="/teacher/content" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Back to content library">
+        <Link to="/teacher/content" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label={t("teacherUi.contentImportBack")}>
           <ArrowLeft size={19} />
         </Link>
         <div>
-          <div className="flex items-center gap-2 text-sm font-medium text-slate-500"><FileUp size={18} />Teacher Content Library</div>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Import a teacher pack</h1>
-          <p className="mt-1 text-sm text-slate-500">Import curriculum lesson packs or add a separate, objective-aligned assessment question pack without duplicating existing lessons.</p>
+          <div className="flex items-center gap-2 text-sm font-medium text-slate-500"><FileUp size={18} />{t("teacherUi.contentImportLibrary")}</div>
+          <h1 className="mt-1 text-2xl font-bold text-slate-900">{t("teacherUi.contentImportTitle")}</h1>
+          <p className="mt-1 text-sm text-slate-500">{t("teacherUi.contentImportCurrentIntro")}</p>
         </div>
       </header>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">1. Choose the authorized organization and academic scope</h2>
-        <p className="mt-1 text-sm text-slate-500">The organization is taken from one of your assigned teacher classes. The selected class is not changed and no student or school records are created.</p>
+        <h2 className="font-semibold text-slate-900">{t("teacherUi.contentImportAuthorizedScope")}</h2>
+        <p className="mt-1 text-sm text-slate-500">{t("teacherUi.contentImportOrganizationHelp")}</p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label="Organization access (teacher class)">
+          <Field label={t("teacherUi.contentImportOrganizationAccess")}>
             <select value={selectedClassGroupId} onChange={(event) => { setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack(); }} className="input w-full">
               {(classes.data ?? []).map((item) => (
                 <option key={item.classGroup.id} value={item.classGroup.id}>
@@ -537,8 +537,8 @@ export default function TeacherContentImportPage() {
           </Field>
           <Field label="Content language">
             <select value={languageCode} onChange={(event) => setLanguageCode(event.target.value as "en" | "th")} className="input w-full">
-              <option value="en">English (en)</option>
-              <option value="th">Thai (th)</option>
+              <option value="en">{t("studentUi.english")} (en)</option>
+              <option value="th">{t("studentUi.thai")} (th)</option>
             </select>
           </Field>
         </div>
