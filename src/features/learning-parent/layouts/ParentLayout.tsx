@@ -46,7 +46,7 @@ export default function ParentLayout() {
               <Icon size={18} />
               <span className="min-w-0 flex-1">{t(label)}</span>
               {label === "learning.announcements" && unreadAnnouncementCount > 0 && (
-                <span aria-label={`${unreadAnnouncementCount} unread announcements`} className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-800">
+                <span aria-label={`${unreadAnnouncementCount} ${t("parentAnnouncements.unreadCountLabel")}`} className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-800">
                   {unreadAnnouncementCount > 99 ? "99+" : unreadAnnouncementCount}
                 </span>
               )}
