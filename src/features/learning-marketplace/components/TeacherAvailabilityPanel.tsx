@@ -1,23 +1,22 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/core/auth";
+import { useTranslation } from "@/core/i18n/useTranslation";
 import { learningMarketplaceService } from "../services/learning-marketplace.service";
 import type { TeacherAvailabilitySlot } from "../types/learning-marketplace.types";
 
-const weekdays = [
-  { value: 0, label: "Sunday" },
-  { value: 1, label: "Monday" },
-  { value: 2, label: "Tuesday" },
-  { value: 3, label: "Wednesday" },
-  { value: 4, label: "Thursday" },
-  { value: 5, label: "Friday" },
-  { value: 6, label: "Saturday" },
-];
+const weekdays = {
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  th: ["วันอาทิตย์", "วันจันทร์", "วันอังคาร", "วันพุธ", "วันพฤหัสบดี", "วันศุกร์", "วันเสาร์"],
+};
 const inputClass = "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm";
 const labelClass = "block text-sm font-medium text-slate-700";
 
 export default function TeacherAvailabilityPanel() {
   const { user } = useAuth();
+  const { language } = useTranslation();
+  const tx = (en: string, thai: string) => language === "th" ? thai : en;
+  const days = weekdays[language === "th" ? "th" : "en"];
   const queryClient = useQueryClient();
   const [slotId, setSlotId] = useState<string | null>(null);
   const [organizationId, setOrganizationId] = useState("");
@@ -46,8 +45,8 @@ export default function TeacherAvailabilityPanel() {
   };
   const save = useMutation({
     mutationFn: () => {
-      if (!selectedOrganizationId) throw new Error("Choose an organization where you are an active teacher.");
-      if (startTime >= endTime) throw new Error("End time must be later than start time.");
+      if (!selectedOrganizationId) throw new Error(tx("Choose an organization where you are an active teacher.", "โปรดเลือกโรงเรียนที่คุณปฏิบัติงานเป็นครูอยู่"));
+      if (startTime >= endTime) throw new Error(tx("End time must be later than start time.", "เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่มต้น"));
       return learningMarketplaceService.saveAvailabilitySlot({
         slotId,
         organizationId: selectedOrganizationId,
@@ -89,59 +88,59 @@ export default function TeacherAvailabilityPanel() {
   return (
     <section className="rounded-2xl border bg-white p-5">
       <div>
-        <h2 className="text-xl font-bold">Weekly teaching availability</h2>
+        <h2 className="text-xl font-bold">{tx("Weekly teaching availability", "เวลาว่างสำหรับการสอนประจำสัปดาห์")}</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Set recurring weekly windows so learners can see when you usually teach. Times are shown in the timezone you select; this does not confirm a booking.
+          {tx("Set recurring weekly windows so learners can see when you usually teach. Times are shown in the timezone you select; this does not confirm a booking.", "กำหนดช่วงเวลาว่างประจำสัปดาห์เพื่อให้นักเรียนเห็นเวลาที่คุณมักเปิดสอน เวลาแสดงตามเขตเวลาที่เลือก การระบุเวลานี้ยังไม่ถือเป็นการยืนยันการจอง")}
         </p>
       </div>
-      {organizations.isError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">Your teaching organizations could not be loaded.</p>}
-      {slots.isError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">Your availability could not be loaded.</p>}
+      {organizations.isError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{tx("Your teaching organizations could not be loaded.", "ไม่สามารถโหลดข้อมูลโรงเรียนที่คุณสอนได้")}</p>}
+      {slots.isError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{tx("Your availability could not be loaded.", "ไม่สามารถโหลดเวลาว่างของคุณได้")}</p>}
       {save.isError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{save.error.message}</p>}
       {remove.isError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{remove.error.message}</p>}
       <form className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
-        <label className={labelClass}>School
+        <label className={labelClass}>{tx("School", "โรงเรียน")}
           <select className={inputClass} value={selectedOrganizationId} onChange={event => setOrganizationId(event.target.value)} required>
             {organizations.data.map(org => <option key={org.organization_id} value={org.organization_id}>{org.organization_name}</option>)}
           </select>
         </label>
-        <label className={labelClass}>Day
+        <label className={labelClass}>{tx("Day", "วัน")}
           <select className={inputClass} value={weekday} onChange={event => setWeekday(event.target.value)}>
-            {weekdays.map(day => <option key={day.value} value={day.value}>{day.label}</option>)}
+            {days.map((day, index) => <option key={index} value={index}>{day}</option>)}
           </select>
         </label>
-        <label className={labelClass}>Timezone
+        <label className={labelClass}>{tx("Timezone", "เขตเวลา")}
           <input className={inputClass} value={timezoneName} onChange={event => setTimezoneName(event.target.value)} maxLength={64} required placeholder="Asia/Bangkok" />
         </label>
-        <label className={labelClass}>Starts at
+        <label className={labelClass}>{tx("Starts at", "เวลาเริ่มต้น")}
           <input className={inputClass} type="time" value={startTime} onChange={event => setStartTime(event.target.value)} required />
         </label>
-        <label className={labelClass}>Ends at
+        <label className={labelClass}>{tx("Ends at", "เวลาสิ้นสุด")}
           <input className={inputClass} type="time" value={endTime} onChange={event => setEndTime(event.target.value)} required />
         </label>
         <label className="flex items-center gap-2 pt-6 text-sm">
           <input type="checkbox" checked={active} onChange={event => setActive(event.target.checked)} />
-          Visible to learners
+          {tx("Visible to learners", "แสดงให้นักเรียนเห็น")}
         </label>
         <div className="flex gap-2 sm:col-span-2 lg:col-span-3">
           <button disabled={save.isPending} className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
-            {save.isPending ? "Saving…" : slotId ? "Update availability" : "Add availability"}
+            {save.isPending ? tx("Saving…", "กำลังบันทึก…") : slotId ? tx("Update availability", "อัปเดตเวลาว่าง") : tx("Add availability", "เพิ่มเวลาว่าง")}
           </button>
-          {slotId && <button type="button" onClick={reset} className="rounded-xl border px-4 py-2.5 text-sm">Cancel edit</button>}
+          {slotId && <button type="button" onClick={reset} className="rounded-xl border px-4 py-2.5 text-sm">{tx("Cancel edit", "ยกเลิกการแก้ไข")}</button>}
         </div>
       </form>
       <div className="mt-5 border-t pt-4">
-        <h3 className="font-semibold">Your weekly windows</h3>
-        {slots.isPending ? <p className="mt-2 text-sm text-slate-500">Loading availability…</p> : ownSlots.length === 0 ? <p className="mt-2 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No availability has been added yet.</p> : (
+        <h3 className="font-semibold">{tx("Your weekly windows", "ช่วงเวลาว่างประจำสัปดาห์ของคุณ")}</h3>
+        {slots.isPending ? <p className="mt-2 text-sm text-slate-500">{tx("Loading availability…", "กำลังโหลดเวลาว่าง…")}</p> : ownSlots.length === 0 ? <p className="mt-2 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">{tx("No availability has been added yet.", "ยังไม่มีการเพิ่มเวลาว่าง")}</p> : (
           <div className="mt-3 grid gap-2 md:grid-cols-2">
             {ownSlots.map(slot => <article key={slot.id} className="flex items-center justify-between gap-3 rounded-xl border p-3">
               <div>
-                <p className="font-semibold">{slot.organization_name} · {weekdays.find(day => day.value === slot.weekday)?.label ?? "Day"}</p>
+                <p className="font-semibold">{slot.organization_name} · {days[slot.weekday] ?? tx("Day", "วัน")}</p>
                 <p className="text-sm text-slate-600">{slot.start_time}–{slot.end_time} · {slot.timezone_name}</p>
-                <p className="text-xs text-slate-500">{slot.active ? "Visible to learners" : "Hidden from learners"}</p>
+                <p className="text-xs text-slate-500">{slot.active ? tx("Visible to learners", "แสดงให้นักเรียนเห็น") : tx("Hidden from learners", "ซ่อนจากนักเรียน")}</p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => edit(slot)} className="rounded-lg border px-3 py-1.5 text-xs font-semibold">Edit</button>
-                <button type="button" disabled={remove.isPending} onClick={() => remove.mutate(slot.id)} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 disabled:opacity-50">Delete</button>
+                <button type="button" onClick={() => edit(slot)} className="rounded-lg border px-3 py-1.5 text-xs font-semibold">{tx("Edit", "แก้ไข")}</button>
+                <button type="button" disabled={remove.isPending} onClick={() => remove.mutate(slot.id)} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 disabled:opacity-50">{tx("Delete", "ลบ")}</button>
               </div>
             </article>)}
           </div>
