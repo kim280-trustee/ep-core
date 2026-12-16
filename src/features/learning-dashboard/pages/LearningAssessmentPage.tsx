@@ -6,6 +6,7 @@ import { useAuth } from "@/core/auth";
 import { learningAssignmentsService } from "@/features/learning-assignments";
 import { learningAssessmentService } from "@/features/learning-assessment";
 import { learningActivityService } from "@/features/learning-activity";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 type Option = { id: string; text: string };
 type QuestionView = {
@@ -34,6 +35,7 @@ function optionsValue(value: unknown): Option[] {
 }
 
 export default function LearningAssessmentPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { assessmentId = "" } = useParams();
   const [searchParams] = useSearchParams();
@@ -91,7 +93,7 @@ export default function LearningAssessmentPage() {
 
   const startMutation = useMutation({
     mutationFn: async () => {
-      if (!user) throw new Error("You must be signed in.");
+      if (!user) throw new Error(t("studentAssessmentUi.signedInRequired"));
       const student = user;
       const attempts = await learningAssessmentService.listAttempts(student.id);
       const scopedAttempts = attempts.filter((attempt) => attempt.assessmentId === assessmentId && (!assignmentId || attempt.assignmentId === assignmentId || !attempt.assignmentId));
@@ -100,7 +102,7 @@ export default function LearningAssessmentPage() {
        const maxAttempts = assignmentQuery.data?.assignment.maxAttempts;
        const completedAttempts = scopedAttempts.filter((attempt) => attempt.status === "evaluated");
       if (maxAttempts !== null && maxAttempts !== undefined && completedAttempts.length >= maxAttempts) {
-        throw new Error("You have reached the maximum number of attempts for this assignment.");
+        throw new Error(t("studentAssessmentUi.maximumAttemptsReached"));
       }
       const previous = [...completedAttempts].sort((a, b) => b.attemptNumber - a.attemptNumber)[0] ?? null;
       return learningAssessmentService.createAttempt({
@@ -113,7 +115,7 @@ export default function LearningAssessmentPage() {
       });
     },
     onSuccess: async (attempt) => {
-      if (!user) throw new Error("You must be signed in.");
+      if (!user) throw new Error(t("studentAssessmentUi.signedInRequired"));
       const student = user;
       setAttemptId(attempt.id);
       setMessage(null);
@@ -140,7 +142,7 @@ export default function LearningAssessmentPage() {
 
   const answerMutation = useMutation({
     mutationFn: ({ questionId, optionId }: { questionId: string; optionId: string }) => {
-      if (!attemptId) throw new Error("Start the assessment first.");
+      if (!attemptId) throw new Error(t("studentAssessmentUi.startFirst"));
       return learningAssessmentService.saveAnswer({
         attemptId,
         assessmentQuestionId: questionId,
@@ -154,13 +156,13 @@ export default function LearningAssessmentPage() {
 
   const submitMutation = useMutation({
     mutationFn: async () => {
-      if (!attemptId) throw new Error("Start the assessment first.");
+      if (!attemptId) throw new Error(t("studentAssessmentUi.startFirst"));
       return learningAssessmentService.submitAttempt(attemptId);
     },
     onSuccess: async (attempt) => {
-      setMessage(attempt.status === "evaluated" ? "Assessment submitted and evaluated." : "Assessment submitted for evaluation.");
+      setMessage(attempt.status === "evaluated" ? t("studentAssessmentUi.submittedEvaluated") : t("studentAssessmentUi.submittedForEvaluation"));
 
-      if (!user) throw new Error("You must be signed in.");
+      if (!user) throw new Error(t("studentAssessmentUi.signedInRequired"));
       const student = user;
 
       if (sessionId) {
@@ -207,9 +209,9 @@ export default function LearningAssessmentPage() {
     },
   });
 
-  if (!user) return <div className="rounded-2xl border border-slate-200 bg-white p-6">Sign in to take this assessment.</div>;
+  if (!user) return <div className="rounded-2xl border border-slate-200 bg-white p-6">{t("studentAssessmentUi.signIn")}</div>;
   if (assessmentQuery.isPending || questionsQuery.isPending) return <div className="space-y-4"><div className="h-10 w-72 animate-pulse rounded-xl bg-slate-200" /><div className="h-72 animate-pulse rounded-2xl bg-slate-200" /></div>;
-  if (assessmentQuery.isError || questionsQuery.isError) return <div className="space-y-4"><Link to="/learning/assignments" className="inline-flex items-center gap-2 text-sm text-slate-600"><ArrowLeft size={16} /> Back to assignments</Link><div className="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800"><AlertCircle size={20} /><p>Assessment questions could not be loaded.</p></div></div>;
+  if (assessmentQuery.isError || questionsQuery.isError) return <div className="space-y-4"><Link to="/learning/assignments" className="inline-flex items-center gap-2 text-sm text-slate-600"><ArrowLeft size={16} /> {t("studentAssessmentUi.backToAssignments")}</Link><div className="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800"><AlertCircle size={20} /><p>{t("studentAssessmentUi.questionsLoadError")}</p></div></div>;
 
   const assessment = assessmentQuery.data;
   const started = Boolean(attemptId);
@@ -217,22 +219,22 @@ export default function LearningAssessmentPage() {
 
   return (
     <div className="space-y-6">
-      <Link to={assignmentId ? `/learning/assignments/${assignmentId}` : "/learning/assignments"} className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"><ArrowLeft size={16} /> Back</Link>
+      <Link to={assignmentId ? `/learning/assignments/${assignmentId}` : "/learning/assignments"} className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"><ArrowLeft size={16} /> {t("studentAssessmentUi.back")}</Link>
       <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
-        <p className="text-sm text-slate-300">Assessment</p>
+        <p className="text-sm text-slate-300">{t("studentAssessmentUi.assessment")}</p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{assessment.title}</h1>
-        <p className="mt-2 text-sm text-slate-300">{assessment.description || "Answer each question and submit when you are ready."}</p>
-        <p className="mt-4 text-sm text-slate-300">{questions.length} {questions.length === 1 ? "question" : "questions"}</p>
+        <p className="mt-2 text-sm text-slate-300">{assessment.description || t("studentAssessmentUi.descriptionDefault")}</p>
+        <p className="mt-4 text-sm text-slate-300">{questions.length} {questions.length === 1 ? t("studentAssessmentUi.question") : t("studentAssessmentUi.questions")}</p>
       </section>
 
       {!started && !evaluated && (
         <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-slate-900">Ready to begin?</h2>
-          <p className="mt-2 text-sm text-slate-600">Your answers are saved as you work. The server evaluates the published assessment when you submit it.</p>
+          <h2 className="text-lg font-semibold text-slate-900">{t("studentAssessmentUi.readyToBegin")}</h2>
+          <p className="mt-2 text-sm text-slate-600">{t("studentAssessmentUi.savedAnswerInfo")}</p>
           <button type="button" onClick={() => startMutation.mutate()} disabled={startMutation.isPending} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
-            {startMutation.isPending ? "Starting..." : "Start assessment"}
+            {startMutation.isPending ? t("studentAssessmentUi.starting") : t("studentAssessmentUi.startAssessment")}
           </button>
-          {startMutation.isError && <p className="mt-3 text-sm text-red-600">{startMutation.error instanceof Error ? startMutation.error.message : "Could not start assessment."}</p>}
+          {startMutation.isError && <p className="mt-3 text-sm text-red-600">{startMutation.error instanceof Error ? startMutation.error.message : t("studentAssessmentUi.startError")}</p>}
         </section>
       )}
 
@@ -260,9 +262,9 @@ export default function LearningAssessmentPage() {
             </article>
           ))}
           <button type="button" onClick={() => submitMutation.mutate()} disabled={submitMutation.isPending || answerMutation.isPending} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
-            <Send size={17} /> {submitMutation.isPending ? "Submitting..." : "Submit assessment"}
+            <Send size={17} /> {submitMutation.isPending ? t("studentAssessmentUi.submitting") : t("studentAssessmentUi.submitAssessment")}
           </button>
-          {submitMutation.isError && <p className="text-sm text-red-600">{submitMutation.error instanceof Error ? submitMutation.error.message : "Could not submit assessment."}</p>}
+          {submitMutation.isError && <p className="text-sm text-red-600">{submitMutation.error instanceof Error ? submitMutation.error.message : t("studentAssessmentUi.submitError")}</p>}
         </section>
       )}
 
@@ -271,12 +273,12 @@ export default function LearningAssessmentPage() {
           <div className="flex items-start gap-3">
             <CheckCircle2 className="mt-0.5 text-emerald-700" size={22} />
             <div>
-              <h2 className="text-lg font-semibold text-emerald-900">Assessment complete</h2>
+              <h2 className="text-lg font-semibold text-emerald-900">{t("studentAssessmentUi.completeTitle")}</h2>
               <p className="mt-1 text-sm text-emerald-800">
-                Score: {currentResult?.percentage ?? submitMutation.data?.percentage ?? 0}%
+                {t("studentAssessmentUi.score")}: {currentResult?.percentage ?? submitMutation.data?.percentage ?? 0}%
               </p>
               {message && <p className="mt-1 text-sm text-emerald-800">{message}</p>}
-              <Link to={assignmentId ? `/learning/assignments/${assignmentId}` : "/learning/progress"} className="mt-4 inline-flex rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-900">Continue</Link>
+              <Link to={assignmentId ? `/learning/assignments/${assignmentId}` : "/learning/progress"} className="mt-4 inline-flex rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-900">{t("studentAssessmentUi.continue")}</Link>
             </div>
           </div>
         </section>
