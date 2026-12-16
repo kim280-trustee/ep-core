@@ -182,7 +182,7 @@ test.describe("Student Portal automated journey", () => {
     await expect(page.getByRole("navigation").getByRole("link", { name: /rewards/i })).toBeVisible();
     await expect(page.getByRole("navigation").getByRole("link", { name: /vocabulary/i })).toBeVisible();
     await expect(page.getByRole("navigation").getByRole("link", { name: /teacher|parent|school admin/i })).toHaveCount(0);
-    await expect(page.getByText("Student Test")).toBeVisible();
+    await expect(page.getByText("Student Test").first()).toBeVisible();
   });
 
   test("opens assignments, progress, rewards and vocabulary pages", async ({ page }) => {
