@@ -142,7 +142,7 @@ export default function LearningAssignmentDetailPage() {
         className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"
       >
         <ArrowLeft size={16} />
-        Back to assignments
+        {t("studentAssignmentDetail.back")}
       </Link>
 
       <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
