@@ -53,7 +53,7 @@ export default function TeacherContentDetailPage() {
     queryFn: async () => {
       const items = await learningContentService.listContent(organizationId);
       const item = items.find((candidate) => candidate.id === id);
-      if (!item) throw new Error("Content item not found.");
+      if (!item) throw new Error(t("contentDetail.contentNotFound"));
       return item;
     },
     enabled: Boolean(id && organizationId),
@@ -220,15 +220,15 @@ export default function TeacherContentDetailPage() {
     setError("");
 
     if (!user?.id || !id || !latestVersion) {
-      setError("A current content version is required before saving.");
+      setError(t("contentDetail.currentVersionRequired"));
       return;
     }
     if (isRetired) {
-      setError("Retired content cannot be edited.");
+      setError(t("contentDetail.retiredCannotEdit"));
       return;
     }
     if (!currentBody.trim()) {
-      setError("Learning content cannot be empty.");
+      setError(t("contentDetail.contentCannotBeEmpty"));
       return;
     }
 
@@ -283,7 +283,7 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "teacher-content-library", organizationId] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the new version.");
+      setError(err instanceof Error ? err.message : t("contentDetail.saveVersionError"));
     } finally {
       setSaving(false);
     }
@@ -294,7 +294,7 @@ export default function TeacherContentDetailPage() {
     setError("");
     if (!id || !isDraft || !mappingCurriculumId || !mappingGradeLevelId || !mappingSubjectId ||
       !mappingSkillId || !mappingTopicId || !mappingObjectiveId) {
-      setError("Choose a curriculum, grade, subject and aligned learning objective.");
+      setError(t("contentDetail.objectiveSelectionRequired"));
       return;
     }
     const selectedSkill = mappingSkills.data?.find((entry) => entry.id === mappingSkillId);
@@ -306,11 +306,11 @@ export default function TeacherContentDetailPage() {
       !selectedObjective || selectedObjective.topicId !== mappingTopicId ||
       !alignedMappingObjectiveIds.has(mappingObjectiveId)
     ) {
-      setError("The selected objective does not match the chosen subject, curriculum and grade.");
+      setError(t("contentDetail.objectiveMismatch"));
       return;
     }
     if (currentContentSubjectId && selectedSkill.subjectId !== currentContentSubjectId) {
-      setError("All objectives linked to this content must belong to the same subject. Remove its existing objectives first to change subject.");
+      setError(t("contentDetail.objectiveSameSubject"));
       return;
     }
 
@@ -325,7 +325,7 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "content-library-objectives"] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not add the learning objective.");
+      setError(err instanceof Error ? err.message : t("contentDetail.addObjectiveError"));
     } finally {
       setSavingMapping(false);
     }
@@ -343,7 +343,7 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "content-library-objectives"] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not remove the learning objective.");
+      setError(err instanceof Error ? err.message : t("contentDetail.removeObjectiveError"));
     } finally {
       setSavingMapping(false);
     }
@@ -353,11 +353,11 @@ export default function TeacherContentDetailPage() {
     setError("");
 
     if (!user?.id || !id || !latestVersion) {
-      setError("A content version is required before review.");
+      setError(t("contentDetail.contentVersionRequired"));
       return;
     }
     if (!isDraft) {
-      setError("Only draft content can be submitted for review.");
+      setError(t("contentDetail.draftOnlyReview"));
       return;
     }
 
@@ -370,7 +370,7 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "teacher-content-library", organizationId] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not submit this content for review.");
+      setError(err instanceof Error ? err.message : t("contentDetail.submitReviewError"));
     } finally {
       setReviewing(false);
     }
@@ -380,11 +380,11 @@ export default function TeacherContentDetailPage() {
     setError("");
 
     if (!user?.id || !id || !latestVersion) {
-      setError("A content version is required before publishing.");
+      setError(t("contentDetail.contentVersionRequiredPublish"));
       return;
     }
     if (!isReview) {
-      setError("Content must be in review before it can be published.");
+      setError(t("contentDetail.reviewBeforePublish"));
       return;
     }
 
@@ -397,7 +397,7 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "teacher-content-library", organizationId] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not publish this content.");
+      setError(err instanceof Error ? err.message : t("contentDetail.publishError"));
     } finally {
       setPublishing(false);
     }
@@ -407,11 +407,11 @@ export default function TeacherContentDetailPage() {
     setError("");
 
     if (!user?.id || !id) {
-      setError("A content item is required before retiring.");
+      setError(t("contentDetail.contentItemRequiredRetire"));
       return;
     }
     if (!isPublished) {
-      setError("Only published content can be retired.");
+      setError(t("contentDetail.publishedOnlyRetire"));
       return;
     }
 
@@ -424,19 +424,19 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "teacher-content-library", organizationId] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not retire this content.");
+      setError(err instanceof Error ? err.message : t("contentDetail.retireError"));
     } finally {
       setRetiring(false);
     }
   }
 
-  if (!user) return <Message text="Sign in to manage learning content." />;
-  if (!id) return <Message text="No content item was selected." />;
+  if (!user) return <Message text={t("contentDetail.signIn")} />;
+  if (!id) return <Message text={t("contentDetail.noItemSelected")} />;
   if (classes.isPending || (Boolean(organizationId) && (content.isPending || versions.isPending || objectives.isPending)) || (objectives.isSuccess && objectiveAcademicContext.isPending)) {
     return <div className="h-96 animate-pulse rounded-2xl bg-slate-200" />;
   }
   if (classes.isError || !organizationId || content.isError || versions.isError || objectives.isError || !content.data) {
-    return <Message text="We could not load this content item." />;
+    return <Message text={t("contentDetail.loadError")} />;
   }
 
   const currentItem = content.data;
