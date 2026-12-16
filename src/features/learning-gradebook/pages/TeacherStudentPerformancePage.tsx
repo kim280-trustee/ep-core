@@ -95,7 +95,7 @@ export default function TeacherStudentPerformancePage() {
       rows.push([student?.name ?? "", student?.email ?? "", termId, subjectMap.get(entry.classSubjectId) ?? "", entry.title, entry.categoryId ? (categoryMap.get(entry.categoryId) ?? t("teacherUi.category"))  : t("teacherUi.other"), t("teacherUi.gradebookStatus_" + entry.status), String(entry.score), String(entry.maxScore), entry.percentage.toFixed(2), String(entry.includedInGrade), String(entry.late), entry.comment ?? ""]);
     }
     for (const grade of grades) {
-      rows.push([student?.name ?? "", student?.email ?? "", termId, subjectMap.get(grade.classSubjectId) ?? "", "TERM GRADE", "", grade.status === "finalized" ? t("teacherUi.finalized") : t("teacherUi.draft"), grade.score.toFixed(2), "100", grade.score.toFixed(2), "", "", grade.letterGrade ?? ""]);
+      rows.push([student?.name ?? "", student?.email ?? "", termId, subjectMap.get(grade.classSubjectId) ?? "", t("teacherUi.termGradeExport"), "", grade.status === "finalized" ? t("teacherUi.finalized") : t("teacherUi.draft"), grade.score.toFixed(2), "100", grade.score.toFixed(2), "", "", grade.letterGrade ?? ""]);
     }
     const csvCell = (value: string) => {
       let safe = value;
