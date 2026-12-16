@@ -195,7 +195,7 @@ export default function TeacherContentResponsesPage() {
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("contentResponses.studentResponse")}</p>
                   {codeSubmission ? (
                     <div className="mt-3 space-y-3">
-                      <div><p className="text-xs font-semibold text-slate-600">{t("contentResponses.submittedCode", { language: codeSubmission.language })}</p><pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-lg bg-slate-950 p-3 font-mono text-xs leading-5 text-emerald-100">{codeSubmission.code}</pre></div>
+                      <div><p className="text-xs font-semibold text-slate-600">{t("contentResponses.submittedCode") + " (" + codeSubmission.language + ")"}</p><pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-lg bg-slate-950 p-3 font-mono text-xs leading-5 text-emerald-100">{codeSubmission.code}</pre></div>
                       <div><p className="text-xs font-semibold text-slate-600">{t("contentResponses.programOutput")}</p><pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-lg bg-slate-900 p-3 font-mono text-xs leading-5 text-slate-100">{codeSubmission.output || t("contentResponses.noOutputRecorded")}</pre></div>
                     </div>
                   ) : projectSubmission ? (
