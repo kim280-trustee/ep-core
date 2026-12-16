@@ -24,7 +24,7 @@ export default function StudentLayout() {
     <LearningWorkspaceShell
       role="student"
       navigation={
-        <nav className="space-y-1" aria-label="Student portal navigation">
+        <nav className="space-y-1" aria-label={t("learningShell.studentNavigation")}>
           {items.map(({ to, labelKey, icon: Icon, end }) => (
             <NavLink
               key={to}

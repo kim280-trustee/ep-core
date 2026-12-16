@@ -1959,6 +1959,9 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     "schoolSetup.students": "students",
     "schoolSetup.teachers": "teachers",
     "schoolSetup.subjects": "Subjects",
+    "learningShell.studentNavigation": "Student portal navigation",
+    "learningShell.parentNavigation": "Parent portal navigation",
+    "learningShell.teacherNavigation": "Teacher portal navigation",
   },
   th: {
     "customers.customerNotFound": "ไม่พบลูกค้า",
@@ -3910,6 +3913,9 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     "schoolSetup.students": "นักเรียน",
     "schoolSetup.teachers": "ครู",
     "schoolSetup.subjects": "รายวิชา",
+    "learningShell.studentNavigation": "เมนูนำทางพอร์ทัลนักเรียน",
+    "learningShell.parentNavigation": "เมนูนำทางพอร์ทัลผู้ปกครอง",
+    "learningShell.teacherNavigation": "เมนูนำทางพอร์ทัลครู",
   }
 };
 

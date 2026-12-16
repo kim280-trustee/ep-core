@@ -86,7 +86,7 @@ export default function TeacherLayout() {
     <LearningWorkspaceShell
       role="teacher"
       navigation={
-        <nav className="space-y-5" aria-label="Teacher portal navigation">
+        <nav className="space-y-5" aria-label={t("learningShell.teacherNavigation")}>
           {navigationGroups.map((group) => (
             <div key={group.label ?? "dashboard"}>
               {group.label && <p className="px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">{t(group.label)}</p>}

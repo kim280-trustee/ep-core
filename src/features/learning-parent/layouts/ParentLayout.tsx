@@ -32,7 +32,7 @@ export default function ParentLayout() {
     <LearningWorkspaceShell
       role="parent"
       navigation={
-        <nav className="space-y-1" aria-label="Parent portal navigation">
+        <nav className="space-y-1" aria-label={t("learningShell.parentNavigation")}>
           {items.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
