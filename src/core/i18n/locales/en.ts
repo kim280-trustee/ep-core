@@ -3891,13 +3891,12 @@ export const en = {
     publishAssignment: "Publish assignment",
     alreadyPublished: "This assignment is already published.",
     attachBeforePublish: "Attach at least one published learning item before publishing.",
-  },
     questionPublished: "Question published.",
     learningItemAttached: "Learning item attached. Review the attached items below.",
     publishingAssignment: "Publishing assignment… checking its content, assessment and class permissions.",
     assignmentPublished: "Assignment published successfully and is ready for students.",
     assignmentPublishFailed: "Assignment was not published",
-
+  },
   teacherCreateAssignment: {
     validationRequired: "Complete all required assignment details.",
     selectClass: "Select a class before creating the assignment.",
