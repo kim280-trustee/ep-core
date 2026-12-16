@@ -8,16 +8,16 @@ import { learningAssessmentService } from "@/features/learning-assessment";
 import { learningActivityService } from "@/features/learning-activity";
 import { learningContentService } from "@/features/learning-content";
 
-function dateLabel(value: string | null, noDueDate: string) {
+function dateLabel(value: string | null, noDueDate: string, language: string) {
   if (!value) return noDueDate;
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-US", {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
 }
 
 export default function LearningAssignmentDetailPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { user } = useAuth();
   const { assignmentId } = useParams();
   const navigate = useNavigate();
@@ -142,7 +142,7 @@ export default function LearningAssignmentDetailPage() {
         className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"
       >
         <ArrowLeft size={16} />
-        Back to assignments
+        {t("studentAssignmentDetail.back")}
       </Link>
 
       <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
@@ -162,7 +162,7 @@ export default function LearningAssignmentDetailPage() {
           <span className="inline-flex items-center gap-2">
             <Clock3 size={16} />
             {assignment.dueAt
-              ? `${t("studentAssignmentDetail.due")} ${dateLabel(assignment.dueAt, t("studentAssignmentDetail.noDueDate"))}`
+              ? `${t("studentAssignmentDetail.due")} ${dateLabel(assignment.dueAt, t("studentAssignmentDetail.noDueDate"), language)}`
               : t("studentAssignmentDetail.noDueDate")}
           </span>
 
@@ -194,7 +194,7 @@ export default function LearningAssignmentDetailPage() {
 
           {progress?.lastActivityAt && (
             <span className="text-sm text-slate-500">
-              {t("studentAssignmentDetail.lastActivity")}{dateLabel(progress.lastActivityAt, t("studentAssignmentDetail.noDueDate"))}
+              {t("studentAssignmentDetail.lastActivity")}{dateLabel(progress.lastActivityAt, t("studentAssignmentDetail.noDueDate"), language)}
             </span>
           )}
         </div>
