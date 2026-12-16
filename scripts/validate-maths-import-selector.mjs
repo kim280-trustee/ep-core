@@ -25,7 +25,7 @@ assert.ok(page.includes("pack.curriculumCode === activeCurriculumCode && pack.su
   "Repository packs must be filtered by both selected curriculum and Mathematics subject.");
 assert.ok(page.includes("queryFn: () => learningContentService.listCurricula()"),
   "The selector must use the application's active curriculum catalogue.");
-assert.ok(page.includes("Primary Mathematics P1–P6 uses the active Thai Basic Education Core Curriculum catalogue and is available here."),
+assert.ok(page.includes('t("teacherUi.contentImportPackAvailabilityHelp")'),
   "Primary Mathematics packs must be exposed only through the active national curriculum mapping.");
 assert.ok(page.includes('setRepositoryPackId("");') && page.includes("setParsedLessons([])"),
   "Changing academic scope must clear the selected repository pack and parsed preview.");
