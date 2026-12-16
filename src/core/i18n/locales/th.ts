@@ -3896,6 +3896,9 @@ export const th = {
     publishingAssignment: "กำลังเผยแพร่งาน… ตรวจสอบเนื้อหา การประเมินผล และสิทธิ์ของชั้นเรียน",
     assignmentPublished: "เผยแพร่งานสำเร็จแล้วและพร้อมให้นักเรียนใช้งาน",
     assignmentPublishFailed: "ไม่สามารถเผยแพร่งานได้",
+    contentPublished: "เผยแพร่เนื้อหาแล้ว",
+    assessmentPublished: "เผยแพร่การประเมินผลแล้ว",
+    createDraftAssessment: "สร้างฉบับร่างการประเมินผล"
   },
   teacherCreateAssignment: {
     validationRequired: "กรอกรายละเอียดงานที่จำเป็นให้ครบ",
