@@ -117,8 +117,7 @@ export default function LearningContentRuntimePage() {
       if (!item) throw new Error(t("studentContentUi.notPartOfAssignment"));
       if (item.itemType !== "content") throw new Error(t("studentContentUi.notLearningContent"));
 
-      const contentItems = await learningContentService.listContent(result.assignment.organizationId ?? undefined);
-      const currentContent = contentItems.find((candidate) => candidate.id === content);
+      const currentContent = await learningContentService.getContent(content, result.assignment.organizationId ?? undefined);
       if (!currentContent || currentContent.status !== "published") {
         throw new Error(t("studentContentUi.notAvailable"));
       }
