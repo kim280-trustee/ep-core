@@ -3891,13 +3891,12 @@ export const th = {
     publishAssignment: "เผยแพร่งานที่มอบหมาย",
     alreadyPublished: "งานนี้เผยแพร่แล้ว",
     attachBeforePublish: "แนบรายการการเรียนรู้ที่เผยแพร่อย่างน้อยหนึ่งรายการก่อนเผยแพร่",
-  },
     questionPublished: "เผยแพร่คำถามแล้ว",
     learningItemAttached: "แนบรายการการเรียนรู้แล้ว โปรดตรวจสอบรายการที่แนบด้านล่าง",
     publishingAssignment: "กำลังเผยแพร่งาน… ตรวจสอบเนื้อหา การประเมินผล และสิทธิ์ของชั้นเรียน",
     assignmentPublished: "เผยแพร่งานสำเร็จแล้วและพร้อมให้นักเรียนใช้งาน",
     assignmentPublishFailed: "ไม่สามารถเผยแพร่งานได้",
-
+  },
   teacherCreateAssignment: {
     validationRequired: "กรอกรายละเอียดงานที่จำเป็นให้ครบ",
     selectClass: "เลือกชั้นเรียนก่อนสร้างงาน",
