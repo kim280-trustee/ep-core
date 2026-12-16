@@ -34,7 +34,6 @@ export function LearningNavigation() {
     <header className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <div className="flex items-center justify-between gap-2"><p className="text-sm font-bold text-slate-950">E&P Learning</p><LearningLanguageSelector compact /></div>
           <p className="truncate text-xs text-slate-500">
             {user?.name || t("learning.student")}{user?.email ? ` · ${user.email}` : ""}
           </p>
