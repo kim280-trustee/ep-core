@@ -23,7 +23,7 @@ const invitationCopy = {
 
 export default function StudentInvitationPage() {
   const navigate = useNavigate();
-  const [status, setStatus] = useState(invitationCopy[getLanguage()].accepting);
+  const [status, setStatus] = useState<string>(invitationCopy[getLanguage()].accepting);
   const [error, setError] = useState("");
 
   useEffect(() => {
