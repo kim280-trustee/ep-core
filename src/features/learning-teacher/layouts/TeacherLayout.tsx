@@ -54,13 +54,13 @@ export default function TeacherLayout() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
         <section className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h1 className="text-xl font-semibold text-slate-900">{teacherAccess.isError ? "Teacher access could not be loaded" : "No active teaching classes"}</h1>
+          <h1 className="text-xl font-semibold text-slate-900">{teacherAccess.isError ? t("teacherUi.accessLoadError") : t("teacherUi.noActiveClasses")}</h1>
           <p className="mt-2 text-sm text-slate-600">
             {teacherAccess.isError
-              ? "Your teacher membership was verified, but the class list could not be loaded. Please try again."
-              : "Your account does not currently have an active teaching class. Contact your school administrator if this is unexpected."}
+              ? t("teacherUi.accessLoadHelp")
+              : t("teacherUi.noActiveClassesHelp")}
           </p>
-          {teacherAccess.isError && <button type="button" onClick={() => void teacherAccess.refetch()} className="mt-5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Try again</button>}
+          {teacherAccess.isError && <button type="button" onClick={() => void teacherAccess.refetch()} className="mt-5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">{t("common.tryAgain")}</button>}
         </section>
       </main>
     );
