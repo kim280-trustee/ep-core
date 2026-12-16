@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 import { useAuthorization } from "@/features/auth/authorization/useAuthorization";
 import { learningAcademicService } from "@/features/learning-academic";
 import { learningEnrollmentService } from "@/features/learning-enrollment";
@@ -22,13 +21,14 @@ function exportCsv(
   schoolName: string,
   termName: string,
   overview: Array<[string, string]>,
+  labels: { school: string; term: string; overviewMetric: string; value: string; className: string; subject: string; finalizedStudentGrades: string; averageFinalizedScore: string },
 ) {
   const values = [
-    ["school", schoolName, "term", termName],
-    ["overview metric", "value"],
+    [labels.school, schoolName, labels.term, termName],
+    [labels.overviewMetric, labels.value],
     ...overview,
     [],
-    ["class", "subject", "finalized student grades", "average finalized score (%)"],
+    [labels.className, labels.subject, labels.finalizedStudentGrades, labels.averageFinalizedScore],
     ...rows.map((row) => [row.className, row.subjectName, String(row.finalizedCount), row.averageScore === null ? "" : row.averageScore.toFixed(2)]),
   ];
   const csv = "\uFEFF" + values.map((row) => row.map(csvCell).join(",")).join("\r\n");
@@ -190,7 +190,7 @@ export default function SchoolAnalyticsPage() {
   });
   const exportSupportCases = () => {
     const rows = [
-      ["class", "class_code", "student", "case", "priority", "status", "review_date", "evidence_reference", "notes", "outcome"],
+      [t("schoolAnalytics.supportCsvClass"), t("schoolAnalytics.supportCsvClassCode"), t("schoolAnalytics.supportCsvStudent"), t("schoolAnalytics.supportCsvCase"), t("schoolAnalytics.supportCsvPriority"), t("schoolAnalytics.supportCsvStatus"), t("schoolAnalytics.supportCsvReviewDate"), t("schoolAnalytics.supportCsvEvidenceReference"), t("schoolAnalytics.supportCsvNotes"), t("schoolAnalytics.supportCsvOutcome")],
       ...visibleSupportCases.map((item) => [item.className, item.classCode, item.studentName, item.title, item.priority, item.status, item.reviewDate ?? "", item.evidenceReference ?? "", item.notes, item.outcome ?? ""]),
     ];
     const csv = "\\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\\r\\n");
@@ -218,7 +218,6 @@ export default function SchoolAnalyticsPage() {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
-      <div className="flex justify-end"><LearningLanguageSelector compact /></div>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link to="/school-admin" className="text-sm font-semibold text-slate-500 hover:text-slate-900">← {t("schoolAdmin.setup")}</Link>
@@ -228,24 +227,34 @@ export default function SchoolAnalyticsPage() {
         </div>
         <button type="button" disabled={!rows.length || loading} onClick={() => exportCsv(
           rows.map((row) => ({ className: row.className, subjectName: row.subjectName, finalizedCount: row.finalizedCount, averageScore: row.averageScore })),
-          organization?.name ?? "School",
+          organization?.name ?? t("schoolAdmin.schoolOrganization"),
           term?.name ?? "",
           [
-            ["Academic year", years.find((item) => item.id === academicYearId)?.name ?? "All academic years"],
-            ["Class filter", classes.find((item) => item.id === classGroupId)?.name ?? "All classes"],
-            ["Subject filter", classSubjects.find((item) => item.id === validClassSubjectId)?.subjectName ?? "All subjects"],
-            ["Active students", String(studentIds.size)],
-            ["Active teachers", String(teacherIds.size)],
-            ["Active classes", String(visibleClasses.length)],
-            ["Finalized term grades", String(filteredFinalizedGrades.length)],
-            ["Average finalized score (%)", averageScore === null ? "No finalized grades" : averageScore.toFixed(2)],
-            ["Published assignments", String(assignmentSummary?.publishedAssignments ?? 0)],
-            ["Tracked assignment progress", String(assignmentSummary?.trackedAssignmentRecords ?? 0)],
-            ["Completed tracked assignments", String(assignmentSummary?.completedAssignmentRecords ?? 0)],
-            ["Assignment completion rate", assignmentSummary?.completionRate === null || assignmentSummary?.completionRate === undefined ? "No tracked progress" : assignmentSummary.completionRate.toFixed(2) + "%"],
-            ["Activity from", activityFrom || "Any date"],
-            ["Activity through", activityTo || "Any date"],
+            [t("schoolAnalytics.academicYearLabel"), years.find((item) => item.id === academicYearId)?.name ?? t("schoolAnalytics.allAcademicYears")],
+            [t("schoolAnalytics.classFilterLabel"), classes.find((item) => item.id === classGroupId)?.name ?? t("schoolAnalytics.allClasses")],
+            [t("schoolAnalytics.subjectFilterLabel"), classSubjects.find((item) => item.id === validClassSubjectId)?.subjectName ?? t("schoolAnalytics.allSubjects")],
+            [t("schoolAnalytics.activeStudents"), String(studentIds.size)],
+            [t("schoolAnalytics.activeTeachers"), String(teacherIds.size)],
+            [t("schoolAnalytics.activeClasses"), String(visibleClasses.length)],
+            [t("schoolAnalytics.finalizedTermGrades"), String(filteredFinalizedGrades.length)],
+            [t("schoolAnalytics.averageFinalizedScorePercent"), averageScore === null ? t("schoolAnalytics.noFinalizedGrades") : averageScore.toFixed(2)],
+            [t("schoolAnalytics.publishedAssignments"), String(assignmentSummary?.publishedAssignments ?? 0)],
+            [t("schoolAnalytics.trackedAssignmentProgress"), String(assignmentSummary?.trackedAssignmentRecords ?? 0)],
+            [t("schoolAnalytics.completedTrackedAssignments"), String(assignmentSummary?.completedAssignmentRecords ?? 0)],
+            [t("schoolAnalytics.assignmentCompletionRate"), assignmentSummary?.completionRate === null || assignmentSummary?.completionRate === undefined ? t("schoolAnalytics.noTrackedProgress") : assignmentSummary.completionRate.toFixed(2) + "%"],
+            [t("schoolAnalytics.activityFrom"), activityFrom || t("schoolAnalytics.anyDate")],
+            [t("schoolAnalytics.activityThrough"), activityTo || t("schoolAnalytics.anyDate")],
           ],
+          {
+            school: t("schoolAdmin.schoolOrganization"),
+            term: t("schoolSetup.termName"),
+            overviewMetric: t("schoolAnalytics.overviewMetric"),
+            value: t("schoolAnalytics.value"),
+            className: t("schoolAdmin.classFallback"),
+            subject: t("schoolAnalytics.subject"),
+            finalizedStudentGrades: t("schoolAnalytics.finalizedStudentGrades"),
+            averageFinalizedScore: t("schoolAnalytics.averageFinalizedScorePercent"),
+          },
         )} className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50">{t("schoolAnalytics.exportFiltered")}</button>
       </header>
 

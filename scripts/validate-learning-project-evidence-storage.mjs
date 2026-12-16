@@ -95,7 +95,7 @@ assert.match(runtimePage, /setProjectFiles\(\(current\) => current\.filter\(\(_,
   "Students must be able to remove a newly selected file");
 assert.match(runtimePage, /status === "draft"[\s\S]*?\.remove\(obsoletePaths\)/isu,
   "Obsolete draft evidence must be deleted only after response metadata is persisted");
-assert.match(runtimePage, /projectCleanupPaths\.length > 0[\s\S]*?Retry file cleanup/isu,
+assert.match(runtimePage, /projectCleanupPaths\.length > 0[\s\S]*?t\("studentContentUi\.retryCleanup"\)/isu,
   "Failed post-save cleanup must remain visible and retryable");
 assert.match(runtimePage, /projectAttachments\.length \+ projectFiles\.length \+ selected\.length > 3/isu,
   "The three-file cap must include saved and newly selected draft evidence");

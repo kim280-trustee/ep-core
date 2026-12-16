@@ -53,7 +53,7 @@ export default function TeacherContentDetailPage() {
     queryFn: async () => {
       const items = await learningContentService.listContent(organizationId);
       const item = items.find((candidate) => candidate.id === id);
-      if (!item) throw new Error("Content item not found.");
+      if (!item) throw new Error(t("contentDetail.contentNotFound"));
       return item;
     },
     enabled: Boolean(id && organizationId),
@@ -220,15 +220,15 @@ export default function TeacherContentDetailPage() {
     setError("");
 
     if (!user?.id || !id || !latestVersion) {
-      setError("A current content version is required before saving.");
+      setError(t("contentDetail.currentVersionRequired"));
       return;
     }
     if (isRetired) {
-      setError("Retired content cannot be edited.");
+      setError(t("contentDetail.retiredCannotEdit"));
       return;
     }
     if (!currentBody.trim()) {
-      setError("Learning content cannot be empty.");
+      setError(t("contentDetail.contentCannotBeEmpty"));
       return;
     }
 
@@ -283,7 +283,7 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "teacher-content-library", organizationId] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the new version.");
+      setError(err instanceof Error ? err.message : t("contentDetail.saveVersionError"));
     } finally {
       setSaving(false);
     }
@@ -294,7 +294,7 @@ export default function TeacherContentDetailPage() {
     setError("");
     if (!id || !isDraft || !mappingCurriculumId || !mappingGradeLevelId || !mappingSubjectId ||
       !mappingSkillId || !mappingTopicId || !mappingObjectiveId) {
-      setError("Choose a curriculum, grade, subject and aligned learning objective.");
+      setError(t("contentDetail.objectiveSelectionRequired"));
       return;
     }
     const selectedSkill = mappingSkills.data?.find((entry) => entry.id === mappingSkillId);
@@ -306,11 +306,11 @@ export default function TeacherContentDetailPage() {
       !selectedObjective || selectedObjective.topicId !== mappingTopicId ||
       !alignedMappingObjectiveIds.has(mappingObjectiveId)
     ) {
-      setError("The selected objective does not match the chosen subject, curriculum and grade.");
+      setError(t("contentDetail.objectiveMismatch"));
       return;
     }
     if (currentContentSubjectId && selectedSkill.subjectId !== currentContentSubjectId) {
-      setError("All objectives linked to this content must belong to the same subject. Remove its existing objectives first to change subject.");
+      setError(t("contentDetail.objectiveSameSubject"));
       return;
     }
 
@@ -325,7 +325,7 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "content-library-objectives"] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not add the learning objective.");
+      setError(err instanceof Error ? err.message : t("contentDetail.addObjectiveError"));
     } finally {
       setSavingMapping(false);
     }
@@ -343,7 +343,7 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "content-library-objectives"] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not remove the learning objective.");
+      setError(err instanceof Error ? err.message : t("contentDetail.removeObjectiveError"));
     } finally {
       setSavingMapping(false);
     }
@@ -353,11 +353,11 @@ export default function TeacherContentDetailPage() {
     setError("");
 
     if (!user?.id || !id || !latestVersion) {
-      setError("A content version is required before review.");
+      setError(t("contentDetail.contentVersionRequired"));
       return;
     }
     if (!isDraft) {
-      setError("Only draft content can be submitted for review.");
+      setError(t("contentDetail.draftOnlyReview"));
       return;
     }
 
@@ -370,7 +370,7 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "teacher-content-library", organizationId] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not submit this content for review.");
+      setError(err instanceof Error ? err.message : t("contentDetail.submitReviewError"));
     } finally {
       setReviewing(false);
     }
@@ -380,11 +380,11 @@ export default function TeacherContentDetailPage() {
     setError("");
 
     if (!user?.id || !id || !latestVersion) {
-      setError("A content version is required before publishing.");
+      setError(t("contentDetail.contentVersionRequiredPublish"));
       return;
     }
     if (!isReview) {
-      setError("Content must be in review before it can be published.");
+      setError(t("contentDetail.reviewBeforePublish"));
       return;
     }
 
@@ -397,7 +397,7 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "teacher-content-library", organizationId] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not publish this content.");
+      setError(err instanceof Error ? err.message : t("contentDetail.publishError"));
     } finally {
       setPublishing(false);
     }
@@ -407,11 +407,11 @@ export default function TeacherContentDetailPage() {
     setError("");
 
     if (!user?.id || !id) {
-      setError("A content item is required before retiring.");
+      setError(t("contentDetail.contentItemRequiredRetire"));
       return;
     }
     if (!isPublished) {
-      setError("Only published content can be retired.");
+      setError(t("contentDetail.publishedOnlyRetire"));
       return;
     }
 
@@ -424,19 +424,19 @@ export default function TeacherContentDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["learning", "teacher-content-library", organizationId] }),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not retire this content.");
+      setError(err instanceof Error ? err.message : t("contentDetail.retireError"));
     } finally {
       setRetiring(false);
     }
   }
 
-  if (!user) return <Message text="Sign in to manage learning content." />;
-  if (!id) return <Message text="No content item was selected." />;
+  if (!user) return <Message text={t("contentDetail.signIn")} />;
+  if (!id) return <Message text={t("contentDetail.noItemSelected")} />;
   if (classes.isPending || (Boolean(organizationId) && (content.isPending || versions.isPending || objectives.isPending)) || (objectives.isSuccess && objectiveAcademicContext.isPending)) {
     return <div className="h-96 animate-pulse rounded-2xl bg-slate-200" />;
   }
   if (classes.isError || !organizationId || content.isError || versions.isError || objectives.isError || !content.data) {
-    return <Message text="We could not load this content item." />;
+    return <Message text={t("contentDetail.loadError")} />;
   }
 
   const currentItem = content.data;
@@ -480,7 +480,7 @@ export default function TeacherContentDetailPage() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
             >
               <ClipboardPlus size={17} />
-              Reuse in assignment
+              {t("contentDetail.reuseAssignment")}
             </Link>
           </div>
         </section>
@@ -494,14 +494,14 @@ export default function TeacherContentDetailPage() {
 
       {objectives.data?.length ? (
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="font-semibold text-slate-900">{t("contentDetail.objectives")} and academic alignment</h2>
+          <h2 className="font-semibold text-slate-900">{t("contentDetail.objectivesAndAlignment")}</h2>
           {objectiveAcademicContext.isError ? (
-            <p role="alert" className="mt-3 text-sm text-red-700">Subject and curriculum details could not be loaded. Refresh the page to verify this content's academic alignment.</p>
+            <p role="alert" className="mt-3 text-sm text-red-700">{t("contentDetail.alignmentLoadError")}</p>
           ) : (
             <div className="mt-4 space-y-3">
               {objectiveAcademicDetails.map((link) => (
                 <div key={link.objectiveId} className="rounded-xl bg-slate-50 px-4 py-3">
-                  <p className="font-semibold text-slate-900">{link.objective?.name ?? "Learning objective unavailable"}</p>
+                  <p className="font-semibold text-slate-900">{link.objective?.name ?? t("contentDetail.objectiveUnavailable")}</p>
                   <p className="mt-1 text-xs text-slate-600">
                     {[link.subject?.name, link.skill?.name, link.topic?.name, link.objective?.code].filter(Boolean).join(" · ") || link.objectiveId}
                   </p>
@@ -514,7 +514,7 @@ export default function TeacherContentDetailPage() {
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-2 text-xs font-medium text-amber-700">No active curriculum and grade alignment was found.</p>
+                    <p className="mt-2 text-xs font-medium text-amber-700">{t("contentDetail.noActiveAlignment")}</p>
                   )}
                 </div>
               ))}
@@ -531,19 +531,19 @@ export default function TeacherContentDetailPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center gap-2">
             <Plus size={18} className="text-slate-500" />
-            <h2 className="font-semibold text-slate-900">Manage subject alignment</h2>
+            <h2 className="font-semibold text-slate-900">{t("contentDetail.manageSubjectAlignment")}</h2>
           </div>
-          <p className="mt-1 text-sm text-slate-500">Add or remove objectives while this content is a draft. All linked objectives must belong to the same subject.</p>
+          <p className="mt-1 text-sm text-slate-500">{t("contentDetail.manageAlignmentHelp")}</p>
 
           {(objectives.data ?? []).length > 0 && (
             <div className="mt-4 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Current objectives</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t("contentDetail.currentObjectives")}</p>
               {(objectives.data ?? []).map((entry) => {
                 const detail = objectiveAcademicDetails.find((candidate) => candidate.objectiveId === entry.objectiveId);
                 return (
                   <div key={entry.objectiveId} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2">
                     <span className="min-w-0 text-sm text-slate-700">{detail?.objective?.name ?? entry.objectiveId}</span>
-                    <button type="button" onClick={() => void removeContentObjective(entry.objectiveId)} disabled={savingMapping} className="shrink-0 rounded-lg p-2 text-red-700 hover:bg-red-100 disabled:opacity-50" aria-label="Remove learning objective">
+                    <button type="button" onClick={() => void removeContentObjective(entry.objectiveId)} disabled={savingMapping} className="shrink-0 rounded-lg p-2 text-red-700 hover:bg-red-100 disabled:opacity-50" aria-label={t("contentDetail.removeObjective")}>
                       <Trash2 size={16} />
                     </button>
                   </div>
@@ -553,48 +553,48 @@ export default function TeacherContentDetailPage() {
           )}
 
           <form onSubmit={addContentObjective} className="mt-4 grid gap-3 md:grid-cols-2">
-            <label className="block text-sm font-medium text-slate-700">Curriculum
+            <label className="block text-sm font-medium text-slate-700">{t("contentDetail.curriculum")}
               <select className="input mt-1 w-full" value={mappingCurriculumId} onChange={(event) => { setMappingCurriculumId(event.target.value); setMappingGradeLevelId(""); setMappingSubjectId(""); setMappingSkillId(""); setMappingTopicId(""); setMappingObjectiveId(""); }}>
-                <option value="">Choose curriculum</option>
+                <option value="">{t("schoolCatalog.chooseCurriculum")}</option>
                 {(objectiveAcademicContext.data?.curricula ?? []).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
-            <label className="block text-sm font-medium text-slate-700">Grade
+            <label className="block text-sm font-medium text-slate-700">{t("contentDetail.grade")}
               <select className="input mt-1 w-full" value={mappingGradeLevelId} onChange={(event) => { setMappingGradeLevelId(event.target.value); setMappingObjectiveId(""); }} disabled={!mappingCurriculumId || mappingGradeLevels.isPending}>
-                <option value="">Choose grade</option>
+                <option value="">{t("schoolCatalog.chooseGrade")}</option>
                 {(mappingGradeLevels.data ?? []).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
-            <label className="block text-sm font-medium text-slate-700">Subject
+            <label className="block text-sm font-medium text-slate-700">{t("contentDetail.subject")}
               <select className="input mt-1 w-full" value={mappingSubjectId} onChange={(event) => { setMappingSubjectId(event.target.value); setMappingSkillId(""); setMappingTopicId(""); setMappingObjectiveId(""); }} disabled={!mappingCurriculumId || mappingSubjects.isPending}>
-                <option value="">Choose subject</option>
+                <option value="">{t("schoolCatalog.chooseSubject")}</option>
                 {availableMappingSubjects.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
-            <label className="block text-sm font-medium text-slate-700">Skill
+            <label className="block text-sm font-medium text-slate-700">{t("contentDetail.skill")}
               <select className="input mt-1 w-full" value={mappingSkillId} onChange={(event) => { setMappingSkillId(event.target.value); setMappingTopicId(""); setMappingObjectiveId(""); }} disabled={!mappingSubjectId || mappingSkills.isPending}>
-                <option value="">Choose skill</option>
+                <option value="">{t("schoolCatalog.chooseSkill")}</option>
                 {(mappingSkills.data ?? []).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
-            <label className="block text-sm font-medium text-slate-700">Topic
+            <label className="block text-sm font-medium text-slate-700">{t("contentDetail.topic")}
               <select className="input mt-1 w-full" value={mappingTopicId} onChange={(event) => { setMappingTopicId(event.target.value); setMappingObjectiveId(""); }} disabled={!mappingSkillId || mappingTopics.isPending}>
-                <option value="">Choose topic</option>
+                <option value="">{t("schoolCatalog.chooseTopic")}</option>
                 {(mappingTopics.data ?? []).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
-            <label className="block text-sm font-medium text-slate-700">Learning objective
+            <label className="block text-sm font-medium text-slate-700">{t("contentDetail.learningObjective")}
               <select className="input mt-1 w-full" value={mappingObjectiveId} onChange={(event) => setMappingObjectiveId(event.target.value)} disabled={!mappingTopicId || mappingObjectives.isPending || mappingAlignments.isPending}>
-                <option value="">Choose aligned objective</option>
+                <option value="">{t("schoolCatalog.chooseAlignedObjective")}</option>
                 {availableMappingObjectives.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} ({entry.code})</option>)}
               </select>
             </label>
-            {(mappingGradeLevels.isError || mappingSubjects.isError || mappingSkills.isError || mappingTopics.isError || mappingObjectives.isError || mappingAlignments.isError) && <p role="alert" className="text-sm text-red-700 md:col-span-2">Academic options could not be loaded. Refresh the page and try again.</p>}
-            {objectiveAcademicContext.isError && <p role="alert" className="text-sm text-red-700 md:col-span-2">The existing subject assignment could not be verified. Refresh before changing objectives.</p>}
-            {currentContentSubjectId && <p className="text-xs text-slate-500 md:col-span-2">This content is currently assigned to {objectiveAcademicDetails.find((entry) => entry.subject?.id === currentContentSubjectId)?.subject?.name}. Select that subject for additional objectives. Remove all existing objectives before changing the content to another subject.</p>}
+            {(mappingGradeLevels.isError || mappingSubjects.isError || mappingSkills.isError || mappingTopics.isError || mappingObjectives.isError || mappingAlignments.isError) && <p role="alert" className="text-sm text-red-700 md:col-span-2">{t("contentDetail.academicOptionsLoadError")}</p>}
+            {objectiveAcademicContext.isError && <p role="alert" className="text-sm text-red-700 md:col-span-2">{t("contentDetail.subjectAssignmentVerifyError")}</p>}
+            {currentContentSubjectId && <p className="text-xs text-slate-500 md:col-span-2">{t("contentDetail.currentSubjectHelp")} {objectiveAcademicDetails.find((entry) => entry.subject?.id === currentContentSubjectId)?.subject?.name}. {t("contentDetail.sameSubjectHelp")}</p>}
             <div className="md:col-span-2">
               <button type="submit" disabled={savingMapping || !mappingObjectiveId || objectiveAcademicContext.isError || objectiveAcademicContext.isPending || mappingGradeLevels.isError || mappingSubjects.isError || mappingSkills.isError || mappingTopics.isError || mappingObjectives.isError || mappingAlignments.isError || mappingAlignments.isPending} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
-                <Plus size={16} />{savingMapping ? "Saving…" : "Add objective"}
+                <Plus size={16} />{savingMapping ? t("contentDetail.saving") : t("contentDetail.addObjective")}
               </button>
             </div>
           </form>
@@ -604,10 +604,10 @@ export default function TeacherContentDetailPage() {
       {latestTeacherGuidance.length > 0 && (
         <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold uppercase tracking-wide text-amber-900">Teacher only</span>
-            <h2 className="font-semibold text-amber-950">Safety and teaching guidance</h2>
+            <span className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold uppercase tracking-wide text-amber-900">{t("contentDetail.teacherOnly")}</span>
+            <h2 className="font-semibold text-amber-950">{t("contentDetail.safetyTeachingGuidance")}</h2>
           </div>
-          <p className="mt-1 text-sm text-amber-900">This guidance is visible to authorized teachers and is excluded from the student lesson.</p>
+          <p className="mt-1 text-sm text-amber-900">{t("contentDetail.teacherGuidanceVisibility")}</p>
           <div className="mt-4 space-y-4">
             {latestTeacherGuidance.map((section, index) => (
               <article key={index}>
@@ -667,13 +667,13 @@ export default function TeacherContentDetailPage() {
 
               {latestStructuredActivity?.type === "code_activity" && (
                 <label className="mt-4 block">
-                  <span className="mb-1.5 block text-sm font-medium text-slate-700">Student starter code (JavaScript)</span>
+                  <span className="mb-1.5 block text-sm font-medium text-slate-700">{t("contentDetail.studentStarterCode")}</span>
                   <textarea value={starterCodeDraft} onChange={(event) => setStarterCodeDraft(event.target.value)} maxLength={12000} spellCheck={false} className="input min-h-56 w-full resize-y font-mono text-sm" />
                 </label>
               )}
               {latestStructuredActivity?.type === "project_activity" && (
                 <label className="mt-4 block">
-                  <span className="mb-1.5 block text-sm font-medium text-slate-700">Project submission requirements</span>
+                  <span className="mb-1.5 block text-sm font-medium text-slate-700">{t("contentDetail.projectSubmissionRequirements")}</span>
                   <textarea value={projectRequirementsDraft} onChange={(event) => setProjectRequirementsDraft(event.target.value)} maxLength={3000} rows={4} className="input w-full resize-y" />
                 </label>
               )}
@@ -772,7 +772,7 @@ export default function TeacherContentDetailPage() {
       </form>
 
       <button type="button" onClick={() => navigate("/teacher/content")} className="text-sm font-medium text-slate-500 hover:text-slate-900">
-        Return to Content Library
+        {t("contentDetail.returnLibrary")}
       </button>
     </div>
   );

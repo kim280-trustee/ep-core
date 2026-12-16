@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 import { useAuthorization } from "@/features/auth/authorization/useAuthorization";
 import { learningSchoolAdminService } from "../services/learning-school-admin.service";
 import { learningAttendanceService } from "../services/learning-attendance.service";
@@ -88,10 +87,9 @@ export default function SchoolAttendanceReportPage() {
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
-      <div className="flex justify-end"><LearningLanguageSelector compact /></div>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Link to="/school-admin" className="text-sm font-semibold text-slate-500 hover:text-slate-900">← School Administration</Link>
+          <Link to="/school-admin" className="text-sm font-semibold text-slate-500 hover:text-slate-900">← {t("schoolAdmin.return")}</Link>
           <p className="mt-4 text-sm font-semibold text-indigo-700">{t("schoolAdmin.schoolInsights")}</p>
           <h1 className="mt-1 text-2xl font-bold text-slate-950 sm:text-3xl">{t("schoolAdmin.attendanceTitle")}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{t("schoolAdmin.attendanceDescription")}</p>
@@ -100,15 +98,15 @@ export default function SchoolAttendanceReportPage() {
       </header>
 
       <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-3 sm:p-5">
-        <label className="text-sm font-medium text-slate-700">School / organization
+        <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.schoolOrganization")}
           <select value={organizationId} onChange={(event) => setSelectedOrganizationId(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" disabled={organizations.length <= 1}>
             {organizations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
-        <label className="text-sm font-medium text-slate-700">From
+        <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.from")}
           <input type="date" value={startDate} max={endDate} onChange={(event) => setStartDate(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" required />
         </label>
-        <label className="text-sm font-medium text-slate-700">To
+        <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.to")}
           <input type="date" value={endDate} min={startDate} max={today} onChange={(event) => setEndDate(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" required />
         </label>
       </section>

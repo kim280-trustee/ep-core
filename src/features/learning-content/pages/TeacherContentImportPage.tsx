@@ -48,6 +48,7 @@ import { ArrowLeft, FileUp, Upload } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 import { learningTeacherService } from "@/features/learning-teacher/services/learning-teacher.service";
+import { useTranslation } from "@/core/i18n/useTranslation";
 import {
   learningContentService,
   learningPackImportService,
@@ -516,6 +517,7 @@ const repositoryPackLanguages: Record<string, "en" | "th"> = {
 };
 
 export default function TeacherContentImportPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [classGroupId, setClassGroupId] = useState("");
@@ -730,7 +732,7 @@ export default function TeacherContentImportPage() {
       setParsedLessons(parseTeacherPackMarkdown(pack.markdown));
       setFileName(pack.fileName);
     } catch (error) {
-      setFileError(error instanceof Error ? error.message : "The repository teacher pack could not be read.");
+      setFileError(error instanceof Error ? error.message : t("teacherUi.contentImportRepositoryReadError"));
     }
   }
 
@@ -744,11 +746,11 @@ export default function TeacherContentImportPage() {
     setImportProgress({ lessons: 0, questions: 0 });
     if (!file) return;
     if (file.size > 5_000_000) {
-      setFileError("Choose a Markdown teacher pack no larger than 5 MB (5,000,000 bytes).");
+      setFileError(t("teacherUi.contentImportFileTooLarge"));
       return;
     }
     if (!file.name.toLowerCase().endsWith(".md")) {
-      setFileError("Choose a Markdown (.md) teacher pack.");
+      setFileError(t("teacherUi.contentImportFileTypeError"));
       return;
     }
     try {
@@ -756,7 +758,7 @@ export default function TeacherContentImportPage() {
       setParsedLessons(parsed);
       setFileName(file.name);
     } catch (error) {
-      setFileError(error instanceof Error ? error.message : "The teacher pack could not be read.");
+      setFileError(error instanceof Error ? error.message : t("teacherUi.contentImportFileReadError"));
     }
   }
 
@@ -773,7 +775,7 @@ export default function TeacherContentImportPage() {
 
   async function importPack() {
     if (!user?.id || !organizationId || !activeCurriculumId || !activeSubjectId) {
-      setMessage("Sign in and select an organization, curriculum and subject before importing.");
+      setMessage(t("teacherUi.contentImportPreconditionError"));
       return;
     }
     if (!resolved.rows.length || resolved.errors.length) return;
@@ -822,7 +824,7 @@ export default function TeacherContentImportPage() {
           const integrity = questionIntegrity.get(makeImportCode(question.code));
           return `${makeImportCode(question.code)} (${integrity?.issue ?? "verification_missing"})`;
         }).join(", ");
-        throw new Error(`Existing question drafts are incomplete or do not match this pack: ${details}. No existing records were skipped or overwritten. Inspect the affected drafts before retrying.`);
+        throw new Error(t("teacherUi.contentImportExistingQuestionsPrefix") + details + t("teacherUi.contentImportExistingSuffix"));
       }
       const completeQuestionCodes = new Set(
         [...questionIntegrity.entries()]
@@ -850,7 +852,7 @@ export default function TeacherContentImportPage() {
           failedChunk = null;
           setImportProgress({ lessons: 0, questions: importedQuestions });
         }
-        setMessage(`Imported ${importedQuestions} new assessment question drafts; skipped ${skippedQuestions} existing question codes. All new items remain unpublished for teacher review.`);
+        setMessage(t("teacherUi.contentImportQuestionsSuccessPrefix") + importedQuestions + t("teacherUi.contentImportQuestionsSuccessMiddle") + skippedQuestions + t("teacherUi.contentImportQuestionsSuccessSuffix"));
       } else {
         const existingLessons = resolved.rows.filter((lesson) =>
           existing.contentCodes.has(makeImportCode(lesson.contentImportCode)),
@@ -861,7 +863,7 @@ export default function TeacherContentImportPage() {
           lessons: existingLessons,
         });
         if (incompleteContentCodes.size) {
-          throw new Error(`Existing lesson drafts are incomplete or do not match this pack: ${[...incompleteContentCodes].slice(0, 4).join(", ")}. No existing records were skipped or overwritten. Inspect the affected drafts before retrying.`);
+          throw new Error(t("teacherUi.contentImportExistingLessonsPrefix") + [...incompleteContentCodes].slice(0, 4).join(", ") + t("teacherUi.contentImportExistingSuffix"));
         }
         const lessonPlan = planResumableLessonImport(
           resolved.rows,
@@ -889,7 +891,7 @@ export default function TeacherContentImportPage() {
           failedChunk = null;
           setImportProgress({ lessons: importedLessons, questions: importedQuestions });
         }
-        setMessage(`Imported ${importedLessons} new lesson drafts and ${importedQuestions} new question drafts; safely skipped ${skippedLessons} complete lessons and reused any existing question drafts only after integrity verification. All new items remain unpublished for teacher review.`);
+        setMessage(t("teacherUi.contentImportLessonsSuccessPrefix") + importedLessons + t("teacherUi.contentImportLessonsSuccessMiddle") + importedQuestions + t("teacherUi.contentImportLessonsSuccessSkipped") + skippedLessons + t("teacherUi.contentImportLessonsSuccessSuffix"));
       }
       await invalidateImportQueries();
     } catch (error) {
@@ -898,19 +900,19 @@ export default function TeacherContentImportPage() {
       await invalidateImportQueries();
       const reason = failedChunk
         ? formatImportChunkFailure({ kind: failedChunk.kind, chunkNumber: failedChunk.number, totalChunks: failedChunk.total, error })
-        : error instanceof Error ? error.message : "Unknown import error.";
+        : error instanceof Error ? error.message : t("teacherUi.contentImportUnknownError");
       setMessage(importedLessons || importedQuestions
-        ? `Partial import: ${importedLessons} lesson drafts and ${importedQuestions} question drafts were saved in completed chunks. ${reason}`
-        : failedChunk ? `Nothing was saved from this run. ${reason}` : `Nothing was imported: ${reason}`);
+        ? t("teacherUi.contentImportPartialPrefix") + importedLessons + t("teacherUi.contentImportPartialMiddle") + importedQuestions + t("teacherUi.contentImportPartialQuestionMiddle") + reason
+        : failedChunk ? t("teacherUi.contentImportNothingSavedPrefix") + reason : t("teacherUi.contentImportNothingImportedPrefix") + reason);
     } finally {
       setImporting(false);
     }
   }
 
-  if (!user) return <Panel>Sign in with an authorized teacher account to import curriculum materials.</Panel>;
+  if (!user) return <Panel>{t("teacherUi.contentImportSignIn")}</Panel>;
   if (classes.isPending || curricula.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
   if (classes.isError || !classes.data?.length || curricula.isError || subjects.isError) {
-    return <Panel>Teacher organization or curriculum access could not be loaded. No content has been imported.</Panel>;
+    return <Panel>{t("teacherUi.contentImportLoadError")}</Panel>;
   }
 
   const ready = Boolean(
@@ -931,20 +933,20 @@ export default function TeacherContentImportPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header className="flex items-center gap-3">
-        <Link to="/teacher/content" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Back to content library">
+        <Link to="/teacher/content" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label={t("teacherUi.contentImportBack")}>
           <ArrowLeft size={19} />
         </Link>
         <div>
-          <div className="flex items-center gap-2 text-sm font-medium text-slate-500"><FileUp size={18} />Teacher Content Library</div>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Import a teacher pack</h1>
-          <p className="mt-1 text-sm text-slate-500">Follow the steps below to add teaching materials to your school library. You can review everything before anything is saved.</p>
+          <div className="flex items-center gap-2 text-sm font-medium text-slate-500"><FileUp size={18} />{t("teacherUi.contentImportLibrary")}</div>
+          <h1 className="mt-1 text-2xl font-bold text-slate-900">{t("teacherUi.contentImportTitle")}</h1>
+          <p className="mt-1 text-sm text-slate-500">{t("teacherUi.contentImportIntro")}</p>
         </div>
       </header>
 
       <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">1</span><div><h2 className="font-semibold text-slate-900">Choose your school and curriculum</h2><p className="mt-1 text-sm text-slate-500">Choose the school access and curriculum where these drafts belong. This does not change your class or its students.</p></div></div>
+        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">1</span><div><h2 className="font-semibold text-slate-900">{t("teacherUi.contentImportSchoolCurriculum")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherUi.contentImportSchoolHelp")}</p></div></div>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label="School access (your assigned class)">
+          <Field label={t("teacherUi.contentImportSchoolAccess")}>
             <select value={selectedClassGroupId} onChange={(event) => { setClassGroupId(event.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); clearLoadedPack(); }} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
               {(classes.data ?? []).map((item) => (
                 <option key={item.classGroup.id} value={item.classGroup.id}>
@@ -953,39 +955,39 @@ export default function TeacherContentImportPage() {
               ))}
             </select>
           </Field>
-          <Field label="Curriculum">
+          <Field label={t("teacherUi.contentImportCurriculum")}>
             <select value={activeCurriculumId} onChange={(event) => { setCurriculumId(event.target.value); setGradeLevelId(""); setSubjectId(""); clearLoadedPack(); }} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
               {(curricula.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </Field>
-          <Field label="Fallback grade (only used if a pack has no grade codes)">
+          <Field label={t("teacherUi.contentImportFallbackGrade")}>
             <select value={activeGradeLevelId} onChange={(event) => setGradeLevelId(event.target.value)} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
               {(gradeLevels.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </Field>
-          <Field label="Subject">
+          <Field label={t("teacherUi.contentImportSubject")}>
             <select value={activeSubjectId} onChange={(event) => { setSubjectId(event.target.value); clearLoadedPack(); }} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
               {(subjects.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </Field>
-          <Field label="Content language">
+          <Field label={t("teacherUi.contentImportLanguage")}>
             <select value={languageCode} onChange={(event) => setLanguageCode(event.target.value as "en" | "th")} className="input h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
-              <option value="en">English (en)</option>
-              <option value="th">Thai (th)</option>
+              <option value="en">{t("studentUi.english")} (en)</option>
+              <option value="th">{t("studentUi.thai")} (th)</option>
             </select>
           </Field>
         </div>
-        {organizationId && <p className="mt-3 text-xs text-slate-500">Organization: {organizationId}. Database permissions will independently verify your membership and teacher authoring rights.</p>}
+        {organizationId && <p className="mt-3 text-xs text-slate-500">{t("teacherUi.contentImportOrganization")} {organizationId}. {t("teacherUi.contentImportPermissionHelp")}</p>}
       </section>
 
       <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">2</span><div><h2 className="font-semibold text-slate-900">Choose the teaching pack</h2><p className="mt-1 text-sm text-slate-500">Select a prepared pack from the list. You do not need to download or upload repository packs yourself.</p></div></div>
+        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">2</span><div><h2 className="font-semibold text-slate-900">{t("teacherUi.contentImportChoosePack")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherUi.contentImportChoosePackHelp")}</p></div></div>
         <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-300 bg-slate-50 p-4 text-sm text-slate-800 shadow-sm hover:border-slate-500 hover:bg-slate-100">
           <input type="checkbox" checked={questionsOnly} onChange={(event) => setQuestionsOnly(event.target.checked)} className="mt-0.5" />
-          <span><strong>I am importing a separate question bank</strong><span className="mt-1 block text-xs text-slate-500">Choose this only when you have questions to add without importing lesson content. For a normal lesson pack, leave this unticked.</span></span>
+          <span><strong>{t("teacherUi.contentImportQuestionBankOnly")}</strong><span className="mt-1 block text-xs text-slate-500">{t("teacherUi.contentImportQuestionBankHelp")}</span></span>
         </label>
         <div className="mt-4">
-          <p className="mb-2 text-sm font-bold text-slate-800">Choose a prepared curriculum pack</p>
+          <p className="mb-2 text-sm font-bold text-slate-800">{t("teacherUi.contentImportPreparedPacks")}</p>
           {compatibleRepositoryPacks.length > 0 ? (
             <div className="grid gap-3 md:grid-cols-2">
               {compatibleRepositoryPacks.map((pack) => {
@@ -1002,7 +1004,7 @@ export default function TeacherContentImportPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block text-base font-bold text-slate-900">{pack.title}</span>
                       <span className="mt-1 block text-sm text-slate-600">{pack.gradeRange}</span>
-                      <span className="mt-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{pack.lessonCount} lessons · {pack.lessonCount * 3} questions</span>
+                      <span className="mt-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{pack.lessonCount} {t("teacherUi.lessons")} · {pack.lessonCount * 3} {t("teacherUi.questions")}</span>
                     </span>
                   </button>
                 );
@@ -1010,38 +1012,38 @@ export default function TeacherContentImportPage() {
             </div>
           ) : (
             <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-sm font-medium text-slate-600">
-              Select the matching curriculum and subject above to see available prepared packs.
+              {t("teacherUi.contentImportNoPacks")}
             </div>
           )}
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          Choose the grade range that matches the content you want to add. Packs mapped to draft-only curricula remain unavailable until academic approval. Primary Mathematics P1–P6 uses the active Thai Basic Education Core Curriculum catalogue and is available here.
+          {t("teacherUi.contentImportPackAvailabilityHelp")}
         </p>
-        {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · Will be saved as unpublished drafts.</p></div>}
-        <details className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-700">Have your own Markdown pack? Upload a file</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
+        {repositoryPackId && <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><strong>{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.title}</strong><p className="mt-1 text-xs text-slate-600">{repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount} lessons · {(repositoryTeacherPacks.find((pack) => pack.id === repositoryPackId)?.lessonCount ?? 0) * 3} questions · {t("teacherUi.contentImportUnpublishedDrafts")}</p></div>}
+        <details className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-700">{t("teacherUi.contentImportOwnMarkdown")}</summary><label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-6 text-center hover:bg-slate-50">
           <Upload size={24} className="text-slate-500" />
-          <span className="mt-2 text-sm font-semibold text-slate-800">Choose one .md teacher pack</span>
-          <span className="mt-1 text-xs text-slate-500">Maximum file size: 5 MB (5,000,000 bytes)</span>
+          <span className="mt-2 text-sm font-semibold text-slate-800">{t("teacherUi.contentImportChooseFile")}</span>
+          <span className="mt-1 text-xs text-slate-500">{t("teacherUi.contentImportMaxFileSize")}</span>
           <input type="file" accept=".md,text/markdown,text/plain" onChange={handleFileChange} className="sr-only" />
         </label></details>
-        {fileName && <p className="mt-3 text-sm text-slate-700">Selected: <strong>{fileName}</strong></p>}
+        {fileName && <p className="mt-3 text-sm text-slate-700">{t("teacherUi.contentImportSelected")} <strong>{fileName}</strong></p>}
         {fileError && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{fileError}</p>}
       </section>
 
-      {parsedLessons.length === 0 && <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm"><div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-500 text-base font-bold text-white shadow-sm">3</span><div><h2 className="font-semibold text-slate-900">Review your pack</h2><p className="mt-1 text-sm text-slate-500">After you choose a pack, we will check its lessons and match each one to the correct curriculum objective here.</p></div></div></section>}
+      {parsedLessons.length === 0 && <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm"><div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-500 text-base font-bold text-white shadow-sm">3</span><div><h2 className="font-semibold text-slate-900">{t("teacherUi.contentImportReviewPack")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherUi.contentImportReviewHelp")}</p></div></div></section>}
       {parsedLessons.length > 0 && (
         <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-          <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">3</span><div><h2 className="font-semibold text-slate-900">Review your pack and objective matches</h2><p className="mt-1 text-sm text-slate-500">Check the lesson and question totals, then review any objective-matching issues before importing.</p></div></div>
+          <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">3</span><div><h2 className="font-semibold text-slate-900">{t("teacherUi.contentImportReviewMatches")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherUi.contentImportMatchHelp")}</p></div></div>
           <div className="mt-3 flex flex-wrap gap-4 text-sm text-slate-600">
-            <span>{resolved.rows.length} grade-specific lessons detected</span>
-            <span>{resolved.rows.reduce((total, lesson) => total + lesson.questions.length, 0)} questions detected</span>
-            <span>{resolved.rows.length} grade-specific outcomes matched</span>
+            <span>{resolved.rows.length} {t("teacherUi.contentImportGradeLessonsDetected")}</span>
+            <span>{resolved.rows.reduce((total, lesson) => total + lesson.questions.length, 0)} {t("teacherUi.contentImportQuestionsDetected")}</span>
+            <span>{resolved.rows.length} {t("teacherUi.contentImportOutcomesMatched")}</span>
           </div>
-          {gradeLevels.isPending || catalogue.isPending || alignments.isPending ? <p className="mt-4 text-sm text-slate-500">Checking active curriculum grades and objective alignments…</p> : null}
-          {(gradeLevels.isError || catalogue.isError || alignments.isError) && <p className="mt-4 text-sm text-red-700">Academic catalogue could not be loaded. No import is allowed.</p>}
+          {gradeLevels.isPending || catalogue.isPending || alignments.isPending ? <p className="mt-4 text-sm text-slate-500">{t("teacherUi.contentImportCheckingAlignment")}</p> : null}
+          {(gradeLevels.isError || catalogue.isError || alignments.isError) && <p className="mt-4 text-sm text-red-700">{t("teacherUi.contentImportCatalogueError")}</p>}
           {resolved.errors.length > 0 && (
             <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
-              <p className="text-sm font-semibold text-red-800">Resolve these mapping issues before importing:</p>
+              <p className="text-sm font-semibold text-red-800">{t("teacherUi.contentImportResolveIssues")}</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-red-700">
                 {resolved.errors.map((error) => <li key={error}>{error}</li>)}
               </ul>
@@ -1062,16 +1064,16 @@ export default function TeacherContentImportPage() {
       )}
 
       <section className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">4</span><div><h2 className="font-semibold text-slate-900">Save the materials as drafts</h2><p className="mt-1 text-sm text-slate-500">Nothing is published. Your imported content stays in the teacher library for review.</p></div></div>
-        <p className="mt-3 text-sm text-slate-500">{questionsOnly ? "Each question is linked to its exact grade-level objective and saved as a manual-review question. Answer keys remain protected. No lessons are created and nothing is published." : "Each lesson is linked to its exact objective. Its three questions are created as manual-review short answers, and answer keys remain in the protected evaluation-key table. Nothing is published."}</p>
-        {(importProgress.lessons > 0 || importProgress.questions > 0) && <p className="mt-3 text-sm text-slate-700">Saved so far: {importProgress.lessons} lessons and {importProgress.questions} questions.</p>}
+        <div className="flex items-start gap-4 rounded-xl bg-slate-100 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">4</span><div><h2 className="font-semibold text-slate-900">{t("teacherUi.contentImportSaveDrafts")}</h2><p className="mt-1 text-sm text-slate-500">{t("teacherUi.contentImportDraftHelp")}</p></div></div>
+        <p className="mt-3 text-sm text-slate-500">{questionsOnly ? t("teacherUi.contentImportQuestionBankHelpText") : t("teacherUi.contentImportLessonPackHelpText")}</p>
+        {(importProgress.lessons > 0 || importProgress.questions > 0) && <p className="mt-3 text-sm text-slate-700">{t("teacherUi.contentImportSavedSoFar")} {importProgress.lessons} {t("teacherUi.lessons")} {t("teacherUi.and")} {importProgress.questions} {t("teacherUi.questions")}.</p>}
         {message && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{message}</p>}
-        {!fileName && <p className="mt-3 text-sm text-slate-500">Choose a pack above to enable the review and import steps.</p>}
-        {fileName && !ready && <p className="mt-3 text-sm text-amber-700">Your pack is being checked. Import becomes available when all curriculum and objective checks pass.</p>}
+        {!fileName && <p className="mt-3 text-sm text-slate-500">{t("teacherUi.contentImportChoosePackToContinue")}</p>}
+        {fileName && !ready && <p className="mt-3 text-sm text-amber-700">{t("teacherUi.contentImportCheckingPack")}</p>}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <Link to="/teacher/content" className="text-sm font-medium text-slate-600 hover:text-slate-900">Cancel</Link>
+          <Link to="/teacher/content" className="text-sm font-medium text-slate-600 hover:text-slate-900">{t("teacherUi.cancel")}</Link>
           <button type="button" onClick={importPack} disabled={!ready || importing} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-base font-bold text-white shadow-md transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none">
-            <Upload size={16} />{importing ? "Importing…" : "Import validated drafts"}
+            <Upload size={16} />{importing ? t("teacherUi.contentImportImporting") : t("teacherUi.contentImportImportDrafts")}
           </button>
         </div>
       </section>
