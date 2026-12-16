@@ -2257,6 +2257,7 @@ export const en = {
   },
 
   contentCreate: {
+    signIn: "Sign in with your teacher account to create learning content.",
     organizationMissing: "Your teacher organization could not be identified. Check your school access.",
     requiredFields: "Complete all required fields before saving.",
     titleLength: "The title must contain between 3 and 160 characters.",
