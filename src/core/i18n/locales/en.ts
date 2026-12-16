@@ -505,6 +505,7 @@ export const en = {
     thai: "ไทย",
     navigation: {
       dashboard: "Dashboard",
+      teacherDashboard: "Teacher Dashboard",
       dailyHub: "Daily Hub",
       aiCoach: "AI Coach",
       assignments: "Assignments",
