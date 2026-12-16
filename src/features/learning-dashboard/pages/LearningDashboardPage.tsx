@@ -197,7 +197,7 @@ export default function LearningDashboardPage() {
         </div>
         <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-slate-600">
           <span>{rewardLevelProgress}% {t("studentDashboard.progressToNext")}</span>
-          <span>{nextRewardLevel.minXp - rewardXp} {t("studentDashboard.xpTo")}{nextRewardLevel.name}</span>
+          <span>{nextRewardLevel.minXp - rewardXp} {t("studentDashboard.xpTo")}{t(`studentDashboard.rewardLevel${nextRewardLevel.minXp}Name`)}</span>
         </div>
       </div> : <p className="mt-4 text-sm font-medium text-slate-700">{t("studentDashboard.highestLevel")}</p>}
     </section>}
