@@ -7,9 +7,9 @@ import { learningRuntimeService } from "@/features/learning-runtime";
 import type { LearningAssignmentProgress } from "@/features/learning-assignments";
 import { useTranslation } from "@/core/i18n/useTranslation";
 
-function dateLabel(value: string | null, noDueDate: string) {
+function dateLabel(value: string | null, noDueDate: string, language: string) {
   if (!value) return noDueDate;
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
 }
 
 type AssignmentFilter = "all" | "not_started" | "in_progress" | "completed" | "overdue";
@@ -23,7 +23,7 @@ const filterOptions: { value: AssignmentFilter; label: string }[] = [
 ];
 
 export default function LearningAssignmentsPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filter, setFilter] = useState<AssignmentFilter>("all");
@@ -114,7 +114,7 @@ export default function LearningAssignmentsPage() {
 }
 
 function AssignmentCard({ assignment, progress, subjectName }: { assignment: (Awaited<ReturnType<typeof learningRuntimeService.getStudentOverview>>)["assignments"][number]; progress?: LearningAssignmentProgress; subjectName?: string }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const status = progress?.status ?? "not_started";
   const statusText = status === "in_progress" ? t("studentAssignments.inProgress") : status === "completed" ? t("studentAssignments.completed") : status === "overdue" ? t("studentAssignments.overdue") : t("studentAssignments.notStarted");
   const Icon = status === "completed" ? CheckCircle2 : Clock3;
@@ -134,7 +134,7 @@ function AssignmentCard({ assignment, progress, subjectName }: { assignment: (Aw
         <span className="flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"><Icon size={13} />{statusText}</span>
       </div>
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-        <span className="text-xs text-slate-500">{assignment.dueAt ? `${t("studentAssignments.due")}${dateLabel(assignment.dueAt, t("studentAssignments.noDueDate"))}` : t("studentAssignments.noDueDate")}</span>
+        <span className="text-xs text-slate-500">{assignment.dueAt ? `${t("studentAssignments.due")}${dateLabel(assignment.dueAt, t("studentAssignments.noDueDate"), language)}` : t("studentAssignments.noDueDate")}</span>
         <Link to={`/learning/assignments/${assignment.id}`} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800">
           {status === "in_progress" ? t("studentAssignments.continue") : status === "completed" ? t("studentAssignments.review") : t("studentAssignments.open")} <ArrowRight size={15} />
         </Link>
