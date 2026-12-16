@@ -2,28 +2,17 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { authService, useAuth } from "@/core/auth";
 import type { LoginDestination } from "@/core/auth";
+import { useTranslation } from "@/core/i18n/useTranslation";
 
 interface LoginLocationState {
   from?: string;
 }
 
 const PORTAL_DETAILS: Record<LoginDestination, { title: string; description: string }> = {
-  "/teacher": {
-    title: "Teacher Portal",
-    description: "Manage classes, lessons, assignments and student progress.",
-  },
-  "/learning": {
-    title: "Student Portal",
-    description: "Continue learning and view your assignments and progress.",
-  },
-  "/parent": {
-    title: "Parent Portal",
-    description: "View linked students and follow their learning progress.",
-  },
-  "/school-admin": {
-    title: "School Admin Portal",
-    description: "Manage school learning operations and academic records.",
-  },
+  "/teacher": { title: "auth.login.teacherTitle", description: "auth.login.teacherDescription" },
+  "/learning": { title: "auth.login.studentTitle", description: "auth.login.studentDescription" },
+  "/parent": { title: "auth.login.parentTitle", description: "auth.login.parentDescription" },
+  "/school-admin": { title: "auth.login.adminTitle", description: "auth.login.adminDescription" },
 };
 
 function isPathWithin(path: string | undefined, root: string): path is string {
@@ -38,6 +27,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { refreshUser } = useAuth();
+  const { t, language, changeLanguage } = useTranslation();
   const locationState = location.state as LoginLocationState | null;
   const requestedPath = locationState?.from;
 
@@ -53,7 +43,7 @@ export function LoginPage() {
 
     const normalizedEmail = email.trim();
     if (!normalizedEmail || !password) {
-      setError("Enter your email address and password.");
+      setError(t("auth.login.credentialsRequired"));
       return;
     }
 
@@ -67,7 +57,7 @@ export function LoginPage() {
 
       const session = await authService.getSession();
       if (!session?.user) {
-        throw new Error("Sign-in did not create an active session. Please try again.");
+        throw new Error("auth.login.sessionFailed");
       }
       sessionEstablished = true;
 
@@ -77,14 +67,14 @@ export function LoginPage() {
         sessionEstablished = false;
         await refreshUser();
         throw new Error(
-          "This email is not linked to an E&P Learning student, teacher, parent, or school administrator account. Contact your school administrator.",
+          "auth.login.noLearningAccess",
         );
       }
 
       const refreshedUser = await refreshUser();
       if (!refreshedUser || refreshedUser.authUserId !== session.user.id) {
         throw new Error(
-          "Your sign-in succeeded, but we could not verify your E&P account profile. Please try again or contact your school administrator.",
+          "auth.login.profileFailed",
         );
       }
 
@@ -102,11 +92,8 @@ export function LoginPage() {
           // Keep the original authentication/authorization error visible.
         }
       }
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Sign-in failed. Please check your details and try again.",
-      );
+      const message = err instanceof Error ? err.message : "";
+      setError(message.startsWith("auth.login.") ? t(message) : t("auth.login.failed"));
     } finally {
       setLoading(false);
     }
@@ -126,30 +113,27 @@ export function LoginPage() {
       setAvailablePortals([]);
       setPassword("");
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "We could not sign you out. Please try again.",
-      );
+      setError(t("auth.login.signOutFailed"));
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
+    <div className="relative flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
+      <label className="absolute right-4 top-4 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"><span>{t("auth.login.language")}</span><select aria-label={t("auth.login.language")} value={language} onChange={(event) => changeLanguage(event.target.value as "en" | "th")} className="bg-transparent font-semibold outline-none"><option value="en">English</option><option value="th">ไทย</option></select></label>
       {availablePortals.length > 1 ? (
         <section
           aria-labelledby="portal-selection-title"
           className="w-full max-w-md space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
         >
           <div>
-            <p className="text-sm font-bold tracking-wide text-slate-500">E&P TECHNOLOGIES</p>
+            <p className="text-sm font-bold tracking-wide text-slate-500">{t("auth.login.brand")}</p>
             <h1 id="portal-selection-title" className="mt-2 text-2xl font-bold text-slate-950">
-              Choose your portal
+              {t("auth.login.choosePortal")}
             </h1>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              This account has access to more than one E&P Learning portal. Select where you want to continue.
+              {t("auth.login.choosePortalDescription")}
             </p>
             <p className="mt-2 text-sm font-medium text-slate-700">{email.trim()}</p>
           </div>
@@ -163,10 +147,10 @@ export function LoginPage() {
                 className="w-full rounded-xl border border-slate-200 p-4 text-left transition hover:border-slate-500 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300"
               >
                 <span className="block text-base font-semibold text-slate-900">
-                  {PORTAL_DETAILS[destination].title}
+                  {t(PORTAL_DETAILS[destination].title)}
                 </span>
                 <span className="mt-1 block text-sm leading-5 text-slate-600">
-                  {PORTAL_DETAILS[destination].description}
+                  {t(PORTAL_DETAILS[destination].description)}
                 </span>
               </button>
             ))}
@@ -184,7 +168,7 @@ export function LoginPage() {
             disabled={loading}
             className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
           >
-            {loading ? "Signing out..." : "Sign out"}
+            {loading ? t("auth.login.signingOut") : t("auth.login.signOut")}
           </button>
         </section>
       ) : (
@@ -195,18 +179,18 @@ export function LoginPage() {
         >
           <div>
             <p className="text-sm font-bold tracking-wide text-slate-500">E&P TECHNOLOGIES</p>
-            <h1 className="mt-2 text-2xl font-bold text-slate-950">Sign in to E&P Learning</h1>
+            <h1 className="mt-2 text-2xl font-bold text-slate-950">{t("auth.login.title")}</h1>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Continue to your teacher, student, parent, or school administrator portal.
+              {t("auth.login.description")}
             </p>
           </div>
 
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-slate-700">Email address</span>
+            <span className="text-sm font-medium text-slate-700">{t("auth.login.email")}</span>
             <input
               type="email"
               name="email"
-              placeholder="you@example.com"
+              placeholder={t("auth.login.emailPlaceholder")}
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
@@ -219,11 +203,11 @@ export function LoginPage() {
           </label>
 
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-slate-700">Password</span>
+            <span className="text-sm font-medium text-slate-700">{t("auth.login.password")}</span>
             <input
               type="password"
               name="password"
-              placeholder="Enter your password"
+              placeholder={t("auth.login.passwordPlaceholder")}
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -244,11 +228,11 @@ export function LoginPage() {
             disabled={loading}
             className="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? t("auth.login.submitting") : t("auth.login.submit")}
           </button>
 
           <p className="text-center text-sm leading-5 text-slate-500">
-            Need an account? Contact your school administrator.
+            {t("auth.login.accountHelp")}
           </p>
         </form>
       )}
