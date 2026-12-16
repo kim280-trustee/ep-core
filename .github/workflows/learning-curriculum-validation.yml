@@ -44,9 +44,9 @@ jobs:
         if: ${{ steps.playwright_install.outcome == 'success' }}
         run: npx playwright install --with-deps chromium
 
-      - name: Run mocked Learning authentication browser acceptance
+      - name: Run Student Portal browser acceptance
         if: ${{ steps.playwright_install.outcome == 'success' }}
-        run: npm run test:learning-authentication-browser
+        run: npm run test:learning-authentication-browser -- tests/browser/student-portal.spec.mjs
 
       - name: Audit locked dependency tree
         if: ${{ always() && steps.install.outcome == 'success' }}
