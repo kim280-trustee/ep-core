@@ -2179,6 +2179,7 @@ export const en = {
     termCode: "Term code",
     termDateRange: "Term dates must be within the academic year.",
     termName: "Term name",
+    termNamePlaceholder: "e.g. Term 1",
     termRequiredFields: "Enter the term name and code.",
     termSequencePositive: "Term sequence must be a positive number.",
     termWithinYearPrefix: "The term must fall within the selected academic year.",
