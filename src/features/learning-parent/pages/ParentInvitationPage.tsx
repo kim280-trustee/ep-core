@@ -40,7 +40,7 @@ export default function ParentInvitationPage() {
             if (active) navigate("/parent", { replace: true });
           }, 500);
         }
-      } catch (cause) {
+      } catch {
         if (active) {
           setError(t("parentInvitation.failed"));
           setStatus("");
