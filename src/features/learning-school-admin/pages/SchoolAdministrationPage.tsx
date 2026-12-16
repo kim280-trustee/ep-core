@@ -75,7 +75,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 export default function SchoolAdministrationPage() {
   const { user, loading: authLoading } = useAuth();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const translateAcademicStatus = (status: string) => status === "planned" ? t("schoolSetup.planned") : status === "active" ? t("schoolAdmin.active") : status === "closed" ? t("schoolSetup.closed") : status === "archived" ? t("schoolSetup.archived") : status;
   const authorization = useAuthorization();
   const queryClient = useQueryClient();
