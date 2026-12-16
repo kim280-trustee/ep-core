@@ -693,7 +693,7 @@ export default function SchoolAdministrationPage() {
   if (!canManage) return <div className="mx-auto max-w-4xl rounded-2xl border border-amber-200 bg-amber-50 p-8 text-amber-950"><h1 className="text-xl font-semibold">{t("schoolAdmin.accessRequired")}</h1><p className="mt-2 text-sm">{t("schoolSetup.permissionDescription")}</p><Link className="mt-4 inline-block text-sm font-semibold underline" to="/teacher">{t("learning.teacherWorkspace")}</Link></div>;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div lang={language === "th" ? "th-TH" : "en-US"} className="mx-auto max-w-7xl space-y-6">
       <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-teal-900 p-5 text-white shadow-xl shadow-indigo-950/10 sm:p-7 lg:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 -z-10 h-64 w-64 rounded-full border-[28px] border-white/[0.05]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-1/3 -z-10 h-56 w-56 rounded-full bg-teal-400/10 blur-3xl" />
