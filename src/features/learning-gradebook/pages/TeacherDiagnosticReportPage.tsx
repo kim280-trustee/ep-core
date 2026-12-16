@@ -146,7 +146,7 @@ export default function TeacherDiagnosticReportPage() {
     }
     return [...counts.entries()].map(([objectiveId, count]) => ({
       objectiveId,
-      name: objectiveNames.get(objectiveId) ?? "Learning objective",
+      name: objectiveNames.get(objectiveId) ?? t("teacherUi.learningObjective"),
       ...count,
       percentage: count.attempted ? Math.round((count.correct / count.attempted) * 100) : 0,
     })).sort((a, b) => a.percentage - b.percentage || a.name.localeCompare(b.name));
@@ -170,7 +170,7 @@ export default function TeacherDiagnosticReportPage() {
     const gaps = [...objectiveCounts.entries()]
       .map(([objectiveId, counts]) => ({
         objectiveId,
-        name: objectiveNames.get(objectiveId) ?? "Learning objective",
+        name: objectiveNames.get(objectiveId) ?? t("teacherUi.learningObjective"),
         percentage: Math.round((counts.correct / counts.attempted) * 100),
       }))
       .filter((objective) => objective.percentage < 60)
