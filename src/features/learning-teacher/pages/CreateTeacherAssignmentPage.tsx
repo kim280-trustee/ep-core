@@ -47,7 +47,7 @@ export default function CreateTeacherAssignmentPage() {
       const selected = classesQuery.data?.find((item) => item.classGroup.id === classGroupId);
       if (!selected) throw new Error(t("teacherCreateAssignment.selectClass"));
       if (selected.subjects.length > 0 && !classSubjectId) {
-        throw new Error("Select a subject for this class before creating the assignment.");
+        throw new Error(t("teacherCreateAssignmentValidation.subjectRequired"));
       }
       if (classSubjectId && !selected.subjects.some((subject) => subject.id === classSubjectId)) {
         throw new Error(t("teacherCreateAssignment.subjectMismatch"));
