@@ -226,11 +226,11 @@ export default function QuestionBankPage() {
   const createMutation = useMutation({
     mutationFn: async () => {
       if (!user?.id || !organizationId || !selectedClass || !selectedSubjectId || !academicScopeReady) {
-        throw new Error("Select an organization class, curriculum, grade and subject before creating questions.");
+        throw new Error(t("questionBank.selectScopeError"));
       }
       if (!code.trim() || !prompt.trim() || !objectiveId) throw new Error(t("questionBank.required"));
       if (!objectives.data?.some((objective) => objective.id === objectiveId)) {
-        throw new Error("The selected learning objective is not available for this curriculum, grade and subject. Select a valid objective and try again.");
+        throw new Error(t("questionBank.objectiveUnavailable"));
       }
       if (questionType === "single_choice" && choices.some((choice) => !choice.label.trim())) throw new Error(t("questionBank.completeOptions"));
       if ((questionType === "single_choice" || questionType === "true_false") && !correctOption) throw new Error(t("questionBank.chooseCorrect"));
@@ -305,7 +305,7 @@ export default function QuestionBankPage() {
           <p className="mt-1 text-sm text-slate-500">{t("questionBank.intro")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to="/teacher/content/import" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Import teacher pack</Link>
+          <Link to="/teacher/content/import" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{t("questionBank.importPack")}</Link>
           <button type="button" onClick={resetForm} className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"><Plus size={16} />{t("questionBank.new")}</button>
         </div>
       </div>
@@ -313,33 +313,33 @@ export default function QuestionBankPage() {
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <label className="block space-y-2">
-            <span className="text-sm font-medium text-slate-700">Organization access class</span>
+            <span className="text-sm font-medium text-slate-700">{t("questionBank.organizationClass")}</span>
             <select value={activeClassGroupId} onChange={(e) => { setClassGroupId(e.target.value); setCurriculumId(""); setGradeLevelId(""); setSubjectId(""); setQuestionPage(0); resetForm(); setMessage(null); }} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
               {classes.data?.map((item) => <option key={item.classGroup.id} value={item.classGroup.id}>{item.classGroup.name}</option>)}
             </select>
           </label>
           <label className="block space-y-2">
-            <span className="text-sm font-medium text-slate-700">Curriculum</span>
+            <span className="text-sm font-medium text-slate-700">{t("questionBank.curriculum")}</span>
             <select value={activeCurriculumId} onChange={(e) => { setCurriculumId(e.target.value); setGradeLevelId(""); setSubjectId(""); setQuestionPage(0); resetForm(); }} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
               {(curricula.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </label>
           <label className="block space-y-2">
-            <span className="text-sm font-medium text-slate-700">Grade</span>
+            <span className="text-sm font-medium text-slate-700">{t("questionBank.grade")}</span>
             <select value={activeGradeLevelId} onChange={(e) => { setGradeLevelId(e.target.value); setQuestionPage(0); resetForm(); }} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
               {(gradeLevels.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </label>
           <label className="block space-y-2">
-            <span className="text-sm font-medium text-slate-700">Subject</span>
+            <span className="text-sm font-medium text-slate-700">{t("questionBank.subject")}</span>
             <select value={selectedSubjectId} onChange={(e) => { setSubjectId(e.target.value); setQuestionPage(0); resetForm(); setMessage(null); }} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
               {(subjects.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </label>
         </div>
-        {selectedClass && selectedSubjectId && <p className="mt-3 text-xs text-slate-500">Organization: {organizationId} · Academic scope: {curricula.data?.find((item) => item.id === activeCurriculumId)?.name ?? "Curriculum"} · {gradeLevels.data?.find((item) => item.id === activeGradeLevelId)?.name ?? "Grade"} · {subjects.data?.find((item) => item.id === selectedSubjectId)?.name}</p>}
-        {(curricula.isError || gradeLevels.isError || subjects.isError) && <p role="alert" className="mt-2 text-xs text-red-700">Curriculum, grade or subject options could not be loaded. Refresh before creating questions.</p>}
-        {selectedClass && !academicScopeReady && <p role="alert" className="mt-2 text-xs text-amber-700">Select an active curriculum, grade and subject before creating questions.</p>}
+        {selectedClass && selectedSubjectId && <p className="mt-3 text-xs text-slate-500">{t("questionBank.organization")}: {organizationId} · {t("questionBank.academicScope")}: {curricula.data?.find((item) => item.id === activeCurriculumId)?.name ?? t("questionBank.curriculum")} · {gradeLevels.data?.find((item) => item.id === activeGradeLevelId)?.name ?? t("questionBank.grade")} · {subjects.data?.find((item) => item.id === selectedSubjectId)?.name}</p>}
+        {(curricula.isError || gradeLevels.isError || subjects.isError) && <p role="alert" className="mt-2 text-xs text-red-700">{t("questionBank.scopeOptionsError")}</p>}
+        {selectedClass && !academicScopeReady && <p role="alert" className="mt-2 text-xs text-amber-700">{t("questionBank.selectActiveScope")}</p>}
       </section>
 
       {message && <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">{message}</div>}
@@ -350,19 +350,19 @@ export default function QuestionBankPage() {
           <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
             <label className="relative"><Search size={16} className="absolute left-3 top-2.5 text-slate-400" /><input value={search} onChange={(e) => { setSearch(e.target.value); setQuestionPage(0); }} className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-sm" placeholder={t("questionBank.searchPlaceholder")} /></label>
             <select value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setQuestionPage(0); }} className="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="">{t("questionBank.allTypes")}</option>{teacherTypes.map((type) => <option key={type} value={type}>{questionTypeLabel(type)}</option>)}</select>
-            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setQuestionPage(0); }} className="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="">{t("questionBank.allStatus")}</option><option value="draft">Draft</option><option value="review">Review</option><option value="published">Published</option><option value="retired">Retired</option></select>
+            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setQuestionPage(0); }} className="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="">{t("questionBank.allStatus")}</option><option value="draft">{t("questionBank.statusDraft")}</option><option value="review">{t("questionBank.statusReview")}</option><option value="published">{t("questionBank.statusPublished")}</option><option value="retired">{t("questionBank.statusRetired")}</option></select>
           </div>
           {(search || typeFilter || statusFilter) && <button type="button" onClick={() => { setSearch(""); setTypeFilter(""); setStatusFilter(""); setQuestionPage(0); }} className="mt-2 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600">{t("questionBank.clearFilters")}</button>}
-          {(questions.isPending || objectives.isPending || academicQuestionIds.isPending) && <p className="mt-4 text-sm text-slate-500">Loading questions for this organization, curriculum, grade and subject…</p>}
+          {(questions.isPending || objectives.isPending || academicQuestionIds.isPending) && <p className="mt-4 text-sm text-slate-500">{t("questionBank.loadingQuestions")}</p>}
           {questions.isError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800">{t("questionBank.loadError")}</p>}
-          {objectives.isError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800">Learning objectives for this class, grade and subject could not be loaded. Question authoring is disabled until the academic scope can be verified.</p>}
-          {academicQuestionIds.isError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800">Question academic mappings could not be verified. Refresh the page before using this question bank.</p>}
+          {objectives.isError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800">{t("questionBank.objectivesLoadError")}</p>}
+          {academicQuestionIds.isError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800">{t("questionBank.mappingsLoadError")}</p>}
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
             <span>Showing {filteredQuestions.length ? currentQuestionPage * questionPageSize + 1 : 0}–{Math.min((currentQuestionPage + 1) * questionPageSize, filteredQuestions.length)} of {filteredQuestions.length}</span>
             <div className="flex gap-2">
-              <button type="button" disabled={currentQuestionPage === 0} onClick={() => setQuestionPage(currentQuestionPage - 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 disabled:opacity-40">Previous</button>
-              <span className="px-1 py-1.5">Page {currentQuestionPage + 1} / {questionPageCount}</span>
-              <button type="button" disabled={currentQuestionPage + 1 >= questionPageCount} onClick={() => setQuestionPage(currentQuestionPage + 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 disabled:opacity-40">Next</button>
+              <button type="button" disabled={currentQuestionPage === 0} onClick={() => setQuestionPage(currentQuestionPage - 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 disabled:opacity-40">{t("questionBank.previous")}</button>
+              <span className="px-1 py-1.5">{t("questionBank.page")} {currentQuestionPage + 1} / {questionPageCount}</span>
+              <button type="button" disabled={currentQuestionPage + 1 >= questionPageCount} onClick={() => setQuestionPage(currentQuestionPage + 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 disabled:opacity-40">{t("questionBank.next")}</button>
             </div>
           </div>
           <div className="mt-4 space-y-2">
@@ -382,7 +382,7 @@ export default function QuestionBankPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between gap-3"><h2 className="font-semibold text-slate-900">{editingQuestionId ? t("questionBank.createVersion") : t("questionBank.create")}</h2>{editingQuestionId && <button type="button" onClick={resetForm} className="text-slate-400"><X size={18} /></button>}</div>
           <div className="mt-5 space-y-4">
-            <Field label={t("questionBank.code")}><input disabled={Boolean(editingQuestionId)} value={code} onChange={(e) => setCode(e.target.value)} className="input" placeholder="ENG-M1-Q001" /></Field>
+            <Field label={t("questionBank.code")}><input disabled={Boolean(editingQuestionId)} value={code} onChange={(e) => setCode(e.target.value)} className="input" placeholder={t("questionBank.codePlaceholder")} /></Field>
             <Field label={t("questionBank.type")}><select disabled={Boolean(editingQuestionId)} value={questionType} onChange={(e) => { const next = e.target.value as TeacherQuestionType; setQuestionType(next); setCorrectOption(next === "single_choice" ? "a" : ""); }} className="input">{teacherTypes.map((type) => <option key={type} value={type}>{questionTypeLabel(type)}</option>)}</select></Field>
             <Field label={t("questionBank.prompt")}><textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={4} className="input" placeholder={t("questionBank.promptPlaceholder")} /></Field>
 
