@@ -1281,7 +1281,7 @@ export const en = {
     noOutputRecorded: "No output recorded.",
     submittedProject: "Submitted project",
     noAiSuggestion: "The AI service returned no marking suggestion.",
-    submittedCode: "Submitted {language} code",},
+    submittedCode: "Submitted code",},
 
   assessmentBuilder: {
     created: "Assessment draft created.",
