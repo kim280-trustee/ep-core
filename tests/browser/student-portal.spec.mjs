@@ -279,9 +279,9 @@ test("opens the remaining student workspace destinations without runtime errors"
 
   const navigation = page.getByRole("navigation");
   const destinations = [
-    { label: /school calendar/i, path: /\\/calendar$/ },
-    { label: /notifications/i, path: /\\/notifications$/ },
-    { label: /extra classes/i, path: /\\/marketplace$/ },
+    { label: /school calendar/i, path: /\/calendar$/ },
+    { label: /notifications/i, path: /\/notifications$/ },
+    { label: /extra classes/i, path: /\/marketplace$/ },
   ];
 
   for (const destination of destinations) {
@@ -291,7 +291,7 @@ test("opens the remaining student workspace destinations without runtime errors"
   }
 
   await page.goto("/learning/live-games");
-  await expect(page).toHaveURL(/\\/learning\\/live-games$/);
+  await expect(page).toHaveURL(/\/learning\/live-games$/);
   await expect(page.getByRole("main")).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
