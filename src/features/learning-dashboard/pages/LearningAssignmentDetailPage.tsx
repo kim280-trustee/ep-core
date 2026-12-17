@@ -36,7 +36,7 @@ export default function LearningAssignmentDetailPage() {
         learningContentService.listStudentResponses(user!.id),
       ]);
       const attemptIds = attempts.map((attempt) => attempt.id);
-      const results = await learningAssessmentService.listResultsForAttempts(attemptIds);
+      const results = await learningAssessmentService.listResultsForAttempts(attemptIds, user!.id);
       const attemptIdSet = new Set(attemptIds);
       const subjectNames=await learningAssignmentsService.listStudentAssignmentSubjects([result.assignment]);
       return {
