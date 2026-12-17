@@ -31,7 +31,7 @@ export default function LearningMarketplacePage() {
   const [currency, setCurrency] = useState("THB");
   const [packageLessons, setPackageLessons] = useState("1");
   const [grades, setGrades] = useState("M1, M2, M3");
-  const [status, setStatus] = useState<"draft" | "published" | "archived">("published");
+  const [status, setStatus] = useState<"draft" | "published" | "archived">("draft");
   const offerings = useQuery({ queryKey: ["marketplace","offerings"], queryFn: () => learningMarketplaceService.listOfferings(), enabled: Boolean(user?.id) });
   const orgs = useQuery({ queryKey: ["marketplace","orgs",user?.id], queryFn: () => learningMarketplaceService.listTeacherOrganizations(), enabled: Boolean(user?.id) });
   const selectedOrganizationId = orgs.data?.some((organization) => organization.organization_id === orgId)
@@ -48,7 +48,7 @@ export default function LearningMarketplacePage() {
   const book = useMutation({ mutationFn: learningMarketplaceService.createBookingRequest, onSuccess: refresh });
   const respond = useMutation({ mutationFn: learningMarketplaceService.respondToRequest, onSuccess: refresh });
   const cancel = useMutation({ mutationFn: learningMarketplaceService.cancelBookingRequest, onSuccess: refresh });
-  function reset() { setEditId(null);setTitle("");setSubject("English");setDescription("");setMode("online");setLessonType("individual");setDuration("60");setPrice("500");setCurrency("THB");setPackageLessons("1");setGrades("M1, M2, M3");setStatus("published");setOrgId(orgs.data?.[0]?.organization_id ?? ""); }
+  function reset() { setEditId(null);setTitle("");setSubject("English");setDescription("");setMode("online");setLessonType("individual");setDuration("60");setPrice("500");setCurrency("THB");setPackageLessons("1");setGrades("M1, M2, M3");setStatus("draft");setOrgId(orgs.data?.[0]?.organization_id ?? ""); }
   function edit(o: TeacherOffering) { setEditId(o.id);setOrgId(o.organization_id);setTitle(o.title);setSubject(o.subject);setDescription(o.description);setMode(o.delivery_mode);setLessonType(o.lesson_type);setDuration(String(o.duration_minutes));setPrice(String(o.price_amount));setCurrency(o.currency_code);setPackageLessons(String(o.package_lessons));setGrades(o.grade_levels.join(", "));setStatus(o.status);window.scrollTo({top:0,behavior:"smooth"}); }
   if (!user) return <p className="rounded-2xl border bg-white p-6">{tx("Sign in to explore extra classes.", "เข้าสู่ระบบเพื่อค้นหาชั้นเรียนเสริม")}</p>;
   const own = mine.data ?? [];
