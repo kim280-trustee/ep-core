@@ -29,17 +29,20 @@ export default function LearningAssignmentDetailPage() {
     queryFn: async () => {
       const result = await learningAssignmentsService.getStudentAssignment(id, user!.id);
       const assessmentIds = result.items.filter((item) => item.itemType === "assessment" && item.assessmentId).map((item) => item.assessmentId as string);
-      const [attempts, results, contentResponses] = await Promise.all([
-        assessmentIds.length ? learningAssessmentService.listAttempts(user!.id) : Promise.resolve([]),
-        assessmentIds.length ? learningAssessmentService.listResults(user!.id) : Promise.resolve([]),
+      const [attempts, contentResponses] = await Promise.all([
+        assessmentIds.length
+          ? learningAssessmentService.listStudentAttemptsForAssessments(assessmentIds, user!.id)
+          : Promise.resolve([]),
         learningContentService.listStudentResponses(user!.id),
       ]);
-      const attemptIds = new Set(attempts.filter((attempt) => assessmentIds.includes(attempt.assessmentId)).map((attempt) => attempt.id));
+      const attemptIds = attempts.map((attempt) => attempt.id);
+      const results = await learningAssessmentService.listResultsForAttempts(attemptIds);
+      const attemptIdSet = new Set(attemptIds);
       const subjectNames=await learningAssignmentsService.listStudentAssignmentSubjects([result.assignment]);
       return {
         ...result,
         subjectName:subjectNames[result.assignment.id]??null,
-        assessmentResults: results.filter((item) => attemptIds.has(item.attemptId)).sort((a, b) => new Date(b.evaluatedAt).getTime() - new Date(a.evaluatedAt).getTime()),
+        assessmentResults: results.filter((item) => attemptIdSet.has(item.attemptId)).sort((a, b) => new Date(b.evaluatedAt).getTime() - new Date(a.evaluatedAt).getTime()),
         contentResponses: contentResponses.filter((response) => response.assignmentId === id),
       };
     },
