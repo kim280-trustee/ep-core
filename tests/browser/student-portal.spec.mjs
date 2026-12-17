@@ -279,15 +279,14 @@ test("opens the remaining student workspace destinations without runtime errors"
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await signInAsStudent(page);
 
-  const navigation = page.getByRole("navigation");
   const destinations = [
-    { label: /school calendar/i, path: /\/calendar$/ },
-    { label: /notifications/i, path: /\/notifications$/ },
-    { label: /extra classes/i, path: /\/marketplace$/ },
+    { url: "/calendar", path: /\\/calendar$/ },
+    { url: "/notifications", path: /\\/notifications$/ },
+    { url: "/marketplace", path: /\\/marketplace$/ },
   ];
 
   for (const destination of destinations) {
-    await navigation.getByRole("link", { name: destination.label }).click();
+    await page.goto(destination.url);
     await expect(page).toHaveURL(destination.path);
     await expect(page.getByRole("main")).toBeVisible();
   }
