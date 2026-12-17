@@ -106,9 +106,14 @@ async listAssignmentsForClass(classGroupId:string){const{data:targets,error}=awa
   const itemsByAssignment=new Map<string,LearningAssignmentItem[]>();
   for(const item of itemsResult){const current=itemsByAssignment.get(item.assignmentId)??[];current.push(item);itemsByAssignment.set(item.assignmentId,current);}
   const attemptsByAssessmentAssignment=new Map<string,number>();
+  const legacyAttemptsByAssessment=new Map<string,number>();
   for(const attempt of attemptsResult.data??[]){
    const linkedAssignmentId=(attempt as typeof attempt & {assignment_id?:string|null}).assignment_id;
-   if(!linkedAssignmentId)continue;
+   if(!linkedAssignmentId){
+    const key=String(attempt.assessment_id);
+    legacyAttemptsByAssessment.set(key,(legacyAttemptsByAssessment.get(key)??0)+1);
+    continue;
+   }
    const key=String(attempt.assessment_id)+":"+linkedAssignmentId;
    attemptsByAssessmentAssignment.set(key,(attemptsByAssessmentAssignment.get(key)??0)+1);
   }
@@ -116,7 +121,10 @@ async listAssignmentsForClass(classGroupId:string){const{data:targets,error}=awa
   for(const assessmentId of ids){
    const assignment=assignments.find(candidate=>{
     if(!(itemsByAssignment.get(candidate.id)??[]).some(item=>item.assessmentId===assessmentId))return false;
-    const attemptCount=attemptsByAssessmentAssignment.get(assessmentId+":"+candidate.id)??0;
+    // Match the database trigger and assessment runtime: legacy attempts with
+    // no assignment_id count against the selected assignment's limit too.
+    const attemptCount=(attemptsByAssessmentAssignment.get(assessmentId+":"+candidate.id)??0)
+      +(legacyAttemptsByAssessment.get(assessmentId)??0);
     return candidate.maxAttempts===null||attemptCount<candidate.maxAttempts;
    });
    if(assignment)result[assessmentId]=assignment;
