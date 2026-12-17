@@ -273,6 +273,8 @@ test.describe("Student Portal automated journey", () => {
 
 
 test("opens the remaining student workspace destinations without runtime errors", async ({ page }) => {
+  student.userMetadata = {};
+  await mockStudentBackend(page);
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await signInAsStudent(page);
