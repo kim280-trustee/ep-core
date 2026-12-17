@@ -82,13 +82,51 @@ async listLifecycleEventsForAssignments(assignmentIds:string[]):Promise<Learning
 },
 async listAssignmentsForClass(classGroupId:string){const{data:targets,error}=await supabase.from("learning_assignment_targets").select("assignment_id").eq("class_group_id",classGroupId).eq("status","active");if(error)throw error;const ids=[...new Set((targets??[]).map(x=>x.assignment_id))];if(!ids.length)return[];const{data,error:assignmentError}=await supabase.from("learning_assignments").select("*").in("id",ids).order("updated_at",{ascending:false});if(assignmentError)throw assignmentError;return(data??[]).map(mapA);},
  async listItems(id:string){const{data,error}=await supabase.from("learning_assignment_items").select("*").eq("assignment_id",id).order("sequence_no");if(error)throw error;return(data??[]).map(mapI);},
+ async listItemsForAssignments(assignmentIds:string[]){
+  const ids=[...new Set(assignmentIds.filter(Boolean))];if(!ids.length)return[];
+  const rows:ItemRow[]=[];
+  for(let index=0;index<ids.length;index+=100){
+   const batch=ids.slice(index,index+100);let offset=0;
+   while(true){
+    const{data,error}=await supabase.from("learning_assignment_items").select("*").in("assignment_id",batch).order("sequence_no").range(offset,offset+999);
+    if(error)throw error;
+    const page=data??[];rows.push(...page);if(page.length<1000)break;offset+=1000;
+   }
+  }
+  return rows.map(mapI);
+ },
+ async findStudentAssignmentsForAssessments(assessmentIds:string[],studentUserId:string){
+  const ids=[...new Set(assessmentIds.filter(Boolean))];if(!ids.length)return{} as Record<string,LearningAssignment>;
+  const assignments=await learningAssignmentsRepository.listStudentAssignments(studentUserId);if(!assignments.length)return{} as Record<string,LearningAssignment>;
+  const[itemsResult,attemptsResult]=await Promise.all([
+   learningAssignmentsRepository.listItemsForAssignments(assignments.map(item=>item.id)),
+   supabase.from("learning_attempts").select("*").eq("student_user_id",studentUserId).in("assessment_id",ids),
+  ]);
+  if(attemptsResult.error)throw attemptsResult.error;
+  const itemsByAssignment=new Map<string,LearningAssignmentItem[]>();
+  for(const item of itemsResult){const current=itemsByAssignment.get(item.assignmentId)??[];current.push(item);itemsByAssignment.set(item.assignmentId,current);}
+  const attemptsByAssessmentAssignment=new Map<string,number>();
+  for(const attempt of attemptsResult.data??[]){
+   const linkedAssignmentId=(attempt as typeof attempt & {assignment_id?:string|null}).assignment_id;
+   if(!linkedAssignmentId)continue;
+   const key=String(attempt.assessment_id)+":"+linkedAssignmentId;
+   attemptsByAssessmentAssignment.set(key,(attemptsByAssessmentAssignment.get(key)??0)+1);
+  }
+  const result:Record<string,LearningAssignment>={};
+  for(const assessmentId of ids){
+   const assignment=assignments.find(candidate=>{
+    if(!(itemsByAssignment.get(candidate.id)??[]).some(item=>item.assessmentId===assessmentId))return false;
+    const attemptCount=attemptsByAssessmentAssignment.get(assessmentId+":"+candidate.id)??0;
+    return candidate.maxAttempts===null||attemptCount<candidate.maxAttempts;
+   });
+   if(assignment)result[assessmentId]=assignment;
+  }
+  return result;
+ },
  async findStudentAssignmentForAssessment(assessmentId:string,studentUserId:string){
-  const assignments=await learningAssignmentsRepository.listStudentAssignments(studentUserId);
-  const{data:attempts,error}=await supabase.from("learning_attempts").select("*").eq("student_user_id",studentUserId).eq("assessment_id",assessmentId);
-  if(error)throw error;
-  for(const assignment of assignments){const items=await learningAssignmentsRepository.listItems(assignment.id);if(!items.some(item=>item.assessmentId===assessmentId))continue;const attemptCount=(attempts??[]).filter(attempt=>{const linkedAssignmentId=(attempt as typeof attempt & {assignment_id?:string|null}).assignment_id;return linkedAssignmentId===assignment.id;}).length;const maxAttempts=assignment.maxAttempts;if(maxAttempts===null||attemptCount<maxAttempts)return assignment;}
-  return null;
-},
+  const assignments=await learningAssignmentsRepository.findStudentAssignmentsForAssessments([assessmentId],studentUserId);
+  return assignments[assessmentId]??null;
+ },
 async completeIfReady(assignmentId:string,studentUserId:string){
   return learningAssignmentsRepository.refreshProgressForStudent(assignmentId,studentUserId);
 },
