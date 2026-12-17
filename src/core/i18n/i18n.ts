@@ -3,7 +3,7 @@ import { th } from "./locales/th";
 
 export const languages = { en, th };
 export type Language = keyof typeof languages;
-export type LearningLanguageScope = "student" | "teacher" | "parent" | "school-admin";
+export type LearningLanguageScope = "account" | "student" | "teacher" | "parent" | "school-admin";
 
 const LEGACY_LANGUAGE_STORAGE_KEY = "ep-learning-language";
 const ACTIVE_SCOPE_STORAGE_KEY = "ep-learning-active-portal";
@@ -13,7 +13,7 @@ function isLanguage(value: string | null): value is Language {
   return value === "en" || value === "th";
 }
 function isLanguageScope(value: string | null): value is LearningLanguageScope {
-  return value === "student" || value === "teacher" || value === "parent" || value === "school-admin";
+  return value === "account" || value === "student" || value === "teacher" || value === "parent" || value === "school-admin";
 }
 function scopedStorageKey(scope: LearningLanguageScope) {
   return `${LANGUAGE_STORAGE_PREFIX}${scope}`;
@@ -23,10 +23,10 @@ function readStoredLanguage(scope: LearningLanguageScope): Language {
   try {
     const scoped = window.localStorage.getItem(scopedStorageKey(scope));
     if (isLanguage(scoped)) return scoped;
-    if (scope === "student") {
+    if (scope === "account") {
       const legacy = window.localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY);
       if (isLanguage(legacy)) {
-        window.localStorage.setItem(scopedStorageKey("student"), legacy);
+        window.localStorage.setItem(scopedStorageKey("account"), legacy);
         return legacy;
       }
     }
@@ -34,6 +34,7 @@ function readStoredLanguage(scope: LearningLanguageScope): Language {
   return "en";
 }
 const currentLanguages: Record<LearningLanguageScope, Language> = {
+  account: readStoredLanguage("account"),
   student: readStoredLanguage("student"),
   teacher: readStoredLanguage("teacher"),
   parent: readStoredLanguage("parent"),
@@ -41,11 +42,11 @@ const currentLanguages: Record<LearningLanguageScope, Language> = {
 };
 const listeners = new Map<LearningLanguageScope, Set<() => void>>();
 let activeLanguageScope: LearningLanguageScope = (() => {
-  if (typeof window === "undefined") return "student";
+  if (typeof window === "undefined") return "account";
   try {
     const stored = window.localStorage.getItem(ACTIVE_SCOPE_STORAGE_KEY);
-    return isLanguageScope(stored) ? stored : "student";
-  } catch { return "student"; }
+    return isLanguageScope(stored) ? stored : "account";
+  } catch { return "account"; }
 })();
 function listenersFor(scope: LearningLanguageScope) {
   let scopeListeners = listeners.get(scope);
@@ -4111,21 +4112,21 @@ export function setActiveLanguageScope(scope: LearningLanguageScope) {
   if (typeof document !== "undefined") document.documentElement.lang = currentLanguages[scope];
 }
 export function getActiveLanguageScope(): LearningLanguageScope { return activeLanguageScope; }
-export function setLanguage(language: Language, scope: LearningLanguageScope = "student") {
+export function setLanguage(language: Language, scope: LearningLanguageScope = "account") {
   if (currentLanguages[scope] === language) return;
   currentLanguages[scope] = language;
   try { if (typeof window !== "undefined") window.localStorage.setItem(scopedStorageKey(scope), language); } catch { /* Keep in-memory preference. */ }
   if (scope === activeLanguageScope && typeof document !== "undefined") document.documentElement.lang = language;
   listenersFor(scope).forEach((listener) => listener());
 }
-export function hasStoredLanguagePreference(scope: LearningLanguageScope = "student"): boolean {
+export function hasStoredLanguagePreference(scope: LearningLanguageScope = "account"): boolean {
   if (typeof window === "undefined") return false;
   try {
     return window.localStorage.getItem(scopedStorageKey(scope)) !== null
-      || (scope === "student" && window.localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY) !== null);
+      || (scope === "account" && window.localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY) !== null);
   } catch { return false; }
 }
-export function getLanguage(scope: LearningLanguageScope = "student"): Language { return currentLanguages[scope]; }
+export function getLanguage(scope: LearningLanguageScope = "account"): Language { return currentLanguages[scope]; }
 export function subscribeToLanguage(listener: () => void, scope: LearningLanguageScope = "student") {
   const scopeListeners = listenersFor(scope);
   scopeListeners.add(listener);
@@ -4151,7 +4152,7 @@ function resolve(locale: unknown, keys: string[]) {
   return typeof value === "string" ? value : undefined;
 }
 
-export function translate(key: string, scope: LearningLanguageScope = "student") {
+export function translate(key: string, scope: LearningLanguageScope = "account") {
   const language = currentLanguages[scope];
   const keys = key.split(".");
   return resolve(languages[language], keys)
