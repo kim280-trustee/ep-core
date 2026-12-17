@@ -5,7 +5,7 @@ import {
   type Language, type LearningLanguageScope,
 } from "./i18n";
 
-const LanguageScopeContext = createContext<LearningLanguageScope>("student");
+const LanguageScopeContext = createContext<LearningLanguageScope>("account");
 
 export function LearningLanguageProvider({ scope, children }: { scope?: LearningLanguageScope; children: ReactNode }) {
   const resolvedScope = useMemo(() => scope ?? getActiveLanguageScope(), [scope]);
