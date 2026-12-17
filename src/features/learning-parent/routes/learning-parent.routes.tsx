@@ -2,6 +2,7 @@
 import type { RouteObject } from "react-router-dom";
 import { LearningRoleRoute } from "@/core/auth";
 import ParentLayout from "../layouts/ParentLayout";
+import { LearningLanguageProvider } from "@/core/i18n/useTranslation";
 
 import { lazy } from "react";
 
@@ -13,9 +14,7 @@ export const learningParentRoutes: RouteObject[] = [
   {
     path: "parent",
     element: (
-      <LearningRoleRoute role="parent">
-        <ParentLayout />
-      </LearningRoleRoute>
+      <LearningLanguageProvider scope="parent"><LearningRoleRoute role="parent"><ParentLayout /></LearningRoleRoute></LearningLanguageProvider>
     ),
     children: [
       { index: true, element: <ParentProgressPage /> },

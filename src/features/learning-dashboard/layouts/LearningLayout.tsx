@@ -1,10 +1,14 @@
 ﻿import { Outlet } from "react-router-dom";
 import { ProtectedRoute } from "@/core/auth";
 import { LearningNavigation } from "../components/LearningNavigation";
-import { useTranslation } from "@/core/i18n/useTranslation";
+import { LearningLanguageProvider, useTranslation } from "@/core/i18n/useTranslation";
 import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 
 export default function LearningLayout() {
+  return <LearningLanguageProvider scope="student"><LearningLayoutContent /></LearningLanguageProvider>;
+}
+
+function LearningLayoutContent() {
   const { t } = useTranslation();
   return (
     <ProtectedRoute>

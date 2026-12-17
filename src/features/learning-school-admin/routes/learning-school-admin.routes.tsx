@@ -5,7 +5,7 @@ import { NavLink } from "react-router-dom";
 import { BarChart3, CalendarDays, ClipboardCheck, GraduationCap, LayoutDashboard, Megaphone, Users } from "lucide-react";
 import { LearningRoleRoute } from "@/core/auth";
 import { LearningWorkspaceShell } from "@/features/learning-shared/components/LearningWorkspaceShell";
-import { useTranslation } from "@/core/i18n/useTranslation";
+import { LearningLanguageProvider, useTranslation } from "@/core/i18n/useTranslation";
 
 const SchoolAdministrationPage = lazy(() => import("../pages/SchoolAdministrationPage"));
 const SchoolAnalyticsPage = lazy(() => import("../pages/SchoolAnalyticsPage"));
@@ -51,11 +51,7 @@ function SchoolAdminNavigation() {
 
 function SchoolAdminPortal({ children }: { children: ReactNode }) {
   return (
-    <LearningRoleRoute role="school-admin">
-      <LearningWorkspaceShell role="school-admin" navigation={<SchoolAdminNavigation />}>
-        {children}
-      </LearningWorkspaceShell>
-    </LearningRoleRoute>
+    <LearningLanguageProvider scope="school-admin"><LearningRoleRoute role="school-admin"><LearningWorkspaceShell role="school-admin" navigation={<SchoolAdminNavigation />}>{children}</LearningWorkspaceShell></LearningRoleRoute></LearningLanguageProvider>
   );
 }
 

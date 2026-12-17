@@ -2,6 +2,7 @@
 import type { RouteObject } from "react-router-dom";
 import { LearningRoleRoute } from "@/core/auth";
 import TeacherLayout from "../layouts/TeacherLayout";
+import { LearningLanguageProvider } from "@/core/i18n/useTranslation";
 
 import { lazy } from "react";
 
@@ -40,7 +41,7 @@ const TeacherVocabularyAssignmentPage = lazy(() => import("@/features/learning-v
 export const learningTeacherRoutes: RouteObject[] = [
   {
     path: "teacher",
-    element: <LearningRoleRoute role="teacher"><TeacherLayout /></LearningRoleRoute>,
+    element: <LearningLanguageProvider scope="teacher"><LearningRoleRoute role="teacher"><TeacherLayout /></LearningRoleRoute></LearningLanguageProvider>,
     children: [
       { index: true, element: <TeacherDashboardPage /> },
       { path: "workload", element: <TeacherWorkloadAssistantPage /> },

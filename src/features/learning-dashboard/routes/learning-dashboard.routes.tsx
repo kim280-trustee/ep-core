@@ -4,6 +4,7 @@ import { lazy } from "react";
 import { Navigate } from "react-router-dom";
 import { LearningRoleRoute } from "@/core/auth";
 import StudentLayout from "../layouts/StudentLayout";
+import { LearningLanguageProvider } from "@/core/i18n/useTranslation";
 
 const LearningDashboardPage = lazy(() => import("../pages/LearningDashboardPage"));
 const StudentLiveGamesPage = lazy(() => import("@/features/learning-live-games/pages/StudentLiveGamesPage"));
@@ -22,9 +23,7 @@ export const learningDashboardRoutes: RouteObject[] = [
   {
     path: "learning",
     element: (
-      <LearningRoleRoute role="student">
-        <StudentLayout />
-      </LearningRoleRoute>
+      <LearningLanguageProvider scope="student"><LearningRoleRoute role="student"><StudentLayout /></LearningRoleRoute></LearningLanguageProvider>
     ),
     children: [
       { index: true, element: <LearningDashboardPage /> },
