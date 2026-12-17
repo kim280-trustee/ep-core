@@ -19,6 +19,12 @@ export const learningAssessmentService = {
   listQuestionVersions: (id: string) =>
     learningAssessmentRepository.listQuestionVersions(id),
 
+  listQuestionVersionsByIds: (ids: string[]) =>
+    learningAssessmentRepository.listQuestionVersionsByIds(ids),
+
+  listQuestionsByIds: (ids: string[]) =>
+    learningAssessmentRepository.listQuestionsByIds(ids),
+
   listPublishedQuestionVersionsForQuestions: (ids: string[]) =>
     learningAssessmentRepository.listPublishedQuestionVersionsForQuestions(ids),
 
@@ -44,6 +50,9 @@ export const learningAssessmentService = {
   listAttempts: (id: string) =>
     learningAssessmentRepository.listAttempts(id),
 
+  listStudentAttemptsForAssessments: (assessmentIds: string[], studentUserId: string) =>
+    learningAssessmentRepository.listStudentAttemptsForAssessments(assessmentIds, studentUserId),
+
   listAttemptsForAssessment: (assessmentId: string) =>
     learningAssessmentRepository.listAttemptsForAssessment(assessmentId),
 
@@ -52,6 +61,9 @@ export const learningAssessmentService = {
 
   listResults: (id: string) =>
     learningAssessmentRepository.listResults(id),
+
+  listResultsForAttempts: (attemptIds: string[]) =>
+    learningAssessmentRepository.listResultsForAttempts(attemptIds),
 
   createQuestion: (input: LearningQuestionInsert & { createdBy: string }) =>
     learningAssessmentRepository.createQuestion(input),
