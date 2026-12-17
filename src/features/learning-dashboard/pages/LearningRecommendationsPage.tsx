@@ -21,20 +21,27 @@ export default function LearningRecommendationsPage() {
     queryFn: async () => {
       const recommendations = await learningMasteryService.listRecommendations(id);
       const assignments = await learningAssignmentsService.listStudentAssignments(id);
-      const candidates = await Promise.all(assignments.map(async (assignment) => ({
-        assignmentId: assignment.id,
-        items: await learningAssignmentsService.listItems(assignment.id),
-      })));
-      return (await Promise.all(recommendations.map(async (item) => {
-        const candidate = candidates.find(({ items }) => items.some((activity) =>
-          item.assessmentId
-            ? activity.itemType === "assessment" && activity.assessmentId === item.assessmentId
-            : item.contentItemId
-              ? activity.itemType === "content" && activity.contentItemId === item.contentItemId
-              : false
-        ));
-        return { ...item, assignmentId: candidate?.assignmentId ?? null };
-      }))).filter((item) => !item.assessmentId || Boolean(item.assignmentId));
+      const assignmentItems = await learningAssignmentsService.listItemsForAssignments(
+        assignments.map((assignment) => assignment.id),
+      );
+      const itemsByAssignment = new Map<string, typeof assignmentItems>();
+      for (const activity of assignmentItems) {
+        const items = itemsByAssignment.get(activity.assignmentId) ?? [];
+        items.push(activity);
+        itemsByAssignment.set(activity.assignmentId, items);
+      }
+      return recommendations.map((item) => {
+        const candidate = assignments.find((assignment) =>
+          (itemsByAssignment.get(assignment.id) ?? []).some((activity) =>
+            item.assessmentId
+              ? activity.itemType === "assessment" && activity.assessmentId === item.assessmentId
+              : item.contentItemId
+                ? activity.itemType === "content" && activity.contentItemId === item.contentItemId
+                : false
+          )
+        );
+        return { ...item, assignmentId: candidate?.id ?? null };
+      }).filter((item) => !item.assessmentId || Boolean(item.assignmentId));
     },
     enabled: Boolean(id),
   });
