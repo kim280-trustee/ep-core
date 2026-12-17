@@ -62,8 +62,8 @@ export const learningAssessmentService = {
   listResults: (id: string) =>
     learningAssessmentRepository.listResults(id),
 
-  listResultsForAttempts: (attemptIds: string[]) =>
-    learningAssessmentRepository.listResultsForAttempts(attemptIds),
+  listResultsForAttempts: (attemptIds: string[], studentUserId: string) =>
+    learningAssessmentRepository.listResultsForAttempts(attemptIds, studentUserId),
 
   createQuestion: (input: LearningQuestionInsert & { createdBy: string }) =>
     learningAssessmentRepository.createQuestion(input),
