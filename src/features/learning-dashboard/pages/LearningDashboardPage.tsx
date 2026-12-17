@@ -40,22 +40,22 @@ export default function LearningDashboardPage() {
     queryFn: async () => {
       const overview = await learningRuntimeService.getStudentOverview(studentUserId);
 
-      const recommendations = await Promise.all(
-        overview.recommendations.map(async (item) => {
-          if (!item.assessmentId) return { ...item, assignmentId: null };
-
-          const assignment =
-            await learningAssignmentsService.findStudentAssignmentForAssessment(
-              item.assessmentId,
-              studentUserId,
-            );
-
-          return {
-            ...item,
-            assignmentId: assignment?.id ?? null,
-          };
-        }),
-      );
+      const assessmentIds = [...new Set(
+        overview.recommendations
+          .map((item) => item.assessmentId)
+          .filter((id): id is string => Boolean(id)),
+      )];
+      const assignmentsByAssessment =
+        await learningAssignmentsService.findStudentAssignmentsForAssessments(
+          assessmentIds,
+          studentUserId,
+        );
+      const recommendations = overview.recommendations.map((item) => ({
+        ...item,
+        assignmentId: item.assessmentId
+          ? assignmentsByAssessment[item.assessmentId]?.id ?? null
+          : null,
+      }));
 
       return {
         ...overview,
