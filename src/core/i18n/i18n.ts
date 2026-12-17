@@ -4127,7 +4127,7 @@ export function hasStoredLanguagePreference(scope: LearningLanguageScope = "acco
   } catch { return false; }
 }
 export function getLanguage(scope: LearningLanguageScope = "account"): Language { return currentLanguages[scope]; }
-export function subscribeToLanguage(listener: () => void, scope: LearningLanguageScope = "student") {
+export function subscribeToLanguage(listener: () => void, scope: LearningLanguageScope = "account") {
   const scopeListeners = listenersFor(scope);
   scopeListeners.add(listener);
   if (typeof window !== "undefined") {
