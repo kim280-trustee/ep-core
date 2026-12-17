@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, createElement, useCallback, useContext, useSyncExternalStore, type ReactNode } from "react";
 import {
   translate,
   setLanguage,
@@ -17,11 +17,7 @@ export function LearningLanguageProvider({
   scope: LanguageScope;
   children: ReactNode;
 }) {
-  return (
-    <LanguageScopeContext.Provider value={scope}>
-      {children}
-    </LanguageScopeContext.Provider>
-  );
+  return createElement(LanguageScopeContext.Provider, { value: scope }, children);
 }
 
 export function useTranslation() {
