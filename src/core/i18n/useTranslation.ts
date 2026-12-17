@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useCallback, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, createElement, useContext, useEffect, useMemo, useCallback, useSyncExternalStore, type ReactNode } from "react";
 import {
   translate, setLanguage, getLanguage, subscribeToLanguage,
   getActiveLanguageScope, setActiveLanguageScope,
@@ -10,7 +10,7 @@ const LanguageScopeContext = createContext<LearningLanguageScope>("account");
 export function LearningLanguageProvider({ scope, children }: { scope?: LearningLanguageScope; children: ReactNode }) {
   const resolvedScope = useMemo(() => scope ?? getActiveLanguageScope(), [scope]);
   useEffect(() => { if (scope) setActiveLanguageScope(scope); }, [scope]);
-  return <LanguageScopeContext.Provider value={resolvedScope}>{children}</LanguageScopeContext.Provider>;
+  return createElement(LanguageScopeContext.Provider, { value: resolvedScope }, children);
 }
 
 export function useTranslation(scopeOverride?: LearningLanguageScope) {
