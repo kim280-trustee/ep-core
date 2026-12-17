@@ -88,7 +88,7 @@ export default function LearningAssessmentRuntimePage() {
   });
 
   const assessmentQuery = useQuery({
-    queryKey: ["learning", "assessment", assessment, user?.id],
+    queryKey: ["learning", "assessment", id, assessment, user?.id],
     queryFn: async () => {
       const assessmentRows = await learningAssessmentService.listAssessments();
       const current = assessmentRows.find((item) => item.id === assessment);
@@ -141,7 +141,7 @@ export default function LearningAssessmentRuntimePage() {
 
       return { assessment: current, questions };
     },
-    enabled: Boolean(assessment && user?.id),
+    enabled: Boolean(id && assessment && user?.id),
   });
 
   const attemptsQuery = useQuery({
