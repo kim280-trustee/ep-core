@@ -90,10 +90,9 @@ export default function LearningAssessmentRuntimePage() {
   const assessmentQuery = useQuery({
     queryKey: ["learning", "assessment", assessment, user?.id],
     queryFn: async () => {
-      const assessmentRows = await learningAssessmentService.listAssessments();
-      const current = assessmentRows.find((item) => item.id === assessment);
+      const current = await learningAssessmentService.getAssessment(assessment);
 
-      if (!current || current.status !== "published") {
+      if (current.status !== "published") {
         throw new Error(t("studentUi.assessmentNotAvailable"));
       }
 
@@ -102,42 +101,39 @@ export default function LearningAssessmentRuntimePage() {
         throw new Error(t("studentUi.assessmentNotInAssignment"));
       }
 
-      const assessmentQuestions =
-        await learningAssessmentService.listAssessmentQuestions(assessment);
-      const questionRows = await learningAssessmentService.listQuestions(
-        current.organizationId ?? undefined,
+      const assessmentQuestions = await learningAssessmentService.listAssessmentQuestions(assessment);
+      const versions = await learningAssessmentService.listQuestionVersionsByIds(
+        assessmentQuestions.map((item) => item.questionVersionId),
       );
-
-      const questions = await Promise.all(
-        assessmentQuestions.map(async (assessmentQuestion) => {
-          const version =
-            await learningAssessmentService.getQuestionVersion(
-              assessmentQuestion.questionVersionId,
-            );
-          const question = questionRows.find(
-            (item) => item.id === version.questionId,
-          );
-
-          if (!question) {
-            throw new Error(t("studentUi.assessmentQuestionLoadError"));
-          }
-          if (question.questionType !== "single_choice" && question.questionType !== "true_false" && question.questionType !== "short_answer") {
-            throw new Error(t("studentUi.assessmentUnsupportedQuestionType"));
-          }
-
-          const prompt = textFromJson(version.prompt);
-
-          return {
-            id: version.id,
-            assessmentQuestionId: assessmentQuestion.id,
-            questionType: question.questionType,
-            prompt: prompt || t("studentAssessmentUi.questionFallback"),
-            options: optionsFromConfiguration(version.configuration),
-            points: assessmentQuestion.points,
-            required: assessmentQuestion.required,
-          } satisfies QuestionDisplay;
-        }),
+      const questionRows = await learningAssessmentService.listQuestionsByIds(
+        [...new Set(versions.map((version) => version.questionId))],
       );
+      const versionsById = new Map(versions.map((version) => [version.id, version]));
+      const questionsById = new Map(questionRows.map((question) => [question.id, question]));
+
+      const questions = assessmentQuestions.map((assessmentQuestion) => {
+        const version = versionsById.get(assessmentQuestion.questionVersionId);
+        const question = version ? questionsById.get(version.questionId) : undefined;
+
+        if (!version || !question) {
+          throw new Error(t("studentUi.assessmentQuestionLoadError"));
+        }
+        if (question.questionType !== "single_choice" && question.questionType !== "true_false" && question.questionType !== "short_answer") {
+          throw new Error(t("studentUi.assessmentUnsupportedQuestionType"));
+        }
+
+        const prompt = textFromJson(version.prompt);
+
+        return {
+          id: version.id,
+          assessmentQuestionId: assessmentQuestion.id,
+          questionType: question.questionType,
+          prompt: prompt || t("studentAssessmentUi.questionFallback"),
+          options: optionsFromConfiguration(version.configuration),
+          points: assessmentQuestion.points,
+          required: assessmentQuestion.required,
+        } satisfies QuestionDisplay;
+      });
 
       return { assessment: current, questions };
     },
@@ -146,7 +142,7 @@ export default function LearningAssessmentRuntimePage() {
 
   const attemptsQuery = useQuery({
     queryKey: ["learning", "assessment-attempts", assessment, user?.id],
-    queryFn: () => learningAssessmentService.listAttempts(user!.id),
+    queryFn: () => learningAssessmentService.listStudentAttemptsForAssessments([assessment], user!.id),
     enabled: Boolean(assessment && user?.id),
   });
 
