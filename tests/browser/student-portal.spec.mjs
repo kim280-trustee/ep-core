@@ -270,3 +270,28 @@ test.describe("Student Portal automated journey", () => {
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
   });
 });
+
+
+test("opens the remaining student workspace destinations without runtime errors", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await signInAsStudent(page);
+
+  const navigation = page.getByRole("navigation");
+  const destinations = [
+    { label: /school calendar/i, path: /\\/calendar$/ },
+    { label: /notifications/i, path: /\\/notifications$/ },
+    { label: /extra classes/i, path: /\\/marketplace$/ },
+  ];
+
+  for (const destination of destinations) {
+    await navigation.getByRole("link", { name: destination.label }).click();
+    await expect(page).toHaveURL(destination.path);
+    await expect(page.getByRole("main")).toBeVisible();
+  }
+
+  await page.goto("/learning/live-games");
+  await expect(page).toHaveURL(/\\/learning\\/live-games$/);
+  await expect(page.getByRole("main")).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
