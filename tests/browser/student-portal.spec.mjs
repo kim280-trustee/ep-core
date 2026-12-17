@@ -280,9 +280,9 @@ test("opens the remaining student workspace destinations without runtime errors"
   await signInAsStudent(page);
 
   const destinations = [
-    { url: "/calendar", path: /\\/calendar$/ },
-    { url: "/notifications", path: /\\/notifications$/ },
-    { url: "/marketplace", path: /\\/marketplace$/ },
+    { url: "/calendar", path: /\/calendar$/ },
+    { url: "/notifications", path: /\/notifications$/ },
+    { url: "/marketplace", path: /\/marketplace$/ },
   ];
 
   for (const destination of destinations) {
