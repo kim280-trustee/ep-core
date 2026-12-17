@@ -6,7 +6,7 @@ const accounts = {
   "parent@example.test": { id: "33333333-3333-4333-8333-333333333333", profileId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", roles: ["parent"] },
   "admin@example.test": { id: "44444444-4444-4444-8444-444444444444", profileId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", roles: ["school-admin"] },
   "teacher-parent@example.test": { id: "55555555-5555-4555-8555-555555555555", profileId: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", roles: ["teacher", "parent"] },
-  "student-teacher@example.test": { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", profileId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", roles: ["student", "teacher"] },
+  "student-teacher@example.test": { id: "10101010-1010-4010-8010-101010101010", profileId: "20202020-2020-4020-8020-202020202020", roles: ["student", "teacher"] },
   "admin-parent@example.test": { id: "66666666-6666-4666-8666-666666666666", profileId: "ffffffff-ffff-4fff-8fff-ffffffffffff", roles: ["school-admin", "parent"] },
   "unassigned@example.test": { id: "77777777-7777-4777-8777-777777777777", profileId: "abababab-abab-4bab-8bab-abababababab", roles: [] },
   "admin-unprivileged@example.test": { id: "88888888-8888-4888-8888-888888888888", profileId: "bcbcbcbc-bcbc-4cbc-8cbc-bcbcbcbcbcbc", roles: ["school-admin-candidate"] },
@@ -54,7 +54,7 @@ async function mockSupabase(page) {
 
     if (path === "/auth/v1/user") {
       if (!activeAccount) return reply({ message: "Auth session missing!" }, 401);
-      if (method === "PATCH") {
+      if (method === "PATCH" || method === "PUT") {
         const payload = request.postDataJSON();
         activeAccount.user_metadata = { ...(activeAccount.user_metadata ?? {}), ...(payload.data ?? {}) };
       }
