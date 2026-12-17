@@ -28,4 +28,7 @@ assert.match(recommendations, /listItemsForAssignments\(/,
 assert.doesNotMatch(recommendations, /assignments\.map\(async/,
   "The recommendations page must not perform one item lookup per assignment.");
 
+assert.match(repository, /legacyAttemptsByAssessment/, "Legacy attempts without assignment_id must count toward assignment attempt limits.");
+assert.match(repository, /legacyAttemptsByAssessment\.get\(assessmentId\)/, "Eligible-assignment lookup must include unlinked attempts when enforcing max_attempts.");
+
 console.log("Student Portal query batching contract passed.");
