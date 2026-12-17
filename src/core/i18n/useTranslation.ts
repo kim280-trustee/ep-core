@@ -1,22 +1,27 @@
-﻿import { useSyncExternalStore } from "react";
-
+import { createContext, useContext, useEffect, useMemo, useCallback, useSyncExternalStore, type ReactNode } from "react";
 import {
-  translate,
-  setLanguage,
-  getLanguage,
-  subscribeToLanguage,
+  translate, setLanguage, getLanguage, subscribeToLanguage,
+  getActiveLanguageScope, setActiveLanguageScope,
+  type Language, type LearningLanguageScope,
 } from "./i18n";
 
-export function useTranslation() {
-  const language = useSyncExternalStore(
-    subscribeToLanguage,
-    getLanguage,
-    getLanguage,
-  );
+const LanguageScopeContext = createContext<LearningLanguageScope>("student");
 
-  return {
-    t: translate,
-    language,
-    changeLanguage: setLanguage,
-  };
+export function LearningLanguageProvider({ scope, children }: { scope?: LearningLanguageScope; children: ReactNode }) {
+  const resolvedScope = useMemo(() => scope ?? getActiveLanguageScope(), [scope]);
+  useEffect(() => { if (scope) setActiveLanguageScope(scope); }, [scope]);
+  return <LanguageScopeContext.Provider value={resolvedScope}>{children}</LanguageScopeContext.Provider>;
+}
+
+export function useTranslation(scopeOverride?: LearningLanguageScope) {
+  const contextScope = useContext(LanguageScopeContext);
+  const scope = scopeOverride ?? contextScope;
+  const language = useSyncExternalStore(
+    (listener) => subscribeToLanguage(listener, scope),
+    () => getLanguage(scope),
+    () => "en",
+  );
+  const changeLanguage = useCallback((next: Language) => setLanguage(next, scope), [scope]);
+  const t = useCallback((key: string) => translate(key, scope), [scope]);
+  return { t, language, changeLanguage };
 }

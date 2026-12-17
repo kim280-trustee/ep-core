@@ -4,16 +4,16 @@ import { useAuth } from "@/core/auth";
 import { supabase } from "@/core/database";
 import { learningParentService } from "@/features/learning-parent";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { hasStoredLanguagePreference, type Language } from "@/core/i18n/i18n";
+import type { Language, LearningLanguageScope } from "@/core/i18n/i18n";
 
 interface Props {
-  scope?: "account" | "parent";
+  scope: LearningLanguageScope;
   compact?: boolean;
 }
 
-export function LearningLanguageSelector({ scope = "account", compact = false }: Props) {
+export function LearningLanguageSelector({ scope, compact = false }: Props) {
   const { user } = useAuth();
-  const { language, changeLanguage, t } = useTranslation();
+  const { language, changeLanguage, t } = useTranslation(scope);
   const [saving, setSaving] = useState(false);
   const userChangedLanguage = useRef(false);
 
@@ -28,9 +28,12 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
         } else {
           const { data, error } = await supabase.auth.getUser();
           if (error) throw error;
-          preferred = data.user?.user_metadata?.learning_language === "th" ? "th" : "en";
+          const metadata = data.user?.user_metadata ?? {};
+          const metadataKey = `learning_language_${scope.replace("-", "_")}`;
+          const saved = metadata[metadataKey] ?? (scope === "student" ? metadata.learning_language : undefined);
+          preferred = saved === "th" ? "th" : "en";
         }
-        if (active && !userChangedLanguage.current && !hasStoredLanguagePreference()) changeLanguage(preferred);
+        if (active && !userChangedLanguage.current) changeLanguage(preferred);
       } catch {
         // Preserve the current language if preference loading fails.
       }
@@ -48,7 +51,8 @@ export function LearningLanguageSelector({ scope = "account", compact = false }:
       if (scope === "parent") {
         await learningParentService.setLanguagePreference(next);
       } else {
-        const { error } = await supabase.auth.updateUser({ data: { learning_language: next } });
+        const metadataKey = `learning_language_${scope.replace("-", "_")}`;
+        const { error } = await supabase.auth.updateUser({ data: { [metadataKey]: next } });
         if (error) throw error;
       }
     } catch {

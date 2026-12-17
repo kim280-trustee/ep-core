@@ -3,7 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { learningSchoolAnnouncementsService } from "@/features/learning-school-announcements";
 import { useAuth } from "@/core/auth";
-import { useTranslation } from "@/core/i18n/useTranslation";
+import { LearningLanguageProvider, useTranslation } from "@/core/i18n/useTranslation";
 import { LearningWorkspaceShell } from "@/features/learning-shared/components/LearningWorkspaceShell";
 
 type ParentNavigationItem = { to: string; label: string; icon: typeof Home; end?: boolean };
@@ -17,7 +17,7 @@ const items: ParentNavigationItem[] = [
   { to: "/marketplace", label: "learning.extraClasses", icon: Search },
 ];
 
-export default function ParentLayout() {
+function ParentLayoutContent() {
   const { user } = useAuth();
   const { t } = useTranslation();
   const announcementsQuery = useQuery({
@@ -58,4 +58,9 @@ export default function ParentLayout() {
       <Outlet />
     </LearningWorkspaceShell>
   );
+}
+
+
+export default function ParentLayout() {
+  return <LearningLanguageProvider scope="parent"><ParentLayoutContent /></LearningLanguageProvider>;
 }

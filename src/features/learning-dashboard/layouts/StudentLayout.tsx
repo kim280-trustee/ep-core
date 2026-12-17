@@ -1,7 +1,7 @@
 import { Award, BookOpen, CalendarDays, Compass, Languages, LayoutDashboard, TrendingUp, Sparkles, Bell, GraduationCap } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { LearningWorkspaceShell } from "@/features/learning-shared/components/LearningWorkspaceShell";
-import { useTranslation } from "@/core/i18n/useTranslation";
+import { LearningLanguageProvider, useTranslation } from "@/core/i18n/useTranslation";
 
 const items = [
   { to: "/learning", labelKey: "learning.navigation.dashboard", icon: LayoutDashboard, end: true },
@@ -17,7 +17,7 @@ const items = [
   { to: "/marketplace", labelKey: "learning.navigation.extraClasses", icon: GraduationCap },
 ];
 
-export default function StudentLayout() {
+function StudentLayoutContent() {
   const { t } = useTranslation();
 
   return (
@@ -47,4 +47,9 @@ export default function StudentLayout() {
       <Outlet />
     </LearningWorkspaceShell>
   );
+}
+
+
+export default function StudentLayout() {
+  return <LearningLanguageProvider scope="student"><StudentLayoutContent /></LearningLanguageProvider>;
 }

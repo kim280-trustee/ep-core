@@ -161,7 +161,7 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-              <LearningLanguageSelector scope={role === "parent" ? "parent" : "account"} compact />
+              <LearningLanguageSelector scope={role} compact />
             </div>
           </header>
 

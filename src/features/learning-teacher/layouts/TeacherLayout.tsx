@@ -2,7 +2,7 @@ import { BookOpen, BookOpenCheck, FileQuestion, FileText, Languages, LayoutDashb
 import { Navigate, NavLink, Outlet } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/core/auth";
-import { useTranslation } from "@/core/i18n/useTranslation";
+import { LearningLanguageProvider, useTranslation } from "@/core/i18n/useTranslation";
 import { LearningWorkspaceShell } from "@/features/learning-shared/components/LearningWorkspaceShell";
 import { learningTeacherService } from "../services/learning-teacher.service";
 
@@ -36,7 +36,7 @@ const navigationGroups: TeacherNavigationGroup[] = [
   },
 ];
 
-export default function TeacherLayout() {
+function TeacherLayoutContent() {
   const { user, loading } = useAuth();
   const { t } = useTranslation();
   const teacherAccess = useQuery({
@@ -123,4 +123,9 @@ export default function TeacherLayout() {
       <Outlet />
     </LearningWorkspaceShell>
   );
+}
+
+
+export default function TeacherLayout() {
+  return <LearningLanguageProvider scope="teacher"><TeacherLayoutContent /></LearningLanguageProvider>;
 }
