@@ -303,7 +303,7 @@ test.describe("Teacher Portal page acceptance", () => {
     for (const path of routes) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
       await expect(page).toHaveURL(`http://127.0.0.1:4173${path}`);
-      await expect(page.locator("nav").first()).toBeVisible();
+      await expect(page.locator("nav").first(), `Teacher navigation should remain available at ${path}`).toBeVisible();
       await expect(page.locator("main").first()).toBeVisible();
       await expect(page.getByText("Page Not Found")).toHaveCount(0);
       const visibleText = await page.locator("body").innerText();
