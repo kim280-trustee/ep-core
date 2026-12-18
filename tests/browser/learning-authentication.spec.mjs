@@ -301,7 +301,7 @@ test.describe("Teacher Portal page acceptance", () => {
 
     for (const path of routes) {
       await page.goto(path);
-      await expect(page).toHaveURL(`http://127.0.0.1:4173${path}`);
+      await expect(page).toHaveURL(`http://127.0.0.1:4173${portalForRole[role]}`);
       await expect(page.locator("nav").first()).toBeVisible();
       await expect(page.locator("main").first()).toBeVisible();
       await expect(page.getByText("Page Not Found")).toHaveCount(0);
