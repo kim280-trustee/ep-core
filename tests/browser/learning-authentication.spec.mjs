@@ -242,6 +242,25 @@ test.describe("Learning authentication browser acceptance", () => {
     await expect(page).toHaveURL(/login$/);
   });
 
+  test("shows a translated safe error when workspace sign-out fails", async ({ page }) => {
+    await signIn(page, "teacher@example.test");
+    await expect(page).toHaveURL(/\\/teacher$/);
+    await page.locator("header select").first().selectOption("th");
+
+    await page.route("http://127.0.0.1:54321/auth/v1/logout", async (route) => {
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ message: "Internal server error from auth service" }),
+      });
+    });
+
+    await page.getByRole("button", { name: "ออกจากระบบ" }).click();
+    await expect(page.getByRole("alert")).toContainText("ไม่สามารถออกจากระบบได้ โปรดลองอีกครั้ง");
+    await expect(page.getByRole("alert")).not.toContainText("Internal server error");
+    await expect(page).toHaveURL(/\\/teacher$/);
+  });
+
   test("allows a multi-role user to sign out from the portal chooser", async ({ page }) => {
     await signIn(page, "teacher-parent@example.test");
     await expect(page.getByRole("heading", { name: "Choose your portal" })).toBeVisible();
