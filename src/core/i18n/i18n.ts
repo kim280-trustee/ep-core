@@ -10,6 +10,9 @@ function readStoredLanguage(): Language {
   return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) === "th" ? "th" : "en";
 }
 let currentLanguage: Language = readStoredLanguage();
+if (typeof document !== "undefined") {
+  document.documentElement.lang = currentLanguage;
+}
 const listeners = new Set<() => void>();
 
 const supplementalTranslations: Partial<Record<Language, Record<string, string>>> = {
@@ -4059,11 +4062,15 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
 };
 
 export function setLanguage(language: Language) {
-  if (currentLanguage === language) return;
+  if (currentLanguage === language) {
+    if (typeof document !== "undefined") document.documentElement.lang = language;
+    return;
+  }
   currentLanguage = language;
   if (typeof window !== "undefined") {
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
   }
+  if (typeof document !== "undefined") document.documentElement.lang = language;
   listeners.forEach((listener) => listener());
 }
 
