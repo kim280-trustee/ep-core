@@ -1279,6 +1279,7 @@ export const th = {
     inspectEvidenceNotice: "เปิดและตรวจสอบลิงก์โครงงานกับหลักฐานที่แนบก่อนให้คะแนนขั้นสุดท้าย",
     aiSuggestionReview: "คำแนะนำจาก AI — ครูต้องตรวจทาน",
     useSuggestedFeedback: "ใช้ความคิดเห็นที่แนะนำเป็นฉบับร่าง",
+    aiSuggestionError: "ไม่สามารถสร้างคำแนะนำการให้คะแนนด้วย AI ได้ โปรดลองอีกครั้ง",
   
     programOutput: "ผลลัพธ์ของโปรแกรม",
     noOutputRecorded: "ไม่มีการบันทึกผลลัพธ์",
