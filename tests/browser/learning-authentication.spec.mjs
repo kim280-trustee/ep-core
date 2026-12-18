@@ -264,19 +264,19 @@ test.describe("Learning authentication browser acceptance", () => {
     });
   }
   test("shows a translated safe error when workspace sign-out fails", async ({ page }) => {
-    await signIn(page, "teacher@example.test");
-    await expect(page).toHaveURL(new RegExp("/teacher$"));
-    await page.locator("header select").first().selectOption("th");
-
-    // Fail the actual Supabase sign-out request so the provider must restore
-    // the still-valid session and keep the user in the current workspace.
-    await page.route("http://127.0.0.1:54321/auth/v1/logout", async (route) => {
+    // Register the failure before authentication so it catches any Supabase
+    // URL host/port used by the browser test runtime.
+    await page.route("**/auth/v1/logout", async (route) => {
       await route.fulfill({
         status: 500,
         contentType: "application/json",
         body: JSON.stringify({ message: "Simulated sign-out service failure" }),
       });
     });
+    await signIn(page, "teacher@example.test");
+    await expect(page).toHaveURL(new RegExp("/teacher$"));
+    await page.locator("header select").first().selectOption("th");
+
     await page.getByRole("button", { name: "ออกจากระบบ" }).click();
     await expect(page.getByRole("alert")).toContainText("ไม่สามารถออกจากระบบได้ โปรดลองอีกครั้ง");
     await expect(page.getByRole("alert")).not.toContainText("Simulated local auth storage failure");
