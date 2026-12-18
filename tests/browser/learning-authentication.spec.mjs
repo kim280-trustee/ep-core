@@ -40,6 +40,12 @@ async function mockSupabase(page) {
 
     if (path === "/auth/v1/token" && method === "POST") {
       const payload = request.postDataJSON();
+      if (url.searchParams.get("grant_type") === "refresh_token") {
+        if (!activeAccount) return reply({ message: "Invalid refresh token" }, 400);
+        const email = Object.keys(accounts).find((accountEmail) => accounts[accountEmail] === activeAccount);
+        const user = { id: activeAccount.id, aud: "authenticated", role: "authenticated", email, app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
+        return reply({ access_token: jwt(), token_type: "bearer", expires_in: 3600, refresh_token: "test-refresh-token", user });
+      }
       activeAccount = accounts[String(payload.email).toLowerCase()] ?? null;
       if (!activeAccount) return reply({ message: "Invalid login credentials" }, 400);
       const user = { id: activeAccount.id, aud: "authenticated", role: "authenticated", email: payload.email, app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
