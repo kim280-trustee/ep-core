@@ -271,7 +271,7 @@ test.describe("Learning authentication browser acceptance", () => {
 
     await page.getByRole("button", { name: "ออกจากระบบ" }).click();
     await expect(page).toHaveURL(/login$/);
-    await expect(page.getByLabel("Email address")).toBeVisible();
+    await expect(page.locator('input[type="email"]')).toBeVisible();
   });
 
   test("allows a multi-role user to sign out from the portal chooser", async ({ page }) => {
