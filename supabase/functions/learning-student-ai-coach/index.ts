@@ -35,7 +35,7 @@ export default {
       }
 
       if (Deno.env.get("AI_STUDENT_COACH_ENABLED") !== "true") {
-        return Response.json({ error: "The AI learning coach is currently disabled by the school administrator." }, { status: 503 });
+        return Response.json({ error: "The AI learning coach is unavailable because it has not been enabled for this deployment. Contact your school administrator for availability." }, { status: 503 });
       }
 
       const apiKey = Deno.env.get("OPENAI_API_KEY");
