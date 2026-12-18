@@ -264,21 +264,20 @@ test.describe("Learning authentication browser acceptance", () => {
     });
   }
   test("shows a translated safe error when workspace sign-out fails", async ({ page }) => {
+    await page.addInitScript(() => {
+      const removeItem = Storage.prototype.removeItem;
+      Storage.prototype.removeItem = function (key) {
+        if (key.includes("auth-token")) throw new Error("Simulated local auth storage failure");
+        return removeItem.call(this, key);
+      };
+    });
     await signIn(page, "teacher@example.test");
     await expect(page).toHaveURL(new RegExp("/teacher$"));
     await page.locator("header select").first().selectOption("th");
 
-    await page.route("http://127.0.0.1:54321/auth/v1/logout", async (route) => {
-      await route.fulfill({
-        status: 500,
-        contentType: "application/json",
-        body: JSON.stringify({ message: "Internal server error from auth service" }),
-      });
-    });
-
     await page.getByRole("button", { name: "ออกจากระบบ" }).click();
     await expect(page.getByRole("alert")).toContainText("ไม่สามารถออกจากระบบได้ โปรดลองอีกครั้ง");
-    await expect(page.getByRole("alert")).not.toContainText("Internal server error");
+    await expect(page.getByRole("alert")).not.toContainText("Simulated local auth storage failure");
     await expect(page).toHaveURL(new RegExp("/teacher$"));
   });
   test("allows a multi-role user to sign out from the portal chooser", async ({ page }) => {
