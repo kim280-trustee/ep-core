@@ -85,7 +85,7 @@ export default function TeacherStudentPerformancePage() {
       groups.set(key, current);
     }
     return [...groups.values()].map((value) => ({ ...value, percentage: value.max > 0 ? value.score / value.max * 100 : 0 }));
-  }, [entries, categoryMap]);
+  }, [entries, categoryMap, t]);
 
   function exportPerformanceCsv() {
     const rows: string[][] = [

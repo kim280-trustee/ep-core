@@ -111,7 +111,7 @@ export default function TeacherLearningAnalyticsPage() {
         records: scores.length,
       }))
       .sort((a, b) => a.average - b.average);
-  }, [includedEntries, topicNameById]);
+  }, [includedEntries, topicNameById, t]);
 
   if (!user) return <div className="rounded-2xl border bg-white p-6">{t("teacherUi.analyticsSignIn")}</div>;
   if (classQuery.isPending || termsQuery.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;

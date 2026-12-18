@@ -1283,6 +1283,7 @@ export const th = {
     noOutputRecorded: "ไม่มีการบันทึกผลลัพธ์",
     submittedProject: "โครงงานที่ส่ง",
     noAiSuggestion: "บริการ AI ไม่ได้ส่งคำแนะนำการให้คะแนนกลับมา",
+    aiSuggestionError: "ไม่สามารถสร้างคำแนะนำการให้คะแนนด้วย AI ได้ โปรดลองอีกครั้ง",
     submittedCode: "ส่งโค้ดแล้ว",},
 
   assessmentBuilder: {
@@ -3899,7 +3900,7 @@ export const th = {
     assignmentPublishFailed: "ไม่สามารถเผยแพร่งานได้",
     contentPublished: "เผยแพร่เนื้อหาแล้ว",
     assessmentPublished: "เผยแพร่การประเมินผลแล้ว",
-    createDraftAssessment: "สร้างฉบับร่างการประเมินผล"
+    createDraftAssessment: "สร้างฉบับร่างการประเมินผล",
     questionSaved: "บันทึกคำถามแล้ว",
   },
   teacherCreateAssignment: {
