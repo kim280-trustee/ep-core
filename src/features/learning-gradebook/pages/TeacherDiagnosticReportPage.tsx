@@ -150,7 +150,7 @@ export default function TeacherDiagnosticReportPage() {
       ...count,
       percentage: count.attempted ? Math.round((count.correct / count.attempted) * 100) : 0,
     })).sort((a, b) => a.percentage - b.percentage || a.name.localeCompare(b.name));
-  }, [latestAttempts, questionMap, objectiveNames]);
+  }, [latestAttempts, questionMap, objectiveNames, t]);
 
   const studentRows = useMemo(() => (classQuery.data?.students ?? []).map((student) => {
     const attempt = latestAttempts.get(student.membership.userId);
@@ -176,7 +176,7 @@ export default function TeacherDiagnosticReportPage() {
       .filter((objective) => objective.percentage < 60)
       .sort((a, b) => a.percentage - b.percentage);
     return { student, attempt, gaps };
-  }), [classQuery.data?.students, latestAttempts, questionMap, objectiveNames]);
+  }), [classQuery.data?.students, latestAttempts, questionMap, objectiveNames, t]);
 
   const normalizedStudentSearch = studentSearch.trim().toLocaleLowerCase();
   const visibleStudentRows = studentRows.filter(({ student, attempt, gaps }) => {

@@ -47,7 +47,7 @@ const checks = [
   ["login verifies the refreshed application identity matches the Supabase session before redirecting", login.includes("const refreshedUser = await refreshUser();") && login.includes("refreshedUser.authUserId !== session.user.id") && login.includes("navigate(getDestinationPath(destination, requestedPath), { replace: true })")],
   ["auth refresh returns the verified profile or null rather than hiding hydration failure", context.includes("() => Promise<User | null>") && provider.includes("refreshUser: loadUser") && provider.includes("Promise<User | null>")],
   ["auth refresh returns a verified profile result to its callers", provider.includes("refreshUser: loadUser") && context.includes("() => Promise<User | null>")],
-  ["all four portals display the actual logout recovery outcome", workspaceShell.includes("error instanceof Error ? error.message")],
+  ["all four portals display a translated safe logout recovery outcome", workspaceShell.includes('setLogoutError(t("learningShell.logoutError"))') && !workspaceShell.includes("error.message")],
   ["no portal falsely claims the session was restored after every logout failure", !workspaceShell.includes("Your session has been restored")],
   ["student, teacher, parent and school-admin portals display logout failures", studentLayout.includes("LearningWorkspaceShell") && teacherLayout.includes("LearningWorkspaceShell") && parentLayout.includes("LearningWorkspaceShell") && adminRoutes.includes("LearningWorkspaceShell") && workspaceShell.includes("logoutError")],
 ];

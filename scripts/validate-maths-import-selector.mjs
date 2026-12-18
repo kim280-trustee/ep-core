@@ -18,7 +18,7 @@ for (const pack of expectedPacks) {
   assert.ok(page.includes('fileName: "' + pack.file + '"'), "Wrong or missing filename for " + pack.id);
   assert.ok(page.includes('curriculumCode: "' + pack.curriculum + '"'), "Wrong curriculum gate for " + pack.id);
   assert.ok(page.includes("lessonCount: " + pack.lessons + ","), "Wrong lesson count for " + pack.id);
-  assert.ok(page.includes('from "../../../../docs/learning/maths/' + pack.file + '?raw";'), "Pack must be bundled as raw Markdown: " + pack.file);
+  assert.ok(page.includes('import("../../../../docs/learning/maths/' + pack.file + '?raw")'), "Pack must be loaded on demand as raw Markdown: " + pack.file);
 }
 
 assert.ok(page.includes("pack.curriculumCode === activeCurriculumCode && pack.subjectCode === activeSubjectCode"),
@@ -34,7 +34,7 @@ assert.ok(page.includes('setCurriculumId(event.target.value); setGradeLevelId(""
   "Changing curriculum must clear a previously loaded pack.");
 assert.ok(page.includes("setSubjectId(event.target.value); clearLoadedPack();"),
   "Changing subject must clear a previously loaded pack.");
-assert.ok(page.includes("setParsedLessons(parseTeacherPackMarkdown(pack.markdown))"),
+assert.ok(page.includes("setParsedLessons(parseTeacherPackMarkdown(markdown))"),
   "Repository packs must pass through the production Markdown parser.");
 assert.ok(page.includes("if (!resolved.rows.length || resolved.errors.length) return;"),
   "The import action must be blocked until objective mapping has no errors.");

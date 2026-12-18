@@ -1,10 +1,4 @@
-﻿import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
-import mathsPrimaryP1P3Pack from "../../../../docs/learning/maths/PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md?raw";
-import mathsPrimaryP4P6Pack from "../../../../docs/learning/maths/PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md?raw";
-import mathsM1Pack from "../../../../docs/learning/maths/M1-mathematics-teacher-starter-pack.md?raw";
-import mathsM2M3Pack from "../../../../docs/learning/maths/M2-M3-mathematics-teacher-starter-pack.md?raw";
-import mathsM4M6Pack from "../../../../docs/learning/maths/M4-M6-mathematics-teacher-starter-pack.md?raw";
-import artsP1M6Pack from "../../../../docs/learning/arts/ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md?raw";
+﻿import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { formatImportChunkFailure, normalizeLearningObjectiveText, planResumableLessonImport, scoreLearningObjectiveText, selectNewImportQuestions } from "@/features/learning-content/utils/learning-pack-import-validation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileUp, Upload } from "lucide-react";
@@ -37,7 +31,7 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-MATH-P1-P6",
     subjectCode: "MATH",
     lessonCount: 54,
-    markdown: mathsPrimaryP1P3Pack,
+    loadMarkdown: () => import("../../../../docs/learning/maths/PRIMARY-MATHEMATICS-P1-P3-TEACHER-STARTER-PACK.md?raw").then((module) => module.default),
   },
   {
     id: "maths-primary-p4-p6",
@@ -45,7 +39,7 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-MATH-P1-P6",
     subjectCode: "MATH",
     lessonCount: 62,
-    markdown: mathsPrimaryP4P6Pack,
+    loadMarkdown: () => import("../../../../docs/learning/maths/PRIMARY-MATHEMATICS-P4-P6-TEACHER-STARTER-PACK.md?raw").then((module) => module.default),
   },
   {
     id: "maths-m1",
@@ -53,7 +47,7 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-MATH-M1-M6",
     subjectCode: "MATH",
     lessonCount: 9,
-    markdown: mathsM1Pack,
+    loadMarkdown: () => import("../../../../docs/learning/maths/M1-mathematics-teacher-starter-pack.md?raw").then((module) => module.default),
   },
   {
     id: "maths-m2-m3",
@@ -61,7 +55,7 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-MATH-M1-M6",
     subjectCode: "MATH",
     lessonCount: 24,
-    markdown: mathsM2M3Pack,
+    loadMarkdown: () => import("../../../../docs/learning/maths/M2-M3-mathematics-teacher-starter-pack.md?raw").then((module) => module.default),
   },
   {
     id: "maths-m4-m6",
@@ -69,7 +63,7 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-MATH-M1-M6",
     subjectCode: "MATH",
     lessonCount: 8,
-    markdown: mathsM4M6Pack,
+    loadMarkdown: () => import("../../../../docs/learning/maths/M4-M6-mathematics-teacher-starter-pack.md?raw").then((module) => module.default),
   },
   {
     id: "arts-p1-m6",
@@ -77,7 +71,7 @@ const repositoryTeacherPacks = [
     curriculumCode: "TH-BASIC-CORE-2008-2017",
     subjectCode: "ARTS",
     lessonCount: 357,
-    markdown: artsP1M6Pack,
+    loadMarkdown: () => import("../../../../docs/learning/arts/ARTS-P1-M6-CONSOLIDATED-TEACHER-STARTER-PACK.md?raw").then((module) => module.default),
   },
 ] as const;
 
@@ -98,6 +92,7 @@ export default function TeacherContentImportPage() {
   const [importing, setImporting] = useState(false);
   const [importProgress, setImportProgress] = useState({ lessons: 0, questions: 0 });
   const [message, setMessage] = useState("");
+  const packLoadRequest = useRef(0);
 
   const classes = useQuery({
     queryKey: ["learning", "teacher-classes", user?.id],
@@ -275,6 +270,7 @@ export default function TeacherContentImportPage() {
   }, [parsedLessons, catalogue.data, alignments.data, activeCurriculumId, activeGradeLevelId, gradeLevels.data, questionsOnly]);
 
   function clearLoadedPack() {
+    packLoadRequest.current += 1;
     setRepositoryPackId("");
     setParsedLessons([]);
     setFileName("");
@@ -282,7 +278,8 @@ export default function TeacherContentImportPage() {
     setMessage("");
   }
 
-  function loadRepositoryPack(packId: string) {
+  async function loadRepositoryPack(packId: string) {
+    const requestId = ++packLoadRequest.current;
     setRepositoryPackId(packId);
     setParsedLessons([]);
     setFileName("");
@@ -293,14 +290,18 @@ export default function TeacherContentImportPage() {
     const pack = repositoryTeacherPacks.find((item) => item.id === packId);
     if (!pack) return;
     try {
-      setParsedLessons(parseTeacherPackMarkdown(pack.markdown));
+      const markdown = await pack.loadMarkdown();
+      if (requestId !== packLoadRequest.current) return;
+      setParsedLessons(parseTeacherPackMarkdown(markdown));
       setFileName(pack.fileName);
     } catch (error) {
+      if (requestId !== packLoadRequest.current) return;
       setFileError(error instanceof Error ? error.message : t("teacherUi.contentImportRepositoryReadError"));
     }
   }
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    packLoadRequest.current += 1;
     setRepositoryPackId("");
     const file = event.target.files?.[0];
     setParsedLessons([]);

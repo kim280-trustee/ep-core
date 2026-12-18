@@ -99,11 +99,7 @@ export default function TeacherContentResponsesPage() {
           maxMarks: input.maxMarks,
         },
       });
-      if (error) {
-        const context = (error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
-        const details = await context?.json?.().catch(() => null);
-        throw new Error(details?.error || error.message || "AI marking suggestion failed.");
-      }
+      if (error) throw new Error(t("contentResponses.aiSuggestionError"));
       if (!data || typeof data.draft !== "string" || !data.draft.trim()) throw new Error(t("contentResponses.noAiSuggestion"));
       return { responseId: input.responseId, draft: data.draft as string };
     },
@@ -209,7 +205,66 @@ export default function TeacherContentResponsesPage() {
                     <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-800">{r.responseText || t("contentResponses.noResponseText")}</p>
                   )}
                 </div>
-                <section className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold text-slate-900">{t("contentResponses.aiAssistant")}</h3><p className="mt-1 text-xs text-slate-600">{t("contentResponses.aiAssistantHelp")}</p></div><button type="button" disabled={r.status !== "submitted" || !r.responseText.trim() || suggestMarking.isPending} onClick={() => { setAiSuggestions((current) => { const next = { ...current }; delete next[r.id]; return next; }); suggestMarking.mutate({ responseId: r.id, organizationId: r.organizationId, studentResponse: codeSubmission ? `Student ${codeSubmission.language} code:\n${codeSubmission.code}\n\nProgram output:\n${codeSubmission.output}` : projectSubmission ? `Student project link (not opened by this assistant): ${projectSubmission.url}\n\n${t("contentResponses.studentExplanation")}:\n${projectSubmission.reflection}\n\n${t("contentResponses.attachedEvidence")} files: ${projectSubmission.attachments.map((file) => file.name).join(", ") || "none"}` : r.responseText, markingCriteria: markingCriteria[r.id] ?? "", maxMarks: numbersValid ? numericMaxScore : 10 }); }} className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"><Sparkles size={14} />{suggestMarking.isPending && suggestMarking.variables?.responseId === r.id ? t("contentResponses.preparingSuggestion") : t("contentResponses.suggestMarks")}</button></div><label className="mt-3 block text-xs font-medium text-slate-700">{t("contentResponses.markingCriteria")}<textarea value={markingCriteria[r.id] ?? ""} onChange={(event) => setMarkingCriteria((current) => ({ ...current, [r.id]: event.target.value }))} maxLength={2000} rows={2} placeholder={t("contentResponses.markingCriteriaPlaceholder")} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" /></label><p className="mt-2 text-xs text-amber-800">{t("contentResponses.aiPrivacyNotice")}</p>{aiSuggestions[r.id] && <div className="mt-3 rounded-lg border border-indigo-200 bg-white p-3"><p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">{t("contentResponses.aiSuggestionReview")}</p><pre className="mt-2 whitespace-pre-wrap font-sans text-sm leading-6 text-slate-800">{aiSuggestions[r.id]}</pre><button type="button" onClick={() => set({ feedback: aiSuggestions[r.id] })} className="mt-3 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">{t("contentResponses.useSuggestedFeedback")}</button></div>}{suggestMarking.isError && suggestMarking.variables?.responseId === r.id && <p role="alert" className="mt-2 text-xs text-red-700">{suggestMarking.error instanceof Error ? suggestMarking.error.message : "AI suggestion could not be generated."}</p>}</section>
+                <section className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-900">{t("contentResponses.aiAssistant")}</h3>
+                      <p className="mt-1 text-xs text-slate-600">{t("contentResponses.aiAssistantHelp")}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={r.status !== "submitted" || !r.responseText.trim() || suggestMarking.isPending}
+                      onClick={() => {
+                        setAiSuggestions((current) => {
+                          const next = { ...current };
+                          delete next[r.id];
+                          return next;
+                        });
+                        suggestMarking.mutate({
+                          responseId: r.id,
+                          organizationId: r.organizationId,
+                          studentResponse: codeSubmission
+                            ? `Student ${codeSubmission.language} code:\n${codeSubmission.code}\n\nProgram output:\n${codeSubmission.output}`
+                            : projectSubmission
+                              ? `Student project link (not opened by this assistant): ${projectSubmission.url}\n\n${t("contentResponses.studentExplanation")}:\n${projectSubmission.reflection}\n\n${t("contentResponses.attachedEvidence")} files: ${projectSubmission.attachments.map((file) => file.name).join(", ") || "none"}`
+                              : r.responseText,
+                          markingCriteria: markingCriteria[r.id] ?? "",
+                          maxMarks: numbersValid ? numericMaxScore : 10,
+                        });
+                      }}
+                      className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
+                    >
+                      <Sparkles size={14} />
+                      {suggestMarking.isPending && suggestMarking.variables?.responseId === r.id
+                        ? t("contentResponses.preparingSuggestion")
+                        : t("contentResponses.suggestMarks")}
+                    </button>
+                  </div>
+                  <label className="mt-3 block text-xs font-medium text-slate-700">
+                    {t("contentResponses.markingCriteria")}
+                    <textarea
+                      value={markingCriteria[r.id] ?? ""}
+                      onChange={(event) => setMarkingCriteria((current) => ({ ...current, [r.id]: event.target.value }))}
+                      maxLength={2000}
+                      rows={2}
+                      placeholder={t("contentResponses.markingCriteriaPlaceholder")}
+                      className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    />
+                  </label>
+                  <p className="mt-2 text-xs text-amber-800">{t("contentResponses.aiPrivacyNotice")}</p>
+                  {aiSuggestions[r.id] && (
+                    <div className="mt-3 rounded-lg border border-indigo-200 bg-white p-3">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">{t("contentResponses.aiSuggestionReview")}</p>
+                      <pre className="mt-2 whitespace-pre-wrap font-sans text-sm leading-6 text-slate-800">{aiSuggestions[r.id]}</pre>
+                      <button type="button" onClick={() => set({ feedback: aiSuggestions[r.id] })} className="mt-3 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">
+                        {t("contentResponses.useSuggestedFeedback")}
+                      </button>
+                    </div>
+                  )}
+                  {suggestMarking.isError && suggestMarking.variables?.responseId === r.id && (
+                    <p role="alert" className="mt-2 text-xs text-red-700">{t("contentResponses.aiSuggestionError")}</p>
+                  )}
+                </section>
                 <div className="mt-5 grid gap-4 md:grid-cols-[120px_120px_1fr]">
                   <label className="text-sm font-medium text-slate-700">{t("contentResponses.score")}<input type="number" min="0" step="0.01" value={d.score} onChange={(e) => set({ score: e.target.value })} className="input mt-1 w-full" /></label>
                   <label className="text-sm font-medium text-slate-700">{t("contentResponses.maxScore")}<input type="number" min="0.01" step="0.01" value={d.maxScore} onChange={(e) => set({ maxScore: e.target.value })} className="input mt-1 w-full" /></label>

@@ -195,7 +195,7 @@ export default function LearningContentRuntimePage() {
         setProjectReflection("");
       }
     }
-  }, [query.data, responseQuery.data]);
+  }, [content, id, query.data, responseQuery.data, user?.id]);
 
   const fillInDraftKey = `${id}:${content}`;
   const savedFillInAnswers = useMemo(() => {

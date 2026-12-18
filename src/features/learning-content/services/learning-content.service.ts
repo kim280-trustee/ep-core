@@ -12,6 +12,7 @@ export const learningContentService={
   listAlignments:(objectiveId?:string,curriculumId?:string,gradeLevelId?:string)=>learningContentRepository.listAlignments(objectiveId,curriculumId,gradeLevelId),
   createAlignment:(input:Parameters<typeof learningContentRepository.createAlignment>[0])=>learningContentRepository.createAlignment(input),
   listContent:(organizationId?:string)=>learningContentRepository.listContent(organizationId),
+  listContentObjectivesForItems:(contentItemIds:string[])=>learningContentRepository.listContentObjectivesForItems(contentItemIds),
   getContent:(id:string,organizationId?:string)=>learningContentRepository.getContent(id,organizationId),
   deleteContent:(id:string)=>learningContentRepository.deleteContent(id),
   listContentVersions:(id:string)=>learningContentRepository.listContentVersions(id),
