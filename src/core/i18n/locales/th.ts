@@ -3900,7 +3900,7 @@ export const th = {
     assignmentPublishFailed: "ไม่สามารถเผยแพร่งานได้",
     contentPublished: "เผยแพร่เนื้อหาแล้ว",
     assessmentPublished: "เผยแพร่การประเมินผลแล้ว",
-    createDraftAssessment: "สร้างฉบับร่างการประเมินผล"
+    createDraftAssessment: "สร้างฉบับร่างการประเมินผล",
     questionSaved: "บันทึกคำถามแล้ว",
   },
   teacherCreateAssignment: {
