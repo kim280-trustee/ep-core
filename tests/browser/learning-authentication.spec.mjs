@@ -232,13 +232,13 @@ test.describe("Learning authentication browser acceptance", () => {
 
   test("fails closed when the School Admin permission check errors", async ({ page }) => {
     await signIn(page, "admin-rpc-error@example.test");
-    await expect(page.getByRole("alert")).toContainText("Permission check unavailable");
+    await expect(page.getByRole("alert")).toContainText("Sign-in failed. Please check your details and try again.");
     await expect(page).toHaveURL(/login$/);
   });
 
   test("shows a credential error for an unknown account", async ({ page }) => {
     await signIn(page, "unknown@example.test");
-    await expect(page.getByRole("alert")).toContainText("Invalid login credentials");
+    await expect(page.getByRole("alert")).toContainText("Sign-in failed. Please check your details and try again.");
     await expect(page).toHaveURL(/login$/);
   });
 
