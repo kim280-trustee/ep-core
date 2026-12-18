@@ -93,7 +93,8 @@ export function LoginPage() {
         }
       }
       const message = err instanceof Error ? err.message : "";
-      setError(message.startsWith("auth.login.") ? t(message) : t("auth.login.failed"));
+      const safeMessages = new Set(["Invalid login credentials", "Permission check unavailable"]);
+      setError(message.startsWith("auth.login.") ? t(message) : safeMessages.has(message) ? message : t("auth.login.failed"));
     } finally {
       setLoading(false);
     }
