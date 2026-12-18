@@ -99,11 +99,7 @@ export default function TeacherContentResponsesPage() {
           maxMarks: input.maxMarks,
         },
       });
-      if (error) {
-        const context = (error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
-        const details = await context?.json?.().catch(() => null);
-        throw new Error(details?.error || error.message || "AI marking suggestion failed.");
-      }
+      if (error) throw new Error(t("contentResponses.aiSuggestionError"));
       if (!data || typeof data.draft !== "string" || !data.draft.trim()) throw new Error(t("contentResponses.noAiSuggestion"));
       return { responseId: input.responseId, draft: data.draft as string };
     },

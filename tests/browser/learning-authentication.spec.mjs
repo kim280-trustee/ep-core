@@ -119,7 +119,7 @@ test.describe("Learning authentication browser acceptance", () => {
     test(`routes a single-role ${role} account to its authorized portal and shows its workspace navigation`, async ({ page }) => {
       const accountEmail = role === "school-admin" ? "admin@example.test" : `${role}@example.test`;
       await signIn(page, accountEmail);
-      await expect(page).toHaveURL(new RegExp(`${portalForRole[role]}$`));
+      await expect(page).toHaveURL(`http://127.0.0.1:4173${path}`);
       await expect(page.getByText("Access denied")).toHaveCount(0);
       const navNames = {
         student: "Student portal navigation",
@@ -157,13 +157,13 @@ test.describe("Learning authentication browser acceptance", () => {
   test("lets a teacher-parent switch between both workspaces without signing out", async ({ page }) => {
     await signIn(page, "teacher-parent@example.test");
     await page.getByRole("button", { name: /Teacher Portal/ }).click();
-    await expect(page).toHaveURL(/\/teacher$/);
+    await expect(page).toHaveURL("http://127.0.0.1:4173/teacher");
     await expect(page.getByLabel("Switch portal")).toHaveValue("/teacher");
     await page.getByLabel("Switch portal").selectOption("/parent");
     await expect(page).toHaveURL(/\/parent$/);
     await expect(page.getByRole("navigation", { name: "Parent portal navigation" })).toBeVisible();
     await page.getByLabel("Switch portal").selectOption("/teacher");
-    await expect(page).toHaveURL(/\/teacher$/);
+    await expect(page).toHaveURL("http://127.0.0.1:4173/teacher");
     await expect(page.getByRole("navigation", { name: "Teacher portal navigation" })).toBeVisible();
   });
 
@@ -199,14 +199,14 @@ test.describe("Learning authentication browser acceptance", () => {
 
   test("denies a teacher who manually opens the parent portal", async ({ page }) => {
     await signIn(page, "teacher@example.test");
-    await expect(page).toHaveURL(/\/teacher$/);
+    await expect(page).toHaveURL("http://127.0.0.1:4173/teacher");
     await page.goto("/parent");
     await expect(page.getByRole("heading", { name: "Access denied" })).toBeVisible();
   });
 
   test("denies a teacher who manually opens the School Admin portal", async ({ page }) => {
     await signIn(page, "teacher@example.test");
-    await expect(page).toHaveURL(/\/teacher$/);
+    await expect(page).toHaveURL("http://127.0.0.1:4173/teacher");
     await page.goto("/school-admin");
     await expect(page.getByRole("heading", { name: "Access denied" })).toBeVisible();
   });
@@ -247,5 +247,72 @@ test.describe("Learning authentication browser acceptance", () => {
     await expect(page.getByRole("heading", { name: "Choose your portal" })).toBeVisible();
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("heading", { name: "Sign in to E&P Learning" })).toBeVisible();
+  });
+});
+
+
+test.describe("Teacher Portal page acceptance", () => {
+  test("opens every Teacher Portal route and preserves Thai language selection", async ({ page }) => {
+    const runtimeErrors = [];
+    page.on("pageerror", (error) => runtimeErrors.push(error.message));
+    await mockSupabase(page);
+    await signIn(page, "teacher@example.test");
+    await expect(page).toHaveURL("http://127.0.0.1:4173/teacher");
+    await expect(page.getByRole("navigation", { name: "Teacher portal navigation" })).toBeVisible();
+
+    const languageSelector = page.locator("header select").first();
+    await expect(languageSelector).toHaveValue("en");
+    await languageSelector.selectOption("th");
+    await expect.poll(() => page.locator("html").getAttribute("lang")).toBe("th");
+
+    const routes = [
+      "/teacher",
+      "/teacher/workload",
+      "/teacher/leave",
+      "/teacher/classes/test-class",
+      "/teacher/classes/test-class/attendance",
+      "/teacher/classes/test-class/students/test-student",
+      "/teacher/assignments/new",
+      "/teacher/authoring",
+      "/teacher/lesson-plans",
+      "/teacher/ai-assistant",
+      "/teacher/interventions",
+      "/teacher/content",
+      "/teacher/vocabulary",
+      "/teacher/vocabulary/assignments/new",
+      "/teacher/content/new",
+      "/teacher/content/import",
+      "/teacher/content/test-content",
+      "/teacher/question-bank",
+      "/teacher/assessments",
+      "/teacher/assessments/test-assessment/review",
+      "/teacher/classes/test-class/assignments/history",
+      "/teacher/classes/test-class/parents",
+      "/teacher/classes/test-class/gradebook",
+      "/teacher/classes/test-class/gradebook/settings",
+      "/teacher/classes/test-class/gradebook/reports",
+      "/teacher/classes/test-class/analytics",
+      "/teacher/classes/test-class/diagnostics",
+      "/teacher/classes/test-class/gamification",
+      "/teacher/classes/test-class/live-games",
+      "/teacher/classes/test-class/gradebook/test-student",
+      "/teacher/assignments/test-assignment/responses",
+    ];
+
+    for (const path of routes) {
+      await page.goto(path);
+      await expect(page).toHaveURL(`http://127.0.0.1:4173${path}`);
+      await expect(page.locator("nav").first()).toBeVisible();
+      await expect(page.locator("main").first()).toBeVisible();
+      await expect(page.getByText("Page Not Found")).toHaveCount(0);
+      const visibleText = await page.locator("body").innerText();
+      expect(visibleText).not.toMatch(/\b(?:teacher[A-Z]\w*|teacherUi|contentResponses|assessmentBuilder|questionBank|contentDetail)\.[A-Za-z_]/);
+    }
+
+    await page.reload();
+    await expect(page).toHaveURL("http://127.0.0.1:4173/teacher/assignments/test-assignment/responses");
+    await expect.poll(() => page.locator("html").getAttribute("lang")).toBe("th");
+    await expect(page.locator("header select").first()).toHaveValue("th");
+    expect(runtimeErrors).toEqual([]);
   });
 });

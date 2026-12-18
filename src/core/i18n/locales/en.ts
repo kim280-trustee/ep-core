@@ -1285,6 +1285,7 @@ export const en = {
     noOutputRecorded: "No output recorded.",
     submittedProject: "Submitted project",
     noAiSuggestion: "The AI service returned no marking suggestion.",
+    aiSuggestionError: "The AI marking suggestion could not be generated. Please try again.",
     submittedCode: "Submitted code",},
 
   assessmentBuilder: {

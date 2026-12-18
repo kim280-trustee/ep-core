@@ -67,6 +67,7 @@ export interface LearningContentRepository {
   listAlignments(objectiveId?: string, curriculumId?: string, gradeLevelId?: string): Promise<LearningObjectiveAlignment[]>;
   createAlignment(input: import("../types/learning-content.types").LearningObjectiveAlignmentInput): Promise<LearningObjectiveAlignment>;
   listContent(organizationId?: string): Promise<LearningContentItem[]>;
+  listContentObjectivesForItems(contentItemIds: string[]): Promise<LearningContentObjective[]>;
   getContent(id: string, organizationId?: string): Promise<LearningContentItem>;
   deleteContent(id: string): Promise<void>;
   listContentVersions(contentItemId: string): Promise<LearningContentVersion[]>;
@@ -126,7 +127,44 @@ export const learningContentRepository: LearningContentRepository = {
     if(error){if(error.code==="23505")throw new Error("This learning objective is already aligned to that curriculum grade.");throw error;}
     return mapAlignment(data);
   },
-  async listContent(organizationId){let q=supabase.from("learning_content_items").select("*").order("updated_at",{ascending:false});if(organizationId)q=q.eq("organization_id",organizationId);const{data,error}=await q;if(error)throw error;return(data??[]).map(mapContentItem);},
+  async listContent(organizationId){
+    // PostgREST applies a row limit to each response. Fetch every page so older
+    // curriculum content is not silently hidden once an organization exceeds 1,000 items.
+    const pageSize=1000;
+    const rows:ContentItemRow[]=[];
+    for(let offset=0;;offset+=pageSize){
+      let q=supabase.from("learning_content_items").select("*")
+        .order("updated_at",{ascending:false}).order("id");
+      if(organizationId)q=q.eq("organization_id",organizationId);
+      const{data,error}=await q.range(offset,offset+pageSize-1);
+      if(error)throw error;
+      const page=data??[];
+      rows.push(...page);
+      if(page.length<pageSize)break;
+    }
+    return rows.map(mapContentItem);
+  },
+  async listContentObjectivesForItems(contentItemIds){
+    const ids=[...new Set(contentItemIds.filter(Boolean))];
+    if(!ids.length)return[];
+    const rows:ContentObjectiveRow[]=[];
+    const batchSize=100;
+    const pageSize=1000;
+    for(let batchOffset=0;batchOffset<ids.length;batchOffset+=batchSize){
+      const batch=ids.slice(batchOffset,batchOffset+batchSize);
+      for(let offset=0;;offset+=pageSize){
+        const{data,error}=await supabase.from("learning_content_objectives").select("*")
+          .in("content_item_id",batch)
+          .order("content_item_id").order("sequence_no")
+          .range(offset,offset+pageSize-1);
+        if(error)throw error;
+        const page=data??[];
+        rows.push(...page);
+        if(page.length<pageSize)break;
+      }
+    }
+    return rows.map(mapContentObjective);
+  },
   async getContent(id,organizationId){let q=supabase.from("learning_content_items").select("*").eq("id",id);if(organizationId)q=q.eq("organization_id",organizationId);const{data,error}=await q.maybeSingle();if(error)throw error;if(!data)throw new Error("Content item not found.");return mapContentItem(data);},
   async deleteContent(id){const{error}=await supabase.from("learning_content_items").delete().eq("id",id);if(error)throw error;},
   async listContentVersions(contentItemId){const{data,error}=await supabase.from("learning_content_versions").select("*").eq("content_item_id",contentItemId).order("version_no",{ascending:false});if(error)throw error;return(data??[]).map(mapContentVersion);},
