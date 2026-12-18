@@ -119,7 +119,7 @@ test.describe("Learning authentication browser acceptance", () => {
     test(`routes a single-role ${role} account to its authorized portal and shows its workspace navigation`, async ({ page }) => {
       const accountEmail = role === "school-admin" ? "admin@example.test" : `${role}@example.test`;
       await signIn(page, accountEmail);
-      await expect(page).toHaveURL(`http://127.0.0.1:4173${path}`);
+      await expect(page).toHaveURL(`http://127.0.0.1:4173${portalForRole[role]}`);
       await expect(page.getByText("Access denied")).toHaveCount(0);
       const navNames = {
         student: "Student portal navigation",
@@ -232,13 +232,13 @@ test.describe("Learning authentication browser acceptance", () => {
 
   test("fails closed when the School Admin permission check errors", async ({ page }) => {
     await signIn(page, "admin-rpc-error@example.test");
-    await expect(page.getByRole("alert")).toContainText("Permission check unavailable");
+    await expect(page.getByRole("alert")).toContainText("Sign-in failed. Please check your details and try again.");
     await expect(page).toHaveURL(/login$/);
   });
 
   test("shows a credential error for an unknown account", async ({ page }) => {
     await signIn(page, "unknown@example.test");
-    await expect(page.getByRole("alert")).toContainText("Invalid login credentials");
+    await expect(page.getByRole("alert")).toContainText("Sign-in failed. Please check your details and try again.");
     await expect(page).toHaveURL(/login$/);
   });
 
