@@ -7,7 +7,7 @@ import { learningNotificationsService } from "../services/learning-notifications
 import NotificationPreferencesPanel from "../components/NotificationPreferencesPanel";
 import type { LearningNotification } from "../types/learning-notification.types";
 
-function dateLabel(value: string, language: string) {
+function dateLabel(value: string, language: string, t: (key: string) => string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? t("notifications.dateUnavailable")
@@ -162,7 +162,7 @@ export default function LearningNotificationsPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h2 className="font-semibold text-slate-950">{item.title}</h2>
-                  <time className="text-xs text-slate-500" dateTime={item.created_at}>{dateLabel(item.created_at, language)}</time>
+                  <time className="text-xs text-slate-500" dateTime={item.created_at}>{dateLabel(item.created_at, language, t)}</time>
                 </div>
                 <p className="mt-1 text-sm leading-6 text-slate-700">{item.body}</p>
                 <div className="mt-3 flex flex-wrap gap-3">
