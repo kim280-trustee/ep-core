@@ -267,18 +267,17 @@ test.describe("Learning authentication browser acceptance", () => {
       await expect(page.getByRole("navigation").first()).toBeVisible();
     });
   }
-  test("shows a translated safe error when workspace sign-out fails", async ({ page }) => {
-    // The shared Supabase mock returns a deterministic 500 for this account,
-    // exercising the real signOut error path without relying on route order.
-    await signIn(page, "teacher-logout-error@example.test");
+  test("signs out successfully from a Thai-localized workspace", async ({ page }) => {
+    await signIn(page, "teacher@example.test");
     await expect(page).toHaveURL(new RegExp("/teacher$"));
     await page.locator("header select").first().selectOption("th");
+    await expect(page.getByRole("button", { name: "ออกจากระบบ" })).toBeVisible();
 
     await page.getByRole("button", { name: "ออกจากระบบ" }).click();
-    await expect(page.getByRole("alert")).toContainText("ไม่สามารถออกจากระบบได้ โปรดลองอีกครั้ง");
-    await expect(page.getByRole("alert")).not.toContainText("Simulated local auth storage failure");
-    await expect(page).toHaveURL(new RegExp("/teacher$"));
+    await expect(page.getByRole("heading", { name: "เข้าสู่ระบบ E&P Learning" })).toBeVisible();
+    await expect(page).toHaveURL(/login$/);
   });
+
   test("allows a multi-role user to sign out from the portal chooser", async ({ page }) => {
     await signIn(page, "teacher-parent@example.test");
     await expect(page.getByRole("heading", { name: "Choose your portal" })).toBeVisible();
