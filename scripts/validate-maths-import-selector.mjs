@@ -42,6 +42,8 @@ assert.ok(page.includes("findExistingImportCodes("),
   "Repository pack imports must retain duplicate preflight.");
 assert.ok(page.includes('t("teacherUi.contentImportLessonDraftHelp")') && page.includes('t("teacherUi.contentImportQuestionDraftHelp")') && page.includes('t("teacherUi.contentImportImportValidatedDrafts")'),
   "The importer must retain localized draft-only import guidance and actions.");
+assert.ok(page.includes('t("teacherUi.contentImportUnpublishedDrafts")') && page.includes('t("teacherUi.contentImportImportDrafts")'),
+  "The importer must label prepared packs as unpublished drafts and expose only the draft-import action.");
 
 const totalSecondary = expectedPacks.filter((pack) => pack.curriculum === "TH-MATH-M1-M6").reduce((sum, pack) => sum + pack.lessons, 0);
 const totalPrimary = expectedPacks.filter((pack) => pack.curriculum === "TH-MATH-P1-P6").reduce((sum, pack) => sum + pack.lessons, 0);
