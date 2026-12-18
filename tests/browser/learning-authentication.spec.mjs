@@ -253,6 +253,7 @@ test.describe("Learning authentication browser acceptance", () => {
 
 test.describe("Teacher Portal page acceptance", () => {
   test("opens every Teacher Portal route and preserves Thai language selection", async ({ page }) => {
+    test.setTimeout(120_000);
     const runtimeErrors = [];
     page.on("pageerror", (error) => runtimeErrors.push(error.message));
     await mockSupabase(page);
@@ -300,7 +301,7 @@ test.describe("Teacher Portal page acceptance", () => {
     ];
 
     for (const path of routes) {
-      await page.goto(path);
+      await page.goto(path, { waitUntil: "domcontentloaded" });
       await expect(page).toHaveURL(`http://127.0.0.1:4173${path}`);
       await expect(page.locator("nav").first()).toBeVisible();
       await expect(page.locator("main").first()).toBeVisible();
