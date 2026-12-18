@@ -61,8 +61,8 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
     try {
       await logout();
       navigate("/login", { replace: true });
-    } catch {
-      setLogoutError(t("learningShell.logoutError"));
+    } catch (error) {
+      setLogoutError(error instanceof Error ? error.message : t("learningShell.logoutError"));
     } finally {
       setLoggingOut(false);
     }
