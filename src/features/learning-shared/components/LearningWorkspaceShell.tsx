@@ -62,7 +62,8 @@ export function LearningWorkspaceShell({ role, navigation, children }: Props) {
       await logout();
       navigate("/login", { replace: true });
     } catch (error) {
-      setLogoutError(error instanceof Error ? error.message : t("learningShell.logoutError"));
+      // Do not expose raw authentication-service errors in the shared workspace UI.
+      setLogoutError(t("learningShell.logoutError"));
     } finally {
       setLoggingOut(false);
     }
