@@ -1,10 +1,10 @@
 ﻿import { Outlet } from "react-router-dom";
 import { ProtectedRoute } from "@/core/auth";
 import { LearningNavigation } from "../components/LearningNavigation";
-import { useTranslation } from "@/core/i18n/useTranslation";
+import { LearningLanguageProvider, useTranslation } from "@/core/i18n/useTranslation";
 import { LearningLanguageSelector } from "@/features/learning-shared/components/LearningLanguageSelector";
 
-export default function LearningLayout() {
+function LearningLayoutContent() {
   const { t } = useTranslation();
   return (
     <ProtectedRoute>
@@ -17,7 +17,7 @@ export default function LearningLayout() {
                   <p className="text-lg font-bold text-slate-900">E&P Learning</p>
                   <p className="text-xs text-slate-500">{t("learning.navigation.studentWorkspace")}</p>
                 </div>
-                <LearningLanguageSelector compact />
+                <LearningLanguageSelector scope="student" compact />
               </div>
               <LearningNavigation />
             </div>
@@ -29,5 +29,8 @@ export default function LearningLayout() {
         </main>
       </div>
     </ProtectedRoute>
-  );
+  );}
+
+export default function LearningLayout() {
+  return <LearningLanguageProvider scope="student"><LearningLayoutContent /></LearningLanguageProvider>;
 }
