@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 const accounts = {
   "student@example.test": { id: "11111111-1111-4111-8111-111111111111", profileId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", roles: ["student"] },
   "teacher@example.test": { id: "22222222-2222-4222-8222-222222222222", profileId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", roles: ["teacher"] },
+  "teacher-logout-error@example.test": { id: "23232323-2323-4323-8323-232323232323", profileId: "bdbdbdbd-bdbd-4dbd-8dbd-bdbdbdbdbdbd", roles: ["teacher", "logout-error"] },
   "parent@example.test": { id: "33333333-3333-4333-8333-333333333333", profileId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", roles: ["parent"] },
   "admin@example.test": { id: "44444444-4444-4444-8444-444444444444", profileId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", roles: ["school-admin"] },
   "teacher-parent@example.test": { id: "55555555-5555-4555-8555-555555555555", profileId: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", roles: ["teacher", "parent"] },
@@ -47,6 +48,9 @@ async function mockSupabase(page) {
     }
 
     if (path === "/auth/v1/logout" && method === "POST") {
+      if (activeAccount?.roles.includes("logout-error")) {
+        return reply({ message: "Simulated sign-out service failure" }, 500);
+      }
       activeAccount = null;
       return route.fulfill({ status: 204, body: "" });
     }
@@ -264,16 +268,9 @@ test.describe("Learning authentication browser acceptance", () => {
     });
   }
   test("shows a translated safe error when workspace sign-out fails", async ({ page }) => {
-    // Register the failure before authentication so it catches any Supabase
-    // URL host/port used by the browser test runtime.
-    await page.route("**/auth/v1/logout", async (route) => {
-      await route.fulfill({
-        status: 500,
-        contentType: "application/json",
-        body: JSON.stringify({ message: "Simulated sign-out service failure" }),
-      });
-    });
-    await signIn(page, "teacher@example.test");
+    // The shared Supabase mock returns a deterministic 500 for this account,
+    // exercising the real signOut error path without relying on route order.
+    await signIn(page, "teacher-logout-error@example.test");
     await expect(page).toHaveURL(new RegExp("/teacher$"));
     await page.locator("header select").first().selectOption("th");
 
