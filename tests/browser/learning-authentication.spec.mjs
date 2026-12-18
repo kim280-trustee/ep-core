@@ -66,6 +66,17 @@ async function mockSupabase(page) {
       if (activeAccount?.roles.includes("school-admin-rpc-error")) {
         return reply({ message: "Permission check unavailable" }, 500);
       }
+      const rpcName = path.split("/").pop();
+      if (rpcName === "get_learning_class_leaderboard_setting") return reply(false);
+      if ([
+        "get_learning_class_teams",
+        "get_learning_class_team_members",
+        "get_learning_team_challenges",
+        "get_learning_team_challenge_standings",
+        "get_learning_school_competitions",
+        "get_learning_school_competition_standings",
+        "get_learning_class_leaderboard",
+      ].includes(rpcName)) return reply([]);
       return reply(activeAccount?.roles.includes("school-admin") === true);
     }
 
@@ -87,6 +98,7 @@ async function mockSupabase(page) {
       if (table === "user_roles") rows = [{ role_id: "role-staff" }];
       if (table === "roles") rows = [{ name: "STAFF" }];
       if (table === "tenants") rows = [{ id: profile.tenant_id, name: "Test School" }];
+      if (table === "organizations") rows = [{ id: "organization-test", tenant_id: profile.tenant_id }];
       if (table === "learning_class_memberships") {
         const requestedRole = url.searchParams.get("membership_type")?.replace("eq.", "");
         rows = roles.filter((role) => (role === "student" || role === "teacher") && (!requestedRole || requestedRole === role))
