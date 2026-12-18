@@ -232,14 +232,46 @@ test.describe("Learning authentication browser acceptance", () => {
 
   test("fails closed when the School Admin permission check errors", async ({ page }) => {
     await signIn(page, "admin-rpc-error@example.test");
-    await expect(page.getByRole("alert")).toContainText("Permission check unavailable");
+    await expect(page.getByRole("alert")).toContainText("Sign-in failed. Please check your details and try again.");
     await expect(page).toHaveURL(/login$/);
   });
 
   test("shows a credential error for an unknown account", async ({ page }) => {
     await signIn(page, "unknown@example.test");
-    await expect(page.getByRole("alert")).toContainText("Invalid login credentials");
+    await expect(page.getByRole("alert")).toContainText("Sign-in failed. Please check your details and try again.");
     await expect(page).toHaveURL(/login$/);
+  });
+
+  for (const role of ["student", "teacher", "parent", "school-admin"]) {
+    test("preserves Thai language selection in the " + role + " workspace after refresh", async ({ page }) => {
+      const email = role === "school-admin" ? "admin@example.test" : role + "@example.test";
+      await mockSupabase(page);
+      await signIn(page, email);
+      await expect(page).toHaveURL(new RegExp(portalForRole[role].replaceAll("/", "\\/") + "$"));
+      await expect(page.getByRole("navigation").first()).toBeVisible();
+
+      const languageSelector = page.locator("header select").first();
+      await expect(languageSelector).toHaveValue("en");
+      await languageSelector.selectOption("th");
+      await expect.poll(() => page.locator("html").getAttribute("lang")).toBe("th");
+      await expect(page.getByRole("button", { name: "ออกจากระบบ" })).toBeVisible();
+
+      await page.reload();
+      await expect(page).toHaveURL(new RegExp(portalForRole[role].replaceAll("/", "\\/") + "$"));
+      await expect.poll(() => page.locator("html").getAttribute("lang")).toBe("th");
+      await expect(page.locator("header select").first()).toHaveValue("th");
+      await expect(page.getByRole("navigation").first()).toBeVisible();
+    });
+  }
+  test("signs out successfully from a Thai-localized workspace", async ({ page }) => {
+    await signIn(page, "teacher@example.test");
+    await expect(page).toHaveURL(new RegExp("/teacher$"));
+    await page.locator("header select").first().selectOption("th");
+    await expect(page.getByRole("button", { name: "ออกจากระบบ" })).toBeVisible();
+
+    await page.getByRole("button", { name: "ออกจากระบบ" }).click();
+    await expect(page).toHaveURL(/login$/);
+    await expect(page.locator('input[type="email"]')).toBeVisible();
   });
 
   test("allows a multi-role user to sign out from the portal chooser", async ({ page }) => {

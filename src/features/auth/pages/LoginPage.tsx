@@ -112,7 +112,7 @@ export function LoginPage() {
       await refreshUser();
       setAvailablePortals([]);
       setPassword("");
-    } catch (err) {
+    } catch {
       setError(t("auth.login.signOutFailed"));
     } finally {
       setLoading(false);

@@ -1277,6 +1277,7 @@ export const th = {
     inspectEvidenceNotice: "เปิดและตรวจสอบลิงก์โครงงานกับหลักฐานที่แนบก่อนให้คะแนนขั้นสุดท้าย",
     aiSuggestionReview: "คำแนะนำจาก AI — ครูต้องตรวจทาน",
     useSuggestedFeedback: "ใช้ความคิดเห็นที่แนะนำเป็นฉบับร่าง",
+    aiSuggestionError: "ไม่สามารถสร้างคำแนะนำการให้คะแนนด้วย AI ได้ โปรดลองอีกครั้ง",
   
     programOutput: "ผลลัพธ์ของโปรแกรม",
     noOutputRecorded: "ไม่มีการบันทึกผลลัพธ์",
@@ -3898,7 +3899,7 @@ export const th = {
     assignmentPublishFailed: "ไม่สามารถเผยแพร่งานได้",
     contentPublished: "เผยแพร่เนื้อหาแล้ว",
     assessmentPublished: "เผยแพร่การประเมินผลแล้ว",
-    createDraftAssessment: "สร้างฉบับร่างการประเมินผล"
+    createDraftAssessment: "สร้างฉบับร่างการประเมินผล",
     questionSaved: "บันทึกคำถามแล้ว",
   },
   teacherCreateAssignment: {

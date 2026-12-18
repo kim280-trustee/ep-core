@@ -25,7 +25,6 @@ export default function ParentProgressPage() {
     const interval=window.setInterval(()=>setNow(Date.now()),60_000);
     return ()=>{window.clearTimeout(initial);window.clearInterval(interval);};
   },[]);
-  const t=copy[language];
   const childrenQuery = useQuery({
     queryKey:["learning","parent","children",user?.id],
     queryFn:()=>learningParentService.listChildren(user!.id),

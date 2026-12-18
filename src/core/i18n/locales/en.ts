@@ -1279,6 +1279,7 @@ export const en = {
     inspectEvidenceNotice: "Open and inspect the project link and attached evidence before awarding a final mark.",
     aiSuggestionReview: "AI suggestion — teacher review required",
     useSuggestedFeedback: "Use suggested feedback as a draft",
+    aiSuggestionError: "The AI marking suggestion could not be generated. Please try again.",
   
     programOutput: "Program output",
     noOutputRecorded: "No output recorded.",
