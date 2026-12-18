@@ -114,7 +114,7 @@ export default function LearningAssignmentsPage() {
 }
 
 function AssignmentCard({ assignment, progress, subjectName }: { assignment: (Awaited<ReturnType<typeof learningRuntimeService.getStudentOverview>>)["assignments"][number]; progress?: LearningAssignmentProgress; subjectName?: string }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const status = progress?.status ?? "not_started";
   const statusText = status === "in_progress" ? t("studentAssignments.inProgress") : status === "completed" ? t("studentAssignments.completed") : status === "overdue" ? t("studentAssignments.overdue") : t("studentAssignments.notStarted");
   const Icon = status === "completed" ? CheckCircle2 : Clock3;
