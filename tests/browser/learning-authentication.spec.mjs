@@ -288,7 +288,7 @@ test.describe("Learning authentication browser acceptance", () => {
     await expect(languageSelector).toHaveValue("th");
     await expect(languageSelector).toBeEnabled();
 
-    await page.getByRole("button", { name: "Logout" }).click();
+    await page.getByRole("button", { name: /Logout|ออกจากระบบ/ }).click();
     await expect(page).toHaveURL(/login$/);
     await signIn(page, email);
     await page.getByRole("button", { name: new RegExp(secondLabel) }).click();
