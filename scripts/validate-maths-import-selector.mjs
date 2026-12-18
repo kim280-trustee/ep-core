@@ -18,7 +18,7 @@ for (const pack of expectedPacks) {
   assert.ok(page.includes('fileName: "' + pack.file + '"'), "Wrong or missing filename for " + pack.id);
   assert.ok(page.includes('curriculumCode: "' + pack.curriculum + '"'), "Wrong curriculum gate for " + pack.id);
   assert.ok(page.includes("lessonCount: " + pack.lessons + ","), "Wrong lesson count for " + pack.id);
-  assert.ok(page.includes('from "../../../../docs/learning/maths/' + pack.file + '?raw";'), "Pack must be bundled as raw Markdown: " + pack.file);
+  assert.ok(page.includes('import("../../../../docs/learning/maths/' + pack.file + '?raw")'), "Pack must be loaded on demand as raw Markdown: " + pack.file);
 }
 
 assert.ok(page.includes("pack.curriculumCode === activeCurriculumCode && pack.subjectCode === activeSubjectCode"),
