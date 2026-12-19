@@ -161,7 +161,7 @@ async function mockParentSupabase(page) {
       if (table === "organizations") rows = [{ id: organizationId, tenant_id: organizationId, name: "Pilot School", status: "active" }];
       if (table === "learning_class_memberships") {
         const requestedUser = url.searchParams.get("user_id") ?? "";
-        if (!requestedUser.startsWith("eq.") || requestedUser === `eq.${student.id}`) {
+        if (requestedUser.includes(student.id)) {
           rows = [{
             organization_id: organizationId,
             user_id: student.id,
