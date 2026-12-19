@@ -193,7 +193,7 @@ export default function SchoolAnalyticsPage() {
       [t("schoolAnalytics.supportCsvClass"), t("schoolAnalytics.supportCsvClassCode"), t("schoolAnalytics.supportCsvStudent"), t("schoolAnalytics.supportCsvCase"), t("schoolAnalytics.supportCsvPriority"), t("schoolAnalytics.supportCsvStatus"), t("schoolAnalytics.supportCsvReviewDate"), t("schoolAnalytics.supportCsvEvidenceReference"), t("schoolAnalytics.supportCsvNotes"), t("schoolAnalytics.supportCsvOutcome")],
       ...visibleSupportCases.map((item) => [item.className, item.classCode, item.studentName, item.title, item.priority, item.status, item.reviewDate ?? "", item.evidenceReference ?? "", item.notes, item.outcome ?? ""]),
     ];
-    const csv = "\\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\\r\\n");
+    const csv = "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     const anchor = document.createElement("a");
     anchor.href = url;
