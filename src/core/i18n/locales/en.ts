@@ -1147,6 +1147,7 @@ export const en = {
   },
 
   teacherParentLinks: {
+    loadError: "Parent accounts or class links could not be loaded.",
     saveError: "The parent link could not be saved.",
     inviteError: "The invitation could not be sent.",
     updateError: "The parent link could not be updated.",
