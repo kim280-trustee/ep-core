@@ -143,16 +143,10 @@ export default function SchoolAnalyticsPage() {
 
   const supportCasesQuery = useQuery({
     queryKey: ["school-analytics", "support-cases", organizationId, visibleClasses.map((item) => item.id).join(",")],
-    queryFn: async () => {
-      const collected: LearningInterventionCase[] = [];
-      for (let offset = 0; offset < visibleClasses.length; offset += 10) {
-        const batch = await Promise.all(visibleClasses.slice(offset, offset + 10).map((group) => learningInterventionsService.listCases(group.id)));
-        collected.push(...batch.flat());
-      }
-      const uniqueCases = new Map<string, LearningInterventionCase>();
-      collected.forEach((item) => uniqueCases.set(item.id, item));
-      return [...uniqueCases.values()];
-    },
+    queryFn: () => learningInterventionsService.listCasesByClassGroupIds(
+      organizationId,
+      visibleClasses.map((group) => group.id),
+    ),
     enabled: Boolean(organizationId && canManage && academicQuery.isSuccess),
     staleTime: 30_000,
   });
