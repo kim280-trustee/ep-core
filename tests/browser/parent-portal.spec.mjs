@@ -181,7 +181,7 @@ test.describe("Parent Portal end-to-end acceptance", () => {
     await expect(page.getByRole("heading", { name: "Children's Progress" })).toBeVisible();
     await expect(page.getByRole("heading", { name: student.name })).toBeVisible();
     await expect(page.getByText(unrelatedStudent.name)).toHaveCount(0);
-    await expect(page.getByText("Vocabulary progress")).toBeVisible();
+    await expect(page.getByText("Dictionary progress")).toBeVisible();
     await expect(page.getByText("Attendance (last 30 submitted sessions)")).toBeVisible();
     await expect(page.getByText("Practice accuracy")).toBeVisible();
     expect(runtimeErrors).toEqual([]);
