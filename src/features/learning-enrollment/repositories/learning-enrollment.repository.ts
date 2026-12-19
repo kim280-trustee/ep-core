@@ -2,6 +2,24 @@ import type { Database } from "@/core/database/database.types";
 import { supabase } from "@/core/infrastructure/supabase/client";
 import type { LearningClassMembership, LearningClassMembershipInput } from "../types/learning-enrollment.types";
 
+const ENROLLMENT_PAGE_SIZE = 1000;
+
+async function fetchAllPages<T>(query: {
+  range: (from: number, to: number) => PromiseLike<{
+    data: T[] | null;
+    error: { message: string } | null;
+  }>;
+}): Promise<T[]> {
+  const rows: T[] = [];
+  for (let offset = 0; ; offset += ENROLLMENT_PAGE_SIZE) {
+    const { data, error } = await query.range(offset, offset + ENROLLMENT_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < ENROLLMENT_PAGE_SIZE) return rows;
+  }
+}
+
 type Row = Database["public"]["Tables"]["learning_class_memberships"]["Row"];
 
 const map = (r: Row): LearningClassMembership => ({
@@ -11,18 +29,15 @@ const map = (r: Row): LearningClassMembership => ({
 });
 
 async function listActiveMemberships(userId: string) {
-  const { data, error } = await supabase.from("learning_class_memberships").select("*").eq("user_id", userId).eq("status", "active").order("created_at");
-  if (error) throw error;
-  return data ?? [];
+  return fetchAllPages(supabase.from("learning_class_memberships").select("*").eq("user_id", userId).eq("status", "active").order("created_at"));
 }
 
 export const learningEnrollmentRepository = {
   async listClassMembers(classGroupId: string, includeInactive = false) {
     let query = supabase.from("learning_class_memberships").select("*").eq("class_group_id", classGroupId);
     if (!includeInactive) query = query.eq("status", "active");
-    const { data, error } = await query.order("membership_type").order("created_at");
-    if (error) throw error;
-    return (data ?? []).map(map);
+    const data = await fetchAllPages(query.order("membership_type").order("created_at"));
+    return data.map(map);
   },
   async listUserClasses(userId: string) {
     let rows = await listActiveMemberships(userId);
