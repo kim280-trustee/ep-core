@@ -111,6 +111,18 @@ export const learningAttendanceRepository = {
   },
 
   async saveRegister(input: SaveLearningAttendanceInput): Promise<void> {
+    const { data: existingSession, error: existingSessionError } = await supabase
+      .from("learning_attendance_sessions")
+      .select("id,status")
+      .eq("organization_id", input.organizationId)
+      .eq("class_group_id", input.classGroupId)
+      .eq("attendance_date", input.attendanceDate)
+      .maybeSingle();
+    if (existingSessionError) throw existingSessionError;
+    if (existingSession?.status === "submitted") {
+      throw new Error("Submitted attendance registers cannot be changed.");
+    }
+
     const now = new Date().toISOString();
     const { data: session, error: sessionError } = await supabase
       .from("learning_attendance_sessions")
