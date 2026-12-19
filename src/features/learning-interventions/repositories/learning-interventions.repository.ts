@@ -72,6 +72,30 @@ export const learningInterventionsRepository = {
     });
     return Array.isArray(data) ? (data as RawCase[]).map(mapCase) : [];
   },
+  async listCasesByClassGroupIds(
+    organizationId: string,
+    classGroupIds: string[],
+    status?: LearningInterventionStatus,
+  ): Promise<LearningInterventionCase[]> {
+    const uniqueClassGroupIds = [...new Set(classGroupIds.filter(Boolean))];
+    if (!organizationId || uniqueClassGroupIds.length === 0) return [];
+
+    const pageSize = 500;
+    const cases: LearningInterventionCase[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const data = await rpc<unknown>("list_learning_intervention_cases_for_classes", {
+        p_organization_id: organizationId,
+        p_class_group_ids: uniqueClassGroupIds,
+        p_status: status || null,
+        p_limit: pageSize,
+        p_offset: offset,
+      });
+      const page = Array.isArray(data) ? (data as RawCase[]).map(mapCase) : [];
+      cases.push(...page);
+      if (page.length < pageSize) break;
+    }
+    return cases;
+  },
   async createCase(input: {
     classGroupId: string;
     studentUserId: string;
