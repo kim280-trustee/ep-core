@@ -36,7 +36,9 @@ export default function SchoolStaffAdministrationPage() {
     enabled: Boolean(user?.id) && !authLoading && !authorization.loading && canManage,
   });
   const organizations = organizationsQuery.data ?? [];
-  const organizationId = selectedOrganizationId || organizations[0]?.id || "";
+  const organizationId = selectedOrganizationId && organizations.some((item) => item.id === selectedOrganizationId)
+    ? selectedOrganizationId
+    : organizations[0]?.id || "";
 
   const staffQuery = useQuery({
     queryKey: ["school-admin", "staff", organizationId],
@@ -45,8 +47,11 @@ export default function SchoolStaffAdministrationPage() {
   });
   const staff = useMemo(() => staffQuery.data ?? [], [staffQuery.data]);
   const statusMutation = useMutation({
-    mutationFn: ({ membershipId, status }: { membershipId: string; status: "active" | "inactive" }) =>
-      learningSchoolAdminService.setStaffMembershipStatus(membershipId, status),
+    mutationFn: async ({ membershipId, status }: { membershipId: string; status: "active" | "inactive" }) => {
+      const updated = await learningSchoolAdminService.setStaffMembershipStatus(membershipId, status);
+      if (!updated) throw new Error(t("staffAdminUi.statusChangeFailed"));
+      return updated;
+    },
     onSuccess: async (_result, input) => {
       setActionError("");
       setActionNotice(input.status === "inactive" ? t("staffAdminUi.membershipDeactivated") : t("staffAdminUi.membershipReactivated"));
