@@ -2713,6 +2713,7 @@ export const th = {
     timetableSaveError: "ไม่สามารถบันทึกการเปลี่ยนแปลงตารางเรียนได้ โปรดตรวจสอบสิทธิ์แล้วลองอีกครั้ง",
     classTimeConflict: "ชั้นเรียนนี้มีคาบเรียนในช่วงเวลาดังกล่าวแล้ว",
     teacherTimeConflict: "ครูคนนี้มีตารางสอนในช่วงเวลาดังกล่าวแล้ว",
+    roomTimeConflict: "ห้องนี้มีการจองในช่วงเวลาดังกล่าวแล้ว",
     adjustTimeBeforeSaving: "โปรดปรับวันหรือเวลาก่อนบันทึก",
     timetableLessonSaved: "บันทึกคาบเรียนในตารางแล้ว",
     timetableUpdated: "อัปเดตตารางเรียนแล้ว",
