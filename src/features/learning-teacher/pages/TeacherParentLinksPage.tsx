@@ -62,7 +62,8 @@ export default function TeacherParentLinksPage() {
   const parentCandidates=users.filter(x=>!studentIds.has(x.id));
   const links=(linksQuery.data??[]).filter(x=>studentIds.has(x.studentUserId));
   const userMap=new Map(users.map(x=>[x.id,x]));
-  const directoryReady=usersQuery.isSuccess&&linksQuery.isSuccess;\n  const canSave=Boolean(directoryReady&&parentUserId&&studentUserId&&relationship.trim()&&!saveMutation.isPending);
+  const directoryReady=usersQuery.isSuccess&&linksQuery.isSuccess;
+  const canSave=Boolean(directoryReady&&parentUserId&&studentUserId&&relationship.trim()&&!saveMutation.isPending);
 
   return <div className="space-y-6">
     <div><Link to={"/teacher/classes/"+classGroupId} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900"><ArrowLeft size={16}/>{t("teacherParentLinks.backToClass")}</Link></div>
