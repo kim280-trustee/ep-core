@@ -142,7 +142,15 @@ export default function SchoolTimetablePage() {
       setNotes("");
       await queryClient.invalidateQueries({ queryKey: ["school-admin", "timetable"] });
     },
-    onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.timetableSaveError"))); },
+    onError: (error) => {
+      setNotice("");
+      const message = error instanceof Error ? error.message : "";
+      setErrorMessage(message.includes("This room is already booked")
+        ? t("schoolAdmin.roomTimeConflict")
+        : message.includes("This time overlaps an existing class or teacher timetable entry")
+          ? t("schoolAdmin.adjustTimeBeforeSaving")
+          : errorText(error, t("schoolAdmin.timetableSaveError")));
+    },
   });
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: LearningTimetableEntry["status"] }) => learningTimetableService.setStatus(id, status),
