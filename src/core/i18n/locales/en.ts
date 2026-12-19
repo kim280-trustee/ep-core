@@ -3757,6 +3757,8 @@ export const en = {
     contentStatusInvalid: "Only draft or in-review content can be advanced.",
     contentSentForReview: "Content sent for review.",
     questionRequired: "Question code, prompt and learning objective are required.",
+    duplicateQuestionCode: "That question code already exists in this organization. Use a different code.",
+    questionConfigInvalid: "Question configuration must be a valid JSON object.",
     correctOptionRequired: "Add a correct_option_id to the configuration JSON (for example, correct_option_id: a).",
     correctOptionMismatch: "The correct_option_id must match an option key or value.",
     trueFalseCorrectOption: "For true/false questions, correct_option_id must be true or false.",
