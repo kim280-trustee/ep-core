@@ -218,19 +218,23 @@ export const learningSchoolAnalyticsRepository = {
         .map((target) => target.id);
 
       if (targetIds.length) {
-        let progressQuery = supabase
-          .from("learning_assignment_progress")
-          .select("id,status")
-          .eq("organization_id", organizationId)
-          .in("assignment_id", assignmentIds)
-          .in("assignment_target_id", targetIds);
-        if (activityFrom) progressQuery = progressQuery.gte("last_activity_at", localMidnightUtc(activityFrom, timezone));
-        if (activityTo) {
-          const [year, month, day] = activityTo.split("-").map(Number);
-          const nextDate = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
-          progressQuery = progressQuery.lt("last_activity_at", localMidnightUtc(nextDate, timezone));
-        }
-        const progress = await fetchAllPages(progressQuery);
+        const progress = await fetchByIdBatches(targetIds, (targetBatch) =>
+          fetchByIdBatches(assignmentIds, (assignmentBatch) => {
+            let progressQuery = supabase
+              .from("learning_assignment_progress")
+              .select("id,status")
+              .eq("organization_id", organizationId)
+              .in("assignment_id", assignmentBatch)
+              .in("assignment_target_id", targetBatch);
+            if (activityFrom) progressQuery = progressQuery.gte("last_activity_at", localMidnightUtc(activityFrom, timezone));
+            if (activityTo) {
+              const [year, month, day] = activityTo.split("-").map(Number);
+              const nextDate = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+              progressQuery = progressQuery.lt("last_activity_at", localMidnightUtc(nextDate, timezone));
+            }
+            return fetchAllPages(progressQuery);
+          }),
+        );
         trackedAssignmentRecords = progress.length;
         completedAssignmentRecords = progress.filter((row) => row.status === "completed").length;
       }
