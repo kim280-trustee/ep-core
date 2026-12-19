@@ -2716,6 +2716,7 @@ export const en = {
     timetableSaveError: "The timetable change could not be saved. Check your access and try again.",
     classTimeConflict: "This class already has a lesson during that time.",
     teacherTimeConflict: "This teacher is already scheduled during that time.",
+    roomTimeConflict: "This room is already booked during that time.",
     adjustTimeBeforeSaving: "Adjust the day or time before saving.",
     timetableLessonSaved: "Timetable lesson saved.",
     timetableUpdated: "Timetable updated.",
