@@ -71,6 +71,7 @@ export interface LearningContentRepository {
   deleteContent(id: string): Promise<void>;
   listContentVersions(contentItemId: string): Promise<LearningContentVersion[]>;
   listContentObjectives(contentItemId: string): Promise<LearningContentObjective[]>;
+  listContentObjectivesForItems(contentItemIds: string[]): Promise<LearningContentObjective[]>;
   createContent(input: { organizationId: string; code: string; title: string; contentType: LearningContentType; languageCode: string; createdBy: string }): Promise<LearningContentItem>;
   createVersion(input: { contentItemId: string; versionNo: number; body: Record<string, unknown>; changeSummary?: string | null; createdBy: string }): Promise<LearningContentVersion>;
   addObjective(input: { contentItemId: string; objectiveId: string; sequenceNo: number }): Promise<LearningContentObjective>;
@@ -126,11 +127,36 @@ export const learningContentRepository: LearningContentRepository = {
     if(error){if(error.code==="23505")throw new Error("This learning objective is already aligned to that curriculum grade.");throw error;}
     return mapAlignment(data);
   },
-  async listContent(organizationId){let q=supabase.from("learning_content_items").select("*").order("updated_at",{ascending:false});if(organizationId)q=q.eq("organization_id",organizationId);const{data,error}=await q;if(error)throw error;return(data??[]).map(mapContentItem);},
+  async listContent(organizationId){
+    const pageSize=500;
+    const rows:ContentItemRow[]=[];
+    for(let from=0;;from+=pageSize){
+      let q=supabase.from("learning_content_items").select("*").order("updated_at",{ascending:false}).order("id");
+      if(organizationId)q=q.eq("organization_id",organizationId);
+      const{data,error}=await q.range(from,from+pageSize-1);
+      if(error)throw error;
+      const page=data??[];
+      rows.push(...page);
+      if(page.length<pageSize)break;
+    }
+    return rows.map(mapContentItem);
+  },
   async getContent(id,organizationId){let q=supabase.from("learning_content_items").select("*").eq("id",id);if(organizationId)q=q.eq("organization_id",organizationId);const{data,error}=await q.maybeSingle();if(error)throw error;if(!data)throw new Error("Content item not found.");return mapContentItem(data);},
   async deleteContent(id){const{error}=await supabase.from("learning_content_items").delete().eq("id",id);if(error)throw error;},
   async listContentVersions(contentItemId){const{data,error}=await supabase.from("learning_content_versions").select("*").eq("content_item_id",contentItemId).order("version_no",{ascending:false});if(error)throw error;return(data??[]).map(mapContentVersion);},
   async listContentObjectives(contentItemId){const{data,error}=await supabase.from("learning_content_objectives").select("*").eq("content_item_id",contentItemId).order("sequence_no");if(error)throw error;return(data??[]).map(mapContentObjective);},
+  async listContentObjectivesForItems(contentItemIds){
+    if(!contentItemIds.length)return[];
+    const rows:ContentObjectiveRow[]=[];
+    const chunkSize=500;
+    for(let index=0;index<contentItemIds.length;index+=chunkSize){
+      const ids=contentItemIds.slice(index,index+chunkSize);
+      const{data,error}=await supabase.from("learning_content_objectives").select("*").in("content_item_id",ids).order("sequence_no");
+      if(error)throw error;
+      rows.push(...(data??[]));
+    }
+    return rows.map(mapContentObjective);
+  },
   async createContent(input){
     const code=input.code.trim().toUpperCase();
     if(!code)throw new Error("Content code is required.");
