@@ -8,6 +8,24 @@ import type {
   ReviewLearningTeacherLeaveInput,
 } from "../types/learning-teacher-leave.types";
 
+const TEACHER_LEAVE_PAGE_SIZE = 1000;
+
+async function fetchAllPages<T>(query: {
+  range: (from: number, to: number) => PromiseLike<{
+    data: T[] | null;
+    error: { message: string } | null;
+  }>;
+}): Promise<T[]> {
+  const rows: T[] = [];
+  for (let offset = 0; ; offset += TEACHER_LEAVE_PAGE_SIZE) {
+    const { data, error } = await query.range(offset, offset + TEACHER_LEAVE_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < TEACHER_LEAVE_PAGE_SIZE) return rows;
+  }
+}
+
 type LeaveRow = Database["public"]["Tables"]["learning_teacher_leave_requests"]["Row"];
 type CoverageRow = Database["public"]["Tables"]["learning_teacher_substitute_coverages"]["Row"];
 
@@ -71,23 +89,21 @@ export const learningTeacherLeaveRepository = {
   },
 
   async listManageableRequests(organizationId: string): Promise<LearningTeacherLeaveRequest[]> {
-    const { data, error } = await supabase
+    const data = await fetchAllPages(supabase
       .from("learning_teacher_leave_requests")
       .select("*")
       .eq("organization_id", organizationId)
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return (data ?? []).map(mapLeave);
+      .order("created_at", { ascending: false }));
+    return data.map(mapLeave);
   },
 
   async listManageableCoverages(organizationId: string): Promise<LearningTeacherSubstituteCoverage[]> {
-    const { data, error } = await supabase
+    const data = await fetchAllPages(supabase
       .from("learning_teacher_substitute_coverages")
       .select("*")
       .eq("organization_id", organizationId)
-      .order("coverage_date", { ascending: true });
-    if (error) throw error;
-    return (data ?? []).map(mapCoverage);
+      .order("coverage_date", { ascending: true }));
+    return data.map(mapCoverage);
   },
 
   async createRequest(input: CreateLearningTeacherLeaveRequestInput): Promise<string> {
