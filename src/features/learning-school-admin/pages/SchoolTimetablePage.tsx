@@ -170,17 +170,29 @@ export default function SchoolTimetablePage() {
       setErrorMessage(t("schoolAdmin.selectTimetableRequirements"));
       return;
     }
+    if (timetableQuery.isPending || timetableQuery.isFetching || timetableQuery.isError) {
+      setErrorMessage(t("schoolAdmin.timetableLoadError"));
+      return;
+    }
     if (!startsAt || !endsAt || endsAt <= startsAt) {
       setErrorMessage(t("schoolAdmin.lessonEndAfterStart"));
       return;
     }
     const day = Number(dayOfWeek);
+    const normalizedRoom = room.trim().toLocaleLowerCase();
     const conflict = entries.find((entry) => {
       if (entry.status !== "active" || entry.dayOfWeek !== day || !overlaps(startsAt, endsAt, entry.startsAt, entry.endsAt)) return false;
-      return entry.classGroupId === activeClassGroupId || (teacherUserId !== "" && entry.teacherUserId === teacherUserId);
+      const sameClass = entry.classGroupId === activeClassGroupId;
+      const sameTeacher = teacherUserId !== "" && entry.teacherUserId === teacherUserId;
+      const sameRoom = normalizedRoom !== "" && (entry.room ?? "").trim().toLocaleLowerCase() === normalizedRoom;
+      return sameClass || sameTeacher || sameRoom;
     });
     if (conflict) {
-      const reason = conflict.classGroupId === activeClassGroupId ? t("schoolAdmin.classTimeConflict") : t("schoolAdmin.teacherTimeConflict");
+      const reason = conflict.classGroupId === activeClassGroupId
+        ? t("schoolAdmin.classTimeConflict")
+        : teacherUserId !== "" && conflict.teacherUserId === teacherUserId
+          ? t("schoolAdmin.teacherTimeConflict")
+          : t("schoolAdmin.roomTimeConflict");
       setErrorMessage(reason + " " + t("schoolAdmin.adjustTimeBeforeSaving"));
       return;
     }
@@ -238,7 +250,7 @@ export default function SchoolTimetablePage() {
               <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.endsAt")}<input className={fieldClass} type="time" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} required /></label>
               <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.roomLocation")}<input className={fieldClass} value={room} onChange={(event) => setRoom(event.target.value)} maxLength={100} placeholder={t("schoolCatalog.roomExample")} /></label>
               <label className="text-sm font-medium text-slate-700 lg:col-span-2">{t("schoolAdmin.notes")}<input className={fieldClass} value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} placeholder={t("schoolAdmin.optionalNotes")} /></label>
-              <div className="flex items-end"><button className={buttonClass} type="submit" disabled={saveMutation.isPending || !activeClassGroupId || !activeSubjectId}>{saveMutation.isPending ? t("schoolAdmin.saving") : t("schoolAdmin.addToTimetable")}</button></div>
+              <div className="flex items-end"><button className={buttonClass} type="submit" disabled={saveMutation.isPending || timetableQuery.isPending || timetableQuery.isFetching || timetableQuery.isError || !activeClassGroupId || !activeSubjectId}>{saveMutation.isPending ? t("schoolAdmin.saving") : t("schoolAdmin.addToTimetable")}</button></div>
             </form>
             {activeClassGroupId && classSubjectsQuery.isError && <p role="alert" className="mt-3 text-sm text-red-700">{t("schoolAdmin.classSubjectLoadError")}</p>}
             {activeClassGroupId && rosterQuery.isError && <p role="alert" className="mt-3 text-sm text-red-700">{t("schoolAdmin.classTeacherLoadError")}</p>}
