@@ -3757,6 +3757,8 @@ export const th = {
     contentStatusInvalid: "สามารถเปลี่ยนสถานะได้เฉพาะเนื้อหาฉบับร่างหรือที่รอตรวจสอบ",
     contentSentForReview: "ส่งเนื้อหาเพื่อตรวจสอบแล้ว",
     questionRequired: "กรอกรหัสคำถาม ข้อคำถาม และวัตถุประสงค์การเรียนรู้ให้ครบ",
+    duplicateQuestionCode: "รหัสคำถามนี้มีอยู่แล้วในองค์กร โปรดใช้รหัสอื่น",
+    questionConfigInvalid: "การตั้งค่าคำถามต้องเป็น JSON object ที่ถูกต้อง",
     correctOptionRequired: "เพิ่ม correct_option_id ในการตั้งค่า JSON (ตัวอย่าง correct_option_id: a)",
     correctOptionMismatch: "correct_option_id ต้องตรงกับคีย์หรือค่าของตัวเลือกคำตอบ",
     trueFalseCorrectOption: "สำหรับคำถามถูก/ผิด ค่า correct_option_id ต้องเป็น true หรือ false",
