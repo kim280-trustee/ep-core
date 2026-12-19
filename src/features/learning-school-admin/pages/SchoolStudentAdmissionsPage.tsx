@@ -31,7 +31,8 @@ export default function SchoolStudentAdmissionsPage() {
     enabled: Boolean(user?.id) && !authLoading && !authorization.loading && canManage,
   });
   const organizations = organizationsQuery.data ?? [];
-  const organizationId = selectedOrganizationId || organizations[0]?.id || "";
+  const organizationId = selectedOrganizationId && organizations.some((item) => item.id === selectedOrganizationId)
+    ? selectedOrganizationId : organizations[0]?.id || "";
   const classesQuery = useQuery({
     queryKey: ["school-admin", "admissions-classes", organizationId],
     queryFn: () => learningAcademicService.listClassGroups(organizationId),
@@ -41,7 +42,7 @@ export default function SchoolStudentAdmissionsPage() {
 
   const inviteMutation = useMutation({
     mutationFn: () => {
-      if (!organizationId || !classGroupId || !studentName.trim() || !studentEmail.trim()) {
+      if (!organizationId || !classes.some((item) => item.id === classGroupId) || !studentName.trim() || !studentEmail.trim()) {
         throw new Error(t("admissionsUi.completeRequiredFields"));
       }
       return learningEnrollmentService.inviteStudent({
@@ -114,7 +115,7 @@ export default function SchoolStudentAdmissionsPage() {
             {classesQuery.isPending && <p className="mb-3 text-sm text-slate-500">{t("schoolAdmin.loadingClasses")}</p>}
             {classesQuery.isError && <p role="alert" className="mb-3 text-sm text-red-700">{t("schoolAdmin.classesLoadError")}</p>}
             {!classesQuery.isPending && !classesQuery.isError && classes.length === 0 && <p className="mb-3 text-sm text-amber-800">{t("schoolAdmin.createClassFirst")}</p>}
-            <button className={buttonClass} type="submit" disabled={inviteMutation.isPending || classesQuery.isPending || !classes.length || !organizationId || !classGroupId}>
+            <button className={buttonClass} type="submit" disabled={inviteMutation.isPending || classesQuery.isPending || !classes.length || !organizationId || !classes.some((item) => item.id === classGroupId)}>
               {inviteMutation.isPending ? t("schoolAdmin.sendingInvitation") : t("schoolAdmin.sendInvitation")}
             </button>
           </div>
