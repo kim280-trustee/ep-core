@@ -23,6 +23,20 @@ async function fetchAllPages<T>(query: {
   }
 }
 
+const ATTENDANCE_ID_BATCH_SIZE = 200;
+
+async function fetchByIdBatches<T>(
+  ids: string[],
+  fetchBatch: (batch: string[]) => Promise<T[]>,
+): Promise<T[]> {
+  const uniqueIds = [...new Set(ids)].filter(Boolean);
+  const rows: T[] = [];
+  for (let offset = 0; offset < uniqueIds.length; offset += ATTENDANCE_ID_BATCH_SIZE) {
+    rows.push(...await fetchBatch(uniqueIds.slice(offset, offset + ATTENDANCE_ID_BATCH_SIZE)));
+  }
+  return rows;
+}
+
 export const learningAttendanceRepository = {
   async getHistory(organizationId: string, classGroupId: string, startDate: string, endDate: string): Promise<import("../types/learning-attendance.types").LearningAttendanceHistoryRow[]> {
     if (startDate > endDate) throw new Error("Start date must be on or before end date.");
@@ -38,11 +52,11 @@ export const learningAttendanceRepository = {
     for (const session of sessions ?? []) counts.set(session.attendance_date, { present: 0, absent: 0, late: 0, excused: 0, marked: 0 });
     const sessionIds = (sessions ?? []).map((session) => session.id);
     if (sessionIds.length) {
-      const records = await fetchAllPages(supabase
+      const records = await fetchByIdBatches(sessionIds, (batch) => fetchAllPages(supabase
         .from("learning_attendance_records")
         .select("attendance_session_id,attendance_status")
         .eq("organization_id", organizationId)
-        .in("attendance_session_id", sessionIds));
+        .in("attendance_session_id", batch)));
       const dateBySessionId = new Map((sessions ?? []).map((session) => [session.id, session.attendance_date]));
       for (const record of records ?? []) {
         const date = dateBySessionId.get(record.attendance_session_id);
