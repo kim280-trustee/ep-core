@@ -81,11 +81,14 @@ export default function TeacherContentLibraryPage() {
   const contentObjectiveMap = useQuery({
     queryKey: ["learning", "content-library-objectives", organizationId, content.data?.map((item) => item.id).join(",")],
     queryFn: async () => {
-      const rows = await Promise.all((content.data ?? []).map(async (item) => ({
-        contentId: item.id,
-        objectives: await learningContentService.listContentObjectives(item.id),
-      })));
-      return new Map(rows.map((row) => [row.contentId, row.objectives.map((objective) => objective.objectiveId)]));
+      const rows = await learningContentService.listContentObjectivesForItems((content.data ?? []).map((item) => item.id));
+      const grouped = new Map<string, string[]>();
+      for (const row of rows) {
+        const objectiveIds = grouped.get(row.contentItemId) ?? [];
+        objectiveIds.push(row.objectiveId);
+        grouped.set(row.contentItemId, objectiveIds);
+      }
+      return grouped;
     },
     enabled: content.isSuccess && Boolean(organizationId),
     staleTime: 60 * 1000,
