@@ -132,22 +132,41 @@ async function mockParentSupabase(page) {
       }
 
       if (table === "learning_parent_student_links") {
-        rows = [{
-          id: "parent-link-1",
-          organization_id: organizationId,
-          parent_user_id: parent.profileId,
-          student_user_id: student.id,
-          relationship: "parent",
-          status: "active",
-          created_at: "2026-01-01T00:00:00Z",
-          updated_at: "2026-01-01T00:00:00Z",
-        }];
+        rows = [
+          {
+            id: "parent-link-1",
+            organization_id: organizationId,
+            parent_user_id: parent.profileId,
+            student_user_id: student.id,
+            relationship: "parent",
+            status: "active",
+            created_at: "2026-01-01T00:00:00Z",
+            updated_at: "2026-01-01T00:00:00Z",
+          },
+          {
+            id: "parent-link-2",
+            organization_id: organizationId,
+            parent_user_id: parent.profileId,
+            student_user_id: unrelatedStudent.id,
+            relationship: "parent",
+            status: "active",
+            created_at: "2026-01-01T00:00:00Z",
+            updated_at: "2026-01-01T00:00:00Z",
+          },
+        ];
       }
 
       if (table === "user_roles") rows = [{ role_id: "role-parent" }];
       if (table === "roles") rows = [{ id: "role-parent", name: "PARENT" }];
       if (table === "organizations") rows = [{ id: organizationId, tenant_id: organizationId, name: "Pilot School", status: "active" }];
-      if (table === "learning_class_memberships") rows = [];
+      if (table === "learning_class_memberships") {
+        rows = [{
+          organization_id: organizationId,
+          user_id: student.id,
+          membership_type: "student",
+          status: "active",
+        }];
+      }
 
       const wantsObject = request.headers()["accept"]?.includes("application/vnd.pgrst.object");
       if (wantsObject) return rows.length ? reply(rows[0]) : reply({ message: "No rows found" }, 406);
@@ -172,7 +191,7 @@ test.describe("Parent Portal end-to-end acceptance", () => {
     await mockParentSupabase(page);
   });
 
-  test("loads progress for the linked child and excludes an unlinked student", async ({ page }) => {
+  test("loads progress only for a linked child with active school enrollment", async ({ page }) => {
     const runtimeErrors = [];
     page.on("pageerror", (error) => runtimeErrors.push(error.message));
 
