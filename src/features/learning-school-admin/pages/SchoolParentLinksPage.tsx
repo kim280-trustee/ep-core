@@ -39,7 +39,9 @@ export default function SchoolParentLinksPage() {
     enabled: Boolean(user?.id) && !authLoading && !authorization.loading && canManage,
   });
   const organizations = organizationsQuery.data ?? [];
-  const organizationId = selectedOrganizationId || organizations[0]?.id || "";
+  const organizationId = selectedOrganizationId && organizations.some((item) => item.id === selectedOrganizationId)
+    ? selectedOrganizationId
+    : organizations[0]?.id || "";
 
   const workspaceQuery = useQuery({
     queryKey: ["school-admin", "parent-links-workspace", organizationId],
@@ -63,53 +65,41 @@ export default function SchoolParentLinksPage() {
   const activeLinks = links.filter((item) => item.status === "active");
   const existingPair = links.some((item) => item.parentUserId === parentUserId && item.studentUserId === studentUserId);
 
-  const refreshLinks = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["school-admin", "parent-links-workspace", organizationId] });
+  const refreshLinks = async (targetOrganizationId: string) => {
+    await queryClient.invalidateQueries({ queryKey: ["school-admin", "parent-links-workspace", targetOrganizationId] });
     await queryClient.invalidateQueries({ queryKey: ["learning-parent"] });
   };
   const linkMutation = useMutation({
-    mutationFn: () => {
-      if (!user?.id || !organizationId || !parentUserId || !studentUserId) throw new Error(t("schoolAdmin.selectParentAndStudentError"));
-      if (parentUserId === studentUserId) throw new Error(t("schoolAdmin.parentSelfLinkError"));
-      return learningParentService.createLink({ organizationId, parentUserId, studentUserId, relationship, createdBy: user.id });
-    },
-    onSuccess: async () => {
+    mutationFn: (input: { organizationId: string; parentUserId: string; studentUserId: string; relationship: string; createdBy: string }) =>
+      learningParentService.createLink(input),
+    onSuccess: async (_result, input) => {
       setErrorMessage("");
       setNotice(t("schoolAdmin.parentLinkSuccess"));
-      await refreshLinks();
+      await refreshLinks(input.organizationId);
     },
     onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.parentLinkSaveError"))); },
   });
   const statusMutation = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: "active" | "inactive" }) => learningParentService.setLinkStatus(id, status),
+    mutationFn: ({ id, status }: { id: string; status: "active" | "inactive"; organizationId: string }) =>
+      learningParentService.setLinkStatus(id, status),
     onSuccess: async (_result, input) => {
       setErrorMessage("");
       setNotice(input.status === "active" ? t("schoolAdmin.parentLinkReactivated") : t("schoolAdmin.parentLinkDeactivated"));
-      await refreshLinks();
+      await refreshLinks(input.organizationId);
     },
     onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.parentLinkSaveError"))); },
   });
   const inviteMutation = useMutation({
-    mutationFn: () => {
-      if (!organizationId || !inviteStudentId || !parentName.trim() || !parentEmail.trim()) {
-        throw new Error(t("schoolAdmin.parentInviteRequiredError"));
-      }
-      return learningParentService.inviteParent({
-        organizationId,
-        parentEmail: parentEmail.trim(),
-        parentName: parentName.trim(),
-        studentUserId: inviteStudentId,
-        relationship: inviteRelationship.trim() || "parent",
-      });
-    },
-    onSuccess: async (result) => {
+    mutationFn: (input: { organizationId: string; parentEmail: string; parentName: string; studentUserId: string; relationship: string }) =>
+      learningParentService.inviteParent(input),
+    onSuccess: async (result, input) => {
       setErrorMessage("");
       setNotice(result.sent
         ? t("schoolAdmin.parentInvitationSent")
         : t("schoolAdmin.parentInvitationUnconfirmed"));
       setParentName("");
       setParentEmail("");
-      await refreshLinks();
+      await refreshLinks(input.organizationId);
     },
     onError: (error) => { setNotice(""); setErrorMessage(errorText(error, t("schoolAdmin.parentLinkSaveError"))); },
   });
@@ -125,11 +115,12 @@ export default function SchoolParentLinksPage() {
         return;
       }
       if (current?.status === "inactive") {
-        void statusMutation.mutateAsync({ id: current.id, status: "active" }).catch(() => undefined);
+        void statusMutation.mutateAsync({ id: current.id, organizationId, status: "active" }).catch(() => undefined);
         return;
       }
     }
-    void linkMutation.mutateAsync().catch(() => undefined);
+    if (!user?.id) return;
+    void linkMutation.mutateAsync({ organizationId, parentUserId, studentUserId, relationship, createdBy: user.id }).catch(() => undefined);
   };
 
   if (authLoading || authorization.loading) return <div className="mx-auto max-w-6xl p-8"><div className="h-28 animate-pulse rounded-2xl bg-slate-200" /></div>;
@@ -172,7 +163,13 @@ export default function SchoolParentLinksPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
           <h2 className="text-lg font-semibold text-slate-950">{t("schoolAdmin.inviteParent")}</h2>
           <p className="mt-1 text-sm text-slate-500">{t("schoolAdmin.parentInvitationHelp")}</p>
-          <form className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" onSubmit={(event) => { event.preventDefault(); setErrorMessage(""); setNotice(""); void inviteMutation.mutateAsync().catch(() => undefined); }}>
+          <form className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" onSubmit={(event) => { event.preventDefault(); setErrorMessage(""); setNotice(""); void inviteMutation.mutateAsync({
+            organizationId,
+            parentEmail: parentEmail.trim(),
+            parentName: parentName.trim(),
+            studentUserId: inviteStudentId,
+            relationship: inviteRelationship.trim() || "parent",
+          }).catch(() => undefined); }}>
             <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.parentFullName")}<input className={fieldClass} value={parentName} onChange={(event) => setParentName(event.target.value)} maxLength={120} autoComplete="name" required /></label>
             <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.parentEmail")}<input className={fieldClass} type="email" value={parentEmail} onChange={(event) => setParentEmail(event.target.value)} maxLength={254} autoComplete="email" required /></label>
             <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.student")}<select className={fieldClass} value={inviteStudentId} onChange={(event) => setInviteStudentId(event.target.value)} required><option value="">{t("schoolAdmin.selectStudent")}</option>{students.map((item) => <option key={item.id} value={item.id}>{item.name}{item.email ? " (" + item.email + ")" : ""}</option>)}</select></label>
@@ -185,7 +182,7 @@ export default function SchoolParentLinksPage() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold text-slate-950">{t("learning.parentLinks")}</h2><p className="mt-1 text-sm text-slate-500">{activeLinks.length} {t("schoolAdmin.activeOf")} {links.length} {t("schoolAdmin.savedLinks")}</p></div><button type="button" className="text-sm font-semibold underline" onClick={() => void workspaceQuery.refetch()}>{t("schoolAdmin.refresh")}</button></div>
           {workspaceQuery.isPending && <p className="text-sm text-slate-500">{t("schoolAdmin.loadingParentLinks")}</p>}
           {!workspaceQuery.isPending && !workspaceQuery.isError && !links.length && <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-500">{t("schoolAdmin.noParentLinks")}</p>}
-          {!workspaceQuery.isError && links.length > 0 && <div className="overflow-x-auto rounded-xl border border-slate-200"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-3 py-2">{t("schoolAdmin.parent")}</th><th className="px-3 py-2">{t("schoolAdmin.student")}</th><th className="px-3 py-2">{t("schoolAdmin.relationship")}</th><th className="px-3 py-2">{t("schoolAdmin.status")}</th><th className="px-3 py-2">{t("schoolAdmin.actions")}</th></tr></thead><tbody>{links.map((link: LearningParentStudentLink) => <tr key={link.id} className="border-t"><td className="px-3 py-3"><div className="font-semibold">{userById.get(link.parentUserId)?.name ?? t("schoolAdmin.parentAccountFallback")}</div><div className="text-xs text-slate-500">{userById.get(link.parentUserId)?.email ?? ""}</div></td><td className="px-3 py-3"><div className="font-semibold">{userById.get(link.studentUserId)?.name ?? t("schoolAdmin.studentAccountFallback")}</div><div className="text-xs text-slate-500">{userById.get(link.studentUserId)?.email ?? ""}</div></td><td className="px-3 py-3">{link.relationship}</td><td className="px-3 py-3">{link.status === "active" ? t("schoolAdmin.active") : t("schoolAdmin.inactive")}</td><td className="px-3 py-3"><button type="button" className="font-semibold underline" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: link.id, status: link.status === "active" ? "inactive" : "active" })}>{link.status === "active" ? t("schoolAdmin.deactivate") : t("schoolAdmin.reactivate")}</button></td></tr>)}</tbody></table></div>}
+          {!workspaceQuery.isError && links.length > 0 && <div className="overflow-x-auto rounded-xl border border-slate-200"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-3 py-2">{t("schoolAdmin.parent")}</th><th className="px-3 py-2">{t("schoolAdmin.student")}</th><th className="px-3 py-2">{t("schoolAdmin.relationship")}</th><th className="px-3 py-2">{t("schoolAdmin.status")}</th><th className="px-3 py-2">{t("schoolAdmin.actions")}</th></tr></thead><tbody>{links.map((link: LearningParentStudentLink) => <tr key={link.id} className="border-t"><td className="px-3 py-3"><div className="font-semibold">{userById.get(link.parentUserId)?.name ?? t("schoolAdmin.parentAccountFallback")}</div><div className="text-xs text-slate-500">{userById.get(link.parentUserId)?.email ?? ""}</div></td><td className="px-3 py-3"><div className="font-semibold">{userById.get(link.studentUserId)?.name ?? t("schoolAdmin.studentAccountFallback")}</div><div className="text-xs text-slate-500">{userById.get(link.studentUserId)?.email ?? ""}</div></td><td className="px-3 py-3">{link.relationship}</td><td className="px-3 py-3">{link.status === "active" ? t("schoolAdmin.active") : t("schoolAdmin.inactive")}</td><td className="px-3 py-3"><button type="button" className="font-semibold underline" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: link.id, organizationId, status: link.status === "active" ? "inactive" : "active" })}>{link.status === "active" ? t("schoolAdmin.deactivate") : t("schoolAdmin.reactivate")}</button></td></tr>)}</tbody></table></div>}
         </section>
       </>}
     </main>
