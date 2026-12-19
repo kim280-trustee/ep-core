@@ -14,6 +14,24 @@ import type {
   LearningTerm,
 } from "../types/learning-academic.types";
 
+const ACADEMIC_PAGE_SIZE = 1000;
+
+async function fetchAllPages<T>(query: {
+  range: (from: number, to: number) => PromiseLike<{
+    data: T[] | null;
+    error: { message: string } | null;
+  }>;
+}): Promise<T[]> {
+  const rows: T[] = [];
+  for (let offset = 0; ; offset += ACADEMIC_PAGE_SIZE) {
+    const { data, error } = await query.range(offset, offset + ACADEMIC_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < ACADEMIC_PAGE_SIZE) return rows;
+  }
+}
+
 type CountryRow = Database["public"]["Tables"]["learning_countries"]["Row"];
 type SystemRow = Database["public"]["Tables"]["learning_education_systems"]["Row"];
 type CurriculumRow = Database["public"]["Tables"]["learning_curricula"]["Row"];
@@ -108,28 +126,24 @@ const mapClassSubject = (r: ClassSubjectRow): LearningClassSubject => ({
 
 export const learningAcademicRepository: LearningAcademicRepository = {
   async listCountries() {
-    const { data, error } = await supabase.from("learning_countries").select("*").eq("status", "active").order("name");
-    if (error) throw error;
-    return (data ?? []).map(mapCountry);
+    const data = await fetchAllPages(supabase.from("learning_countries").select("*").eq("status", "active").order("name"));
+    return data.map(mapCountry);
   },
   async listEducationSystems(countryId) {
     let query = supabase.from("learning_education_systems").select("*").eq("status", "active").order("name");
     if (countryId) query = query.eq("country_id", countryId);
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data ?? []).map(mapSystem);
+    const data = await fetchAllPages(query);
+    return data.map(mapSystem);
   },
   async listCurricula(educationSystemId) {
     let query = supabase.from("learning_curricula").select("*").eq("status", "active").order("name");
     if (educationSystemId) query = query.eq("education_system_id", educationSystemId);
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data ?? []).map(mapCurriculum);
+    const data = await fetchAllPages(query);
+    return data.map(mapCurriculum);
   },
   async listSubjects() {
-    const { data, error } = await supabase.from("learning_subjects").select("*").eq("status", "active").order("name");
-    if (error) throw error;
-    return (data ?? []).map(mapSubject);
+    const data = await fetchAllPages(supabase.from("learning_subjects").select("*").eq("status", "active").order("name"));
+    return data.map(mapSubject);
   },
   async createSubject(input) {
     const { data, error } = await supabase.from("learning_subjects").insert({
@@ -153,9 +167,8 @@ export const learningAcademicRepository: LearningAcademicRepository = {
     return mapCurriculumSubject(data);
   },
   async listCurriculumSubjects(curriculumId) {
-    const { data, error } = await supabase.from("learning_curriculum_subjects").select("*").eq("curriculum_id", curriculumId).eq("status", "active").order("name");
-    if (error) throw error;
-    return (data ?? []).map(mapCurriculumSubject);
+    const data = await fetchAllPages(supabase.from("learning_curriculum_subjects").select("*").eq("curriculum_id", curriculumId).eq("status", "active").order("name"));
+    return data.map(mapCurriculumSubject);
   },
   async createGradeLevel(input) {
     const { data, error } = await supabase.from("learning_grade_levels").insert({
@@ -170,26 +183,22 @@ export const learningAcademicRepository: LearningAcademicRepository = {
     return mapGrade(data);
   },
   async listGradeLevels(curriculumId) {
-    const { data, error } = await supabase.from("learning_grade_levels").select("*").eq("curriculum_id", curriculumId).eq("status", "active").order("sequence_no");
-    if (error) throw error;
-    return (data ?? []).map(mapGrade);
+    const data = await fetchAllPages(supabase.from("learning_grade_levels").select("*").eq("curriculum_id", curriculumId).eq("status", "active").order("sequence_no"));
+    return data.map(mapGrade);
   },
   async listAcademicYears(organizationId) {
-    const { data, error } = await supabase.from("learning_academic_years").select("*").eq("organization_id", organizationId).order("starts_on", { ascending: false });
-    if (error) throw error;
-    return (data ?? []).map(mapYear);
+    const data = await fetchAllPages(supabase.from("learning_academic_years").select("*").eq("organization_id", organizationId).order("starts_on", { ascending: false }));
+    return data.map(mapYear);
   },
   async listTerms(organizationId, academicYearId) {
-    const { data, error } = await supabase.from("learning_terms").select("*").eq("organization_id", organizationId).eq("academic_year_id", academicYearId).order("sequence_no");
-    if (error) throw error;
-    return (data ?? []).map(mapTerm);
+    const data = await fetchAllPages(supabase.from("learning_terms").select("*").eq("organization_id", organizationId).eq("academic_year_id", academicYearId).order("sequence_no"));
+    return data.map(mapTerm);
   },
   async listClassGroups(organizationId, academicYearId) {
     let query = supabase.from("learning_class_groups").select("*").eq("organization_id", organizationId).order("name");
     if (academicYearId) query = query.eq("academic_year_id", academicYearId);
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data ?? []).map(mapClassGroup);
+    const data = await fetchAllPages(query);
+    return data.map(mapClassGroup);
   },
 
   async createAcademicYear(input) {
@@ -268,8 +277,7 @@ export const learningAcademicRepository: LearningAcademicRepository = {
   },
 
   async listClassSubjects(organizationId, classGroupId) {
-    const { data, error } = await supabase.from("learning_class_subjects").select("*").eq("organization_id", organizationId).eq("class_group_id", classGroupId).order("created_at");
-    if (error) throw error;
-    return (data ?? []).map(mapClassSubject);
+    const data = await fetchAllPages(supabase.from("learning_class_subjects").select("*").eq("organization_id", organizationId).eq("class_group_id", classGroupId).order("created_at"));
+    return data.map(mapClassSubject);
   },
 };
