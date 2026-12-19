@@ -100,13 +100,12 @@ export const learningAttendanceRepository = {
     const statusByStudentId: Record<string, LearningAttendanceStatus> = {};
     const noteByStudentId: Record<string, string> = {};
     if (session?.id) {
-      const { data: records, error: recordsError } = await supabase
+      const records = await fetchAllPages(supabase
         .from("learning_attendance_records")
         .select("student_user_id,attendance_status,note")
         .eq("organization_id", organizationId)
-        .eq("attendance_session_id", session.id);
-      if (recordsError) throw recordsError;
-      for (const record of records ?? []) {
+        .eq("attendance_session_id", session.id));
+      for (const record of records) {
         statusByStudentId[record.student_user_id] = record.attendance_status as LearningAttendanceStatus;
         noteByStudentId[record.student_user_id] = record.note ?? "";
       }
