@@ -119,7 +119,9 @@ export default function TeacherStudentPerformancePage() {
   if (classQuery.isPending || termsQuery.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
   if (classQuery.isError || termsQuery.isError || !student) return <State text={t("teacherUi.studentPerformanceLoadError")} />;
 
-  const allLoading = entryQueries.some((query) => query.isPending) || gradeQueries.some((query) => query.isPending);
+  const allLoading = entryQueries.some((query) => query.isPending) || gradeQueries.some((query) => query.isPending) || categoriesQuery.isPending || topicsQuery.isPending;
+  const queryFailed = categoriesQuery.isError || topicsQuery.isError || entryQueries.some((query) => query.isError) || gradeQueries.some((query) => query.isError);
+  if (queryFailed) return <section role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-800"><p className="font-semibold">{t("teacherUi.studentPerformanceLoadError")}</p><button type="button" onClick={() => { void categoriesQuery.refetch(); void topicsQuery.refetch(); void Promise.all(entryQueries.map((query) => query.refetch())); void Promise.all(gradeQueries.map((query) => query.refetch())); }} className="mt-3 rounded-lg bg-white px-3 py-2 font-semibold">{t("teacherUi.tryAgain")}</button></section>;
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
