@@ -160,12 +160,15 @@ async function mockParentSupabase(page) {
       if (table === "roles") rows = [{ id: "role-parent", name: "PARENT" }];
       if (table === "organizations") rows = [{ id: organizationId, tenant_id: organizationId, name: "Pilot School", status: "active" }];
       if (table === "learning_class_memberships") {
-        rows = [{
-          organization_id: organizationId,
-          user_id: student.id,
-          membership_type: "student",
-          status: "active",
-        }];
+        const requestedUser = url.searchParams.get("user_id") ?? "";
+        if (!requestedUser.startsWith("eq.") || requestedUser === `eq.${student.id}`) {
+          rows = [{
+            organization_id: organizationId,
+            user_id: student.id,
+            membership_type: "student",
+            status: "active",
+          }];
+        }
       }
 
       const wantsObject = request.headers()["accept"]?.includes("application/vnd.pgrst.object");
