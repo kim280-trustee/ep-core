@@ -359,14 +359,14 @@ test.describe("Parent Portal end-to-end acceptance", () => {
     await page.goto("/notifications");
     await expect(page.getByRole("heading", { name: "Notifications" })).toBeVisible();
     await expect(page.getByText("Child progress update")).toBeVisible();
-    await expect(page.getByRole("button", { name: /mark all read/i })).toBeEnabled();
+    await expect(page.getByRole("button", { name: /mark all.*read/i })).toBeEnabled();
 
-    await page.getByRole("button", { name: /mark all read/i }).click();
-    await expect(page.getByRole("button", { name: /mark all read/i })).toBeDisabled();
+    await page.getByRole("button", { name: /mark all.*read/i }).click();
+    await expect(page.getByRole("button", { name: /mark all.*read/i })).toBeDisabled();
     await page.reload();
 
     await expect(page.getByText("Child progress update")).toBeVisible();
-    await expect(page.getByRole("button", { name: /mark all read/i })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /mark all.*read/i })).toBeDisabled();
     await expect(page.getByRole("button", { name: /mark as read/i })).toHaveCount(0);
   });
 
@@ -375,8 +375,8 @@ test.describe("Parent Portal end-to-end acceptance", () => {
     await page.goto("/notifications");
     const preference = page.getByRole("checkbox", { name: /school announcements/i });
     await expect(preference).toBeChecked();
-    await preference.uncheck();
-    await expect(preference).not.toBeChecked();
+    await preference.click();
+    await expect(page.getByRole("status")).toContainText(/saved/i);
     await page.reload();
     await expect(page.getByRole("checkbox", { name: /school announcements/i })).not.toBeChecked();
   });
@@ -404,7 +404,7 @@ test.describe("Parent Portal end-to-end acceptance", () => {
 
     await expect(page.getByText("Booking requests")).toBeVisible();
     await expect(page.getByText("Requested", { exact: true })).toBeVisible();
-    await expect(page.getByText("Pilot Student")).toBeVisible();
+    await expect(page.getByText(/Learner: Pilot Student/)).toBeVisible();
   });
 
   test("handles a missing parent invitation without changing account data", async ({ page }) => {
