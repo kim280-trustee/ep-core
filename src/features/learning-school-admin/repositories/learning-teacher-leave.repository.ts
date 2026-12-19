@@ -70,22 +70,20 @@ function mapCoverage(row: CoverageRow): LearningTeacherSubstituteCoverage {
 
 export const learningTeacherLeaveRepository = {
   async listMyRequests(): Promise<LearningTeacherLeaveRequest[]> {
-    const { data, error } = await supabase
+    const data = await fetchAllPages(supabase
       .from("learning_teacher_leave_requests")
       .select("*")
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return (data ?? []).map(mapLeave);
+      .order("created_at", { ascending: false }));
+    return data.map(mapLeave);
   },
 
   async listMyCoverages(): Promise<LearningTeacherSubstituteCoverage[]> {
-    const { data, error } = await supabase
+    const data = await fetchAllPages(supabase
       .from("learning_teacher_substitute_coverages")
       .select("*")
       .eq("status", "assigned")
-      .order("coverage_date", { ascending: true });
-    if (error) throw error;
-    return (data ?? []).map(mapCoverage);
+      .order("coverage_date", { ascending: true }));
+    return data.map(mapCoverage);
   },
 
   async listManageableRequests(organizationId: string): Promise<LearningTeacherLeaveRequest[]> {
