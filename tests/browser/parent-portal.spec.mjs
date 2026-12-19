@@ -132,7 +132,7 @@ async function mockParentSupabase(page) {
       }
 
       if (table === "learning_parent_student_links") {
-        rows = [
+        const activeLinks = [
           {
             id: "parent-link-1",
             organization_id: organizationId,
@@ -154,6 +154,7 @@ async function mockParentSupabase(page) {
             updated_at: "2026-01-01T00:00:00Z",
           },
         ];
+        rows = url.searchParams.get("limit") === "1" ? activeLinks.slice(0, 1) : activeLinks;
       }
 
       if (table === "user_roles") rows = [{ role_id: "role-parent" }];
