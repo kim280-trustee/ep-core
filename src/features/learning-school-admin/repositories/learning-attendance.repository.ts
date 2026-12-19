@@ -5,29 +5,44 @@ import type {
   SaveLearningAttendanceInput,
 } from "../types/learning-attendance.types";
 
+const ATTENDANCE_PAGE_SIZE = 1000;
+
+async function fetchAllPages<T>(query: {
+  range: (from: number, to: number) => PromiseLike<{
+    data: T[] | null;
+    error: { message: string } | null;
+  }>;
+}): Promise<T[]> {
+  const rows: T[] = [];
+  for (let offset = 0; ; offset += ATTENDANCE_PAGE_SIZE) {
+    const { data, error } = await query.range(offset, offset + ATTENDANCE_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < ATTENDANCE_PAGE_SIZE) return rows;
+  }
+}
+
 export const learningAttendanceRepository = {
   async getHistory(organizationId: string, classGroupId: string, startDate: string, endDate: string): Promise<import("../types/learning-attendance.types").LearningAttendanceHistoryRow[]> {
     if (startDate > endDate) throw new Error("Start date must be on or before end date.");
-    const { data: sessions, error: sessionsError } = await supabase
+    const sessions = await fetchAllPages(supabase
       .from("learning_attendance_sessions")
       .select("id,attendance_date")
       .eq("organization_id", organizationId)
       .eq("class_group_id", classGroupId)
       .gte("attendance_date", startDate)
       .lte("attendance_date", endDate)
-      .order("attendance_date", { ascending: false })
-      .limit(366);
-    if (sessionsError) throw sessionsError;
+      .order("attendance_date", { ascending: false }));
     const counts = new Map<string, { present: number; absent: number; late: number; excused: number; marked: number }>();
     for (const session of sessions ?? []) counts.set(session.attendance_date, { present: 0, absent: 0, late: 0, excused: 0, marked: 0 });
     const sessionIds = (sessions ?? []).map((session) => session.id);
     if (sessionIds.length) {
-      const { data: records, error: recordsError } = await supabase
+      const records = await fetchAllPages(supabase
         .from("learning_attendance_records")
         .select("attendance_session_id,attendance_status")
         .eq("organization_id", organizationId)
-        .in("attendance_session_id", sessionIds);
-      if (recordsError) throw recordsError;
+        .in("attendance_session_id", sessionIds));
       const dateBySessionId = new Map((sessions ?? []).map((session) => [session.id, session.attendance_date]));
       for (const record of records ?? []) {
         const date = dateBySessionId.get(record.attendance_session_id);
@@ -44,15 +59,18 @@ export const learningAttendanceRepository = {
   async getSchoolWideHistory(organizationId: string, startDate: string, endDate: string): Promise<import("../types/learning-attendance.types").SchoolAttendanceReportRow[]> {
     if (startDate > endDate) throw new Error("Start date must be on or before end date.");
     const rpcClient = supabase as unknown as {
-      rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+      rpc: (name: string, args: Record<string, unknown>) => {
+        range: (from: number, to: number) => PromiseLike<{
+          data: unknown[] | null;
+          error: { message: string } | null;
+        }>;
+      };
     };
-    const { data, error } = await rpcClient.rpc("get_learning_school_attendance_report", {
+    const data = await fetchAllPages(rpcClient.rpc("get_learning_school_attendance_report", {
       p_organization_id: organizationId,
       p_start_date: startDate,
       p_end_date: endDate,
-    });
-    if (error) throw new Error(error.message);
-    if (!Array.isArray(data)) return [];
+    }));
     return data.map((value) => {
       const row = value as Record<string, unknown>;
       return {
