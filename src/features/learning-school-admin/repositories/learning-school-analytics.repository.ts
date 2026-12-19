@@ -1,5 +1,23 @@
 import { supabase } from "@/core/infrastructure/supabase/client";
 
+const ANALYTICS_PAGE_SIZE = 1000;
+
+async function fetchAllPages<T>(query: {
+  range: (from: number, to: number) => PromiseLike<{
+    data: T[] | null;
+    error: { message: string } | null;
+  }>;
+}): Promise<T[]> {
+  const rows: T[] = [];
+  for (let offset = 0; ; offset += ANALYTICS_PAGE_SIZE) {
+    const { data, error } = await query.range(offset, offset + ANALYTICS_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < ANALYTICS_PAGE_SIZE) return rows;
+  }
+}
+
 function localMidnightUtc(date: string, timezone: string): string {
   const [year, month, day] = date.split("-").map(Number);
   const targetUtc = Date.UTC(year, month - 1, day);
@@ -65,42 +83,38 @@ export const learningSchoolAnalyticsRepository = {
 
     let classesQuery = supabase
       .from("learning_class_groups")
-      .select("id", { count: "exact" })
+      .select("id")
       .eq("organization_id", organizationId)
       .eq("status", "active");
     if (academicYearId) classesQuery = classesQuery.eq("academic_year_id", academicYearId);
     if (classGroupId) classesQuery = classesQuery.eq("id", classGroupId);
-    const { data: classRows, count: activeClasses, error: classesError } = await classesQuery;
-    if (classesError) throw classesError;
+    const classRows = await fetchAllPages(classesQuery);
+    const activeClasses = classRows.length;
 
-    const visibleClassIds = (classRows ?? []).map((row) => row.id);
+    const visibleClassIds = classRows.map((row) => row.id);
     let studentMemberships: Array<{ user_id: string }> = [];
     let teacherMemberships: Array<{ user_id: string }> = [];
     // Count memberships only when they belong to an active class in the selected scope.
     // This prevents inactive-class memberships inflating school-wide totals.
     if (visibleClassIds.length) {
-      const studentsQuery = supabase
-        .from("learning_class_memberships")
-        .select("user_id")
-        .eq("organization_id", organizationId)
-        .eq("membership_type", "student")
-        .eq("status", "active")
-        .in("class_group_id", visibleClassIds);
-      const teachersQuery = supabase
-        .from("learning_class_memberships")
-        .select("user_id")
-        .eq("organization_id", organizationId)
-        .eq("membership_type", "teacher")
-        .eq("status", "active")
-        .in("class_group_id", visibleClassIds);
-      const [{ data: students, error: studentsError }, { data: teachers, error: teachersError }] = await Promise.all([
-        studentsQuery,
-        teachersQuery,
+      const [students, teachers] = await Promise.all([
+        fetchAllPages(supabase
+          .from("learning_class_memberships")
+          .select("user_id")
+          .eq("organization_id", organizationId)
+          .eq("membership_type", "student")
+          .eq("status", "active")
+          .in("class_group_id", visibleClassIds)),
+        fetchAllPages(supabase
+          .from("learning_class_memberships")
+          .select("user_id")
+          .eq("organization_id", organizationId)
+          .eq("membership_type", "teacher")
+          .eq("status", "active")
+          .in("class_group_id", visibleClassIds)),
       ]);
-      if (studentsError) throw studentsError;
-      if (teachersError) throw teachersError;
-      studentMemberships = students ?? [];
-      teacherMemberships = teachers ?? [];
+      studentMemberships = students;
+      teacherMemberships = teachers;
     }
     const activeStudents = new Set((studentMemberships ?? []).map((row) => row.user_id)).size;
     const activeTeachers = new Set((teacherMemberships ?? []).map((row) => row.user_id)).size;
@@ -108,40 +122,37 @@ export const learningSchoolAnalyticsRepository = {
     if (classSubjectId) {
       // Validate the selected subject against the active class scope before using it.
       // Never trust a client-supplied class-subject ID on its own.
-      const { data: scopedSubjects, error: scopedSubjectsError } = await supabase
-        .from("learning_class_subjects")
-        .select("id")
-        .eq("organization_id", organizationId)
-        .eq("status", "active")
-        .eq("id", classSubjectId)
-        .in("class_group_id", visibleClassIds);
-      if (scopedSubjectsError) throw scopedSubjectsError;
-      const validSubjectIds = (scopedSubjects ?? []).map((row) => row.id);
+      const scopedSubjects = visibleClassIds.length
+        ? await fetchAllPages(supabase
+          .from("learning_class_subjects")
+          .select("id")
+          .eq("organization_id", organizationId)
+          .eq("status", "active")
+          .eq("id", classSubjectId)
+          .in("class_group_id", visibleClassIds))
+        : [];
+      const validSubjectIds = scopedSubjects.map((row) => row.id);
       if (validSubjectIds.length) {
-        const { data, error } = await supabase
+        const assignments = await fetchAllPages(supabase
           .from("learning_assignments")
           .select("id")
           .eq("organization_id", organizationId)
           .eq("status", "published")
-          .eq("class_subject_id", classSubjectId);
-        if (error) throw error;
-        assignmentIds = (data ?? []).map((row) => row.id);
+          .eq("class_subject_id", classSubjectId));
+        assignmentIds = assignments.map((row) => row.id);
       }
     } else if (!classGroupId && !academicYearId) {
-      const { data, error } = await supabase
+      const assignments = await fetchAllPages(supabase
         .from("learning_assignments")
         .select("id")
         .eq("organization_id", organizationId)
-        .eq("status", "published");
-      if (error) throw error;
-      assignmentIds = (data ?? []).map((row) => row.id);
+        .eq("status", "published"));
+      assignmentIds = assignments.map((row) => row.id);
     } else if (visibleClassIds.length) {
-      const [{ data: classTargets, error: targetsError }, { data: subjects, error: subjectsError }] = await Promise.all([
-        supabase.from("learning_assignment_targets").select("assignment_id").eq("organization_id", organizationId).in("class_group_id", visibleClassIds).eq("status", "active"),
-        supabase.from("learning_class_subjects").select("id").eq("organization_id", organizationId).in("class_group_id", visibleClassIds).eq("status", "active"),
+      const [classTargets, subjects] = await Promise.all([
+        fetchAllPages(supabase.from("learning_assignment_targets").select("assignment_id").eq("organization_id", organizationId).in("class_group_id", visibleClassIds).eq("status", "active")),
+        fetchAllPages(supabase.from("learning_class_subjects").select("id").eq("organization_id", organizationId).in("class_group_id", visibleClassIds).eq("status", "active")),
       ]);
-      if (targetsError) throw targetsError;
-      if (subjectsError) throw subjectsError;
       // In class/year scope, only include assignments explicitly targeted to
       // the selected classes or attached to their active class subjects. A student
       // may belong to multiple classes, so their individual targets alone must not
@@ -149,24 +160,22 @@ export const learningSchoolAnalyticsRepository = {
       const ids = new Set((classTargets ?? []).map((row) => row.assignment_id));
       const classSubjectIds = (subjects ?? []).map((row) => row.id);
       if (classSubjectIds.length) {
-        const { data: subjectAssignments, error } = await supabase
+        const subjectAssignments = await fetchAllPages(supabase
           .from("learning_assignments")
           .select("id")
           .eq("organization_id", organizationId)
           .eq("status", "published")
-          .in("class_subject_id", classSubjectIds);
-        if (error) throw error;
-        (subjectAssignments ?? []).forEach((row) => ids.add(row.id));
+          .in("class_subject_id", classSubjectIds));
+        subjectAssignments.forEach((row) => ids.add(row.id));
       }
       if (ids.size) {
-        const { data, error } = await supabase
+        const assignments = await fetchAllPages(supabase
           .from("learning_assignments")
           .select("id")
           .eq("organization_id", organizationId)
           .eq("status", "published")
-          .in("id", [...ids]);
-        if (error) throw error;
-        assignmentIds = (data ?? []).map((row) => row.id);
+          .in("id", [...ids]));
+        assignmentIds = assignments.map((row) => row.id);
       }
     }
 
@@ -176,13 +185,12 @@ export const learningSchoolAnalyticsRepository = {
       // Progress is attached to an assignment target. Count only progress for active
       // targets, and when a class/year filter is selected, only targets that belong
       // to the selected classes or to students actively enrolled in those classes.
-      const { data: targets, error: targetsError } = await supabase
+      const targets = await fetchAllPages(supabase
         .from("learning_assignment_targets")
         .select("id,student_user_id,class_group_id")
         .eq("organization_id", organizationId)
         .eq("status", "active")
-        .in("assignment_id", assignmentIds);
-      if (targetsError) throw targetsError;
+        .in("assignment_id", assignmentIds));
 
       const selectedStudentIds = new Set(studentMemberships.map((row) => row.user_id));
       const targetIds = (targets ?? [])
@@ -208,10 +216,9 @@ export const learningSchoolAnalyticsRepository = {
           const nextDate = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
           progressQuery = progressQuery.lt("last_activity_at", localMidnightUtc(nextDate, timezone));
         }
-        const { data: progress, error } = await progressQuery;
-        if (error) throw error;
-        trackedAssignmentRecords = (progress ?? []).length;
-        completedAssignmentRecords = (progress ?? []).filter((row) => row.status === "completed").length;
+        const progress = await fetchAllPages(progressQuery);
+        trackedAssignmentRecords = progress.length;
+        completedAssignmentRecords = progress.filter((row) => row.status === "completed").length;
       }
     }
 
