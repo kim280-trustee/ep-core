@@ -48,27 +48,24 @@ export default function SchoolAnnouncementsPage() {
   });
 
   const createMutation = useMutation({
-    mutationFn: () => learningSchoolAnnouncementsService.createDraft({
-      organizationId,
-      classGroupId: validClassGroupId || null,
-      title: title.trim(),
-      body: body.trim(),
-    }),
-    onSuccess: () => {
+    mutationFn: (input: { organizationId: string; classGroupId: string | null; title: string; body: string }) =>
+      learningSchoolAnnouncementsService.createDraft(input),
+    onSuccess: (_announcementId, variables) => {
       setTitle("");
       setBody("");
       setClassGroupId("");
       setFeedback({ kind: "success", text: t("schoolAdmin.draftSaved") });
-      void queryClient.invalidateQueries({ queryKey: ["school-announcements", "list", organizationId] });
+      void queryClient.invalidateQueries({ queryKey: ["school-announcements", "list", variables.organizationId] });
     },
     onError: (error: Error) => setFeedback({ kind: "error", text: error.message }),
   });
 
   const publishMutation = useMutation({
-    mutationFn: (announcementId: string) => learningSchoolAnnouncementsService.publish(announcementId),
-    onSuccess: () => {
+    mutationFn: (input: { announcementId: string; organizationId: string }) =>
+      learningSchoolAnnouncementsService.publish(input.announcementId),
+    onSuccess: (_published, variables) => {
       setFeedback({ kind: "success", text: t("schoolAdmin.announcementPublished") });
-      void queryClient.invalidateQueries({ queryKey: ["school-announcements", "list", organizationId] });
+      void queryClient.invalidateQueries({ queryKey: ["school-announcements", "list", variables.organizationId] });
     },
     onError: (error: Error) => setFeedback({ kind: "error", text: error.message }),
   });
@@ -88,7 +85,12 @@ export default function SchoolAnnouncementsPage() {
       setFeedback({ kind: "error", text: t("schoolAdmin.bodyLengthError") });
       return;
     }
-    createMutation.mutate();
+    createMutation.mutate({
+      organizationId,
+      classGroupId: validClassGroupId || null,
+      title: title.trim(),
+      body: body.trim(),
+    });
   };
 
   if (authLoading || authorization.loading) return <main className="mx-auto max-w-5xl p-6"><div className="h-32 animate-pulse rounded-2xl bg-slate-200" /></main>;
@@ -141,7 +143,7 @@ export default function SchoolAnnouncementsPage() {
       : <div className="mt-4 space-y-3">{announcementsQuery.data.map((item) => <article key={item.id} className="rounded-xl border border-slate-200 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-semibold text-slate-950">{item.title}</h3><p className="mt-1 text-xs text-slate-500">{item.class_group_name ? t("schoolAdmin.classPrefix") + " " + item.class_group_name : t("schoolAdmin.schoolWide")} · {item.status === "published" ? t("schoolAdmin.published") : t("schoolAdmin.draft")} · {new Date(item.created_at).toLocaleString()}</p></div><span className={item.status === "published" ? "rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800" : "rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800"}>{item.status === "published" ? t("schoolAdmin.published") : t("schoolAdmin.draft")}</span></div>
         <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{item.body}</p>
-        {item.status === "draft" && <button type="button" disabled={publishMutation.isPending} onClick={() => { setFeedback(null); publishMutation.mutate(item.id); }} className={buttonClass + " mt-4"}><Send size={16}/>{publishMutation.isPending ? t("schoolAdmin.publishing") : t("schoolAdmin.publishAnnouncement")}</button>}
+        {item.status === "draft" && <button type="button" disabled={publishMutation.isPending} onClick={() => { setFeedback(null); publishMutation.mutate({ announcementId: item.id, organizationId }); }} className={buttonClass + " mt-4"}><Send size={16}/>{publishMutation.isPending ? t("schoolAdmin.publishing") : t("schoolAdmin.publishAnnouncement")}</button>}
       </article>)}</div>}
     </section>
     {classesQuery.isError && <p role="alert" className="text-sm text-rose-700">{t("schoolAdmin.classOptionsLoadError")}</p>}
