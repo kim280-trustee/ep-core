@@ -218,23 +218,22 @@ export const learningSchoolAnalyticsRepository = {
         .map((target) => target.id);
 
       if (targetIds.length) {
-        const progress = await fetchByIdBatches(targetIds, (targetBatch) =>
-          fetchByIdBatches(assignmentIds, (assignmentBatch) => {
-            let progressQuery = supabase
-              .from("learning_assignment_progress")
-              .select("id,status")
-              .eq("organization_id", organizationId)
-              .in("assignment_id", assignmentBatch)
-              .in("assignment_target_id", targetBatch);
-            if (activityFrom) progressQuery = progressQuery.gte("last_activity_at", localMidnightUtc(activityFrom, timezone));
-            if (activityTo) {
-              const [year, month, day] = activityTo.split("-").map(Number);
-              const nextDate = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
-              progressQuery = progressQuery.lt("last_activity_at", localMidnightUtc(nextDate, timezone));
-            }
-            return fetchAllPages(progressQuery);
-          }),
-        );
+        const progress = await fetchByIdBatches(targetIds, (targetBatch) => {
+          // Target IDs were already selected from the scoped assignment IDs above,
+          // so filtering by assignment_id again only multiplies database round trips.
+          let progressQuery = supabase
+            .from("learning_assignment_progress")
+            .select("id,status")
+            .eq("organization_id", organizationId)
+            .in("assignment_target_id", targetBatch);
+          if (activityFrom) progressQuery = progressQuery.gte("last_activity_at", localMidnightUtc(activityFrom, timezone));
+          if (activityTo) {
+            const [year, month, day] = activityTo.split("-").map(Number);
+            const nextDate = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+            progressQuery = progressQuery.lt("last_activity_at", localMidnightUtc(nextDate, timezone));
+          }
+          return fetchAllPages(progressQuery);
+        });
         trackedAssignmentRecords = progress.length;
         completedAssignmentRecords = progress.filter((row) => row.status === "completed").length;
       }
