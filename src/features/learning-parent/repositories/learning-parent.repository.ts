@@ -45,8 +45,24 @@ export const learningParentRepository={
     return data;
   },
   async listChildren(parentUserId:string):Promise<LearningParentStudentLink[]>{
-    const{data,error}=await parentLinks().eq("parent_user_id",parentUserId).eq("status","active");if(error)throw error;
-    return(data??[]).map(row=>({id:row.id,organizationId:row.organization_id,parentUserId:row.parent_user_id,studentUserId:row.student_user_id,relationship:row.relationship,status:row.status as "active"|"inactive",createdAt:row.created_at,updatedAt:row.updated_at}));
+    const{data:links,error}=await parentLinks().eq("parent_user_id",parentUserId).eq("status","active");
+    if(error)throw error;
+    const activeLinks=links??[];
+    if(!activeLinks.length)return [];
+    const studentIds=[...new Set(activeLinks.map(row=>row.student_user_id))];
+    const organizationIds=[...new Set(activeLinks.map(row=>row.organization_id))];
+    const{data:memberships,error:membershipError}=await supabase
+      .from("learning_class_memberships")
+      .select("organization_id,user_id")
+      .in("organization_id",organizationIds)
+      .in("user_id",studentIds)
+      .eq("membership_type","student")
+      .eq("status","active");
+    if(membershipError)throw membershipError;
+    const activeEnrollmentKeys=new Set((memberships??[]).map(row=>row.organization_id+":"+row.user_id));
+    return activeLinks
+      .filter(row=>activeEnrollmentKeys.has(row.organization_id+":"+row.student_user_id))
+      .map(row=>({id:row.id,organizationId:row.organization_id,parentUserId:row.parent_user_id,studentUserId:row.student_user_id,relationship:row.relationship,status:row.status as "active"|"inactive",createdAt:row.created_at,updatedAt:row.updated_at}));
   },
   async listOrganizationUsers(organizationId:string):Promise<LearningParentStudent[]>{
     const{data:organization,error:organizationError}=await supabase.from("organizations").select("tenant_id").eq("id",organizationId).single();if(organizationError)throw organizationError;
