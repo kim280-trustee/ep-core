@@ -68,7 +68,8 @@ export default function SchoolTimetablePage() {
     enabled: Boolean(user?.id) && !authLoading && !authorization.loading && canManage,
   });
   const organizations = organizationsQuery.data ?? [];
-  const activeOrganizationId = organizationId || organizations[0]?.id || "";
+  const activeOrganizationId = organizationId && organizations.some((item) => item.id === organizationId)
+    ? organizationId : organizations[0]?.id || "";
 
   const workspaceQuery = useQuery({
     queryKey: ["school-admin", "timetable-workspace", activeOrganizationId],
