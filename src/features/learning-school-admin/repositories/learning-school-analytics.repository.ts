@@ -18,6 +18,20 @@ async function fetchAllPages<T>(query: {
   }
 }
 
+const ANALYTICS_ID_BATCH_SIZE = 200;
+
+async function fetchByIdBatches<T>(
+  ids: string[],
+  fetchBatch: (batch: string[]) => Promise<T[]>,
+): Promise<T[]> {
+  const uniqueIds = [...new Set(ids)].filter(Boolean);
+  const rows: T[] = [];
+  for (let offset = 0; offset < uniqueIds.length; offset += ANALYTICS_ID_BATCH_SIZE) {
+    rows.push(...await fetchBatch(uniqueIds.slice(offset, offset + ANALYTICS_ID_BATCH_SIZE)));
+  }
+  return rows;
+}
+
 function localMidnightUtc(date: string, timezone: string): string {
   const [year, month, day] = date.split("-").map(Number);
   const targetUtc = Date.UTC(year, month - 1, day);
@@ -98,20 +112,20 @@ export const learningSchoolAnalyticsRepository = {
     // This prevents inactive-class memberships inflating school-wide totals.
     if (visibleClassIds.length) {
       const [students, teachers] = await Promise.all([
-        fetchAllPages(supabase
+        fetchByIdBatches(visibleClassIds, (batch) => fetchAllPages(supabase
           .from("learning_class_memberships")
           .select("user_id")
           .eq("organization_id", organizationId)
           .eq("membership_type", "student")
           .eq("status", "active")
-          .in("class_group_id", visibleClassIds)),
-        fetchAllPages(supabase
+          .in("class_group_id", batch))),
+        fetchByIdBatches(visibleClassIds, (batch) => fetchAllPages(supabase
           .from("learning_class_memberships")
           .select("user_id")
           .eq("organization_id", organizationId)
           .eq("membership_type", "teacher")
           .eq("status", "active")
-          .in("class_group_id", visibleClassIds)),
+          .in("class_group_id", batch))),
       ]);
       studentMemberships = students;
       teacherMemberships = teachers;
@@ -150,8 +164,8 @@ export const learningSchoolAnalyticsRepository = {
       assignmentIds = assignments.map((row) => row.id);
     } else if (visibleClassIds.length) {
       const [classTargets, subjects] = await Promise.all([
-        fetchAllPages(supabase.from("learning_assignment_targets").select("assignment_id").eq("organization_id", organizationId).in("class_group_id", visibleClassIds).eq("status", "active")),
-        fetchAllPages(supabase.from("learning_class_subjects").select("id").eq("organization_id", organizationId).in("class_group_id", visibleClassIds).eq("status", "active")),
+        fetchByIdBatches(visibleClassIds, (batch) => fetchAllPages(supabase.from("learning_assignment_targets").select("assignment_id").eq("organization_id", organizationId).in("class_group_id", batch).eq("status", "active"))),
+        fetchByIdBatches(visibleClassIds, (batch) => fetchAllPages(supabase.from("learning_class_subjects").select("id").eq("organization_id", organizationId).in("class_group_id", batch).eq("status", "active"))),
       ]);
       // In class/year scope, only include assignments explicitly targeted to
       // the selected classes or attached to their active class subjects. A student
@@ -160,21 +174,21 @@ export const learningSchoolAnalyticsRepository = {
       const ids = new Set((classTargets ?? []).map((row) => row.assignment_id));
       const classSubjectIds = (subjects ?? []).map((row) => row.id);
       if (classSubjectIds.length) {
-        const subjectAssignments = await fetchAllPages(supabase
+        const subjectAssignments = await fetchByIdBatches(classSubjectIds, (batch) => fetchAllPages(supabase
           .from("learning_assignments")
           .select("id")
           .eq("organization_id", organizationId)
           .eq("status", "published")
-          .in("class_subject_id", classSubjectIds));
+          .in("class_subject_id", batch)));
         subjectAssignments.forEach((row) => ids.add(row.id));
       }
       if (ids.size) {
-        const assignments = await fetchAllPages(supabase
+        const assignments = await fetchByIdBatches([...ids], (batch) => fetchAllPages(supabase
           .from("learning_assignments")
           .select("id")
           .eq("organization_id", organizationId)
           .eq("status", "published")
-          .in("id", [...ids]));
+          .in("id", batch)));
         assignmentIds = assignments.map((row) => row.id);
       }
     }
@@ -185,12 +199,12 @@ export const learningSchoolAnalyticsRepository = {
       // Progress is attached to an assignment target. Count only progress for active
       // targets, and when a class/year filter is selected, only targets that belong
       // to the selected classes or to students actively enrolled in those classes.
-      const targets = await fetchAllPages(supabase
+      const targets = await fetchByIdBatches(assignmentIds, (batch) => fetchAllPages(supabase
         .from("learning_assignment_targets")
         .select("id,student_user_id,class_group_id")
         .eq("organization_id", organizationId)
         .eq("status", "active")
-        .in("assignment_id", assignmentIds));
+        .in("assignment_id", batch)));
 
       const selectedStudentIds = new Set(studentMemberships.map((row) => row.user_id));
       const targetIds = (targets ?? [])
