@@ -198,7 +198,31 @@ export default function SchoolTeacherLeaveManagementPage() {
                   const slotKey = request.id + ":" + entry.id + ":" + date;
                   const existing = coverageBySlot.get(slotKey);
                   const eligibleUserIds = new Set(data.eligibleUsers.map((profile) => profile.id));
-                  const eligible = [...new Map(data.teacherMemberships.filter((membership) => eligibleUserIds.has(membership.userId) && membership.userId !== request.teacherUserId).map((membership) => [membership.userId, membership])).values()];
+                  const eligible = [...new Map(data.teacherMemberships
+                    .filter((membership) => {
+                      if (!eligibleUserIds.has(membership.userId) || membership.userId === request.teacherUserId) return false;
+                      const hasTimetableConflict = data.timetable.some((scheduled) =>
+                        scheduled.status === "active"
+                        && scheduled.teacherUserId === membership.userId
+                        && scheduled.dayOfWeek === entry.dayOfWeek
+                        && scheduled.id !== entry.id
+                        && scheduled.startsAt < entry.endsAt
+                        && scheduled.endsAt > entry.startsAt
+                      );
+                      if (hasTimetableConflict) return membership.userId === existing?.substituteTeacherUserId;
+                      const hasCoverageConflict = data.coverages.some((coverage) => {
+                        if (coverage.status !== "assigned"
+                          || coverage.coverageDate !== date
+                          || coverage.substituteTeacherUserId !== membership.userId
+                          || coverage.id === existing?.id) return false;
+                        const coveredEntry = data.timetable.find((scheduled) => scheduled.id === coverage.timetableEntryId);
+                        return Boolean(coveredEntry
+                          && coveredEntry.startsAt < entry.endsAt
+                          && coveredEntry.endsAt > entry.startsAt);
+                      });
+                      return !hasCoverageConflict || membership.userId === existing?.substituteTeacherUserId;
+                    })
+                    .map((membership) => [membership.userId, membership])).values()];
                   const selected = selectedSubstitutes[slotKey] ?? existing?.substituteTeacherUserId ?? "";
                   const className = classById.get(entry.classGroupId)?.name ?? t("teacherLeave.class");
                   const subjectName = subjectById.get(entry.subjectId)?.name ?? t("teacherLeave.subject");
