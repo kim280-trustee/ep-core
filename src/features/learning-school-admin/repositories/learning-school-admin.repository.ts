@@ -147,7 +147,7 @@ export const learningSchoolAdminRepository = {
       .eq("membership_type", "teacher"));
     const activeTeacherMemberships = (classMemberships ?? []).filter((item) => item.status === "active");
     const classIds = [...new Set(activeTeacherMemberships.map((item) => item.class_group_id))];
-    const { data: classes, error: classError } = classIds.length
+    const classes = classIds.length
       ? await fetchAllPages(supabase.from("learning_class_groups").select("id,name,code").eq("organization_id", organizationId).in("id", classIds))
       : [];
     const classById = new Map(classes.map((item) => [item.id, item]));
