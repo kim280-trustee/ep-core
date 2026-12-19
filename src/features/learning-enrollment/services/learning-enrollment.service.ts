@@ -3,6 +3,7 @@ import type { LearningClassMembershipInput } from "../types/learning-enrollment.
 
 export const learningEnrollmentService = {
   listClassMembers: learningEnrollmentRepository.listClassMembers,
+  listClassMembersByClassGroupIds: learningEnrollmentRepository.listClassMembersByClassGroupIds,
   listUserClasses: learningEnrollmentRepository.listUserClasses,
   addMember: (input: LearningClassMembershipInput) => learningEnrollmentRepository.addMember(input),
   updateMember: learningEnrollmentRepository.updateMember,
