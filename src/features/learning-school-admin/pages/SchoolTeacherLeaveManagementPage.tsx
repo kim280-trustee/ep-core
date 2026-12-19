@@ -102,7 +102,7 @@ export default function SchoolTeacherLeaveManagementPage() {
   });
 
   const reviewMutation = useMutation({
-    mutationFn: ({ requestId, decision, organizationId: targetOrganizationId }: { requestId: string; decision: "approved" | "rejected"; organizationId: string }) =>
+    mutationFn: ({ requestId, decision }: { requestId: string; decision: "approved" | "rejected"; organizationId: string }) =>
       learningTeacherLeaveService.reviewRequest({ requestId, decision, reviewNote: reviewNotes[requestId] ?? null }),
     onSuccess: async (_, variables) => {
       setActionError("");
