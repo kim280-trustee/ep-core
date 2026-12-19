@@ -162,7 +162,7 @@ async function mockParentSupabase(page) {
       if (table === "learning_class_memberships") {
         const requestedUser = url.searchParams.get("user_id") ?? "";
         const requestedOrganization = url.searchParams.get("organization_id") ?? "";
-        if (requestedUser.startsWith("in.") && requestedOrganization.startsWith("in.") && requestedUser.includes(student.id)) {
+        if (requestedUser.startsWith("in.") && requestedOrganization.startsWith("in.") && requestedUser.includes(student.id) && requestedUser.includes(unrelatedStudent.id)) {
           rows = [{
             organization_id: organizationId,
             user_id: student.id,
