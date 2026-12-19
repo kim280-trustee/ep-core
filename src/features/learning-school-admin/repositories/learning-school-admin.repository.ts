@@ -20,6 +20,20 @@ async function fetchAllPages<T>(query: {
   }
 }
 
+const SCHOOL_ADMIN_ID_BATCH_SIZE = 200;
+
+async function fetchByIdBatches<T>(
+  ids: string[],
+  fetchBatch: (batch: string[]) => Promise<T[]>,
+): Promise<T[]> {
+  const uniqueIds = [...new Set(ids)].filter(Boolean);
+  const rows: T[] = [];
+  for (let offset = 0; offset < uniqueIds.length; offset += SCHOOL_ADMIN_ID_BATCH_SIZE) {
+    rows.push(...await fetchBatch(uniqueIds.slice(offset, offset + SCHOOL_ADMIN_ID_BATCH_SIZE)));
+  }
+  return rows;
+}
+
 type OrganizationRow = Database["public"]["Tables"]["organizations"]["Row"];
 type UserRow = Pick<Database["public"]["Tables"]["users"]["Row"], "id" | "name" | "email" | "auth_user_id">;
 
@@ -61,12 +75,12 @@ export const learningSchoolAdminRepository = {
     const organizationIds = [...new Set((memberships ?? []).map((item) => item.organization_id))];
     if (!organizationIds.length) return [];
 
-    const data = await fetchAllPages(supabase
+    const data = await fetchByIdBatches(organizationIds, (batch) => fetchAllPages(supabase
       .from("organizations")
       .select("*")
-      .in("id", organizationIds)
+      .in("id", batch)
       .eq("status", "active")
-      .order("name", { ascending: true }));
+      .order("name", { ascending: true })));
     return data.map(mapOrganization);
   },
 
@@ -77,16 +91,16 @@ export const learningSchoolAdminRepository = {
     // Class memberships can reference either the application user ID or the
     // linked Supabase Auth ID. Resolve both forms without crossing tenants.
     const [byApplicationId, byAuthId] = await Promise.all([
-      fetchAllPages(supabase
+      fetchByIdBatches(ids, (batch) => fetchAllPages(supabase
         .from("users")
         .select("id,name,email,auth_user_id")
         .eq("tenant_id", tenantId)
-        .in("id", ids)),
-      fetchAllPages(supabase
+        .in("id", batch))),
+      fetchByIdBatches(ids, (batch) => fetchAllPages(supabase
         .from("users")
         .select("id,name,email,auth_user_id")
         .eq("tenant_id", tenantId)
-        .in("auth_user_id", ids)),
+        .in("auth_user_id", batch))),
     ]);
 
     const profiles = new Map<string, SchoolAdminUser>();
@@ -111,12 +125,12 @@ export const learningSchoolAdminRepository = {
     const userIds = [...new Set((memberships ?? []).map((item) => item.user_id))];
     if (!userIds.length) return [];
 
-    const data = await fetchAllPages(supabase
+    const data = await fetchByIdBatches(userIds, (batch) => fetchAllPages(supabase
       .from("users")
       .select("id,name,email")
       .eq("tenant_id", tenantId)
-      .in("id", userIds)
-      .order("name", { ascending: true }));
+      .in("id", batch)
+      .order("name", { ascending: true })));
     return (data as UserRow[]).map(mapUser);
   },
 
@@ -138,7 +152,7 @@ export const learningSchoolAdminRepository = {
     const staff = memberships.filter((item) => item.role_id && roleIds.has(item.role_id));
     if (!staff.length) return [];
     const ids = [...new Set(staff.map((item) => item.user_id))];
-    const users = await fetchAllPages(supabase.from("users").select("id,name,email").eq("tenant_id", tenantId).in("id", ids));
+    const users = await fetchByIdBatches(ids, (batch) => fetchAllPages(supabase.from("users").select("id,name,email").eq("tenant_id", tenantId).in("id", batch)));
     const byId = new Map((users as UserRow[]).map((item) => [item.id, item]));
     const classMemberships = await fetchAllPages(supabase
       .from("learning_class_memberships")
@@ -148,7 +162,7 @@ export const learningSchoolAdminRepository = {
     const activeTeacherMemberships = (classMemberships ?? []).filter((item) => item.status === "active");
     const classIds = [...new Set(activeTeacherMemberships.map((item) => item.class_group_id))];
     const classes = classIds.length
-      ? await fetchAllPages(supabase.from("learning_class_groups").select("id,name,code").eq("organization_id", organizationId).in("id", classIds))
+      ? await fetchByIdBatches(classIds, (batch) => fetchAllPages(supabase.from("learning_class_groups").select("id,name,code").eq("organization_id", organizationId).in("id", batch)))
       : [];
     const classById = new Map(classes.map((item) => [item.id, item]));
     const assignmentsByUser = new Map<string, string[]>();
