@@ -376,10 +376,20 @@ export default function SchoolAdministrationPage() {
     setActionError("");
     setActionNotice("");
     try {
-      const classRosters = await Promise.all(classGroups.map(async (group) => ({
+      const memberships = await learningEnrollmentService.listClassMembersByClassGroupIds(
+        classGroups.map((group) => group.id),
+        true,
+      );
+      const membershipsByClass = new Map<string, typeof memberships>();
+      memberships.forEach((membership) => {
+        const current = membershipsByClass.get(membership.classGroupId) ?? [];
+        current.push(membership);
+        membershipsByClass.set(membership.classGroupId, current);
+      });
+      const classRosters = classGroups.map((group) => ({
         group,
-        members: await learningEnrollmentService.listClassMembers(group.id, true),
-      })));
+        members: membershipsByClass.get(group.id) ?? [],
+      }));
       const rows = [
         ["school", organizations.find((item) => item.id === organizationId)?.name ?? "", "academic_year", selectedYear?.name ?? ""],
         ["class_code", "class_name", "account_name", "email", "user_id", "class_role", "membership_status"],
