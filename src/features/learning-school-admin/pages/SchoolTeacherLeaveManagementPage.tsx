@@ -65,7 +65,8 @@ export default function SchoolTeacherLeaveManagementPage() {
     enabled: Boolean(user?.id) && !authLoading && !authorization.loading && canManage,
   });
   const organizations = organizationsQuery.data ?? [];
-  const organizationId = selectedOrganizationId || organizations[0]?.id || "";
+  const organizationId = selectedOrganizationId && organizations.some((item) => item.id === selectedOrganizationId)
+    ? selectedOrganizationId : organizations[0]?.id || "";
   const organization = organizations.find((item) => item.id === organizationId);
 
   const workload = useQuery({
