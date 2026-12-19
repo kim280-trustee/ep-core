@@ -2,6 +2,24 @@ import type { Database } from "@/core/database/database.types";
 import { supabase } from "@/core/infrastructure/supabase/client";
 import type { CreateLearningTimetableEntry, LearningTimetableEntry } from "../types/learning-timetable.types";
 
+const TIMETABLE_PAGE_SIZE = 1000;
+
+async function fetchAllPages<T>(query: {
+  range: (from: number, to: number) => PromiseLike<{
+    data: T[] | null;
+    error: { message: string } | null;
+  }>;
+}): Promise<T[]> {
+  const rows: T[] = [];
+  for (let offset = 0; ; offset += TIMETABLE_PAGE_SIZE) {
+    const { data, error } = await query.range(offset, offset + TIMETABLE_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < TIMETABLE_PAGE_SIZE) return rows;
+  }
+}
+
 type Row = Database["public"]["Tables"]["learning_timetable_entries"]["Row"];
 
 function mapRow(row: Row): LearningTimetableEntry {
@@ -24,14 +42,13 @@ function mapRow(row: Row): LearningTimetableEntry {
 
 export const learningTimetableRepository = {
   async list(organizationId: string): Promise<LearningTimetableEntry[]> {
-    const { data, error } = await supabase
+    const data = await fetchAllPages(supabase
       .from("learning_timetable_entries")
       .select("*")
       .eq("organization_id", organizationId)
       .order("day_of_week", { ascending: true })
-      .order("starts_at", { ascending: true });
-    if (error) throw error;
-    return (data ?? []).map(mapRow);
+      .order("starts_at", { ascending: true }));
+    return data.map(mapRow);
   },
 
   async listForCurrentTeacher(): Promise<LearningTimetableEntry[]> {
