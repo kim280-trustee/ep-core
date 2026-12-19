@@ -334,6 +334,11 @@ test.describe("Parent Portal end-to-end acceptance", () => {
 
     await page.getByRole("button", { name: /mark as read/i }).click();
     await expect(page.getByText(/read/i).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /mark as read/i })).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByText("Pilot school update")).toBeVisible();
+    await expect(page.getByRole("button", { name: /mark as read/i })).toHaveCount(0);
+    await expect(page.getByText(/0 unread/i)).toBeVisible();
   });
 
   test("switches to Thai and preserves the selected language after refresh", async ({ page }) => {
