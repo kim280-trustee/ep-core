@@ -8,7 +8,7 @@ import { learningAcademicService } from "@/features/learning-academic";
 import { learningEnrollmentService } from "@/features/learning-enrollment";
 import { learningGradebookService } from "@/features/learning-gradebook";
 import { learningInterventionsService } from "@/features/learning-interventions";
-import type { LearningInterventionCase, LearningInterventionPriority, LearningInterventionStatus } from "@/features/learning-interventions";
+import type { LearningInterventionPriority, LearningInterventionStatus } from "@/features/learning-interventions";
 import { learningSchoolAdminService } from "../services/learning-school-admin.service";
 
 function csvCell(value: string): string {
