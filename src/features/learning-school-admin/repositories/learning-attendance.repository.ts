@@ -170,31 +170,41 @@ export const learningAttendanceRepository = {
       .single();
     if (sessionError) throw sessionError;
 
-    for (const record of input.records) {
-      if (record.status === "unmarked") {
-        const { error } = await supabase
-          .from("learning_attendance_records")
-          .delete()
-          .eq("organization_id", input.organizationId)
-          .eq("attendance_session_id", session.id)
-          .eq("student_user_id", record.studentUserId);
-        if (error) throw error;
-        continue;
-      }
+    const recordsToSave = input.records
+      .filter((record) => record.status !== "unmarked")
+      .map((record) => ({
+        tenant_id: input.tenantId,
+        organization_id: input.organizationId,
+        attendance_session_id: session.id,
+        student_user_id: record.studentUserId,
+        attendance_status: record.status,
+        note: record.note.trim() || null,
+        marked_by: input.takenBy,
+        marked_at: now,
+        updated_at: now,
+      }));
+    const recordsToClear = input.records
+      .filter((record) => record.status === "unmarked")
+      .map((record) => record.studentUserId);
 
+    // Submit records in bounded bulk requests instead of one network round-trip
+    // per student. Keep batches small enough for large class registers.
+    for (let offset = 0; offset < recordsToSave.length; offset += ATTENDANCE_ID_BATCH_SIZE) {
+      const batch = recordsToSave.slice(offset, offset + ATTENDANCE_ID_BATCH_SIZE);
       const { error } = await supabase
         .from("learning_attendance_records")
-        .upsert({
-          tenant_id: input.tenantId,
-          organization_id: input.organizationId,
-          attendance_session_id: session.id,
-          student_user_id: record.studentUserId,
-          attendance_status: record.status,
-          note: record.note.trim() || null,
-          marked_by: input.takenBy,
-          marked_at: now,
-          updated_at: now,
-        }, { onConflict: "attendance_session_id,student_user_id" });
+        .upsert(batch, { onConflict: "attendance_session_id,student_user_id" });
+      if (error) throw error;
+    }
+
+    for (let offset = 0; offset < recordsToClear.length; offset += ATTENDANCE_ID_BATCH_SIZE) {
+      const batch = recordsToClear.slice(offset, offset + ATTENDANCE_ID_BATCH_SIZE);
+      const { error } = await supabase
+        .from("learning_attendance_records")
+        .delete()
+        .eq("organization_id", input.organizationId)
+        .eq("attendance_session_id", session.id)
+        .in("student_user_id", batch);
       if (error) throw error;
     }
   },
