@@ -3,6 +3,7 @@ import { supabase } from "@/core/infrastructure/supabase/client";
 import type { LearningClassMembership, LearningClassMembershipInput } from "../types/learning-enrollment.types";
 
 const ENROLLMENT_PAGE_SIZE = 1000;
+const ENROLLMENT_ID_BATCH_SIZE = 200;
 
 async function fetchAllPages<T>(query: {
   range: (from: number, to: number) => PromiseLike<{
@@ -38,6 +39,19 @@ export const learningEnrollmentRepository = {
     if (!includeInactive) query = query.eq("status", "active");
     const data = await fetchAllPages(query.order("membership_type").order("created_at"));
     return data.map(map);
+  },
+
+  async listClassMembersByClassGroupIds(classGroupIds: string[], includeInactive = false) {
+    const uniqueIds = [...new Set(classGroupIds.filter(Boolean))];
+    const rows: Row[] = [];
+    for (let offset = 0; offset < uniqueIds.length; offset += ENROLLMENT_ID_BATCH_SIZE) {
+      const batch = uniqueIds.slice(offset, offset + ENROLLMENT_ID_BATCH_SIZE);
+      let query = supabase.from("learning_class_memberships").select("*").in("class_group_id", batch);
+      if (!includeInactive) query = query.eq("status", "active");
+      const data = await fetchAllPages(query.order("membership_type").order("created_at"));
+      rows.push(...data);
+    }
+    return rows.map(map);
   },
   async listUserClasses(userId: string) {
     let rows = await listActiveMemberships(userId);
