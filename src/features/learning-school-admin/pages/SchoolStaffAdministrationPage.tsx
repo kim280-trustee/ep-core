@@ -47,7 +47,7 @@ export default function SchoolStaffAdministrationPage() {
   });
   const staff = useMemo(() => staffQuery.data ?? [], [staffQuery.data]);
   const statusMutation = useMutation({
-    mutationFn: async ({ membershipId, status }: { membershipId: string; status: "active" | "inactive" }) => {
+    mutationFn: async ({ membershipId, status }: { membershipId: string; status: "active" | "inactive"; organizationId: string }) => {
       const updated = await learningSchoolAdminService.setStaffMembershipStatus(membershipId, status);
       if (!updated) throw new Error(t("staffAdminUi.statusChangeFailed"));
       return updated;
@@ -55,7 +55,7 @@ export default function SchoolStaffAdministrationPage() {
     onSuccess: async (_result, input) => {
       setActionError("");
       setActionNotice(input.status === "inactive" ? t("staffAdminUi.membershipDeactivated") : t("staffAdminUi.membershipReactivated"));
-      await queryClient.invalidateQueries({ queryKey: ["school-admin", "staff", organizationId] });
+      await queryClient.invalidateQueries({ queryKey: ["school-admin", "staff", input.organizationId] });
       await queryClient.invalidateQueries({ queryKey: ["school-admin"] });
     },
     onError: (error) => {
@@ -147,7 +147,7 @@ export default function SchoolStaffAdministrationPage() {
                 <td className="px-4 py-4"><p className="font-semibold text-slate-900">{member.name}</p><p className="mt-1 text-slate-500">{member.email || t("schoolAdmin.noEmail")}</p></td>
                 <td className="px-4 py-4">{member.teachingAssignments.length ? <div className="flex flex-wrap gap-2">{member.teachingAssignments.map((assignment) => <span key={assignment} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700">{assignment}</span>)}</div> : <span className="text-slate-500">{t("schoolAdmin.noClassAssignment")}</span>}</td>
                 <td className="px-4 py-4"><span className={member.status === "active" ? "rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800" : "rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700"}>{translateMembershipStatus(member.status)}</span></td>
-                <td className="px-4 py-4">{member.status === "active" || member.status === "inactive" ? <button type="button" className="font-semibold underline disabled:cursor-not-allowed disabled:opacity-50" disabled={statusMutation.isPending} onClick={() => { setActionError(""); setActionNotice(""); statusMutation.mutate({ membershipId: member.membershipId, status: member.status === "active" ? "inactive" : "active" }); }}>{statusMutation.isPending ? t("schoolAdmin.saving") : member.status === "active" ? t("schoolAdmin.deactivate") : t("schoolAdmin.reactivate")}</button> : <span className="text-xs text-slate-500">{t("schoolAdmin.noAction")}</span>}</td>
+                <td className="px-4 py-4">{member.status === "active" || member.status === "inactive" ? <button type="button" className="font-semibold underline disabled:cursor-not-allowed disabled:opacity-50" disabled={statusMutation.isPending} onClick={() => { setActionError(""); setActionNotice(""); statusMutation.mutate({ membershipId: member.membershipId, organizationId, status: member.status === "active" ? "inactive" : "active" }); }}>{statusMutation.isPending ? t("schoolAdmin.saving") : member.status === "active" ? t("schoolAdmin.deactivate") : t("schoolAdmin.reactivate")}</button> : <span className="text-xs text-slate-500">{t("schoolAdmin.noAction")}</span>}</td>
               </tr>)}</tbody>
             </table>
           </div>}
