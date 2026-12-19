@@ -60,36 +60,49 @@ export default function CreateTeacherAssignmentPage() {
         throw new Error(t("teacherCreateAssignment.contentNotPublished"));
       }
 
-      const assignment = await learningAssignmentsService.createAssignment({
-        tenantId: selected.membership.tenantId,
-        organizationId: selected.membership.organizationId,
-        classSubjectId: classSubjectId || null,
-        code: code.trim().toUpperCase(),
-        title: title.trim(),
-        description: description.trim() || null,
-        status: "draft",
-        dueAt: dueDate?.toISOString() ?? null,
-        createdBy: user.id,
-      });
-      await learningAssignmentsService.addTarget({
-        tenantId: selected.membership.tenantId,
-        organizationId: selected.membership.organizationId,
-        assignmentId: assignment.id,
-        targetType: "class",
-        classGroupId: selected.classGroup.id,
-        dueAt: dueDate?.toISOString() ?? null,
-      });
-      if (selectedContent) {
-        await learningAssignmentsService.addItem({
+      let assignmentId: string | null = null;
+      try {
+        const assignment = await learningAssignmentsService.createAssignment({
+          tenantId: selected.membership.tenantId,
+          organizationId: selected.membership.organizationId,
+          classSubjectId: classSubjectId || null,
+          code: code.trim().toUpperCase(),
+          title: title.trim(),
+          description: description.trim() || null,
+          status: "draft",
+          dueAt: dueDate?.toISOString() ?? null,
+          createdBy: user.id,
+        });
+        assignmentId = assignment.id;
+        await learningAssignmentsService.addTarget({
+          tenantId: selected.membership.tenantId,
           organizationId: selected.membership.organizationId,
           assignmentId: assignment.id,
-          itemType: "content",
-          contentItemId: selectedContent.id,
-          sequenceNo: 1,
-          required: true,
+          targetType: "class",
+          classGroupId: selected.classGroup.id,
+          dueAt: dueDate?.toISOString() ?? null,
         });
+        if (selectedContent) {
+          await learningAssignmentsService.addItem({
+            organizationId: selected.membership.organizationId,
+            assignmentId: assignment.id,
+            itemType: "content",
+            contentItemId: selectedContent.id,
+            sequenceNo: 1,
+            required: true,
+          });
+        }
+        return assignment;
+      } catch (creationError) {
+        if (assignmentId) {
+          try {
+            await learningAssignmentsService.deleteDraftAssignment(assignmentId);
+          } catch {
+            throw new Error("Assignment setup failed and automatic draft cleanup was unsuccessful. Refresh the assignment history before trying again.");
+          }
+        }
+        throw creationError;
       }
-      return assignment;
     },
     onSuccess: (assignment) => {
       void queryClient.invalidateQueries({ queryKey: ["learning"] });
@@ -257,7 +270,7 @@ export default function CreateTeacherAssignmentPage() {
         <div className="border-t border-slate-200 pt-5">
           <button
             type="submit"
-            disabled={createMutation.isPending || Boolean(contentId && !contentReady)}
+            disabled={createMutation.isPending || Boolean(contentId && (!contentReady || contentQuery.isPending || contentQuery.isError))}
             className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-base font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 sm:w-auto"
           >
             {createMutation.isPending ? t("teacherCreateAssignment.creating") : <><CheckCircle2 size={18} />{t("teacherCreateAssignment.createContinue")}</>}
