@@ -102,13 +102,30 @@ export default function SchoolAnalyticsPage() {
 
   const classDataQuery = useQuery({
     queryKey: ["school-analytics", "class-data", organizationId, visibleClasses.map((item) => item.id).join(",")],
-    queryFn: async () => Promise.all(visibleClasses.map(async (group) => {
+    queryFn: async () => {
+      const classGroupIds = visibleClasses.map((group) => group.id);
       const [members, subjects] = await Promise.all([
-        learningEnrollmentService.listClassMembers(group.id),
-        learningAcademicService.listClassSubjects(organizationId, group.id),
+        learningEnrollmentService.listClassMembersByClassGroupIds(classGroupIds),
+        learningAcademicService.listClassSubjectsByClassGroupIds(organizationId, classGroupIds),
       ]);
-      return { group, members, subjects: subjects.filter((subject) => subject.status === "active") };
-    })),
+      const membersByClass = new Map<string, typeof members>();
+      const subjectsByClass = new Map<string, typeof subjects>();
+      members.forEach((member) => {
+        const current = membersByClass.get(member.classGroupId) ?? [];
+        current.push(member);
+        membersByClass.set(member.classGroupId, current);
+      });
+      subjects.forEach((subject) => {
+        const current = subjectsByClass.get(subject.classGroupId) ?? [];
+        current.push(subject);
+        subjectsByClass.set(subject.classGroupId, current);
+      });
+      return visibleClasses.map((group) => ({
+        group,
+        members: membersByClass.get(group.id) ?? [],
+        subjects: (subjectsByClass.get(group.id) ?? []).filter((subject) => subject.status === "active"),
+      }));
+    },
     enabled: Boolean(organizationId && visibleClasses.length && canManage),
   });
   const classData = classDataQuery.data ?? [];
