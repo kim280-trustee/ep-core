@@ -107,7 +107,9 @@ export default function TeacherLessonPlanningPage() {
   });
   const objectives = (objectivesQuery.data ?? []).filter((item) => alignedObjectiveIds.has(item.id));
   const selectedObjective = objectives.find((item) => item.id === objectiveId);
-  const alignmentQueriesFailed = curriculaQuery.isError || gradeLevelsQuery.isError || subjectsQuery.isError || skillsQuery.isError || topicsQuery.isError || alignmentsQuery.isError || objectivesQuery.isError;\n  const alignmentQueriesPending = curriculaQuery.isPending || (Boolean(validCurriculumId) && (gradeLevelsQuery.isPending || subjectsQuery.isPending)) || (Boolean(validSubjectId) && skillsQuery.isPending) || (Boolean(validSkillId) && topicsQuery.isPending) || (Boolean(validCurriculumId && validGradeLevelId) && alignmentsQuery.isPending) || (Boolean(validTopicId) && objectivesQuery.isPending);\n  const existingContentQuery = useQuery({
+  const alignmentQueriesFailed = curriculaQuery.isError || gradeLevelsQuery.isError || subjectsQuery.isError || skillsQuery.isError || topicsQuery.isError || alignmentsQuery.isError || objectivesQuery.isError;
+  const alignmentQueriesPending = curriculaQuery.isPending || (Boolean(validCurriculumId) && (gradeLevelsQuery.isPending || subjectsQuery.isPending)) || (Boolean(validSubjectId) && skillsQuery.isPending) || (Boolean(validSkillId) && topicsQuery.isPending) || (Boolean(validCurriculumId && validGradeLevelId) && alignmentsQuery.isPending) || (Boolean(validTopicId) && objectivesQuery.isPending);
+  const existingContentQuery = useQuery({
     queryKey: ["learning", "lesson-planning", "existing-content", organizationId],
     queryFn: () => learningContentService.listContent(organizationId),
     enabled: Boolean(organizationId),
@@ -116,7 +118,9 @@ export default function TeacherLessonPlanningPage() {
   const createPlan = useMutation({
     mutationFn: async () => {
       if (!user?.id || !organizationId || !selectedClass) throw new Error(t("teacherLessonPlan.selectActiveClass"));
-      if (alignmentQueriesFailed || alignmentQueriesPending) throw new Error("Curriculum data is still loading or could not be retrieved. Refresh the page and try again.");\n      if (existingContentQuery.isError || existingContentQuery.isPending) throw new Error("The content library could not be checked for duplicate lesson codes.");\n      if (!validCurriculumId || !validGradeLevelId || !validSubjectId || !validSkillId || !validTopicId || !selectedObjective) {
+      if (alignmentQueriesFailed || alignmentQueriesPending) throw new Error("Curriculum data is still loading or could not be retrieved. Refresh the page and try again.");
+      if (existingContentQuery.isError || existingContentQuery.isPending) throw new Error("The content library could not be checked for duplicate lesson codes.");
+      if (!validCurriculumId || !validGradeLevelId || !validSubjectId || !validSkillId || !validTopicId || !selectedObjective) {
         throw new Error(t("teacherLessonPlan.selectAlignment"));
       }
       if (!title.trim() || !code.trim()) throw new Error(t("teacherLessonPlan.requiredFields"));
@@ -196,7 +200,8 @@ export default function TeacherLessonPlanningPage() {
     </header>
 
     <form onSubmit={submit} className="space-y-5">
-      <Section title={t("teacherLessonPlan.sectionTeachingContext")} description="Select the school class and align the plan to an existing curriculum outcome.">\n        {(curriculaQuery.isError || gradeLevelsQuery.isError || subjectsQuery.isError || skillsQuery.isError || topicsQuery.isError || alignmentsQuery.isError || objectivesQuery.isError) && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">Some curriculum options could not be loaded. Refresh the page; do not save until all curriculum selections are available.</div>}
+      <Section title={t("teacherLessonPlan.sectionTeachingContext")} description="Select the school class and align the plan to an existing curriculum outcome.">
+        {(curriculaQuery.isError || gradeLevelsQuery.isError || subjectsQuery.isError || skillsQuery.isError || topicsQuery.isError || alignmentsQuery.isError || objectivesQuery.isError) && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">Some curriculum options could not be loaded. Refresh the page; do not save until all curriculum selections are available.</div>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("teacherLessonPlan.fieldTeacherClass")} required><select value={validClassGroupId} onChange={(event) => setClassGroupId(event.target.value)} className={inputClass} required><option value="">{t("teacherLessonPlan.selectClass")}</option>{classes.map((item) => <option key={item.classGroup.id} value={item.classGroup.id}>{item.classGroup.name} ({item.classGroup.code})</option>)}</select></Field>
           <Field label={t("teacherLessonPlan.fieldCurriculum")} required><select value={validCurriculumId} onChange={(event) => { setCurriculumId(event.target.value); setGradeLevelId(""); setSubjectId(""); setSkillId(""); setTopicId(""); setObjectiveId(""); }} className={inputClass} required><option value="">{t("teacherLessonPlan.selectCurriculum")}</option>{curricula.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</select></Field>
