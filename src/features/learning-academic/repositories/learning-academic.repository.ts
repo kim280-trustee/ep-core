@@ -15,6 +15,7 @@ import type {
 } from "../types/learning-academic.types";
 
 const ACADEMIC_PAGE_SIZE = 1000;
+const ACADEMIC_ID_BATCH_SIZE = 200;
 
 async function fetchAllPages<T>(query: {
   range: (from: number, to: number) => PromiseLike<{
@@ -57,6 +58,7 @@ export interface LearningAcademicRepository {
   listTerms(organizationId: string, academicYearId: string): Promise<LearningTerm[]>;
   listClassGroups(organizationId: string, academicYearId?: string): Promise<LearningClassGroup[]>;
   listClassSubjects(organizationId: string, classGroupId: string): Promise<LearningClassSubject[]>;
+  listClassSubjectsByClassGroupIds(organizationId: string, classGroupIds: string[]): Promise<LearningClassSubject[]>;
   createAcademicYear(input: import("../types/learning-academic.types").LearningAcademicYearInput): Promise<LearningAcademicYear>;
   updateAcademicYear(id: string, updates: import("../types/learning-academic.types").LearningAcademicYearUpdate): Promise<LearningAcademicYear>;
   createTerm(input: import("../types/learning-academic.types").LearningTermInput): Promise<LearningTerm>;
@@ -279,5 +281,20 @@ export const learningAcademicRepository: LearningAcademicRepository = {
   async listClassSubjects(organizationId, classGroupId) {
     const data = await fetchAllPages(supabase.from("learning_class_subjects").select("*").eq("organization_id", organizationId).eq("class_group_id", classGroupId).order("created_at"));
     return data.map(mapClassSubject);
+  },
+  async listClassSubjectsByClassGroupIds(organizationId, classGroupIds) {
+    const uniqueIds = [...new Set(classGroupIds.filter(Boolean))];
+    const rows: ClassSubjectRow[] = [];
+    for (let offset = 0; offset < uniqueIds.length; offset += ACADEMIC_ID_BATCH_SIZE) {
+      const batch = uniqueIds.slice(offset, offset + ACADEMIC_ID_BATCH_SIZE);
+      const data = await fetchAllPages(
+        supabase.from("learning_class_subjects").select("*")
+          .eq("organization_id", organizationId)
+          .in("class_group_id", batch)
+          .order("created_at"),
+      );
+      rows.push(...data);
+    }
+    return rows.map(mapClassSubject);
   },
 };
