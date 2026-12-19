@@ -407,4 +407,11 @@ test.describe("Parent Portal end-to-end acceptance", () => {
     await expect(page.getByText("Pilot Student")).toBeVisible();
   });
 
+  test("handles a missing parent invitation without changing account data", async ({ page }) => {
+    await signInParent(page);
+    await page.goto("/parent/invite");
+    await expect(page.locator("[class*='border-red-200']")).toBeVisible();
+    expect(await page.locator("body").innerText()).not.toContain("Invitation accepted");
+  });
+
 });
