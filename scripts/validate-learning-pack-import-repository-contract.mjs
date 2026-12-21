@@ -124,8 +124,8 @@ assert.doesNotMatch(pageSource, /const newLessons: ResolvedLesson/,
 assert.match(pageSource, /failedChunk = \{ kind: "question", number: chunkNumber, total: totalChunks \}/, "Question-only imports must capture the failed chunk before awaiting its write.");
 assert.match(pageSource, /failedChunk = \{ kind: "lesson", number: chunkNumber, total: totalChunks \}/, "Lesson imports must capture the failed chunk before awaiting its write.");
 assert.match(pageSource, /formatImportChunkFailure\(/, "The UI must report the exact failed chunk and recovery boundary.");
-assert.ok(pageSource.includes('failedChunk ? t("teacherUi.contentImportNothingSavedPrefix")'), "A first-chunk failure must use the localized no-save message.");
-assert.ok(pageSource.includes("catch (error)") && pageSource.includes("await invalidateImportQueries()") && pageSource.includes('t("teacherUi.contentImportPartialPrefix")'), "Failed imports must refresh teacher content and question-bank caches after any earlier chunks have committed, using localized partial-import text.");
+assert.match(pageSource, /failedChunk \? t\("teacherUi\.contentImportNothingSavedPrefix"\)/, "A first-chunk failure must use the localized no-save message and remain distinct from a partial import.");
+assert.ok(pageSource.includes("catch (error)") && pageSource.includes("await invalidateImportQueries()") && pageSource.includes('t("teacherUi.contentImportPartialPrefix")'), "Failed imports must refresh teacher content and question-bank caches after earlier chunks have committed, using localized partial-import text.");
 assert.match(pageSource, /await Promise\.allSettled\(\[/, "Cache refresh failures must not mask the original import result.");
 
 process.stdout.write("PASS: importer contract — preflight, bounded lookups, verified rollback, FK cascades and protected-key authorization.\n");

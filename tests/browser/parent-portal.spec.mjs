@@ -85,7 +85,8 @@ async function mockParentSupabase(page) {
         const input = request.postDataJSON();
         parentLanguagePreference = input.p_language === "th" ? "th" : "en";
         return reply(parentLanguagePreference);
-      }      if (rpc === "list_learning_parent_school_announcements") {
+      }
+      if (rpc === "list_learning_parent_school_announcements") {
         return reply([{
           id: "announcement-1",
           organization_id: organizationId,

@@ -849,7 +849,7 @@ export default function LearningRewardsPage() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
-        <SummaryCard label={t("studentUi.assignmentsCompleted")} value={String(rewards.completedCount)} detail={`${t("studentUi.of")} ${rewards.availableAssignments} ${t("studentUi.availableAssignments")}`} />
+        <SummaryCard label={t("studentUi.assignmentsCompleted")} value={String(rewards.completedCount)} detail={`${rewards.availableAssignments} ${t("studentUi.availableAssignments")}`} />
         <SummaryCard label={t("studentUi.assessmentsPassed")} value={String(rewards.passedCount)} detail={t("studentUi.distinctAssessmentsPassed")} />
         <SummaryCard label={t("studentUi.objectivesMastered")} value={String(rewards.masteredObjectives)} detail={t("studentUi.currentMasteryRecords")} />
         <SummaryCard label={t("studentUi.recentLearningEvents")} value={String(rewards.recentActivityCount)} detail={t("studentUi.recentEventsLoaded")} />

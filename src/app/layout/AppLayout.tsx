@@ -18,12 +18,8 @@ export function AppLayout({ children }: Props) {
   const { changeLanguage, t } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const isLearningRoute = location.pathname === "/learning" || location.pathname.startsWith("/learning/");
-  const isLearningAccountRoute =
-    isLearningRoute ||
-    location.pathname.startsWith("/teacher") ||
-    location.pathname.startsWith("/parent") ||
-    location.pathname.startsWith("/school-admin");
+  const isLearningRoute = location.pathname === "/learning" || location.pathname.startsWith("/learning/") || location.pathname.startsWith("/teacher") || location.pathname.startsWith("/parent") || location.pathname.startsWith("/school-admin");
+  const isLearningAccountRoute = isLearningRoute;
 
   useEffect(() => {
     // Learning has its own account-level language preference; POS store settings
