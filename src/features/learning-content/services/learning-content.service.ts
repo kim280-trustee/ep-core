@@ -17,7 +17,6 @@ export const learningContentService={
   deleteContent:(id:string)=>learningContentRepository.deleteContent(id),
   listContentVersions:(id:string)=>learningContentRepository.listContentVersions(id),
   listContentObjectives:(id:string)=>learningContentRepository.listContentObjectives(id),
-  listContentObjectivesForItems:(ids:string[])=>learningContentRepository.listContentObjectivesForItems(ids),
   createContent:(input:Parameters<typeof learningContentRepository.createContent>[0])=>learningContentRepository.createContent(input),
   createVersion:(input:Parameters<typeof learningContentRepository.createVersion>[0])=>learningContentRepository.createVersion(input),
   addObjective:(input:Parameters<typeof learningContentRepository.addObjective>[0])=>learningContentRepository.addObjective(input),

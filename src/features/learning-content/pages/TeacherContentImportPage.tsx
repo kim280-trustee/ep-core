@@ -1,4 +1,4 @@
-﻿import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { formatImportChunkFailure, normalizeLearningObjectiveText, planResumableLessonImport, scoreLearningObjectiveText, selectNewImportQuestions } from "@/features/learning-content/utils/learning-pack-import-validation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileUp, Upload } from "lucide-react";
@@ -573,6 +573,9 @@ export default function TeacherContentImportPage() {
         <p className="mt-2 text-xs text-slate-500">
           {t("teacherUi.contentImportRepositoryHelp")}
         </p>
+        <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+          {t("teacherUi.contentImportUnpublishedDrafts")}
+        </p>
         <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-5 py-8 text-center hover:bg-slate-50">
           <Upload size={24} className="text-slate-500" />
           <span className="mt-2 text-sm font-semibold text-slate-800">{t("teacherUi.contentImportChooseFile")}</span>
@@ -622,8 +625,8 @@ export default function TeacherContentImportPage() {
         {message && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{message}</p>}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <Link to="/teacher/content" className="text-sm font-medium text-slate-600 hover:text-slate-900">{t("common.cancel")}</Link>
-          <button type="button" onClick={importPack} disabled={!ready || importing} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
-            <Upload size={16} />{importing ? t("teacherUi.contentImportImporting") : t("teacherUi.contentImportImportValidatedDrafts")}
+          <button type="button" aria-label={t("teacherUi.contentImportImportValidatedDrafts")} onClick={importPack} disabled={!ready || importing} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+            <Upload size={16} />{importing ? t("teacherUi.contentImportImporting") : t("teacherUi.contentImportImportDrafts")}
           </button>
         </div>
       </section>
@@ -642,4 +645,3 @@ function Panel({ children }: { children: ReactNode }) {
 function makeImportCode(value: string) {
   return value.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
-

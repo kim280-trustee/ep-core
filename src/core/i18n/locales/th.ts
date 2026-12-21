@@ -1285,7 +1285,6 @@ export const th = {
     noOutputRecorded: "ไม่มีการบันทึกผลลัพธ์",
     submittedProject: "โครงงานที่ส่ง",
     noAiSuggestion: "บริการ AI ไม่ได้ส่งคำแนะนำการให้คะแนนกลับมา",
-    aiSuggestionError: "ไม่สามารถสร้างคำแนะนำการให้คะแนนด้วย AI ได้ โปรดลองอีกครั้ง",
     submittedCode: "ส่งโค้ดแล้ว",},
 
   assessmentBuilder: {
