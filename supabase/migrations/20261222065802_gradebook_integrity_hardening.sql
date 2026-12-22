@@ -27,7 +27,7 @@ end;
 $function$;
 
 revoke all on function public.learning_lock_gradebook_scope(uuid, uuid, uuid) from public, anon;
-grant execute on function public.learning_lock_gradebook_scope(uuid, uuid, uuid) to authenticated;
+grant execute on function public.learning_lock_gradebook_scope(uuid, uuid, uuid) to authenticated, service_role;
 
 -- Lock both scopes for a moved row in deterministic order. Existing finalized
 -- grade protection remains in the separate guard trigger.
