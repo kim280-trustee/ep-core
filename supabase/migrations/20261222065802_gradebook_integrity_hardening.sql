@@ -278,7 +278,7 @@ begin
     'weight', e.weight,
     'includedInGrade', e.included_in_grade,
     'status', e.status,
-    'recordedAt', e.recorded_at
+    'recordedAtEpoch', extract(epoch from e.recorded_at)
   ) order by e.recorded_at, e.id), '[]'::jsonb)
   into v_entry_snapshot
   from public.learning_gradebook_entries e
@@ -296,7 +296,7 @@ begin
     'weight', e.weight,
     'includedInGrade', e.included_in_grade,
     'status', e.status,
-    'recordedAt', e.recorded_at
+    'recordedAtEpoch', extract(epoch from e.recorded_at)
   ) order by e.recorded_at, e.id), '[]'::jsonb)
   into v_included_entry_snapshot
   from public.learning_gradebook_entries e
@@ -433,7 +433,7 @@ begin
     'weight', e.weight,
     'includedInGrade', e.included_in_grade,
     'status', e.status,
-    'recordedAt', e.recorded_at
+    'recordedAtEpoch', extract(epoch from e.recorded_at)
   ) order by e.recorded_at, e.id), '[]'::jsonb)
   into v_current_entries
   from public.learning_gradebook_entries e
