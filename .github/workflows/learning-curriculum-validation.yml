@@ -114,6 +114,9 @@ jobs:
       - name: Validate complete import retry integrity and protected-key verification
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:learning-pack-import-integrity
+      - name: Validate complete objective-alignment pagination
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:learning-objective-alignment-pagination
 
       - name: Validate teacher-pack parser question contract
         if: ${{ always() && steps.install.outcome == 'success' }}
