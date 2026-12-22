@@ -166,6 +166,7 @@ declare
   v_letter_grade text;
   v_calculation jsonb;
   v_entry_snapshot jsonb;
+  v_included_entry_snapshot jsonb;
   v_grading_method text;
   v_grade_scale_id uuid;
   v_grade_scale_rules jsonb;
@@ -285,6 +286,25 @@ begin
     and e.class_subject_id = p_class_subject_id
     and e.student_user_id = p_student_user_id;
 
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'entryId', e.id,
+    'title', e.title,
+    'recordType', e.record_type,
+    'score', e.score,
+    'maxScore', e.max_score,
+    'percentage', e.percentage,
+    'weight', e.weight,
+    'includedInGrade', e.included_in_grade,
+    'status', e.status,
+    'recordedAt', e.recorded_at
+  ) order by e.recorded_at, e.id), '[]'::jsonb)
+  into v_included_entry_snapshot
+  from public.learning_gradebook_entries e
+  where e.term_id = p_term_id
+    and e.class_subject_id = p_class_subject_id
+    and e.student_user_id = p_student_user_id
+    and e.included_in_grade;
+
   v_calculation := jsonb_build_object(
     'method', coalesce(v_grading_method, 'weighted_percentage'),
     'gradeScaleId', v_grade_scale_id,
@@ -299,7 +319,8 @@ begin
     'overrideGrade', v_override_grade,
     'overrideReason', v_override_reason,
     'calculatedAt', now(),
-    'entries', v_entry_snapshot
+    'entries', v_included_entry_snapshot,
+    'allEntries', v_entry_snapshot
   );
 
   insert into public.learning_term_grades (
@@ -428,7 +449,7 @@ begin
   from public.learning_grade_scale_rules r
   where r.grade_scale_id = v_grade_scale_id;
 
-  if v_grade.calculation->'entries' is distinct from v_current_entries
+  if v_grade.calculation->'allEntries' is distinct from v_current_entries
      or v_grade.calculation->>'method' is distinct from coalesce(v_grading_method, 'weighted_percentage')
      or v_grade.calculation->>'gradeScaleId' is distinct from v_grade_scale_id::text
      or v_grade.calculation->'gradeScaleRules' is distinct from v_current_grade_scale_rules then
