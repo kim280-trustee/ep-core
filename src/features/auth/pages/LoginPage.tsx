@@ -93,8 +93,9 @@ export function LoginPage() {
         }
       }
       const message = err instanceof Error ? err.message : "";
-      const safeMessages = new Set(["Invalid login credentials", "Permission check unavailable"]);
-      setError(message.startsWith("auth.login.") ? t(message) : safeMessages.has(message) ? message : t("auth.login.failed"));
+      // Keep provider and permission-check failures generic; raw backend messages
+      // can disclose account or authorization details to an unauthenticated user.
+      setError(message.startsWith("auth.login.") ? t(message) : t("auth.login.failed"));
     } finally {
       setLoading(false);
     }
