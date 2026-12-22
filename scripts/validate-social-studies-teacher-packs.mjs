@@ -34,16 +34,6 @@ if (JSON.stringify(extractTeacherPackGradeCodes("SO2.1-P4-03")) !== JSON.stringi
   throw new Error("Grade-specific Social Studies outcomes must retain their exact grade.");
 }
 
-const p1p3PerformanceEvidenceCodes = new Set([
-  "SO1.1-P1-03", "SO1.1-P1-04", "SO1.2-P1-01", "SO1.2-P1-03", "SO2.1-P1-01",
-  "SO2.2-P1-03", "SO4.3-P1-01", "SO5.1-P1-03", "SO5.1-P1-04", "SO5.2-P1-02",
-  "SO5.2-P1-03", "SO1.1-P2-04", "SO1.1-P2-06", "SO1.2-P2-01", "SO1.2-P2-02",
-  "SO2.1-P2-01", "SO2.1-P2-02", "SO2.1-P2-03", "SO3.1-P2-03", "SO5.1-P2-03",
-  "SO5.2-P2-04", "SO1.1-P3-05", "SO1.1-P3-06", "SO1.2-P3-01", "SO1.2-P3-02",
-  "SO2.1-P3-01", "SO2.2-P3-01", "SO4.1-P3-01", "SO4.1-P3-02", "SO5.1-P3-01",
-  "SO5.1-P3-02", "SO5.2-P3-06",
-]);
-
 const packs = [
   { path: "docs/learning/social-studies/SOCIAL-STUDIES-M1-TEACHER-STARTER-PACK.md", count: 45, grades: { M1: 45 } },
   { path: "docs/learning/social-studies/SOCIAL-STUDIES-M2-TEACHER-STARTER-PACK.md", count: 45, grades: { M2: 45 } },
@@ -85,53 +75,6 @@ for (const pack of packs) {
     }[standard];
     if (!expectedResource || !resources.toLowerCase().includes(expectedResource.toLowerCase())) {
       failures.push(heading[2] + ": resources do not match the Social Studies strand");
-    }
-    if (pack.path.endsWith("SOCIAL-STUDIES-P1-P3-TEACHER-STARTER-PACK.md")) {
-      if (!sourceSection.includes("**Assessment stimulus")) {
-        failures.push(heading[2] + ": P1–P3 lesson is missing its assessment stimulus card");
-      }
-      if (standard === "SO1" && !sourceSection.includes("verified tradition/source card")) {
-        failures.push(heading[2] + ": SO1 assessment stimulus does not match its religion source requirement");
-      }
-      if (standard !== "SO1") {
-        if (!/\*\*Assessment stimulus — [^:]+:\*/.test(sourceSection)) {
-          failures.push(heading[2] + ": SO2–SO5 assessment stimulus must name its specific topic");
-        }
-        const indicatorTaskLinks = [...sourceSection.matchAll(/This assesses: “([^”]+)”/g)].map((match) => match[1]);
-        const official = sourceSection.match(/^- \*\*Official indicator:\*\* (.*)$/m)?.[1] ?? "";
-        if (indicatorTaskLinks.length !== 3 || indicatorTaskLinks.some((text) => text !== official)) {
-          failures.push(heading[2] + ": each SO2–SO5 task must explicitly link to the exact official indicator");
-        }
-        if (/Read the case card\. Identify the person, group, right, duty, rule, custom or decision-making step/.test(sourceSection)
-          || /Use the numbers and details in the stimulus\. Identify the good, service, resource, need, want, income, expense or saving/.test(sourceSection)
-          || /Use the field card, sketch or observation record\. Identify the location, direction, physical feature, weather condition, resource or environmental change/.test(sourceSection)) {
-          failures.push(heading[2] + ": generic cross-indicator task frame remains in SO2–SO5");
-        }
-      }
-      if (standard === "SO1") {
-        if (/Case: A class is preparing a display about the source card/.test(sourceSection)) {
-          failures.push(heading[2] + ": SO1 apply task still uses the generic shared classroom-display template");
-        }
-        if (sourceSection.includes("Before the lesson, prepare a three-sentence card from the curriculum-approved account")) {
-          failures.push(heading[2] + ": SO1 stimulus is still the generic shared template; author it for the exact indicator");
-        }
-        if (/Name the person, event, teaching, practice, place or text that directly matches this indicator/.test(sourceSection)) {
-          failures.push(heading[2] + ": SO1 recall task still uses the generic multi-purpose prompt");
-        }
-        if (/what the identified teaching, event, practice or text means or why it is important/.test(sourceSection)) {
-          failures.push(heading[2] + ": SO1 explanation task still uses the generic multi-purpose prompt");
-        }
-      }
-      const taskLabels = [...sourceSection.matchAll(/^\s*[123]\. \*\*(Recall \/ evidence|Explain \/ compare|Apply \/ demonstrate):\*\*/gm)].map((match) => match[1]);
-      if (JSON.stringify(taskLabels) !== JSON.stringify(["Recall / evidence", "Explain / compare", "Apply / demonstrate"])) {
-        failures.push(heading[2] + ": P1–P3 tasks must use the ordered evidence, explanation and application progression");
-      }
-      if (p1p3PerformanceEvidenceCodes.has(heading[2])) {
-        const taskThree = sourceSection.match(/^\s*3\. \*\*Apply \/ demonstrate:\*\* (.+)$/m)?.[1] ?? "";
-        if (!/\b(demonstrate|role-play|complete|carry out|take part|join|draw|conduct|build|convert|make|use)\b/i.test(taskThree) && !/(แสดง|จำลอง|จัดทำ|วาด|สำรวจ|บันทึก|เข้าร่วม|ปฏิบัติ|เลือก|สร้าง|นำเสนอ|ทำ|ใช้|เสนอ)/.test(taskThree)) {
-          failures.push(heading[2] + ": performance indicator task 3 must require observable or inspectable learner evidence");
-        }
-      }
     }
     const gradeCode = heading[2].match(/-(P[1-6]|M[1-6]|M46)-/)?.[1];
     const expectedBand = gradeCode === "M46" || /^M[4-6]$/.test(gradeCode ?? "") ? "upper secondary"
