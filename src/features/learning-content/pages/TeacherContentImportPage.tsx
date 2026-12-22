@@ -436,6 +436,7 @@ export default function TeacherContentImportPage() {
   const [languageCode, setLanguageCode] = useState<"en" | "th">("en");
   const [parsedLessons, setParsedLessons] = useState<ParsedTeacherPackLesson[]>([]);
   const [repositoryPackId, setRepositoryPackId] = useState("");
+  const [loadingRepositoryPack, setLoadingRepositoryPack] = useState(false);
   const [questionsOnly, setQuestionsOnly] = useState(false);
   const [fileName, setFileName] = useState("");
   const [fileError, setFileError] = useState("");
@@ -621,6 +622,7 @@ export default function TeacherContentImportPage() {
 
   function clearLoadedPack() {
     packLoadRequest.current += 1;
+    setLoadingRepositoryPack(false);
     setRepositoryPackId("");
     setParsedLessons([]);
     setFileName("");
@@ -639,20 +641,32 @@ export default function TeacherContentImportPage() {
     if (!packId) return;
     const pack = repositoryTeacherPacks.find((item) => item.id === packId);
     if (!pack) return;
+    setLoadingRepositoryPack(true);
     try {
       const markdown = await pack.loadMarkdown();
       if (requestId !== packLoadRequest.current) return;
+      const parsed = parseTeacherPackMarkdown(markdown);
+      const expectedLessonCount = parsed.reduce(
+        (count, lesson) => count + Math.max(1, extractTeacherPackGradeCodes(lesson.objectiveCode).length),
+        0,
+      );
+      if (expectedLessonCount !== pack.lessonCount) {
+        throw new Error(`Expected ${pack.lessonCount} grade-specific lessons but the parser found ${expectedLessonCount}. No import is allowed.`);
+      }
       setLanguageCode(repositoryPackLanguages[pack.id] ?? "en");
-      setParsedLessons(parseTeacherPackMarkdown(markdown));
+      setParsedLessons(parsed);
       setFileName(pack.fileName);
     } catch (error) {
       if (requestId !== packLoadRequest.current) return;
       setFileError(error instanceof Error ? error.message : t("teacherUi.contentImportRepositoryReadError"));
+    } finally {
+      if (requestId === packLoadRequest.current) setLoadingRepositoryPack(false);
     }
   }
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     packLoadRequest.current += 1;
+    setLoadingRepositoryPack(false);
     setRepositoryPackId("");
     const file = event.target.files?.[0];
     setParsedLessons([]);
@@ -833,6 +847,7 @@ export default function TeacherContentImportPage() {
 
   const ready = Boolean(
     fileName &&
+    !loadingRepositoryPack &&
     resolved.rows.length === parsedLessons.reduce((count, lesson) => count + Math.max(1, extractTeacherPackGradeCodes(lesson.objectiveCode).length), 0) &&
     parsedLessons.length > 0 &&
     resolved.errors.length === 0 &&
@@ -908,7 +923,7 @@ export default function TeacherContentImportPage() {
           <select
             value={repositoryPackId}
             onChange={(event) => loadRepositoryPack(event.target.value)}
-            disabled={!compatibleRepositoryPacks.length}
+            disabled={!compatibleRepositoryPacks.length || loadingRepositoryPack}
             className="input w-full"
           >
             <option value="">
