@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [migration, gradebookGrant, gradebookRls, routes, authRepository, authAdapter, login, invitationPage] = await Promise.all([
+const [migration, gradebookGrant, gradebookRls, routes, authRepository, authAdapter, login, invitationPage, parentBrowserTest] = await Promise.all([
   read("../supabase/migrations/20261222140000_parent_invitation_acceptance_idempotent_with_enrollment.sql"),
   read("../supabase/migrations/20261222140100_learning_gradebook_audit_select_grant.sql"),
   read("../supabase/migrations/20261004073054_learning_gradebook_completion_workflow.sql"),
@@ -11,6 +11,7 @@ const [migration, gradebookGrant, gradebookRls, routes, authRepository, authAdap
   read("../src/core/auth/supabase.auth.repository.ts"),
   read("../src/features/auth/pages/LoginPage.tsx"),
   read("../src/features/learning-parent/pages/ParentInvitationPage.tsx"),
+  read("../tests/browser/parent-portal.spec.mjs"),
 ]);
 
 const acceptedBranch = migration.indexOf("if v_invite.status = 'accepted' then");
