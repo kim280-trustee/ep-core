@@ -369,6 +369,47 @@ const repositoryTeacherPacks = [
     lessonCount: 19,
     loadMarkdown: () => import("../../../../docs/learning/science/EARTH-SPACE-M6-IMPORT.md?raw").then((module) => module.default),
   },
+
+  {
+    id: "health-pe-m1-m3",
+    fileName: "HEALTH-PE-M1-M3-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "HEALTH-PE",
+    lessonCount: 72,
+    loadMarkdown: () => import("../../../../docs/learning/health-pe/HEALTH-PE-M1-M3-TEACHER-STARTER-PACK.md?raw").then((module) => module.default),
+  },
+  {
+    id: "health-pe-m4-m6",
+    fileName: "HEALTH-PE-M4-M6-SHARED-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "HEALTH-PE",
+    lessonCount: 87,
+    loadMarkdown: () => import("../../../../docs/learning/health-pe/HEALTH-PE-M4-M6-SHARED-TEACHER-STARTER-PACK.md?raw").then((module) => module.default),
+  },
+  {
+    id: "health-pe-p1-p3",
+    fileName: "HEALTH-PE-P1-P3-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "HEALTH-PE",
+    lessonCount: 54,
+    loadMarkdown: () => import("../../../../docs/learning/health-pe/HEALTH-PE-P1-P3-TEACHER-STARTER-PACK.md?raw").then((module) => module.default),
+  },
+  {
+    id: "health-pe-p4-p6",
+    fileName: "HEALTH-PE-P4-P6-TEACHER-STARTER-PACK.md",
+    curriculumCode: "TH-BASIC-CORE-2008-2017",
+    subjectCode: "HEALTH-PE",
+    lessonCount: 66,
+    loadMarkdown: () => import("../../../../docs/learning/health-pe/HEALTH-PE-P4-P6-TEACHER-STARTER-PACK.md?raw").then((module) => module.default),
+  },
+  {
+    id: "computer-studies-m1-m3",
+    fileName: "COMPUTER-STUDIES-M1-M3-COMPLETE-IMPORT.md",
+    curriculumCode: "CLICK-START-M1-M3",
+    subjectCode: "COMPUTER-STUDIES",
+    lessonCount: 29,
+    loadMarkdown: () => import("../../../../docs/learning/technology/COMPUTER-STUDIES-M1-M3-COMPLETE-IMPORT.md?raw").then((module) => module.default),
+  },
 ] as const;
 
 const repositoryPackLanguages: Record<string, "en" | "th"> = {
