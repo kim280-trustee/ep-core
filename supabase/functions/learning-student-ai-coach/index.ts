@@ -42,7 +42,7 @@ export default {
 
       // Student AI supports a centrally managed provider. Students never receive provider credentials.
       // Groq is OpenAI-compatible and can be selected without changing the student-facing portal.
-      const provider = (Deno.env.get("AI_STUDENT_COACH_PROVIDER") || "openai").toLowerCase();
+      const provider = (Deno.env.get("AI_STUDENT_COACH_PROVIDER") || "groq").toLowerCase();
       if (provider !== "openai" && provider !== "groq") {
         return Response.json({ error: "The configured AI provider is not supported. Please contact an administrator." }, { status: 503 });
       }
