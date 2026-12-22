@@ -119,6 +119,18 @@ async function mockSupabase(page) {
           .map((role) => ({ id: `membership-${role}`, tenant_id: profile.tenant_id, organization_id: "organization-test", user_id: profile.id, membership_type: role, status: "active", class_group_id: "test-class", joined_at: "2026-01-01T00:00:00Z", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" }));
       }
       if (table === "learning_class_groups") rows = [{ id: "test-class", organization_id: "organization-test", academic_year_id: "test-year", curriculum_id: null, grade_level_id: "grade-7", code: "TEST-CLASS", name: "Test Class", status: "active", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" }];
+      if (table === "learning_curricula") rows = [
+        { id: "curriculum-a", code: "TEST-A", name: "Curriculum A", version: "1", status: "active" },
+        { id: "curriculum-b", code: "TEST-B", name: "Curriculum B", version: "1", status: "active" },
+      ];
+      if (table === "learning_grade_levels") {
+        const requestedCurriculum = url.searchParams.get("curriculum_id")?.replace("eq.", "");
+        rows = [
+          { id: "grade-m1-a", curriculum_id: "curriculum-a", code: "M1", name: "M1", sequence_no: 1, status: "active" },
+          { id: "grade-m1-b", curriculum_id: "curriculum-b", code: "M1", name: "M1", sequence_no: 1, status: "active" },
+        ].filter((grade) => !requestedCurriculum || grade.curriculum_id === requestedCurriculum);
+      }
+      if (table === "learning_objective_alignments") rows = [];
       if (table === "learning_parent_student_links" && roles.includes("parent")) {
         rows = [{ id: "parent-link", parent_user_id: profile.id, status: "active" }];
       }
@@ -337,7 +349,7 @@ test.describe("Learning authentication browser acceptance", () => {
 
 
 test.describe("Teacher Portal page acceptance", () => {
-  test("opens every Teacher Portal route and preserves Thai language selection", async ({ page }) => {
+  test("filters Teacher Content Library by grade with All curricula selected", async ({ page }) => {\n    const gradeAlignmentRequests = [];\n    page.on("request", (request) => {\n      const url = new URL(request.url());\n      if (url.pathname.endsWith("/learning_objective_alignments") && url.searchParams.has("grade_level_id")) {\n        gradeAlignmentRequests.push(url);\n      }\n    });\n    await mockSupabase(page);\n    await signIn(page, "teacher@example.test");\n    await page.goto("/teacher/content");\n\n    const gradeSelector = page.locator("select").filter({ has: page.locator('option[value="grade-m1-a"]') });\n    await expect(gradeSelector).toBeEnabled();\n    await expect(gradeSelector.locator("option")).toContainText(["M1 (Curriculum A)", "M1 (Curriculum B)"]);\n    await gradeSelector.selectOption("grade-m1-a");\n    await expect.poll(() => gradeAlignmentRequests.some((url) => url.searchParams.get("grade_level_id") === "eq.grade-m1-a")).toBe(true);\n  });\n  test("opens every Teacher Portal route and preserves Thai language selection", async ({ page }) => {
     test.setTimeout(120_000);
     const runtimeErrors = [];
     page.on("pageerror", (error) => runtimeErrors.push(error.message));
