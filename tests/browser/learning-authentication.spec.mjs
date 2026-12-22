@@ -25,7 +25,7 @@ function jwt() {
   return `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ exp: Math.floor(Date.now() / 1000) + 3600, sub: "test" })}.signature`;
 }
 
-async function mockSupabase(page) {
+async function mockSupabase(page, options = {}) {
   let activeAccount = null;
   await page.route("http://127.0.0.1:54321/**", async (route) => {
     const request = route.request();
@@ -119,6 +119,34 @@ async function mockSupabase(page) {
           .map((role) => ({ id: `membership-${role}`, tenant_id: profile.tenant_id, organization_id: "organization-test", user_id: profile.id, membership_type: role, status: "active", class_group_id: "test-class", joined_at: "2026-01-01T00:00:00Z", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" }));
       }
       if (table === "learning_class_groups") rows = [{ id: "test-class", organization_id: "organization-test", academic_year_id: "test-year", curriculum_id: null, grade_level_id: "grade-7", code: "TEST-CLASS", name: "Test Class", status: "active", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" }];
+      if (options.contentLibraryFixtures) {
+        const timestamp = "2026-01-01T00:00:00Z";
+        if (table === "learning_content_items") rows = [
+          { id: "content-m1", organization_id: "organization-test", code: "M1-GRADE-FILTER", title: "M1 grade-filter fixture", content_type: "lesson", language_code: "en", status: "draft", created_by: profile.id, updated_by: null, reviewed_by: null, reviewed_at: null, metadata: {}, created_at: timestamp, updated_at: timestamp },
+          { id: "content-p1", organization_id: "organization-test", code: "P1-GRADE-FILTER", title: "P1 grade-filter fixture", content_type: "lesson", language_code: "en", status: "draft", created_by: profile.id, updated_by: null, reviewed_by: null, reviewed_at: null, metadata: {}, created_at: timestamp, updated_at: timestamp },
+        ];
+        if (table === "learning_content_objectives") rows = [
+          { content_item_id: "content-m1", objective_id: "objective-m1", sequence_no: 1, created_at: timestamp },
+          { content_item_id: "content-p1", objective_id: "objective-p1", sequence_no: 1, created_at: timestamp },
+        ];
+        if (table === "learning_curricula") rows = [
+          { id: "curriculum-secondary", code: "TH-2008-SECONDARY", name: "Thai Secondary", version: "2008", description: null, status: "active", created_at: timestamp, updated_at: timestamp },
+          { id: "curriculum-primary", code: "TH-2008-PRIMARY", name: "Thai Primary", version: "2008", description: null, status: "active", created_at: timestamp, updated_at: timestamp },
+        ];
+        if (table === "learning_grade_levels") rows = [
+          { id: "grade-m1", curriculum_id: "curriculum-secondary", code: "M1", name: "M1", sequence_no: 7, description: null, status: "active", created_at: timestamp, updated_at: timestamp },
+          { id: "grade-p1", curriculum_id: "curriculum-primary", code: "P1", name: "P1", sequence_no: 1, description: null, status: "active", created_at: timestamp, updated_at: timestamp },
+        ];
+        if (table === "learning_objective_alignments") {
+          const alignments = [
+            { id: "alignment-m1", objective_id: "objective-m1", curriculum_id: "curriculum-secondary", grade_level_id: "grade-m1", sequence_no: 1, required: true, notes: null, created_at: timestamp, updated_at: timestamp },
+            { id: "alignment-p1", objective_id: "objective-p1", curriculum_id: "curriculum-primary", grade_level_id: "grade-p1", sequence_no: 1, required: true, notes: null, created_at: timestamp, updated_at: timestamp },
+          ];
+          const curriculumFilter = url.searchParams.get("curriculum_id")?.replace("eq.", "");
+          const gradeFilter = url.searchParams.get("grade_level_id")?.replace("eq.", "");
+          rows = alignments.filter((item) => (!curriculumFilter || item.curriculum_id === curriculumFilter) && (!gradeFilter || item.grade_level_id === gradeFilter));
+        }
+      }
       if (table === "learning_parent_student_links" && roles.includes("parent")) {
         rows = [{ id: "parent-link", parent_user_id: profile.id, status: "active" }];
       }
@@ -337,6 +365,21 @@ test.describe("Learning authentication browser acceptance", () => {
 
 
 test.describe("Teacher Portal page acceptance", () => {
+  test("filters Teacher Content Library by grade while All curricula is selected", async ({ page }) => {
+    await mockSupabase(page, { contentLibraryFixtures: true });
+    await signIn(page, "teacher@example.test");
+    await page.goto("/teacher/content");
+    const gradeSelector = page.locator("select").filter({ has: page.locator('option[value="grade-m1"]') });
+    await expect(gradeSelector).toBeEnabled();
+    await expect(page.getByText("M1 grade-filter fixture")).toBeVisible();
+    await expect(page.getByText("P1 grade-filter fixture")).toBeVisible();
+
+    await gradeSelector.selectOption("grade-m1");
+    await expect(page.getByText("M1 grade-filter fixture")).toBeVisible();
+    await expect(page.getByText("P1 grade-filter fixture")).toHaveCount(0);
+  });
+
+
   test("opens every Teacher Portal route and preserves Thai language selection", async ({ page }) => {
     test.setTimeout(120_000);
     const runtimeErrors = [];

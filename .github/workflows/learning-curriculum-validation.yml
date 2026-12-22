@@ -120,6 +120,10 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:learning-objective-alignment-pagination
 
+      - name: Validate Teacher Content Library grade filters
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:teacher-content-library-filters
+
       - name: Validate teacher-pack parser question contract
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:teacher-pack-parser-contract
