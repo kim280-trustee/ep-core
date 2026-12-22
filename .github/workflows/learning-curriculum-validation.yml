@@ -112,6 +112,10 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:learning-pack-import-integrity
 
+      - name: Validate prepared pack load integrity
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:prepared-pack-load-integrity
+
       - name: Validate complete objective-alignment pagination
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:learning-objective-alignment-pagination
