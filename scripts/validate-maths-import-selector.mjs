@@ -34,8 +34,10 @@ assert.ok(page.includes('setCurriculumId(event.target.value); setGradeLevelId(""
   "Changing curriculum must clear a previously loaded pack.");
 assert.ok(page.includes("setSubjectId(event.target.value); clearLoadedPack();"),
   "Changing subject must clear a previously loaded pack.");
-assert.ok(page.includes("setParsedLessons(parseTeacherPackMarkdown(markdown))"),
-  "Repository packs must pass through the production Markdown parser.");
+assert.ok(page.includes("const parsed = parseTeacherPackMarkdown(markdown)") &&
+  page.includes("setParsedLessons(parsed)") &&
+  page.includes("const expectedLessonCount = parsed.reduce"),
+  "Repository packs must pass through the production Markdown parser and verify grade-expanded lesson counts before preview.");
 assert.ok(page.includes("if (!resolved.rows.length || resolved.errors.length) return;"),
   "The import action must be blocked until objective mapping has no errors.");
 assert.ok(page.includes("findExistingImportCodes("),
