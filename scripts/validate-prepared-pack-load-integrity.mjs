@@ -6,25 +6,25 @@ import ts from "typescript";
 const root = process.cwd();
 const page = await readFile(resolve(root, "src/features/learning-content/pages/TeacherContentImportPage.tsx"), "utf8");
 const repository = await readFile(resolve(root, "src/features/learning-content/repositories/learning-content.repository.ts"), "utf8");
-const method = repository.match(/async listAlignments[\\s\\S]*?\\n  },/)?.[0] ?? "";
+const method = repository.match(/async listAlignments[\s\S]*?\n  },/)?.[0] ?? "";
 
-assert.match(page, /const expectedLessonCount = parsed\\.reduce/,
+assert.match(page, /const expectedLessonCount = parsed\.reduce/,
   "Prepared pack counts must be checked after shared-grade expansion.");
-assert.match(page, /if \\(expectedLessonCount !== pack\\.lessonCount\\)/,
+assert.match(page, /if \(expectedLessonCount !== pack\.lessonCount\)/,
   "Unexpected or incomplete prepared-pack parsing must block import.");
-assert.match(page, /setLoadingRepositoryPack\\(true\\)/,
+assert.match(page, /setLoadingRepositoryPack\(true\)/,
   "The importer must expose an active prepared-pack loading state.");
-assert.match(page, /finally \\{[\\s\\S]*?setLoadingRepositoryPack\\(false\\)/,
+assert.match(page, /finally \{[\s\S]*?setLoadingRepositoryPack\(false\)/,
   "Only the active pack request may clear its loading state.");
 assert.match(page, /!loadingRepositoryPack/,
   "The ready gate must remain closed while a prepared pack is loading.");
-assert.match(page, /disabled=\\{!compatibleRepositoryPacks\\.length \\|\\| loadingRepositoryPack\\}/,
+assert.match(page, /disabled=\{!compatibleRepositoryPacks\.length \|\| loadingRepositoryPack\}/,
   "The selector must prevent overlapping prepared-pack loads.");
-assert.match(page, /if \\(requestId !== packLoadRequest\\.current\\) return/,
+assert.match(page, /if \(requestId !== packLoadRequest\.current\) return/,
   "Stale prepared-pack requests must not replace the current selection.");
 assert.match(method, /const pageSize = 1000/,
   "Objective alignment reads must be paginated while the importer resolves prepared packs.");
-assert.match(method, /\\.range\\(from, from \\+ pageSize - 1\\)/,
+assert.match(method, /\.range\(from, from \+ pageSize - 1\)/,
   "Objective alignment pagination must apply an explicit page range.");
 
 const parserSource = await readFile(resolve(root, "src/features/learning-content/utils/teacher-pack-parser.ts"), "utf8");
@@ -34,15 +34,15 @@ const compiled = ts.transpileModule(parserSource, {
 });
 if (compiled.diagnostics?.length) {
   for (const diagnostic of compiled.diagnostics) {
-    process.stderr.write("Parser TypeScript error: " + ts.flattenDiagnosticMessageText(diagnostic.messageText, "\\n") + "\\n");
+    process.stderr.write("Parser TypeScript error: " + ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n") + "\n");
   }
   process.exit(1);
 }
 const parserUrl = "data:text/javascript;base64," + Buffer.from(compiled.outputText).toString("base64");
 const { parseTeacherPackMarkdown, extractTeacherPackGradeCodes } = await import(parserUrl);
 
-const registry = page.match(/const repositoryTeacherPacks = \\[([\\s\\S]*?)\\] as const;/)?.[1] ?? "";
-const packs = [...registry.matchAll(/\\{\\s*id:\\s*"([^"]+)"[\\s\\S]*?fileName:\\s*"([^"]+)"[\\s\\S]*?curriculumCode:\\s*"([^"]+)"[\\s\\S]*?subjectCode:\\s*"([^"]+)"[\\s\\S]*?lessonCount:\\s*(\\d+)[\\s\\S]*?loadMarkdown:\\s*\\(\\)\\s*=>\\s*import\\("([^"]+)"\\)/g)]
+const registry = page.match(/const repositoryTeacherPacks = \[([\s\S]*?)\] as const;/)?.[1] ?? "";
+const packs = [...registry.matchAll(/\{\s*id:\s*"([^"]+)"[\s\S]*?fileName:\s*"([^"]+)"[\s\S]*?curriculumCode:\s*"([^"]+)"[\s\S]*?subjectCode:\s*"([^"]+)"[\s\S]*?lessonCount:\s*(\d+)[\s\S]*?loadMarkdown:\s*\(\)\s*=>\s*import\("([^"]+)"\)/g)]
   .map((match) => ({
     id: match[1],
     fileName: match[2],
@@ -67,4 +67,4 @@ for (const pack of packs) {
     pack.id + ": registry count must match the actual parser's grade-expanded lesson count.");
 }
 
-process.stdout.write("PASS: all 48 prepared packs load, parse and match their grade-expanded lesson counts; stale or incomplete loads are blocked.\\n");
+process.stdout.write("PASS: all 48 prepared packs load, parse and match their grade-expanded lesson counts; stale or incomplete loads are blocked.\n");
