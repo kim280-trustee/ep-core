@@ -184,6 +184,10 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:parent-invitation-onboarding
 
+      - name: Validate Teacher and Student AI feature safeguards
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:learning-ai-features
+
       - name: Build production application
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run build
