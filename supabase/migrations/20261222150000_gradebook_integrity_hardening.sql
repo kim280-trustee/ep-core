@@ -133,6 +133,7 @@ $function$;
 
 revoke all on function public.learning_guard_finalized_gradebook_entry_mutation() from public, anon, authenticated;
 
+drop trigger if exists learning_guard_finalized_gradebook_entry_update on public.learning_gradebook_entries;
 drop trigger if exists learning_guard_finalized_gradebook_entry_mutation on public.learning_gradebook_entries;
 create trigger learning_guard_finalized_gradebook_entry_mutation
 before insert or update or delete on public.learning_gradebook_entries
