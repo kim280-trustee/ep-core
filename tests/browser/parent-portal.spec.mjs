@@ -58,7 +58,7 @@ async function mockParentSupabase(page) {
 
     if (path === "/auth/v1/otp" && method === "POST") {
       const payload = request.postDataJSON();
-      if (payload.options?.shouldCreateUser !== false) {
+      if (payload.create_user !== false) {
         return reply({ message: "Invitation sign-in must not create accounts" }, 400);
       }
       return reply({});
