@@ -16,6 +16,8 @@ assert.match(gradeLevelsQuery, /queryFn:\s*\(\)\s*=>\s*learningContentService\.l
 assert.match(gradeLevelsQuery, /enabled:\s*Boolean\(user\?\.id\)/,
   "Active grade levels must load for teachers even when All curricula is selected.");
 assert.ok(gradeSelect.length > 0, "The grade-level selector must be present.");
+assert.match(gradeSelect, /curricula\.data\?\.find\(\(curriculum\) => curriculum\.id === item\.curriculumId\)/,
+  "All-curricula grade options must show their curriculum to distinguish duplicate grade names.");
 assert.doesNotMatch(gradeSelect, /!curriculumId/,
   "The grade selector must not be disabled merely because no curriculum filter is selected.");
 assert.match(gradeAlignmentsQuery, /listAlignments\(undefined,\s*curriculumId\s*\|\|\s*undefined,\s*gradeLevelId\)/,
