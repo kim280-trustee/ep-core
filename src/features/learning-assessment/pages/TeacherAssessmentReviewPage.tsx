@@ -41,16 +41,29 @@ export default function TeacherAssessmentReviewPage() {
         learningAssessmentService.listAssessmentQuestions(assessmentId),
         learningAssessmentService.listAttemptsForAssessment(assessmentId),
       ]);
-      const questionDetails = await Promise.all(assessmentQuestions.map(async (item) => {
-        const version = await learningAssessmentService.getQuestionVersion(item.questionVersionId);
-        const question = await learningAssessmentService.getQuestion(version.questionId);
-        return { item, version, question };
+      const [versions, answers] = await Promise.all([
+        learningAssessmentService.listQuestionVersionsByIds(assessmentQuestions.map((item) => item.questionVersionId)),
+        learningAssessmentService.listAttemptAnswersForAttempts(attempts.map((attempt) => attempt.id)),
+      ]);
+      const questionIds = [...new Set(versions.map((version) => version.questionId))];
+      const questions = await learningAssessmentService.listQuestionsByIds(questionIds);
+      const versionById = new Map(versions.map((version) => [version.id, version]));
+      const questionById = new Map(questions.map((question) => [question.id, question]));
+      const questionByAssessmentQuestionId = new Map(assessmentQuestions.map((item) => {
+        const version = versionById.get(item.questionVersionId);
+        const question = version ? questionById.get(version.questionId) : undefined;
+        return [item.id, { item, version, question }] as const;
       }));
-      const attemptsWithAnswers = await Promise.all(attempts.map(async (attempt) => {
-        const answers = await learningAssessmentService.listAttemptAnswers(attempt.id);
-        const manualAnswers = answers.flatMap((answer) => {
-          const detail = questionDetails.find((entry) => entry.item.id === answer.assessmentQuestionId);
-          if (!detail || detail.question.questionType !== "short_answer") return [];
+      const answersByAttempt = new Map<string, typeof answers>();
+      for (const answer of answers) {
+        const attemptAnswers = answersByAttempt.get(answer.attemptId) ?? [];
+        attemptAnswers.push(answer);
+        answersByAttempt.set(answer.attemptId, attemptAnswers);
+      }
+      const attemptsWithAnswers = attempts.map((attempt) => {
+        const manualAnswers = (answersByAttempt.get(attempt.id) ?? []).flatMap((answer) => {
+          const detail = questionByAssessmentQuestionId.get(answer.assessmentQuestionId);
+          if (!detail?.version || !detail.question || detail.question.questionType !== "short_answer") return [];
           return [{
             answer,
             points: detail.item.points,
@@ -59,8 +72,8 @@ export default function TeacherAssessmentReviewPage() {
           }];
         });
         return { attempt, answers: manualAnswers };
-      }));
-      return attemptsWithAnswers
+      });
+          return attemptsWithAnswers
         .filter((row) =>
           row.attempt.status === "evaluating" ||
           (row.attempt.status === "evaluated" && row.answers.length > 0)
