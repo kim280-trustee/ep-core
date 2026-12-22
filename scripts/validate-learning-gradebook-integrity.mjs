@@ -57,6 +57,8 @@ assert.ok(manualUpdate.includes("A reason is required when editing a manual grad
 assert.ok(manualUpdate.includes("btrim(p_reason)"), "manual edit audit reason must be normalized and logged");
 assert.ok(manualDelete.includes("A reason is required when deleting a manual grade"), "manual deletes must require a reason");
 assert.ok(manualDelete.includes("btrim(p_reason)"), "manual delete audit reason must be normalized and logged");
+assert.ok(manualUpdate.includes("v_entry.notes->>'source' = 'content_response'"), "manual edit RPC must preserve protection for response-derived grades");
+assert.ok(manualDelete.includes("v_entry.notes->>'source' = 'content_response'"), "manual delete RPC must preserve protection for response-derived grades");
 assert.ok(inclusion.includes("learning_lock_gradebook_scope"), "inclusion changes must share the gradebook lock");
 assert.ok(inclusion.indexOf("learning_lock_gradebook_scope") < inclusion.indexOf("from public.learning_term_grades"), "inclusion changes must acquire the scope lock before locking the term grade");
 
