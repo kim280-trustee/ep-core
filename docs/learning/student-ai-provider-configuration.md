@@ -2,7 +2,7 @@
 
 The Student AI Coach supports centrally managed providers. Students use their existing E&P Learning accounts; they never create provider accounts or receive API credentials.
 
-## Recommended initial provider: Groq
+## Optional provider adapter: Groq
 
 Groq is an optional provider adapter, not a guaranteed free service. Its published production-model rates are usage-based and may change. Do not enable it until E&P has reviewed the current pricing, set a spending limit where available, and explicitly approved the expected cost. A free developer account or rate-limited plan must not be assumed to mean all inference is free.
 
