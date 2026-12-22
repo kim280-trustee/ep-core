@@ -33,6 +33,10 @@ assert.match(teacherFunction, /Deno\.env\.get\("OPENAI_API_KEY"\)/, "Teacher AI 
 assert.match(teacherFunction, /https:\/\/api\.openai\.com\/v1\/responses/, "Teacher AI must call the Responses API server-side.");
 assert.match(teacherFunction, /store:\s*false/, "Teacher AI must not request provider-side response storage.");
 assert.match(studentFunction, /AI_STUDENT_COACH_PROVIDER/, "Student AI must allow central provider selection.");
+assert.match(studentFunction, /CLOUDFLARE_API_TOKEN/, "Student AI must support a server-side Cloudflare token.");
+assert.match(studentFunction, /CLOUDFLARE_ACCOUNT_ID/, "Student AI must require the Cloudflare account identifier.");
+assert.match(studentFunction, /api\.cloudflare\.com\/client\/v4\/accounts\//, "Student AI must call Cloudflare's account-scoped API.");
+assert.match(studentFunction, /@cf\/meta\/llama-3\.1-8b-instruct/, "Student AI must have a supported Cloudflare model default.");
 assert.match(studentFunction, /if \(!provider\)/, "Student AI must fail closed until a provider is explicitly configured.");
 assert.match(studentFunction, /containsPersonalData\(question\)/, "Student AI must reject common direct identifiers in learner questions.");
 assert.match(studentFunction, /redactPersonalData\(JSON\.stringify\(version\.body/, "Student AI must redact common direct identifiers from published lesson context.");
