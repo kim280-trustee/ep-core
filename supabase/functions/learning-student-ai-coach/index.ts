@@ -64,15 +64,20 @@ export default {
       if (!provider) {
         return Response.json({ error: "The Student AI provider has not been configured by E&P. Please contact your school administrator." }, { status: 503 });
       }
-      if (provider !== "openai" && provider !== "groq") {
+      if (provider !== "cloudflare" && provider !== "openai" && provider !== "groq") {
         return Response.json({ error: "The configured AI provider is not supported. Please contact an administrator." }, { status: 503 });
       }
-      const apiKey = provider === "groq"
-        ? Deno.env.get("GROQ_API_KEY")
-        : Deno.env.get("OPENAI_API_KEY");
-      if (!apiKey) {
-        const requiredSecret = provider === "groq" ? "GROQ_API_KEY" : "OPENAI_API_KEY";
-        return Response.json({ error: `AI coaching is not configured yet. An administrator must add the server-side ${requiredSecret} secret.` }, { status: 503 });
+      const cloudflareAccountId = provider === "cloudflare" ? Deno.env.get("CLOUDFLARE_ACCOUNT_ID") : null;
+      const apiKey = provider === "cloudflare"
+        ? Deno.env.get("CLOUDFLARE_API_TOKEN")
+        : provider === "groq"
+          ? Deno.env.get("GROQ_API_KEY")
+          : Deno.env.get("OPENAI_API_KEY");
+      if (!apiKey || (provider === "cloudflare" && !cloudflareAccountId)) {
+        const requiredSecret = provider === "cloudflare"
+          ? "CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN"
+          : provider === "groq" ? "GROQ_API_KEY" : "OPENAI_API_KEY";
+        return Response.json({ error: `AI coaching is not configured yet. An administrator must add the server-side ${requiredSecret} configuration.` }, { status: 503 });
       }
 
       // The user-scoped client must be able to read this published item and version.
@@ -102,9 +107,11 @@ export default {
         return Response.json({ error: "This item does not have a published version available for coaching yet." }, { status: 409 });
       }
 
-      const model = provider === "groq"
-        ? (Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-20b")
-        : (Deno.env.get("OPENAI_MODEL") || "gpt-5.5");
+      const model = provider === "cloudflare"
+        ? (Deno.env.get("CLOUDFLARE_AI_MODEL") || "@cf/meta/llama-3.1-8b-instruct")
+        : provider === "groq"
+          ? (Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-20b")
+          : (Deno.env.get("OPENAI_MODEL") || "gpt-5.5");
       const { data: quotaRows, error: quotaError } = await ctx.supabase.rpc(
         "reserve_learning_student_ai_coach",
         { p_organization_id: organizationId, p_model: model },
@@ -168,10 +175,12 @@ export default {
         question,
       ].join("\n");
 
-      const providerUrl = provider === "groq"
-        ? "https://api.groq.com/openai/v1/chat/completions"
-        : "https://api.openai.com/v1/responses";
-      const providerPayload = provider === "groq"
+      const providerUrl = provider === "cloudflare"
+        ? `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(cloudflareAccountId!)}/ai/v1/chat/completions`
+        : provider === "groq"
+          ? "https://api.groq.com/openai/v1/chat/completions"
+          : "https://api.openai.com/v1/responses";
+      const providerPayload = provider === "cloudflare" || provider === "groq"
         ? {
             model,
             messages: [
@@ -199,7 +208,7 @@ export default {
       }
 
       const result = await response.json();
-      const coachResponse = provider === "groq"
+      const coachResponse = provider === "groq" || provider === "cloudflare"
         ? (typeof result.choices?.[0]?.message?.content === "string"
             ? result.choices[0].message.content.trim()
             : "")
