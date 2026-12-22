@@ -72,6 +72,67 @@ create trigger learning_gradebook_scope_lock
 before insert or update or delete on public.learning_gradebook_entries
 for each row execute function public.learning_lock_gradebook_entry_scope();
 
+-- Keep both the source and destination grade scopes immutable after finalization.
+-- The scope-lock trigger runs first, so these checks cannot race with finalize.
+create or replace function public.learning_guard_finalized_gradebook_entry_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if current_user in ('anon', 'authenticated') then
+    raise exception 'Gradebook records must be changed through the audited gradebook RPC workflow.';
+  end if;
+
+  if tg_op = 'INSERT' then
+    if exists (
+      select 1 from public.learning_term_grades grade
+      where grade.tenant_id = new.tenant_id
+        and grade.organization_id = new.organization_id
+        and grade.term_id = new.term_id
+        and grade.class_subject_id = new.class_subject_id
+        and grade.student_user_id = new.student_user_id
+        and grade.status = 'finalized'
+    ) then
+      raise exception 'The term grade is finalized. Reopen it with an audit reason before adding a gradebook record.';
+    end if;
+    return new;
+  end if;
+
+  if exists (
+    select 1 from public.learning_term_grades grade
+    where grade.tenant_id = old.tenant_id
+      and grade.organization_id = old.organization_id
+      and grade.term_id = old.term_id
+      and grade.class_subject_id = old.class_subject_id
+      and grade.student_user_id = old.student_user_id
+      and grade.status = 'finalized'
+  ) then
+    raise exception 'The source term grade is finalized. Reopen it with an audit reason before changing or deleting this gradebook record.';
+  end if;
+
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+
+  if exists (
+    select 1 from public.learning_term_grades grade
+    where grade.tenant_id = new.tenant_id
+      and grade.organization_id = new.organization_id
+      and grade.term_id = new.term_id
+      and grade.class_subject_id = new.class_subject_id
+      and grade.student_user_id = new.student_user_id
+      and grade.status = 'finalized'
+  ) then
+    raise exception 'The destination term grade is finalized. Reopen it with an audit reason before moving this gradebook record.';
+  end if;
+
+  return new;
+end;
+$function$;
+
+revoke all on function public.learning_guard_finalized_gradebook_entry_mutation() from public, anon, authenticated;
+
 -- Assessment results already referenced by gradebook rows must not disappear.
 -- Abort with an actionable error rather than silently discarding orphans.
 do $function$
