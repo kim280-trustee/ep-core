@@ -481,6 +481,7 @@ begin
     into v_definition;
   if position('learning_lock_gradebook_scope' in v_definition) = 0
      or position('v_current_entries' in v_definition) = 0
+     or position('allentries' in v_definition) = 0
      or position('gradescalerules' in v_definition) = 0
      or position('learning_term_grade_history' in v_definition) = 0
      or position('learning_gradebook_audit_log' in v_definition) = 0
