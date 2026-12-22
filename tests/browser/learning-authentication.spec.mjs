@@ -302,44 +302,57 @@ test.describe("Learning authentication browser acceptance", () => {
     await expect(page).toHaveURL(/login$/);
   });
 
+  async function waitForLanguagePreferenceLoad(page, action) {
+    const preferenceLoad = page.waitForResponse((response) =>
+      response.url().includes("/auth/v1/user") &&
+      response.request().method() === "GET" &&
+      response.ok(),
+    );
+    await action();
+    await preferenceLoad;
+  }
+
   async function verifyIndependentLanguagePreferences(page, email, firstLabel, firstPath, secondLabel, secondPath) {
-    const languageSelector = page.locator("select").filter({ has: page.locator('option[value="th"]') });
+    const languageSelector = page.getByRole("combobox", { name: "Language" });
     const portalSelector = page.locator("select").filter({ has: page.locator('option[value="' + secondPath + '"]') });
 
     await signIn(page, email);
-    await page.getByRole("button", { name: new RegExp(firstLabel) }).click();
+    await waitForLanguagePreferenceLoad(page, () =>
+      page.getByRole("button", { name: new RegExp(firstLabel) }).click(),
+    );
     await expect(page).toHaveURL(new RegExp(firstPath + "$"));
     await expect(languageSelector).toHaveValue("en");
+    await expect(languageSelector).toBeEnabled();
     await languageSelector.selectOption("th");
     await expect(languageSelector).toHaveValue("th");
-    await expect(languageSelector).toBeEnabled();
 
-    await portalSelector.selectOption(secondPath);
+    await waitForLanguagePreferenceLoad(page, () => portalSelector.selectOption(secondPath));
     await expect(page).toHaveURL(new RegExp(secondPath + "$"));
     await expect(languageSelector).toHaveValue("en");
+    await expect(languageSelector).toBeEnabled();
     await languageSelector.selectOption("th");
     await expect(languageSelector).toHaveValue("th");
-    await expect(languageSelector).toBeEnabled();
 
-    await portalSelector.selectOption(firstPath);
+    await waitForLanguagePreferenceLoad(page, () => portalSelector.selectOption(firstPath));
     await expect(page).toHaveURL(new RegExp(firstPath + "$"));
     await expect(languageSelector).toHaveValue("th");
     await languageSelector.selectOption("en");
     await expect(languageSelector).toHaveValue("en");
-    await expect(languageSelector).toBeEnabled();
 
-    await portalSelector.selectOption(secondPath);
+    await waitForLanguagePreferenceLoad(page, () => portalSelector.selectOption(secondPath));
     await expect(languageSelector).toHaveValue("th");
-    await page.reload();
+    await waitForLanguagePreferenceLoad(page, () => page.reload());
     await expect(languageSelector).toHaveValue("th");
     await expect(languageSelector).toBeEnabled();
 
     await page.getByRole("button", { name: /Logout|ออกจากระบบ/ }).click();
     await expect(page).toHaveURL(/login$/);
     await signIn(page, email);
-    await page.getByRole("button", { name: new RegExp(secondLabel) }).click();
+    await waitForLanguagePreferenceLoad(page, () =>
+      page.getByRole("button", { name: new RegExp(secondLabel) }).click(),
+    );
     await expect(languageSelector).toHaveValue("th");
-    await portalSelector.selectOption(firstPath);
+    await waitForLanguagePreferenceLoad(page, () => portalSelector.selectOption(firstPath));
     await expect(languageSelector).toHaveValue("en");
   }
 
@@ -369,7 +382,7 @@ test.describe("Teacher Portal page acceptance", () => {
     await mockSupabase(page, { contentLibraryFixtures: true });
     await signIn(page, "teacher@example.test");
     await page.goto("/teacher/content");
-    const gradeSelector = page.locator("select").nth(2);
+    const gradeSelector = page.locator("select").filter({ has: page.locator('option[value="grade-m1"]') });
     await expect(gradeSelector).toBeEnabled();
     await expect(page.getByText("M1 grade-filter fixture")).toBeVisible();
     await expect(page.getByText("P1 grade-filter fixture")).toBeVisible();
