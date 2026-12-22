@@ -41,7 +41,8 @@
     "validate:learning-assessment-authoring": "node scripts/validate-learning-assessment-authoring.mjs",
     "validate:learning-authentication": "node scripts/validate-learning-authentication.mjs",
     "validate:parent-invitation-onboarding": "node scripts/validate-parent-invitation-onboarding.mjs",
-    "test:learning-authentication-browser": "playwright test"
+    "test:learning-authentication-browser": "playwright test",
+    "validate:learning-ai-features": "node scripts/validate-learning-ai-features.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
