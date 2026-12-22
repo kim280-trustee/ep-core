@@ -33,6 +33,9 @@ assert.match(teacherFunction, /Deno\.env\.get\("OPENAI_API_KEY"\)/, "Teacher AI 
 assert.match(teacherFunction, /https:\/\/api\.openai\.com\/v1\/responses/, "Teacher AI must call the Responses API server-side.");
 assert.match(teacherFunction, /store:\s*false/, "Teacher AI must not request provider-side response storage.");
 assert.match(studentFunction, /AI_STUDENT_COACH_PROVIDER/, "Student AI must allow central provider selection.");
+assert.match(studentFunction, /if \(!provider\)/, "Student AI must fail closed until a provider is explicitly configured.");
+assert.match(studentFunction, /containsPersonalData\(question\)/, "Student AI must reject common direct identifiers in learner questions.");
+assert.match(studentFunction, /redactPersonalData\(JSON\.stringify\(version\.body/, "Student AI must redact common direct identifiers from published lesson context.");
 assert.match(studentFunction, /Deno\.env\.get\("GROQ_API_KEY"\)/, "Student AI must read the Groq key only server-side.");
 assert.match(studentFunction, /https:\/\/api\.groq\.com\/openai\/v1\/chat\/completions/, "Student AI must support Groq's OpenAI-compatible endpoint.");
 assert.match(studentFunction, /Deno\.env\.get\("OPENAI_API_KEY"\)/, "Student AI must retain OpenAI as an alternative provider.");
