@@ -553,5 +553,17 @@ begin
      or position('destination term grade is finalized' in v_definition) = 0 then
     raise exception 'Gradebook mutation guard must reject finalized source and destination scopes';
   end if;
+
+  select lower(pg_get_functiondef('public.learning_guard_assessment_result_identity()'::regprocedure))
+    into v_definition;
+  if position('assessment-result identity is immutable' in v_definition) = 0
+     or not exists (
+       select 1 from pg_trigger
+       where tgrelid = 'public.learning_assessment_results'::regclass
+         and tgname = 'learning_guard_assessment_result_identity'
+         and not tgisinternal
+     ) then
+    raise exception 'Assessment-result identity must be immutable at the database boundary';
+  end if;
 end;
 $learning_security_contract$;
