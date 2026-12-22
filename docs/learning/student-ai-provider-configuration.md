@@ -4,7 +4,7 @@ The Student AI Coach supports centrally managed providers. Students use their ex
 
 ## Recommended pilot provider: Cloudflare Workers AI
 
-Cloudflare Workers AI offers a Free plan allocation of 10,000 Neurons per day. The recommended model for this pilot is Google's Gemma 4 26B A4B (`@cf/google/gemma-4-26b-a4b-it`), which Cloudflare lists as available on the Workers Free plan and with zero-data-retention handling. On the Free plan, requests beyond the daily allocation are blocked until the allocation resets or the account upgrades; they are not automatically billed as overage. Keep the account on the Free plan unless E&P explicitly approves a paid upgrade. Check the current model's neuron usage before launch.
+Cloudflare Workers AI offers a Free plan allocation of 10,000 Neurons per day. The recommended model for this pilot is Google's Gemma 4 26B A4B (`@cf/google/gemma-4-26b-a4b-it`), which Cloudflare lists as available on the Workers Free plan and with zero-data-retention handling. On the Free plan, requests beyond the daily allocation are blocked until the allocation resets or the account upgrades; they are not automatically billed as overage. Keep the account on the Free plan unless E&P explicitly approves a paid upgrade. Check the current model's neuron usage before launch. Cloudflare's current model pricing table lists this model at 9,091 Neurons per million input tokens and 27,273 Neurons per million output tokens (approximately $0.10/M input and $0.30/M output on paid usage). The daily free allowance is shared across Workers AI use on the account, not reserved solely for this feature.
 
 Configure these Supabase Edge Function secrets:
 
