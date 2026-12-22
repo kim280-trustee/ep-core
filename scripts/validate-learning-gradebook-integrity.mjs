@@ -35,6 +35,7 @@ assert.ok(migration.includes("Assessment-result provenance is immutable"), "grad
 assert.ok(migration.includes("Assessment-result identity is immutable"), "assessment-result source identity must be immutable");
 assert.ok(migration.includes("destination term grade is finalized"), "gradebook rows must not be moved into finalized scopes");
 assert.ok(migration.includes("create trigger learning_guard_finalized_gradebook_entry_mutation"), "finalized-entry mutation guard must be attached to the gradebook table");
+assert.ok(migration.includes("drop trigger if exists learning_guard_finalized_gradebook_entry_update"), "the older update-only trigger must be replaced to avoid leaving insert/delete unguarded");
 
 assert.ok(calc.includes("v_override_score") && calc.includes("v_override_grade"), "recalculation must preserve manual overrides");
 assert.ok(calc.includes("'appliedScore', v_applied_score"), "calculation snapshot must distinguish calculated and applied scores");
