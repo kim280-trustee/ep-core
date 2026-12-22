@@ -3,6 +3,24 @@ import { withSupabase } from "npm:@supabase/server";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ALLOWED_LANGUAGES = new Set(["English", "Thai", "English and Thai"]);
 
+// Reject common direct identifiers in student questions and redact them from lesson context.
+// This is a safety net, not a substitute for school review of published learning content.
+const PERSONAL_DATA_PATTERNS = [
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
+  /(?:\+?66|0)[ -]?(?:[0-9][ -]?){8,9}/,
+  /\b[0-9](?:[ -]?[0-9]){12}\b/,
+  /\b(?:student|school|national)\s*(?:id|number|no\.?)\s*[:#-]?\s*[A-Z0-9-]{3,}\b/i,
+];
+const PERSONAL_DATA_REDACTIONS = [
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,
+  /(?:\+?66|0)[ -]?(?:[0-9][ -]?){8,9}/g,
+  /\b[0-9](?:[ -]?[0-9]){12}\b/g,
+  /\b((?:student|school|national)\s*(?:id|number|no\.?)\s*[:#-]?\s*)[A-Z0-9-]{3,}\b/gi,
+];
+const containsPersonalData = (value: string) => PERSONAL_DATA_PATTERNS.some((pattern) => pattern.test(value));
+const redactPersonalData = (value: string) =>
+  PERSONAL_DATA_REDACTIONS.reduce((text, pattern) => text.replace(pattern, "[redacted personal information]"), value);
+
 export default {
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
     if (req.method !== "POST") {
@@ -22,8 +40,8 @@ export default {
       if (!question || question.length > 600) {
         return Response.json({ error: "Enter a question or learning difficulty (up to 600 characters)." }, { status: 400 });
       }
-      if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(question)) {
-        return Response.json({ error: "Please remove email addresses and other personal details before asking your learning question." }, { status: 400 });
+      if (containsPersonalData(question)) {
+        return Response.json({ error: "Please remove email addresses, phone numbers, student IDs and other personal details before asking your learning question." }, { status: 400 });
       }
       if (!ALLOWED_LANGUAGES.has(language)) {
         return Response.json({ error: "Choose English, Thai, or English and Thai." }, { status: 400 });
@@ -40,9 +58,26 @@ export default {
         return Response.json({ error: "The AI learning coach is temporarily disabled by deployment configuration. Please try again later." }, { status: 503 });
       }
 
-      const apiKey = Deno.env.get("OPENAI_API_KEY");
-      if (!apiKey) {
-        return Response.json({ error: "AI coaching is not configured yet. An administrator must configure the server-side OPENAI_API_KEY secret." }, { status: 503 });
+      // Student AI supports a centrally managed provider. Students never receive provider credentials.
+      // Groq is OpenAI-compatible and can be selected without changing the student-facing portal.
+      const provider = (Deno.env.get("AI_STUDENT_COACH_PROVIDER") || "").toLowerCase();
+      if (!provider) {
+        return Response.json({ error: "The Student AI provider has not been configured by E&P. Please contact your school administrator." }, { status: 503 });
+      }
+      if (provider !== "cloudflare" && provider !== "openai" && provider !== "groq") {
+        return Response.json({ error: "The configured AI provider is not supported. Please contact an administrator." }, { status: 503 });
+      }
+      const cloudflareAccountId = provider === "cloudflare" ? Deno.env.get("CLOUDFLARE_ACCOUNT_ID") : null;
+      const apiKey = provider === "cloudflare"
+        ? Deno.env.get("CLOUDFLARE_API_TOKEN")
+        : provider === "groq"
+          ? Deno.env.get("GROQ_API_KEY")
+          : Deno.env.get("OPENAI_API_KEY");
+      if (!apiKey || (provider === "cloudflare" && !cloudflareAccountId)) {
+        const requiredSecret = provider === "cloudflare"
+          ? "CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN"
+          : provider === "groq" ? "GROQ_API_KEY" : "OPENAI_API_KEY";
+        return Response.json({ error: `AI coaching is not configured yet. An administrator must add the server-side ${requiredSecret} configuration.` }, { status: 503 });
       }
 
       // The user-scoped client must be able to read this published item and version.
@@ -72,7 +107,11 @@ export default {
         return Response.json({ error: "This item does not have a published version available for coaching yet." }, { status: 409 });
       }
 
-      const model = Deno.env.get("OPENAI_MODEL") || "gpt-5.5";
+      const model = provider === "cloudflare"
+        ? (Deno.env.get("CLOUDFLARE_AI_MODEL") || "@cf/google/gemma-4-26b-a4b-it")
+        : provider === "groq"
+          ? (Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-20b")
+          : (Deno.env.get("OPENAI_MODEL") || "gpt-5.5");
       const { data: quotaRows, error: quotaError } = await ctx.supabase.rpc(
         "reserve_learning_student_ai_coach",
         { p_organization_id: organizationId, p_model: model },
@@ -109,7 +148,8 @@ export default {
         }, { status: 429 });
       }
 
-      const referenceMaterial = JSON.stringify(version.body ?? {}).slice(0, 12000);
+      const contentTitle = redactPersonalData(String(item.title ?? "Selected lesson"));
+      const referenceMaterial = redactPersonalData(JSON.stringify(version.body ?? {}).slice(0, 12000));
       const instructions = [
         "You are a patient, age-appropriate learning coach for a school student.",
         "Use the supplied published lesson material as the primary source. Do not claim facts or curriculum alignment that the material does not support.",
@@ -123,7 +163,7 @@ export default {
       ].join("\n");
 
       const input = [
-        `Published learning item: ${item.title}`,
+        `Published learning item: ${contentTitle}`,
         `Content type: ${item.content_type}`,
         `Content language: ${item.language_code}`,
         `Response language: ${language}`,
@@ -135,37 +175,52 @@ export default {
         question,
       ].join("\n");
 
-      const response = await fetch("https://api.openai.com/v1/responses", {
+      const providerUrl = provider === "cloudflare"
+        ? `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(cloudflareAccountId!)}/ai/v1/chat/completions`
+        : provider === "groq"
+          ? "https://api.groq.com/openai/v1/chat/completions"
+          : "https://api.openai.com/v1/responses";
+      const providerPayload = provider === "cloudflare" || provider === "groq"
+        ? {
+            model,
+            messages: [
+              { role: "system", content: instructions },
+              { role: "user", content: input },
+            ],
+            max_tokens: 1000,
+            temperature: 0.4,
+          }
+        : { model, instructions, input, max_output_tokens: 1000, store: false };
+
+      const response = await fetch(providerUrl, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          model,
-          instructions,
-          input,
-          max_output_tokens: 1000,
-          store: false,
-        }),
+        body: JSON.stringify(providerPayload),
       });
 
       if (!response.ok) {
-        const detail = await response.text().catch(() => "");
-        console.error("Student AI coach provider error", response.status, detail.slice(0, 300));
+        // Do not log provider response bodies: they may echo submitted student content.
+        console.error("Student AI coach provider error", provider, response.status);
         return Response.json({ error: "The AI coach could not respond right now. Your question was not saved; try again later." }, { status: 502 });
       }
 
       const result = await response.json();
-      const coachResponse = Array.isArray(result.output)
-        ? result.output
-            .filter((entry: { type?: string }) => entry?.type === "message")
-            .flatMap((entry: { content?: Array<{ type?: string; text?: string }> }) => entry.content ?? [])
-            .filter((entry: { type?: string }) => entry?.type === "output_text")
-            .map((entry: { text?: string }) => entry.text ?? "")
-            .join("\n")
-            .trim()
-        : "";
+      const coachResponse = provider === "groq" || provider === "cloudflare"
+        ? (typeof result.choices?.[0]?.message?.content === "string"
+            ? result.choices[0].message.content.trim()
+            : "")
+        : (Array.isArray(result.output)
+            ? result.output
+                .filter((entry: { type?: string }) => entry?.type === "message")
+                .flatMap((entry: { content?: Array<{ type?: string; text?: string }> }) => entry.content ?? [])
+                .filter((entry: { type?: string }) => entry?.type === "output_text")
+                .map((entry: { text?: string }) => entry.text ?? "")
+                .join("\n")
+                .trim()
+            : "");
 
       if (!coachResponse) {
         return Response.json({ error: "The AI coach returned an empty response. Please try again." }, { status: 502 });
@@ -173,7 +228,7 @@ export default {
 
       return Response.json({
         response: coachResponse,
-        contentTitle: item.title,
+        contentTitle,
         requiresTeacherGuidance: true,
         usage: {
           usedLast24Hours: quota.used_last_24_hours,

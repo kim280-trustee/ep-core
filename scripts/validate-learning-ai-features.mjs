@@ -27,11 +27,22 @@ for (const [name, source, flag] of [
   assert.ok(source.includes(flag), name + " must retain its deployment kill switch.");
   assert.ok(source.includes('=== "true"'), name + " must be enabled by default unless explicitly paused.");
   assert.ok(!source.includes('!== "false"'), name + " must not be disabled merely because the kill switch is unset.");
-  assert.match(source, /Deno\.env\.get\("OPENAI_API_KEY"\)/, name + " must require a server-side provider key.");
-  assert.match(source, /https:\/\/api\.openai\.com\/v1\/responses/, name + " must call the Responses API server-side.");
-  assert.match(source, /store:\s*false/, name + " must not request provider-side response storage.");
-  assert.match(source, /max_output_tokens/, name + " must cap generated output.");
+  assert.match(source, /max_output_tokens|max_tokens/, name + " must cap generated output.");
 }
+assert.match(teacherFunction, /Deno\.env\.get\("OPENAI_API_KEY"\)/, "Teacher AI must use a server-side OpenAI key.");
+assert.match(teacherFunction, /https:\/\/api\.openai\.com\/v1\/responses/, "Teacher AI must call the Responses API server-side.");
+assert.match(teacherFunction, /store:\s*false/, "Teacher AI must not request provider-side response storage.");
+assert.match(studentFunction, /AI_STUDENT_COACH_PROVIDER/, "Student AI must allow central provider selection.");
+assert.match(studentFunction, /CLOUDFLARE_API_TOKEN/, "Student AI must support a server-side Cloudflare token.");
+assert.match(studentFunction, /CLOUDFLARE_ACCOUNT_ID/, "Student AI must require the Cloudflare account identifier.");
+assert.match(studentFunction, /api\.cloudflare\.com\/client\/v4\/accounts\//, "Student AI must call Cloudflare's account-scoped API.");
+assert.match(studentFunction, /@cf\/google\/gemma-4-26b-a4b-it/, "Student AI must have a supported Cloudflare model default.");
+assert.match(studentFunction, /if \(!provider\)/, "Student AI must fail closed until a provider is explicitly configured.");
+assert.match(studentFunction, /containsPersonalData\(question\)/, "Student AI must reject common direct identifiers in learner questions.");
+assert.match(studentFunction, /redactPersonalData\(JSON\.stringify\(version\.body/, "Student AI must redact common direct identifiers from published lesson context.");
+assert.match(studentFunction, /Deno\.env\.get\("GROQ_API_KEY"\)/, "Student AI must read the Groq key only server-side.");
+assert.match(studentFunction, /https:\/\/api\.groq\.com\/openai\/v1\/chat\/completions/, "Student AI must support Groq's OpenAI-compatible endpoint.");
+assert.match(studentFunction, /Deno\.env\.get\("OPENAI_API_KEY"\)/, "Student AI must retain OpenAI as an alternative provider.");
 
 assert.match(teacherFunction, /reserve_learning_ai_generation/, "Teacher AI must reserve a server-enforced quota.");
 assert.match(teacherFunction, /ALLOWED_FORMATS/, "Teacher AI must validate supported output formats.");
