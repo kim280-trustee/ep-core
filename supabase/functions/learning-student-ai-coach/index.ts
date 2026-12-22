@@ -6,16 +6,16 @@ const ALLOWED_LANGUAGES = new Set(["English", "Thai", "English and Thai"]);
 // Reject common direct identifiers in student questions and redact them from lesson context.
 // This is a safety net, not a substitute for school review of published learning content.
 const PERSONAL_DATA_PATTERNS = [
-  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i,
-  /(?:\\+?66|0)[ -]?(?:[0-9][ -]?){8,9}/,
-  /\\b[0-9](?:[ -]?[0-9]){12}\\b/,
-  /\\b(?:student|school|national)\\s*(?:id|number|no\\.?)\\s*[:#-]?\\s*[A-Z0-9-]{3,}\\b/i,
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
+  /(?:\+?66|0)[ -]?(?:[0-9][ -]?){8,9}/,
+  /\b[0-9](?:[ -]?[0-9]){12}\b/,
+  /\b(?:student|school|national)\s*(?:id|number|no\.?)\s*[:#-]?\s*[A-Z0-9-]{3,}\b/i,
 ];
 const PERSONAL_DATA_REDACTIONS = [
-  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi,
-  /(?:\\+?66|0)[ -]?(?:[0-9][ -]?){8,9}/g,
-  /\\b[0-9](?:[ -]?[0-9]){12}\\b/g,
-  /\\b((?:student|school|national)\\s*(?:id|number|no\\.?)\\s*[:#-]?\\s*)[A-Z0-9-]{3,}\\b/gi,
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,
+  /(?:\+?66|0)[ -]?(?:[0-9][ -]?){8,9}/g,
+  /\b[0-9](?:[ -]?[0-9]){12}\b/g,
+  /\b((?:student|school|national)\s*(?:id|number|no\.?)\s*[:#-]?\s*)[A-Z0-9-]{3,}\b/gi,
 ];
 const containsPersonalData = (value: string) => PERSONAL_DATA_PATTERNS.some((pattern) => pattern.test(value));
 const redactPersonalData = (value: string) =>
@@ -40,8 +40,8 @@ export default {
       if (!question || question.length > 600) {
         return Response.json({ error: "Enter a question or learning difficulty (up to 600 characters)." }, { status: 400 });
       }
-      if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(question)) {
-        return Response.json({ error: "Please remove email addresses and other personal details before asking your learning question." }, { status: 400 });
+      if (containsPersonalData(question)) {
+        return Response.json({ error: "Please remove email addresses, phone numbers, student IDs and other personal details before asking your learning question." }, { status: 400 });
       }
       if (!ALLOWED_LANGUAGES.has(language)) {
         return Response.json({ error: "Choose English, Thai, or English and Thai." }, { status: 400 });
