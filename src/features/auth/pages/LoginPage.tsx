@@ -133,6 +133,7 @@ export function LoginPage() {
   async function handlePortalSignOut() {
     setLoading(true);
     setError("");
+    setNotice("");
     try {
       await authService.signOut();
       await refreshUser();
