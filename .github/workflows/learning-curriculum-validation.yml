@@ -71,6 +71,9 @@ jobs:
       - name: Validate content lifecycle and publishing safeguards
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:learning-content-lifecycle
+      - name: Validate Teacher Content Library curriculum and grade filters
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:teacher-content-library-filters
 
       - name: Validate student response security and grading safeguards
         if: ${{ always() && steps.install.outcome == 'success' }}
