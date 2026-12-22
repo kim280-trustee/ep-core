@@ -39,7 +39,8 @@
     "validate:learning-authentication": "node scripts/validate-learning-authentication.mjs",
     "test:learning-authentication-browser": "playwright test",
     "validate:learning-gradebook-integrity": "node scripts/validate-learning-gradebook-integrity.mjs",
-    "validate:teacher-content-library-filters": "node scripts/validate-teacher-content-library-filters.mjs"
+    "validate:teacher-content-library-filters": "node scripts/validate-teacher-content-library-filters.mjs",
+    "validate:learning-objective-alignment-pagination": "node scripts/validate-learning-objective-alignment-pagination.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
