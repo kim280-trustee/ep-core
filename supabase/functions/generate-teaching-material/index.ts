@@ -65,8 +65,8 @@ export default {
       }
 
       // Enabled by default when the provider key is configured. Set this server-side
-      // kill switch to the literal string "false" only for an intentional deployment-wide pause.
-      if (Deno.env.get("AI_TEACHER_ASSISTANT_ENABLED") === "false") {
+      // kill switch to the literal string "true" only for an intentional deployment-wide pause.
+      if (Deno.env.get("AI_TEACHER_ASSISTANT_DISABLED") === "true") {
         return Response.json({ error: "AI drafting is temporarily disabled by deployment configuration. Please try again later." }, { status: 503 });
       }
 
