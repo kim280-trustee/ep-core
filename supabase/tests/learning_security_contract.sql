@@ -452,7 +452,15 @@ begin
         'grade_learning_attempt_answer',
         'create_learning_question_bundle',
         'add_learning_assessment_questions',
-        'publish_learning_assessment'
+        'publish_learning_assessment',
+        'learning_lock_gradebook_scope',
+        'calculate_learning_term_grade',
+        'finalize_learning_term_grade',
+        'update_learning_manual_gradebook_entry',
+        'delete_learning_manual_gradebook_entry',
+        'override_learning_term_grade',
+        'reopen_learning_term_grade',
+        'set_learning_gradebook_entry_included'
       )
       and not coalesce(p.proconfig, array[]::text[]) @> array['search_path=""']
   ) then
