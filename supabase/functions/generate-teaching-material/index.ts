@@ -64,8 +64,10 @@ export default {
         return Response.json({ error: "Sign in again before generating teaching material." }, { status: 401 });
       }
 
-      if (Deno.env.get("AI_TEACHER_ASSISTANT_ENABLED") !== "true") {
-        return Response.json({ error: "AI drafting is currently disabled by the school administrator." }, { status: 503 });
+      // Enabled by default when the provider key is configured. Set this server-side
+      // kill switch to the literal string "false" only for an intentional deployment-wide pause.
+      if (Deno.env.get("AI_TEACHER_ASSISTANT_ENABLED") === "false") {
+        return Response.json({ error: "AI drafting is temporarily disabled by deployment configuration. Please try again later." }, { status: 503 });
       }
 
       const apiKey = Deno.env.get("OPENAI_API_KEY");
