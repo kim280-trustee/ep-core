@@ -3,6 +3,24 @@ import { withSupabase } from "npm:@supabase/server";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ALLOWED_LANGUAGES = new Set(["English", "Thai", "English and Thai"]);
 
+// Reject common direct identifiers in student questions and redact them from lesson context.
+// This is a safety net, not a substitute for school review of published learning content.
+const PERSONAL_DATA_PATTERNS = [
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i,
+  /(?:\\+?66|0)[ -]?(?:[0-9][ -]?){8,9}/,
+  /\\b[0-9](?:[ -]?[0-9]){12}\\b/,
+  /\\b(?:student|school|national)\\s*(?:id|number|no\\.?)\\s*[:#-]?\\s*[A-Z0-9-]{3,}\\b/i,
+];
+const PERSONAL_DATA_REDACTIONS = [
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi,
+  /(?:\\+?66|0)[ -]?(?:[0-9][ -]?){8,9}/g,
+  /\\b[0-9](?:[ -]?[0-9]){12}\\b/g,
+  /\\b((?:student|school|national)\\s*(?:id|number|no\\.?)\\s*[:#-]?\\s*)[A-Z0-9-]{3,}\\b/gi,
+];
+const containsPersonalData = (value: string) => PERSONAL_DATA_PATTERNS.some((pattern) => pattern.test(value));
+const redactPersonalData = (value: string) =>
+  PERSONAL_DATA_REDACTIONS.reduce((text, pattern) => text.replace(pattern, "[redacted personal information]"), value);
+
 export default {
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
     if (req.method !== "POST") {
@@ -42,7 +60,10 @@ export default {
 
       // Student AI supports a centrally managed provider. Students never receive provider credentials.
       // Groq is OpenAI-compatible and can be selected without changing the student-facing portal.
-      const provider = (Deno.env.get("AI_STUDENT_COACH_PROVIDER") || "groq").toLowerCase();
+      const provider = (Deno.env.get("AI_STUDENT_COACH_PROVIDER") || "").toLowerCase();
+      if (!provider) {
+        return Response.json({ error: "The Student AI provider has not been configured by E&P. Please contact your school administrator." }, { status: 503 });
+      }
       if (provider !== "openai" && provider !== "groq") {
         return Response.json({ error: "The configured AI provider is not supported. Please contact an administrator." }, { status: 503 });
       }
@@ -120,7 +141,8 @@ export default {
         }, { status: 429 });
       }
 
-      const referenceMaterial = JSON.stringify(version.body ?? {}).slice(0, 12000);
+      const contentTitle = redactPersonalData(String(item.title ?? "Selected lesson"));
+      const referenceMaterial = redactPersonalData(JSON.stringify(version.body ?? {}).slice(0, 12000));
       const instructions = [
         "You are a patient, age-appropriate learning coach for a school student.",
         "Use the supplied published lesson material as the primary source. Do not claim facts or curriculum alignment that the material does not support.",
@@ -134,7 +156,7 @@ export default {
       ].join("\n");
 
       const input = [
-        `Published learning item: ${item.title}`,
+        `Published learning item: ${contentTitle}`,
         `Content type: ${item.content_type}`,
         `Content language: ${item.language_code}`,
         `Response language: ${language}`,
@@ -197,7 +219,7 @@ export default {
 
       return Response.json({
         response: coachResponse,
-        contentTitle: item.title,
+        contentTitle,
         requiresTeacherGuidance: true,
         usage: {
           usedLast24Hours: quota.used_last_24_hours,
