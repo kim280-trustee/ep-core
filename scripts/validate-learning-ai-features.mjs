@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+const read = (path) => readFile(resolve(process.cwd(), path), "utf8");
+const [
+  teacherFunction,
+  studentFunction,
+  teacherPage,
+  studentPage,
+  teacherQuota,
+  studentQuota,
+] = await Promise.all([
+  read("supabase/functions/generate-teaching-material/index.ts"),
+  read("supabase/functions/learning-student-ai-coach/index.ts"),
+  read("src/features/learning-teacher/pages/TeacherAIAssistantPage.tsx"),
+  read("src/features/learning-dashboard/pages/LearningAICoachPage.tsx"),
+  read("supabase/migrations/20261018020000_learning_ai_usage_limits.sql"),
+  read("supabase/migrations/20261018030000_learning_student_ai_coach.sql"),
+]);
+
+for (const [name, source, flag] of [
+  ["Teacher AI", teacherFunction, "AI_TEACHER_ASSISTANT_ENABLED"],
+  ["Student AI Coach", studentFunction, "AI_STUDENT_COACH_ENABLED"],
+]) {
+  assert.match(source, /ctx\.supabase\.auth\.getUser\(\)/, name + " must verify the authenticated user.");
+  assert.ok(source.includes(flag), name + " must retain its deployment kill switch.");
+  assert.ok(source.includes('=== "false"'), name + " must be enabled by default unless explicitly paused.");
+  assert.ok(!source.includes('!== "true"'), name + " must not be disabled merely because the enablement variable is unset.");
+  assert.match(source, /Deno\.env\.get\("OPENAI_API_KEY"\)/, name + " must require a server-side provider key.");
+  assert.match(source, /https:\/\/api\.openai\.com\/v1\/responses/, name + " must call the Responses API server-side.");
+  assert.match(source, /store:\s*false/, name + " must not request provider-side response storage.");
+  assert.match(source, /max_output_tokens/, name + " must cap generated output.");
+}
+
+assert.match(teacherFunction, /reserve_learning_ai_generation/, "Teacher AI must reserve a server-enforced quota.");
+assert.match(teacherFunction, /ALLOWED_FORMATS/, "Teacher AI must validate supported output formats.");
+assert.match(teacherFunction, /requiresTeacherReview:\s*true/, "Teacher AI output must remain a review-required draft.");
+assert.match(teacherPage, /createVersion\(/, "Teacher AI must save generated content as a versioned draft.");
+assert.match(teacherPage, /requiresTeacherReview:\s*true/, "Saved AI content must be marked for teacher review.");
+assert.match(teacherPage, /\/teacher\/content\//, "Teachers must be able to reopen saved AI content in the content editor.");
+
+assert.match(studentFunction, /reserve_learning_student_ai_coach/, "Student AI Coach must reserve a student-scoped quota.");
+assert.match(studentFunction, /\.eq\("status", "published"\)/, "Student AI Coach must only read published content.");
+assert.match(studentFunction, /clearly labelled English and Thai sections/, "Bilingual coaching must return distinct language sections.");
+assert.match(studentPage, /SpeechRecognition|webkitSpeechRecognition/, "Student AI Coach must retain browser speech input.");
+assert.match(studentPage, /speechSynthesis\.speak/, "Student AI Coach must retain browser read-aloud.");
+assert.match(studentPage, /en-US[\s\S]*th-TH/, "Student AI Coach must offer English and Thai speech options.");
+
+assert.match(teacherQuota, /v_limit constant integer := 10/, "Teacher AI must enforce its fixed rolling daily quota.");
+assert.match(teacherQuota, /pg_advisory_xact_lock/, "Teacher AI quota reservations must serialize concurrent requests.");
+assert.match(studentQuota, /v_limit constant integer := 5/, "Student AI Coach must enforce its fixed rolling daily quota.");
+assert.match(studentQuota, /pg_advisory_xact_lock/, "Student AI quota reservations must serialize concurrent requests.");
+assert.match(teacherQuota, /revoke all on public\.learning_ai_generation_usage from anon, authenticated/i, "Teacher AI usage metadata must not be directly readable by clients.");
+assert.match(studentQuota, /revoke all on public\.learning_student_ai_coach_usage from anon, authenticated/i, "Student AI usage metadata must not be directly readable by clients.");
+
+console.log("PASS: AI enablement defaults, server-side secrets, authentication, quotas, privacy, teacher draft lifecycle, published lesson access, bilingual output and student speech features.");
