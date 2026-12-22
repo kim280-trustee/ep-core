@@ -313,7 +313,7 @@ test.describe("Learning authentication browser acceptance", () => {
   }
 
   async function verifyIndependentLanguagePreferences(page, email, firstLabel, firstPath, secondLabel, secondPath) {
-    const languageSelector = page.getByRole("combobox", { name: "Language" });
+    const languageSelector = page.locator("select").filter({ has: page.locator('option[value="th"]') });
     const portalSelector = page.locator("select").filter({ has: page.locator('option[value="' + secondPath + '"]') });
 
     await signIn(page, email);
