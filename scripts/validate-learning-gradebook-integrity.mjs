@@ -32,6 +32,7 @@ assert.ok(migration.includes("learning_gradebook_entry_assessment_result_fk"), "
 assert.ok(migration.includes("on delete restrict") && migration.includes("on update restrict"), "assessment-result FK must restrict deletion and key updates");
 assert.ok(migration.includes("v_orphan_count > 0"), "migration must fail safely when existing orphan references are found");
 assert.ok(migration.includes("Assessment-result provenance is immutable"), "assessment result provenance must be immutable");
+assert.ok(migration.includes("destination term grade is finalized"), "gradebook rows must not be moved into finalized scopes");
 
 assert.ok(calc.includes("v_override_score") && calc.includes("v_override_grade"), "recalculation must preserve manual overrides");
 assert.ok(calc.includes("'appliedScore', v_applied_score"), "calculation snapshot must distinguish calculated and applied scores");
