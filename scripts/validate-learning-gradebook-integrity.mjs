@@ -32,10 +32,13 @@ assert.ok(migration.includes("Assessment-result provenance is immutable"), "asse
 assert.ok(calc.includes("v_override_score") && calc.includes("v_override_grade"), "recalculation must preserve manual overrides");
 assert.ok(calc.includes("'appliedScore', v_applied_score"), "calculation snapshot must distinguish calculated and applied scores");
 assert.ok(calc.includes("'gradeScaleId', v_grade_scale_id"), "calculation snapshot must identify the grade scale");
+assert.ok(calc.includes("'gradeScaleRules', v_grade_scale_rules"), "calculation snapshot must include the grade-scale rule set");
 assert.ok(calc.includes("'includedInGrade', e.included_in_grade"), "snapshot must include excluded rows as well as included rows");
 
 assert.ok(finalize.includes("learning_lock_gradebook_scope"), "finalization must share the gradebook advisory lock");
 assert.ok(finalize.includes("v_grade.calculation->'entries' is distinct from v_current_entries"), "finalization must reject stale gradebook snapshots");
+assert.ok(finalize.includes("v_grade.calculation->'gradeScaleRules' is distinct from v_current_grade_scale_rules"), "finalization must reject changed grade-scale rules");
+assert.ok(finalize.includes("Student is no longer an active member"), "finalization must revalidate active class membership");
 assert.ok(finalize.includes("learning_term_grade_history"), "finalization must preserve the immutable history snapshot");
 assert.ok(finalize.includes("learning_gradebook_audit_log"), "finalization must retain its audit record");
 
