@@ -31,7 +31,8 @@ assert.ok(migration.includes("before insert or update or delete on public.learni
 assert.ok(migration.includes("learning_gradebook_entry_assessment_result_fk"), "assessment-result retention FK must exist");
 assert.ok(migration.includes("on delete restrict") && migration.includes("on update restrict"), "assessment-result FK must restrict deletion and key updates");
 assert.ok(migration.includes("v_orphan_count > 0"), "migration must fail safely when existing orphan references are found");
-assert.ok(migration.includes("Assessment-result provenance is immutable"), "assessment result provenance must be immutable");
+assert.ok(migration.includes("Assessment-result provenance is immutable"), "gradebook assessment-result provenance must be immutable");
+assert.ok(migration.includes("Assessment-result identity is immutable"), "assessment-result source identity must be immutable");
 assert.ok(migration.includes("destination term grade is finalized"), "gradebook rows must not be moved into finalized scopes");
 
 assert.ok(calc.includes("v_override_score") && calc.includes("v_override_grade"), "recalculation must preserve manual overrides");
