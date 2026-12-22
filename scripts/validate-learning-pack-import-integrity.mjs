@@ -86,9 +86,9 @@ assert.match(page, /!integrity\?\.questionExists \|\| !integrity\.isComplete/,
 assert.match(types, /verify_learning_pack_import_questions:/,
   "Generated database types must include the verification RPC.");
 
-const repositoryPackRegistry = page.match(/const repositoryTeacherPacks = \\[([\\s\\S]*?)\\] as const;/)?.[1] ?? "";
+const repositoryPackRegistry = page.match(/const repositoryTeacherPacks = \[([\s\S]*?)\] as const;/)?.[1] ?? "";
 assert.ok(repositoryPackRegistry.length > 0, "The teacher importer must expose its prepared repository pack registry.");
-const registeredPacks = [...repositoryPackRegistry.matchAll(/\\{\\s*id:\\s*"([^"]+)"[\\s\\S]*?fileName:\\s*"([^"]+)"[\\s\\S]*?curriculumCode:\\s*"([^"]+)"[\\s\\S]*?subjectCode:\\s*"([^"]+)"[\\s\\S]*?lessonCount:\\s*(\\d+)[\\s\\S]*?loadMarkdown:\\s*\\(\\)\\s*=>\\s*import\\("([^"]+)"\\)/g)]
+const registeredPacks = [...repositoryPackRegistry.matchAll(/\{\s*id:\s*"([^"]+)"[\s\S]*?fileName:\s*"([^"]+)"[\s\S]*?curriculumCode:\s*"([^"]+)"[\s\S]*?subjectCode:\s*"([^"]+)"[\s\S]*?lessonCount:\s*(\d+)[\s\S]*?loadMarkdown:\s*\(\)\s*=>\s*import\("([^"]+)"\)/g)]
   .map((match) => ({ id: match[1], fileName: match[2], curriculumCode: match[3], subjectCode: match[4], lessonCount: Number(match[5]), source: match[6] }));
 assert.equal(registeredPacks.length, 48, "The importer must expose all 48 prepared packs across national subjects and Computer Studies.");
 assert.equal(new Set(registeredPacks.map((pack) => pack.id)).size, 48, "Prepared teacher-pack IDs must be unique.");
@@ -112,9 +112,9 @@ for (const [id, curriculumCode, subjectCode, lessonCount] of [
   assert.equal(pack.subjectCode, subjectCode, id + ": subject must match the authoritative catalogue.");
   assert.equal(pack.lessonCount, lessonCount, id + ": grade-expanded lesson count is incorrect.");
 }
-assert.match(page, /const repositoryPackLanguages: Record<string, "en" \\| "th">/,
+assert.match(page, /const repositoryPackLanguages: Record<string, "en" \| "th">/,
   "Prepared source packs must retain their default content-language mapping.");
-assert.match(page, /setLanguageCode\\(repositoryPackLanguages\\[pack\\.id\\] \\?\\? "en"\\)/,
+assert.match(page, /setLanguageCode\(repositoryPackLanguages\[pack\.id\] \?\? "en"\)/,
   "Loading a prepared pack must apply its content language without changing portal language preferences.");
 
 
