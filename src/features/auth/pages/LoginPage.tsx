@@ -35,6 +35,7 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [availablePortals, setAvailablePortals] = useState<LoginDestination[]>([]);
 
   async function handleLogin(event: React.FormEvent) {
@@ -49,6 +50,7 @@ export function LoginPage() {
 
     setLoading(true);
     setError("");
+    setNotice("");
     let sessionEstablished = false;
 
     try {
@@ -95,6 +97,30 @@ export function LoginPage() {
       const message = err instanceof Error ? err.message : "";
       const safeMessages = new Set(["Invalid login credentials", "Permission check unavailable"]);
       setError(message.startsWith("auth.login.") ? t(message) : safeMessages.has(message) ? message : t("auth.login.failed"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleInvitationSignInLink() {
+    const invitedEmail = email.trim();
+    if (!invitedEmail) {
+      setError(t("auth.login.invitationEmailRequired"));
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setNotice("");
+    try {
+      const { error: linkError } = await authService.requestInvitationSignInLink(
+        invitedEmail,
+        `${window.location.origin}/parent/invite`,
+      );
+      if (linkError) throw linkError;
+      setNotice(t("auth.login.invitationLinkSent").replace("{email}", invitedEmail));
+    } catch {
+      setError(t("auth.login.invitationLinkFailed"));
     } finally {
       setLoading(false);
     }
@@ -223,6 +249,11 @@ export function LoginPage() {
               {error}
             </div>
           )}
+          {notice && (
+            <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+              {notice}
+            </div>
+          )}
 
           <button
             type="submit"
@@ -230,6 +261,15 @@ export function LoginPage() {
             className="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? t("auth.login.submitting") : t("auth.login.submit")}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleInvitationSignInLink()}
+            disabled={loading || !email.trim()}
+            className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {t("auth.login.parentInvitationLink")}
           </button>
 
           <p className="text-center text-sm leading-5 text-slate-500">
