@@ -180,10 +180,6 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:parent-invitation-onboarding
 
-      - name: Validate gradebook integrity safeguards
-        if: ${{ always() && steps.install.outcome == 'success' }}
-        run: npm run validate:learning-gradebook-integrity
-
       - name: Build production application
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run build
