@@ -538,5 +538,12 @@ begin
      or has_function_privilege('anon', 'public.delete_learning_manual_gradebook_entry(uuid,text)', 'EXECUTE') then
     raise exception 'Anonymous role can execute a sensitive gradebook RPC';
   end if;
+
+  select lower(pg_get_functiondef('public.set_learning_gradebook_entry_included(uuid,boolean,text)'::regprocedure))
+    into v_definition;
+  if position('learning_lock_gradebook_scope' in v_definition) = 0
+     or position('learning_lock_gradebook_scope' in v_definition) > position('from public.learning_term_grades' in v_definition) then
+    raise exception 'Grade inclusion changes must acquire the shared scope lock before locking the term-grade row';
+  end if;
 end;
 $learning_security_contract$;
