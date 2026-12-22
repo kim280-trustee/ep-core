@@ -86,4 +86,36 @@ assert.match(page, /!integrity\?\.questionExists \|\| !integrity\.isComplete/,
 assert.match(types, /verify_learning_pack_import_questions:/,
   "Generated database types must include the verification RPC.");
 
+const repositoryPackRegistry = page.match(/const repositoryTeacherPacks = \[([\s\S]*?)\] as const;/)?.[1] ?? "";
+assert.ok(repositoryPackRegistry.length > 0, "The teacher importer must expose its prepared repository pack registry.");
+const registeredPacks = [...repositoryPackRegistry.matchAll(/\{\s*id:\s*"([^"]+)"[\s\S]*?fileName:\s*"([^"]+)"[\s\S]*?curriculumCode:\s*"([^"]+)"[\s\S]*?subjectCode:\s*"([^"]+)"[\s\S]*?lessonCount:\s*(\d+)[\s\S]*?loadMarkdown:\s*\(\)\s*=>\s*import\("([^"]+)"\)/g)]
+  .map((match) => ({ id: match[1], fileName: match[2], curriculumCode: match[3], subjectCode: match[4], lessonCount: Number(match[5]), source: match[6] }));
+assert.equal(registeredPacks.length, 48, "The importer must expose all 48 prepared packs across national subjects and Computer Studies.");
+assert.equal(new Set(registeredPacks.map((pack) => pack.id)).size, 48, "Prepared teacher-pack IDs must be unique.");
+assert.equal(new Set(registeredPacks.map((pack) => pack.subjectCode)).size, 14, "The prepared registry must cover all 14 registered subject categories.");
+for (const pack of registeredPacks) {
+  assert.ok(pack.lessonCount > 0, pack.id + ": prepared lesson count must be positive.");
+  assert.ok(pack.source.endsWith(".md?raw"), pack.id + ": source must be a Markdown file.");
+  await read(pack.source.replace("../../../../", "").replace("?raw", ""));
+}
+const packById = new Map(registeredPacks.map((pack) => [pack.id, pack]));
+for (const [id, curriculumCode, subjectCode, lessonCount] of [
+  ["maths-primary-p1-p3", "TH-MATH-P1-P6", "MATH", 54],
+  ["social-studies-m1", "TH-BASIC-CORE-2008-2017", "SOCIAL-STUDIES", 45],
+  ["science-m4-m6", "TH-SCI-M1-M6", "SCI", 102],
+  ["health-pe-m4-m6", "TH-BASIC-CORE-2008-2017", "HEALTH-PE", 87],
+  ["computer-studies-m1-m3", "CLICK-START-M1-M3", "COMPUTER-STUDIES", 29],
+]) {
+  const pack = packById.get(id);
+  assert.ok(pack, "Prepared pack is missing: " + id);
+  assert.equal(pack.curriculumCode, curriculumCode, id + ": curriculum must match the authoritative catalogue.");
+  assert.equal(pack.subjectCode, subjectCode, id + ": subject must match the authoritative catalogue.");
+  assert.equal(pack.lessonCount, lessonCount, id + ": grade-expanded lesson count is incorrect.");
+}
+assert.match(page, /const repositoryPackLanguages: Record<string, "en" \| "th">/,
+  "Prepared source packs must retain their default content-language mapping.");
+assert.match(page, /setLanguageCode\(repositoryPackLanguages\[pack\.id\] \?\? "en"\)/,
+  "Loading a prepared pack must apply its content language without changing portal language preferences.");
+
+
 process.stdout.write("PASS: import retries skip only complete lesson/question groups; protected answer keys remain server-side.\n");
