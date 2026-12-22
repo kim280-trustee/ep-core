@@ -5,10 +5,12 @@ on:
     branches:
       - paul/ep-live-games-foundation
       - paul/subject-rollout
+      - assistant/gradebook-integrity-hardening-final-20261222
   pull_request:
     branches:
       - paul/integrate-edna-content
       - paul/thai-national-curriculum-foundation
+      - integration/paul-edna-reconciled-20261221
   workflow_dispatch:
 
 permissions:
@@ -21,7 +23,7 @@ concurrency:
 
 jobs:
   migration-validation:
-    name: Apply all six security PR migrations locally
+    name: Apply Learning security and Gradebook migrations locally
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -29,6 +31,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Set up Node.js for Gradebook source contract
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate Gradebook integrity source contract
+        run: node scripts/validate-learning-gradebook-integrity.mjs
 
       - name: Fetch integration base and all six security branches
         shell: bash
@@ -77,7 +87,7 @@ jobs:
             # Replay the complete Learning schema and curriculum dependency
             # chain before applying the focused security hardening migrations.
             case "$name" in
-              *learning*|*thai_*|*social_studies*|*career_*|*health_pe_*|*arts_*|*science_*|*foreign_languages*|*curriculum_rollout*|*source_specific*|*classify_*|*align_*|*separate_*)
+              *learning*|*gradebook*|*thai_*|*social_studies*|*career_*|*health_pe_*|*arts_*|*science_*|*foreign_languages*|*curriculum_rollout*|*source_specific*|*classify_*|*align_*|*separate_*)
                 keep=true
                 ;;
             esac
@@ -85,7 +95,7 @@ jobs:
             # Keep the explicit six-branch security migration set even if a
             # future filename no longer carries a Learning keyword.
             case "${name%%_*}" in
-              20261030050000|20261031000000|20261031005000|20261031006000|20261031007000|20261031010000|20261031020000|20261031030000|20261031031000|20261031032000|20261031033000|20261031034000|20261031034050|20261031034100|20261031035000|20261031036000|20261031040000|20261031041000|20261031050000|20261031051000|20261031052000|20261031053000|20261031054000|20261031060000|20261031061000|20261031062000|20261031063000|20261126140000|20261126150000|20261126160000|20261126170000)
+              20261030050000|20261031000000|20261031005000|20261031006000|20261031007000|20261031010000|20261031020000|20261031030000|20261031031000|20261031032000|20261031033000|20261031034000|20261031034050|20261031034100|20261031035000|20261031036000|20261031040000|20261031041000|20261031050000|20261031051000|20261031052000|20261031053000|20261031054000|20261031060000|20261031061000|20261031062000|20261031063000|20261126140000|20261126150000|20261126160000|20261126170000|20261222150000)
                 keep=true
                 ;;
             esac
@@ -194,7 +204,8 @@ jobs:
               '20261126150000',
               '20261126160000',
               '20261126170000',
-              '20261204090000'
+              '20261204090000',
+              '20261222150000'
             ];
             missing text[];
           BEGIN

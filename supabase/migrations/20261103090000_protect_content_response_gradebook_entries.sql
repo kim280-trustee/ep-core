@@ -12,19 +12,19 @@ begin
   execute v_new;
 
   select pg_get_functiondef('public.update_learning_manual_gradebook_entry(uuid,text,numeric,numeric,uuid,text,text,boolean,text)'::regprocedure) into v_def;
-  if position($needle$if not found then raise exception 'Manual Gradebook entry was not found'; end if;$needle$ in v_def)=0 then raise exception 'Manual-update guard location not found'; end if;
-  v_new := replace(v_def,$needle$if not found then raise exception 'Manual Gradebook entry was not found'; end if;$needle$,$replacement$if not found then raise exception 'Manual Gradebook entry was not found'; end if;
-  if v_entry.notes->>'source' = 'content_response' then
-    raise exception 'Response-derived grades must be corrected through the original content response workflow';
-  end if;$replacement$);
+  if position($needle$if not found then raise exception 'Manual Gradebook entry was not found';end if;$needle$ in v_def)=0 then raise exception 'Manual-update guard location not found'; end if;
+  v_new := replace(v_def,$needle$if not found then raise exception 'Manual Gradebook entry was not found';end if;$needle$,$replacement$if not found then raise exception 'Manual Gradebook entry was not found';end if;
+ if v_entry.notes->>'source' = 'content_response' then
+   raise exception 'Response-derived grades must be corrected through the original content response workflow';
+ end if;$replacement$);
   execute v_new;
 
   select pg_get_functiondef('public.delete_learning_manual_gradebook_entry(uuid,text)'::regprocedure) into v_def;
-  if position($needle$if not found then raise exception 'Manual Gradebook entry was not found'; end if;$needle$ in v_def)=0 then raise exception 'Manual-delete guard location not found'; end if;
-  v_new := replace(v_def,$needle$if not found then raise exception 'Manual Gradebook entry was not found'; end if;$needle$,$replacement$if not found then raise exception 'Manual Gradebook entry was not found'; end if;
-  if v_entry.notes->>'source' = 'content_response' then
-    raise exception 'Response-derived grades cannot be deleted from the Gradebook';
-  end if;$replacement$);
+  if position($needle$if not found then raise exception 'Manual Gradebook entry was not found';end if;$needle$ in v_def)=0 then raise exception 'Manual-delete guard location not found'; end if;
+  v_new := replace(v_def,$needle$if not found then raise exception 'Manual Gradebook entry was not found';end if;$needle$,$replacement$if not found then raise exception 'Manual Gradebook entry was not found';end if;
+ if v_entry.notes->>'source' = 'content_response' then
+   raise exception 'Response-derived grades cannot be deleted from the Gradebook';
+ end if;$replacement$);
   execute v_new;
 end
 $migration$;
