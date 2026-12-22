@@ -558,6 +558,11 @@ begin
     where tgrelid = 'public.learning_gradebook_entries'::regclass
       and tgname = 'learning_guard_finalized_gradebook_entry_mutation'
       and not tgisinternal
+      and (tgtype & 1) = 1
+      and (tgtype & 2) = 2
+      and (tgtype & 4) = 4
+      and (tgtype & 8) = 8
+      and (tgtype & 16) = 16
   ) then
     raise exception 'Finalized-grade mutation guard trigger is missing';
   end if;
