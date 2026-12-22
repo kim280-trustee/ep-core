@@ -561,6 +561,15 @@ begin
   ) then
     raise exception 'Finalized-grade mutation guard trigger is missing';
   end if;
+
+  if exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.learning_gradebook_entries'::regclass
+      and tgname = 'learning_guard_finalized_gradebook_entry_update'
+      and not tgisinternal
+  ) then
+    raise exception 'The obsolete update-only finalized-grade trigger must be replaced';
+  end if;
   select lower(pg_get_functiondef('public.learning_guard_assessment_result_identity()'::regprocedure))
     into v_definition;
   if position('assessment-result identity is immutable' in v_definition) = 0
