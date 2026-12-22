@@ -17,7 +17,7 @@ const manualUpdate = migration.slice(
   migration.indexOf("create or replace function public.update_learning_manual_gradebook_entry"),
   migration.indexOf("create or replace function public.delete_learning_manual_gradebook_entry"),
 );
-const manualDelete = migration.slice(
+const inclusion = migration.slice(\n  migration.indexOf("create or replace function public.set_learning_gradebook_entry_included"),\n  migration.lastIndexOf("commit;"),\n);\nconst manualDelete = migration.slice(
   migration.indexOf("create or replace function public.delete_learning_manual_gradebook_entry"),
   migration.indexOf("revoke all on function public.update_learning_manual_gradebook_entry"),
 );
@@ -45,7 +45,7 @@ assert.ok(finalize.includes("learning_gradebook_audit_log"), "finalization must 
 assert.ok(manualUpdate.includes("A reason is required when editing a manual grade"), "manual edits must require a reason");
 assert.ok(manualUpdate.includes("btrim(p_reason)"), "manual edit audit reason must be normalized and logged");
 assert.ok(manualDelete.includes("A reason is required when deleting a manual grade"), "manual deletes must require a reason");
-assert.ok(manualDelete.includes("btrim(p_reason)"), "manual delete audit reason must be normalized and logged");
+assert.ok(manualDelete.includes("btrim(p_reason)"), "manual delete audit reason must be normalized and logged");\nassert.ok(inclusion.includes("learning_lock_gradebook_scope"), "inclusion changes must share the gradebook lock");\nassert.ok(inclusion.indexOf("learning_lock_gradebook_scope") < inclusion.indexOf("for update"), "inclusion changes must acquire the scope lock before locking the term grade");
 
 assert.ok(migration.includes("grant execute on function public.calculate_learning_term_grade(uuid, uuid, uuid) to authenticated"), "calculation RPC must remain available to authenticated users");
 assert.ok(migration.includes("grant execute on function public.finalize_learning_term_grade(uuid, uuid, uuid) to authenticated"), "finalization RPC must remain available to authenticated users");
