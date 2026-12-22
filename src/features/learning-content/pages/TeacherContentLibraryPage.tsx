@@ -48,7 +48,9 @@ export default function TeacherContentLibraryPage() {
   const gradeLevels = useQuery({
     queryKey: ["learning", "grade-levels", curriculumId],
     queryFn: () => learningContentService.listGradeLevels(curriculumId),
-    enabled: Boolean(user?.id && curriculumId),
+    // Load the active grade catalogue even when All curricula is selected.
+    // Grade IDs are globally unique, so teachers can filter across curricula.
+    enabled: Boolean(user?.id),
   });
   const subjects = useQuery({
     queryKey: ["learning", "subjects", curriculumId],
@@ -75,8 +77,8 @@ export default function TeacherContentLibraryPage() {
   });
   const gradeObjectiveAlignments = useQuery({
     queryKey: ["learning", "content-library-grade-objective-alignments", curriculumId, gradeLevelId],
-    queryFn: () => learningContentService.listAlignments(undefined, curriculumId, gradeLevelId),
-    enabled: Boolean(user?.id && curriculumId && gradeLevelId),
+    queryFn: () => learningContentService.listAlignments(undefined, curriculumId || undefined, gradeLevelId),
+    enabled: Boolean(user?.id && gradeLevelId),
   });
   const contentObjectiveMap = useQuery({
     queryKey: ["learning", "content-library-objectives", organizationId, content.data?.map((item) => item.id).join(",")],
@@ -165,7 +167,8 @@ export default function TeacherContentLibraryPage() {
   }
 
   const academicFiltersPending = (content.isSuccess && contentObjectiveMap.isPending) ||
-    (Boolean(curriculumId) && (objectiveAlignments.isPending || subjects.isPending || gradeLevels.isPending)) ||
+    gradeLevels.isPending ||
+    (Boolean(curriculumId) && (objectiveAlignments.isPending || subjects.isPending)) ||
     (Boolean(gradeLevelId) && gradeObjectiveAlignments.isPending) ||
     (Boolean(subjectId) && academicCatalog.isPending);
   const academicFiltersError = curricula.isError || subjects.isError || gradeLevels.isError || academicCatalog.isError ||
@@ -197,7 +200,7 @@ export default function TeacherContentLibraryPage() {
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
           <label className="relative block xl:col-span-2"><span className="sr-only">{t("teacherContentLibrary.search")}</span><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("teacherContentLibrary.searchPlaceholder")} className="input w-full pl-10" /></label>
           <label><span className="sr-only">{t("teacherContentLibrary.curriculumLabel")}</span><select value={curriculumId} onChange={(event) => changeCurriculum(event.target.value)} className="input w-full"><option value="">{t("teacherContentLibrary.allCurricula")}</option>{(curricula.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-          <label><span className="sr-only">{t("teacherContentLibrary.gradeLevelLabel")}</span><select value={gradeLevelId} onChange={(event) => setGradeLevelId(event.target.value)} className="input w-full" disabled={!curriculumId || gradeLevels.isPending || !gradeLevels.data?.length}><option value="">{t("teacherContentLibrary.allGrades")}</option>{(gradeLevels.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label><span className="sr-only">{t("teacherContentLibrary.gradeLevelLabel")}</span><select value={gradeLevelId} onChange={(event) => setGradeLevelId(event.target.value)} className="input w-full" disabled={gradeLevels.isPending || !gradeLevels.data?.length}><option value="">{t("teacherContentLibrary.allGrades")}</option>{(gradeLevels.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <label><span className="sr-only">{t("teacherContentLibrary.subjectLabel")}</span><select value={subjectId} onChange={(event) => setSubjectId(event.target.value)} className="input w-full" disabled={subjects.isPending || !subjects.data?.length}><option value="">{t("teacherContentLibrary.allSubjects")}</option>{(subjects.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <label><span className="sr-only">{t("teacherContentLibrary.filterStatus")}</span><select value={status} onChange={(event) => setStatus(event.target.value as LearningContentStatus | "all")} className="input w-full">{statuses.map((value) => <option key={value} value={value}>{value === "all" ? t("teacherContentLibrary.allStatuses") : t(`teacherContentLibrary.status.${value}`)}</option>)}</select></label>
           <label><span className="sr-only">{t("teacherContentLibrary.filterType")}</span><select value={contentType} onChange={(event) => setContentType(event.target.value as LearningContentType | "all")} className="input w-full"><option value="all">{t("teacherContentLibrary.allTypes")}</option>{contentTypes.filter((value): value is LearningContentType => value !== "all").map((value) => <option key={value} value={value}>{t(typeLabels[value])}</option>)}</select></label>
