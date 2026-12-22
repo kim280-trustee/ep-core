@@ -117,17 +117,17 @@ assert.match(page, /const repositoryPackLanguages: Record<string, "en" \| "th">/
 assert.match(page, /setLanguageCode\(repositoryPackLanguages\[pack\.id\] \?\? "en"\)/,
   "Loading a prepared pack must apply its content language without changing portal language preferences.");
 
-assert.match(page, /const expectedLessonCount = parsed\\.reduce/,
+assert.match(page, /const expectedLessonCount = parsed\.reduce/,
   "Prepared pack lesson counts must be verified after grade expansion, including shared-grade packs.");
-assert.match(page, /if \\(expectedLessonCount !== pack\\.lessonCount\\)/,
+assert.match(page, /if \(expectedLessonCount !== pack\.lessonCount\)/,
   "A prepared pack with an incomplete or unexpected parser result must be rejected before import.");
-assert.match(page, /setLoadingRepositoryPack\\(true\\)/,
+assert.match(page, /setLoadingRepositoryPack\(true\)/,
   "The importer must track asynchronous prepared-pack loading.");
-assert.match(page, /finally \\{[\\s\\S]*?setLoadingRepositoryPack\\(false\\)/,
+assert.match(page, /finally \{[\s\S]*?setLoadingRepositoryPack\(false\)/,
   "Prepared-pack loading state must be cleared only for the active request.");
 assert.match(page, /!loadingRepositoryPack/,
   "The import readiness gate must remain closed while a prepared pack is loading.");
-assert.match(page, /disabled=\\{!compatibleRepositoryPacks\\.length \\|\\| loadingRepositoryPack\\}/,
+assert.match(page, /disabled=\{!compatibleRepositoryPacks\.length \|\| loadingRepositoryPack\}/,
   "The pack selector must not start overlapping prepared-pack loads.");
 
 
