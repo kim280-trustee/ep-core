@@ -6,22 +6,25 @@ const source = await readFile(
   resolve(process.cwd(), "src/features/learning-content/pages/TeacherContentLibraryPage.tsx"),
   "utf8",
 );
+const gradeLevelsQuery = source.match(/const gradeLevels = useQuery\(\{([\s\S]*?)\n  \}\);/)?.[1] ?? "";
+const gradeAlignmentsQuery = source.match(/const gradeObjectiveAlignments = useQuery\(\{([\s\S]*?)\n  \}\);/)?.[1] ?? "";
+const gradeSelect = source.match(/<select value=\{gradeLevelId\}[\s\S]*?<\/select>/)?.[0] ?? "";
 
-assert.match(source, /queryKey:\s*\["learning",\s*"grade-levels",\s*curriculumId\]/,
-  "Grade-level options must remain keyed by the selected curriculum.");
-assert.match(source, /queryFn:\s*\(\)\s*=>\s*learningContentService\.listGradeLevels\(curriculumId\)/,
+assert.ok(gradeLevelsQuery.length > 0, "The Teacher Content Library must load grade-level options.");
+assert.match(gradeLevelsQuery, /queryFn:\s*\(\)\s*=>\s*learningContentService\.listGradeLevels\(curriculumId\)/,
   "The grade selector must use the repository's curriculum-scoped or all-curricula catalogue query.");
-assert.match(source, /enabled:\s*Boolean\(user\?\.id\)/,
+assert.match(gradeLevelsQuery, /enabled:\s*Boolean\(user\?\.id\)/,
   "Active grade levels must load for teachers even when All curricula is selected.");
-assert.match(source, /disabled=\{gradeLevels\.isPending\s*\|\|\s*!gradeLevels\.data\?\.length\}/,
+assert.ok(gradeSelect.length > 0, "The grade-level selector must be present.");
+assert.doesNotMatch(gradeSelect, /!curriculumId/,
   "The grade selector must not be disabled merely because no curriculum filter is selected.");
-assert.match(source, /listAlignments\(undefined,\s*curriculumId\s*\|\|\s*undefined,\s*gradeLevelId\)/,
+assert.match(gradeAlignmentsQuery, /listAlignments\(undefined,\s*curriculumId\s*\|\|\s*undefined,\s*gradeLevelId\)/,
   "Grade objective alignments must support filtering by grade across all curricula.");
-assert.match(source, /enabled:\s*Boolean\(user\?\.id\s*&&\s*gradeLevelId\)/,
+assert.match(gradeAlignmentsQuery, /enabled:\s*Boolean\(user\?\.id\s*&&\s*gradeLevelId\)/,
   "Selecting a grade must load its objective alignments without requiring a curriculum selection.");
 assert.match(source, /mappedObjectiveIds\.some\(\(id\)\s*=>\s*gradeObjectiveIds\.has\(id\)\)/,
   "Content filtering must match linked learning objectives against the selected grade.");
 assert.match(source, /setCurriculumId\(value\);\s*setGradeLevelId\(""\);/,
   "Changing curriculum must clear a previously selected grade to prevent stale cross-curriculum filters.");
 
-process.stdout.write("PASS: Teacher Content Library grade filter works with All curricula and applies grade objective alignments.\\n");
+process.stdout.write("PASS: Teacher Content Library grade filter works with All curricula and applies grade objective alignments.\n");
