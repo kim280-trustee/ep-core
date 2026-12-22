@@ -168,6 +168,7 @@ declare
   v_entry_snapshot jsonb;
   v_grading_method text;
   v_grade_scale_id uuid;
+  v_grade_scale_rules jsonb;
 begin
   if (select auth.uid()) is null then raise exception 'Authentication is required'; end if;
 
@@ -238,6 +239,14 @@ begin
       and e.student_user_id = p_student_user_id and e.included_in_grade;
   end if;
 
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'label', r.label, 'minPercentage', r.min_percentage,
+    'maxPercentage', r.max_percentage, 'sequenceNo', r.sequence_no
+  ) order by r.sequence_no, r.min_percentage), '[]'::jsonb)
+  into v_grade_scale_rules
+  from public.learning_grade_scale_rules r
+  where r.grade_scale_id = v_grade_scale_id;
+
   select r.label into v_calculated_letter_grade
   from public.learning_grade_scale_rules r
   where r.grade_scale_id = v_grade_scale_id
@@ -279,6 +288,7 @@ begin
   v_calculation := jsonb_build_object(
     'method', coalesce(v_grading_method, 'weighted_percentage'),
     'gradeScaleId', v_grade_scale_id,
+    'gradeScaleRules', v_grade_scale_rules,
     'entryCount', v_entry_count,
     'totalWeight', v_total_weight,
     'calculatedScore', v_calculated_score,
@@ -336,6 +346,9 @@ declare
   v_organization_id uuid;
   v_grading_method text;
   v_grade_scale_id uuid;
+  v_class_group_id uuid;
+  v_grade_scale_rules jsonb;
+  v_current_grade_scale_rules jsonb;
   v_grade public.learning_term_grades%rowtype;
   v_current_entries jsonb;
   v_expected_score numeric;
@@ -350,8 +363,8 @@ begin
 
   if v_current_user_id is null then raise exception 'Application user record was not found'; end if;
 
-  select cs.organization_id, cs.grading_method, cs.grade_scale_id
-    into v_organization_id, v_grading_method, v_grade_scale_id
+  select cs.organization_id, cs.grading_method, cs.grade_scale_id, cs.class_group_id
+    into v_organization_id, v_grading_method, v_grade_scale_id, v_class_group_id
   from public.learning_class_subjects cs
   where cs.id = p_class_subject_id and cs.status = 'active'
   limit 1;
@@ -375,9 +388,18 @@ begin
   for update;
 
   if not found then raise exception 'Calculate the term grade before finalizing it'; end if;
-  if v_grade.organization_id is distinct from v_organization_id then
-    raise exception 'Term grade organization does not match the active class subject';
+  if v_grade.organization_id is distinct from v_organization_id
+     or v_grade.class_group_id is distinct from v_class_group_id then
+    raise exception 'Term grade organization or class does not match the active class subject';
   end if;
+  if not exists (
+    select 1 from public.learning_class_memberships cm
+    where cm.organization_id = v_organization_id
+      and cm.class_group_id = v_class_group_id
+      and cm.user_id = p_student_user_id
+      and cm.membership_type = 'student'
+      and cm.status = 'active'
+  ) then raise exception 'Student is no longer an active member of the selected class'; end if;
   if v_grade.status = 'finalized' then return v_grade.id; end if;
 
   select coalesce(jsonb_agg(jsonb_build_object(
@@ -398,9 +420,18 @@ begin
     and e.class_subject_id = p_class_subject_id
     and e.student_user_id = p_student_user_id;
 
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'label', r.label, 'minPercentage', r.min_percentage,
+    'maxPercentage', r.max_percentage, 'sequenceNo', r.sequence_no
+  ) order by r.sequence_no, r.min_percentage), '[]'::jsonb)
+  into v_current_grade_scale_rules
+  from public.learning_grade_scale_rules r
+  where r.grade_scale_id = v_grade_scale_id;
+
   if v_grade.calculation->'entries' is distinct from v_current_entries
      or v_grade.calculation->>'method' is distinct from coalesce(v_grading_method, 'weighted_percentage')
-     or v_grade.calculation->>'gradeScaleId' is distinct from v_grade_scale_id::text then
+     or v_grade.calculation->>'gradeScaleId' is distinct from v_grade_scale_id::text
+     or v_grade.calculation->'gradeScaleRules' is distinct from v_current_grade_scale_rules then
     raise exception 'Gradebook data changed after calculation. Recalculate this student grade before finalizing.';
   end if;
 
