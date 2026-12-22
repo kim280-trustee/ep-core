@@ -20,13 +20,13 @@ const [
 ]);
 
 for (const [name, source, flag] of [
-  ["Teacher AI", teacherFunction, "AI_TEACHER_ASSISTANT_ENABLED"],
-  ["Student AI Coach", studentFunction, "AI_STUDENT_COACH_ENABLED"],
+  ["Teacher AI", teacherFunction, "AI_TEACHER_ASSISTANT_DISABLED"],
+  ["Student AI Coach", studentFunction, "AI_STUDENT_COACH_DISABLED"],
 ]) {
   assert.match(source, /ctx\.supabase\.auth\.getUser\(\)/, name + " must verify the authenticated user.");
   assert.ok(source.includes(flag), name + " must retain its deployment kill switch.");
-  assert.ok(source.includes('=== "false"'), name + " must be enabled by default unless explicitly paused.");
-  assert.ok(!source.includes('!== "true"'), name + " must not be disabled merely because the enablement variable is unset.");
+  assert.ok(source.includes('=== "true"'), name + " must be enabled by default unless explicitly paused.");
+  assert.ok(!source.includes('!== "false"'), name + " must not be disabled merely because the kill switch is unset.");
   assert.match(source, /Deno\.env\.get\("OPENAI_API_KEY"\)/, name + " must require a server-side provider key.");
   assert.match(source, /https:\/\/api\.openai\.com\/v1\/responses/, name + " must call the Responses API server-side.");
   assert.match(source, /store:\s*false/, name + " must not request provider-side response storage.");
