@@ -28,6 +28,7 @@
     "validate:learning-pack-import-repository-contract": "node scripts/validate-learning-pack-import-repository-contract.mjs",
     "validate:science-import-completeness-sql": "node scripts/validate-science-import-completeness-sql.mjs",
     "validate:learning-pack-import-integrity": "node scripts/validate-learning-pack-import-integrity.mjs",
+    "validate:prepared-pack-load-integrity": "node scripts/validate-prepared-pack-load-integrity.mjs",
     "validate:teacher-pack-parser-contract": "node scripts/validate-teacher-pack-parser-contract.mjs",
     "validate:learning-content-lifecycle": "node scripts/validate-learning-content-lifecycle-contract.mjs",
     "validate:learning-content-responses": "node scripts/validate-learning-content-response-contract.mjs",
