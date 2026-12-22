@@ -108,7 +108,7 @@ export default {
       }
 
       const model = provider === "cloudflare"
-        ? (Deno.env.get("CLOUDFLARE_AI_MODEL") || "@cf/meta/llama-3.1-8b-instruct")
+        ? (Deno.env.get("CLOUDFLARE_AI_MODEL") || "@cf/google/gemma-4-26b-a4b-it")
         : provider === "groq"
           ? (Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-20b")
           : (Deno.env.get("OPENAI_MODEL") || "gpt-5.5");
