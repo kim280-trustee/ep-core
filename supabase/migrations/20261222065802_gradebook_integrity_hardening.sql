@@ -196,6 +196,32 @@ create trigger learning_guard_assessment_result_gradebook_identity
 before update or delete on public.learning_gradebook_entries
 for each row execute function public.learning_guard_assessment_result_gradebook_identity();
 
+-- Assessment-result identity is source provenance and must never be reassigned.
+-- Score/evaluation fields remain updateable so legitimate re-evaluation can sync.
+create or replace function public.learning_guard_assessment_result_identity()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if new.id is distinct from old.id
+     or new.attempt_id is distinct from old.attempt_id
+     or new.student_user_id is distinct from old.student_user_id
+     or new.organization_id is distinct from old.organization_id then
+    raise exception 'Assessment-result identity is immutable; create a new result for a different attempt or student';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function public.learning_guard_assessment_result_identity() from public, anon, authenticated;
+
+drop trigger if exists learning_guard_assessment_result_identity on public.learning_assessment_results;
+create trigger learning_guard_assessment_result_identity
+before update of id, attempt_id, student_user_id, organization_id
+on public.learning_assessment_results
+for each row execute function public.learning_guard_assessment_result_identity();
+
 -- Recalculate from a serialized snapshot. Preserve an active manual score
 -- override, and derive its letter grade from the override score unless an
 -- explicit override letter is present.
