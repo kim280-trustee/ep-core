@@ -458,5 +458,85 @@ begin
   ) then
     raise exception 'A critical SECURITY DEFINER function does not pin search_path';
   end if;
+
+  -- Gradebook calculation/finalization must share a transaction lock and
+  -- preserve a fresh, override-consistent calculation snapshot.
+  if to_regprocedure('public.learning_lock_gradebook_scope(uuid,uuid,uuid)') is null
+     or to_regprocedure('public.calculate_learning_term_grade(uuid,uuid,uuid)') is null
+     or to_regprocedure('public.finalize_learning_term_grade(uuid,uuid,uuid)') is null then
+    raise exception 'Gradebook locking, calculation or finalization RPC is missing';
+  end if;
+
+  select lower(pg_get_functiondef('public.calculate_learning_term_grade(uuid,uuid,uuid)'::regprocedure))
+    into v_definition;
+  if position('learning_lock_gradebook_scope' in v_definition) = 0
+     or position('override_score' in v_definition) = 0
+     or position('override_grade' in v_definition) = 0
+     or position('appliedscore' in v_definition) = 0
+     or position('gradescalerules' in v_definition) = 0 then
+    raise exception 'Grade calculation does not serialize writes or preserve score/letter overrides';
+  end if;
+
+  select lower(pg_get_functiondef('public.finalize_learning_term_grade(uuid,uuid,uuid)'::regprocedure))
+    into v_definition;
+  if position('learning_lock_gradebook_scope' in v_definition) = 0
+     or position('v_current_entries' in v_definition) = 0
+     or position('gradescalerules' in v_definition) = 0
+     or position('learning_term_grade_history' in v_definition) = 0
+     or position('learning_gradebook_audit_log' in v_definition) = 0
+     or position('active member' in v_definition) = 0 then
+    raise exception 'Grade finalization lacks locking, freshness, enrollment or history/audit checks';
+  end if;
+
+  if not exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.learning_gradebook_entries'::regclass
+      and tgname = 'learning_gradebook_scope_lock'
+      and not tgisinternal
+  ) then
+    raise exception 'Gradebook entry mutation lock trigger is missing';
+  end if;
+
+  if not exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.learning_gradebook_entries'::regclass
+      and tgname = 'learning_guard_assessment_result_gradebook_identity'
+      and not tgisinternal
+  ) then
+    raise exception 'Assessment-result provenance guard trigger is missing';
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.learning_gradebook_entries'::regclass
+      and conname = 'learning_gradebook_entry_assessment_result_fk'
+      and confdeltype = 'r'
+      and confupdtype = 'r'
+  ) then
+    raise exception 'Assessment-result retention FK must restrict deletes and key updates';
+  end if;
+
+  select lower(pg_get_functiondef('public.update_learning_manual_gradebook_entry(uuid,text,numeric,numeric,uuid,text,text,boolean,text)'::regprocedure))
+    into v_definition;
+  if position('a reason is required when editing a manual grade' in v_definition) = 0
+     or position('btrim(p_reason)' in v_definition) = 0
+     or position('learning_gradebook_audit_log' in v_definition) = 0 then
+    raise exception 'Manual grade edit does not enforce and log an audit reason';
+  end if;
+
+  select lower(pg_get_functiondef('public.delete_learning_manual_gradebook_entry(uuid,text)'::regprocedure))
+    into v_definition;
+  if position('a reason is required when deleting a manual grade' in v_definition) = 0
+     or position('btrim(p_reason)' in v_definition) = 0
+     or position('learning_gradebook_audit_log' in v_definition) = 0 then
+    raise exception 'Manual grade deletion does not enforce and log an audit reason';
+  end if;
+
+  if has_function_privilege('anon', 'public.calculate_learning_term_grade(uuid,uuid,uuid)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.finalize_learning_term_grade(uuid,uuid,uuid)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.update_learning_manual_gradebook_entry(uuid,text,numeric,numeric,uuid,text,text,boolean,text)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.delete_learning_manual_gradebook_entry(uuid,text)', 'EXECUTE') then
+    raise exception 'Anonymous role can execute a sensitive gradebook RPC';
+  end if;
 end;
 $learning_security_contract$;
