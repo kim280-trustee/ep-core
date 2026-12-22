@@ -40,6 +40,7 @@
     "validate:learning-assessment-authoring": "node scripts/validate-learning-assessment-authoring.mjs",
     "validate:learning-authentication": "node scripts/validate-learning-authentication.mjs",
     "validate:parent-invitation-onboarding": "node scripts/validate-parent-invitation-onboarding.mjs",
+    "validate:teacher-content-library-filters": "node scripts/validate-teacher-content-library-filters.mjs",
     "test:learning-authentication-browser": "playwright test"
   },
   "dependencies": {
