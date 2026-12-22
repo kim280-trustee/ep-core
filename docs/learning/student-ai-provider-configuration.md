@@ -4,16 +4,16 @@ The Student AI Coach supports centrally managed providers. Students use their ex
 
 ## Recommended pilot provider: Cloudflare Workers AI
 
-Cloudflare Workers AI offers a Free plan allocation of 10,000 Neurons per day. On the Free plan, requests beyond the daily allocation are blocked until the allocation resets or the account upgrades; they are not automatically billed as overage. Keep the account on the Free plan unless E&P explicitly approves a paid upgrade. Check the current model's neuron usage before launch.
+Cloudflare Workers AI offers a Free plan allocation of 10,000 Neurons per day. The recommended model for this pilot is Google's Gemma 4 26B A4B (`@cf/google/gemma-4-26b-a4b-it`), which Cloudflare lists as available on the Workers Free plan and with zero-data-retention handling. On the Free plan, requests beyond the daily allocation are blocked until the allocation resets or the account upgrades; they are not automatically billed as overage. Keep the account on the Free plan unless E&P explicitly approves a paid upgrade. Check the current model's neuron usage before launch.
 
 Configure these Supabase Edge Function secrets:
 
 - `AI_STUDENT_COACH_PROVIDER=cloudflare`
 - `CLOUDFLARE_ACCOUNT_ID=<E&P Cloudflare account ID>`
 - `CLOUDFLARE_API_TOKEN=<server-side token with Workers AI Read and Workers AI Edit permissions>`
-- `CLOUDFLARE_AI_MODEL=@cf/meta/llama-3.1-8b-instruct` (optional; this is the default)
+- `CLOUDFLARE_AI_MODEL=@cf/google/gemma-4-26b-a4b-it` (optional; this is the default)
 
-Cloudflare documents OpenAI-compatible chat-completion endpoints for Workers AI. Standard inference has zero-data-retention handling, and Cloudflare says it does not use Workers AI customer content to train models. Do not enable request-body logging or caching for student prompts.
+Cloudflare documents OpenAI-compatible chat-completion endpoints for Workers AI. Gemma 4 26B A4B supports this endpoint and is marked zero-data-retention in Cloudflare's model catalogue. Cloudflare says it does not use Workers AI customer content to train models. Do not enable request-body logging or caching for student prompts.
 
 The function fails closed if `AI_STUDENT_COACH_PROVIDER` is not explicitly configured. The account ID and API token must remain server-side and must never be added to frontend environment variables, source control, or client requests.
 
