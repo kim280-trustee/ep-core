@@ -546,5 +546,12 @@ begin
      or position('learning_lock_gradebook_scope' in v_definition) > position('from public.learning_term_grades' in v_definition) then
     raise exception 'Grade inclusion changes must acquire the shared scope lock before locking the term-grade row';
   end if;
+
+  select lower(pg_get_functiondef('public.learning_guard_finalized_gradebook_entry_mutation()'::regprocedure))
+    into v_definition;
+  if position('source term grade is finalized' in v_definition) = 0
+     or position('destination term grade is finalized' in v_definition) = 0 then
+    raise exception 'Gradebook mutation guard must reject finalized source and destination scopes';
+  end if;
 end;
 $learning_security_contract$;
