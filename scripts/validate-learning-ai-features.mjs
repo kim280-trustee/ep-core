@@ -36,7 +36,7 @@ assert.match(studentFunction, /AI_STUDENT_COACH_PROVIDER/, "Student AI must allo
 assert.match(studentFunction, /CLOUDFLARE_API_TOKEN/, "Student AI must support a server-side Cloudflare token.");
 assert.match(studentFunction, /CLOUDFLARE_ACCOUNT_ID/, "Student AI must require the Cloudflare account identifier.");
 assert.match(studentFunction, /api\.cloudflare\.com\/client\/v4\/accounts\//, "Student AI must call Cloudflare's account-scoped API.");
-assert.match(studentFunction, /@cf\/meta\/llama-3\.1-8b-instruct/, "Student AI must have a supported Cloudflare model default.");
+assert.match(studentFunction, /@cf\/google\/gemma-4-26b-a4b-it/, "Student AI must have a supported Cloudflare model default.");
 assert.match(studentFunction, /if \(!provider\)/, "Student AI must fail closed until a provider is explicitly configured.");
 assert.match(studentFunction, /containsPersonalData\(question\)/, "Student AI must reject common direct identifiers in learner questions.");
 assert.match(studentFunction, /redactPersonalData\(JSON\.stringify\(version\.body/, "Student AI must redact common direct identifiers from published lesson context.");
