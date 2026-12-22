@@ -168,6 +168,10 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:learning-authentication
 
+      - name: Validate parent invitation onboarding and retry safeguards
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:parent-invitation-onboarding
+
       - name: Build production application
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run build
