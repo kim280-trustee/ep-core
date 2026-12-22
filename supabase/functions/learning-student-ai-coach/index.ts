@@ -40,9 +40,18 @@ export default {
         return Response.json({ error: "The AI learning coach is temporarily disabled by deployment configuration. Please try again later." }, { status: 503 });
       }
 
-      const apiKey = Deno.env.get("OPENAI_API_KEY");
+      // Student AI supports a centrally managed provider. Students never receive provider credentials.
+      // Groq is OpenAI-compatible and can be selected without changing the student-facing portal.
+      const provider = (Deno.env.get("AI_STUDENT_COACH_PROVIDER") || "openai").toLowerCase();
+      if (provider !== "openai" && provider !== "groq") {
+        return Response.json({ error: "The configured AI provider is not supported. Please contact an administrator." }, { status: 503 });
+      }
+      const apiKey = provider === "groq"
+        ? Deno.env.get("GROQ_API_KEY")
+        : Deno.env.get("OPENAI_API_KEY");
       if (!apiKey) {
-        return Response.json({ error: "AI coaching is not configured yet. An administrator must configure the server-side OPENAI_API_KEY secret." }, { status: 503 });
+        const requiredSecret = provider === "groq" ? "GROQ_API_KEY" : "OPENAI_API_KEY";
+        return Response.json({ error: `AI coaching is not configured yet. An administrator must add the server-side ${requiredSecret} secret.` }, { status: 503 });
       }
 
       // The user-scoped client must be able to read this published item and version.
@@ -72,7 +81,9 @@ export default {
         return Response.json({ error: "This item does not have a published version available for coaching yet." }, { status: 409 });
       }
 
-      const model = Deno.env.get("OPENAI_MODEL") || "gpt-5.5";
+      const model = provider === "groq"
+        ? (Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-20b")
+        : (Deno.env.get("OPENAI_MODEL") || "gpt-5.5");
       const { data: quotaRows, error: quotaError } = await ctx.supabase.rpc(
         "reserve_learning_student_ai_coach",
         { p_organization_id: organizationId, p_model: model },
@@ -135,37 +146,50 @@ export default {
         question,
       ].join("\n");
 
-      const response = await fetch("https://api.openai.com/v1/responses", {
+      const providerUrl = provider === "groq"
+        ? "https://api.groq.com/openai/v1/chat/completions"
+        : "https://api.openai.com/v1/responses";
+      const providerPayload = provider === "groq"
+        ? {
+            model,
+            messages: [
+              { role: "system", content: instructions },
+              { role: "user", content: input },
+            ],
+            max_tokens: 1000,
+            temperature: 0.4,
+          }
+        : { model, instructions, input, max_output_tokens: 1000, store: false };
+
+      const response = await fetch(providerUrl, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          model,
-          instructions,
-          input,
-          max_output_tokens: 1000,
-          store: false,
-        }),
+        body: JSON.stringify(providerPayload),
       });
 
       if (!response.ok) {
-        const detail = await response.text().catch(() => "");
-        console.error("Student AI coach provider error", response.status, detail.slice(0, 300));
+        // Do not log provider response bodies: they may echo submitted student content.
+        console.error("Student AI coach provider error", provider, response.status);
         return Response.json({ error: "The AI coach could not respond right now. Your question was not saved; try again later." }, { status: 502 });
       }
 
       const result = await response.json();
-      const coachResponse = Array.isArray(result.output)
-        ? result.output
-            .filter((entry: { type?: string }) => entry?.type === "message")
-            .flatMap((entry: { content?: Array<{ type?: string; text?: string }> }) => entry.content ?? [])
-            .filter((entry: { type?: string }) => entry?.type === "output_text")
-            .map((entry: { text?: string }) => entry.text ?? "")
-            .join("\n")
-            .trim()
-        : "";
+      const coachResponse = provider === "groq"
+        ? (typeof result.choices?.[0]?.message?.content === "string"
+            ? result.choices[0].message.content.trim()
+            : "")
+        : (Array.isArray(result.output)
+            ? result.output
+                .filter((entry: { type?: string }) => entry?.type === "message")
+                .flatMap((entry: { content?: Array<{ type?: string; text?: string }> }) => entry.content ?? [])
+                .filter((entry: { type?: string }) => entry?.type === "output_text")
+                .map((entry: { text?: string }) => entry.text ?? "")
+                .join("\n")
+                .trim()
+            : "");
 
       if (!coachResponse) {
         return Response.json({ error: "The AI coach returned an empty response. Please try again." }, { status: 502 });
