@@ -56,6 +56,14 @@ async function mockParentSupabase(page) {
       created_at: "2026-01-01T00:00:00Z",
     };
 
+    if (path === "/auth/v1/otp" && method === "POST") {
+      const payload = request.postDataJSON();
+      if (payload.create_user !== false) {
+        return reply({ message: "Invitation sign-in must not create accounts" }, 400);
+      }
+      return reply({});
+    }
+
     if (path === "/auth/v1/token" && method === "POST") {
       const payload = request.postDataJSON();
       if (url.searchParams.get("grant_type") === "refresh_token") {
@@ -415,6 +423,19 @@ test.describe("Parent Portal end-to-end acceptance", () => {
     await expect(page.getByText("Booking requests")).toBeVisible();
     await expect(page.getByText("Requested", { exact: true })).toBeVisible();
     await expect(page.getByText(/Learner: Pilot Student/)).toBeVisible();
+  });
+
+  test("lets an existing invited parent request a sign-in link without creating a new account", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email address").fill(parent.email);
+    await page.getByRole("button", { name: "Parent invited? Email me a sign-in link" }).click();
+    await expect(page.getByRole("status")).toContainText(parent.email);
+  });
+
+  test("keeps the invitation callback accessible before parent portal access is granted", async ({ page }) => {
+    await page.goto("/parent/invite");
+    await expect(page.getByRole("alert")).toContainText("This invitation could not be opened");
+    await expect(page.getByText("Access denied")).toHaveCount(0);
   });
 
   test("handles a missing parent invitation without changing account data", async ({ page }) => {
