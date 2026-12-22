@@ -2,19 +2,26 @@
 
 The Student AI Coach supports centrally managed providers. Students use their existing E&P Learning accounts; they never create provider accounts or receive API credentials.
 
-## Optional provider adapter: Groq
+## Recommended pilot provider: Cloudflare Workers AI
 
-Groq is an optional provider adapter, not a guaranteed free service. Its published production-model rates are usage-based and may change. Do not enable it until E&P has reviewed the current pricing, set a spending limit where available, and explicitly approved the expected cost. A free developer account or rate-limited plan must not be assumed to mean all inference is free.
+Cloudflare Workers AI offers a Free plan allocation of 10,000 Neurons per day. On the Free plan, requests beyond the daily allocation are blocked until the allocation resets or the account upgrades; they are not automatically billed as overage. Keep the account on the Free plan unless E&P explicitly approves a paid upgrade. Check the current model's neuron usage before launch.
 
-Set these Supabase Edge Function secrets:
+Configure these Supabase Edge Function secrets:
 
-- `AI_STUDENT_COACH_PROVIDER=groq`
-- `GROQ_API_KEY=<secret generated in the E&P-owned GroqCloud account>`
-- `GROQ_MODEL=openai/gpt-oss-20b` (or another currently available production model)
+- `AI_STUDENT_COACH_PROVIDER=cloudflare`
+- `CLOUDFLARE_ACCOUNT_ID=<E&P Cloudflare account ID>`
+- `CLOUDFLARE_API_TOKEN=<server-side token with Workers AI Read and Workers AI Edit permissions>`
+- `CLOUDFLARE_AI_MODEL=@cf/meta/llama-3.1-8b-instruct` (optional; this is the default)
 
-The function fails closed if `AI_STUDENT_COACH_PROVIDER` is not explicitly configured. The API key must be stored as a server-side Supabase secret and must never be added to frontend environment variables, source control, or client requests.
+Cloudflare documents OpenAI-compatible chat-completion endpoints for Workers AI. Standard inference has zero-data-retention handling, and Cloudflare says it does not use Workers AI customer content to train models. Do not enable request-body logging or caching for student prompts.
 
-To use OpenAI instead, set `AI_STUDENT_COACH_PROVIDER=openai`, configure `OPENAI_API_KEY`, and optionally set `OPENAI_MODEL`.
+The function fails closed if `AI_STUDENT_COACH_PROVIDER` is not explicitly configured. The account ID and API token must remain server-side and must never be added to frontend environment variables, source control, or client requests.
+
+## Optional paid alternatives
+
+Groq is available as an optional adapter, but its published production-model rates are usage-based. Do not enable it without explicit E&P cost approval. Set `AI_STUDENT_COACH_PROVIDER=groq`, `GROQ_API_KEY`, and optionally `GROQ_MODEL`.
+
+OpenAI is also retained as an alternative. Set `AI_STUDENT_COACH_PROVIDER=openai`, configure `OPENAI_API_KEY`, and optionally set `OPENAI_MODEL`.
 
 ## Privacy and student safeguards
 
@@ -24,7 +31,7 @@ To use OpenAI instead, set `AI_STUDENT_COACH_PROVIDER=openai`, configure `OPENAI
 - Provider error bodies are not written to application logs because they may echo submitted content.
 - The function rejects common email, phone-number and student/national-ID patterns in student questions and redacts those patterns from lesson titles and lesson context. This cannot reliably detect names or every form of personal information.
 - Do not send student names, student IDs, contact details, grades, parent details, or other identifiable/sensitive student information to an external provider.
-- Groq's Trust Center says inputs/outputs may be retained for up to 30 days in certain reliability or abuse-monitoring circumstances. Enable Global Zero Data Retention in the provider console before any pilot involving student-generated content, and verify the setting.
+- For Cloudflare Workers AI, verify the current Zero Data Retention commitments and disable any application logging/caching that could retain prompt bodies. For Groq, enable Global Zero Data Retention before any pilot; its Trust Center describes limited retention exceptions.
 - The school must complete its student/parent notice, applicable privacy review and any required agreements/consents before sending real student content to an external provider. Recheck current provider terms, data location, retention controls, available models and pricing before launch.
 
 ## Deployment
