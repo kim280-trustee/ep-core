@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const runtime = readFileSync("src/features/learning-dashboard/pages/LearningAssessmentRuntimePage.tsx", "utf8");
+const runtime = readFileSync("src/features/learning-dashboard/pages/LearningAssessmentRuntimePage.tsx", "utf8").replace(/\r\n/g, "\n");
 
 assert.ok(runtime.includes("useRef<Promise<void>>(Promise.resolve())"), "answer writes must use a persistent promise queue");
 assert.ok(runtime.includes("answerSaveQueue.current = queuedSave"), "each save must extend the queue");
