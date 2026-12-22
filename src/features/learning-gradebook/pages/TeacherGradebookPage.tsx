@@ -41,7 +41,7 @@ export default function TeacherGradebookPage() {
   const update=useMutation({mutationFn:(v:{entry:LearningGradebookEntry;status:string;comment:string;late:boolean;reason:string})=>learningGradebookService.updateManualEntry({entryId:v.entry.id,title:v.entry.title,score:v.entry.score,maxScore:v.entry.maxScore,categoryId:v.entry.categoryId,status:v.status,comment:v.comment,late:v.late,reason:v.reason}),onSuccess:()=>{setEditing(null);void qc.invalidateQueries({queryKey:["learning","teacher-gradebook-entries"]});void qc.invalidateQueries({queryKey:["learning","teacher-term-grades"]})}});
   const remove=useMutation({mutationFn:(v:{id:string;reason:string})=>learningGradebookService.deleteManualEntry(v.id,v.reason),onSuccess:()=>{void qc.invalidateQueries({queryKey:["learning","teacher-gradebook-entries"]});void qc.invalidateQueries({queryKey:["learning","teacher-term-grades"]})}}); const toggleIncluded=useMutation({mutationFn:(v:{id:string;included:boolean;reason:string})=>learningGradebookService.setEntryIncludedInGrade(v.id,v.included,v.reason),onSuccess:()=>{void qc.invalidateQueries({queryKey:["learning","teacher-gradebook-entries"]});void qc.invalidateQueries({queryKey:["learning","teacher-term-grades"]});void qc.invalidateQueries({queryKey:["learning","gradebook-audit"]})}});
   const calculate=useMutation({mutationFn:(id:string)=>learningGradebookService.calculateTermGrade({termId:selectedTermId,classSubjectId:selectedSubjectId,studentUserId:id}),onSuccess:()=>void qc.invalidateQueries({queryKey:["learning","teacher-term-grades"]})});
-  const finalize=useMutation({mutationFn:(id:string)=>learningGradebookService.finalizeTermGrade({termId:selectedTermId,classSubjectId:selectedSubjectId,studentUserId:id}),onSuccess:()=>void qc.invalidateQueries({queryKey:["learning","teacher-term-grades"]})});
+  const finalize=useMutation({mutationFn:(id:string)=>learningGradebookService.finalizeTermGrade({termId:selectedTermId,classSubjectId:selectedSubjectId,studentUserId:id}),onSuccess:()=>{void qc.invalidateQueries({queryKey:["learning","teacher-term-grades"]});void qc.invalidateQueries({queryKey:["learning","gradebook-audit",selectedTermId,selectedSubjectId]})}});
   const override=useMutation({mutationFn:(v:{id:string;score:number;grade:string;reason:string})=>learningGradebookService.overrideTermGrade({termId:selectedTermId,classSubjectId:selectedSubjectId,studentUserId:v.id,score:v.score,grade:v.grade,reason:v.reason}),onSuccess:()=>void qc.invalidateQueries({queryKey:["learning","teacher-term-grades"]})});
   const reopen=useMutation({mutationFn:(id:string)=>{const reason=window.prompt(t("teacherGradebookValidation.reopenReasonPrompt"));if(!reason?.trim())throw new Error(t("teacherGradebookValidation.reasonRequired"));return learningGradebookService.reopenTermGrade({termId:selectedTermId,classSubjectId:selectedSubjectId,studentUserId:id,reason})},onSuccess:()=>void qc.invalidateQueries({queryKey:["learning","teacher-term-grades"]})});
 
@@ -186,10 +186,17 @@ export default function TeacherGradebookPage() {
 
             <button
               type="button"
-              onClick={() => finalize.mutate(student.membership.userId)}
-              className="rounded-lg bg-slate-900 px-2.5 py-2 text-xs font-semibold text-white"
+              disabled={finalize.isPending}
+              onClick={() => {
+                const confirmation = t("teacherGradebookValidation.finalizeConfirmation")
+                  .replace("{student}", student.name)
+                  .replace("{term}", selectedTerm?.name ?? "term")
+                  .replace("{score}", grade.score.toFixed(2));
+                if (window.confirm(confirmation)) finalize.mutate(student.membership.userId);
+              }}
+              className="rounded-lg bg-slate-900 px-2.5 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {t("teacherUi.finalize")}
+              {finalize.isPending ? t("teacherGradebookValidation.finalizing") : t("teacherUi.finalize")}
             </button>
           </>
         )}
