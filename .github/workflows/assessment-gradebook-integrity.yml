@@ -1,0 +1,38 @@
+name: Assessment and Gradebook Integrity
+
+on:
+  push:
+    branches:
+      - feature/assessment-gradebook-v1-completion-20261222
+  pull_request:
+    branches:
+      - integration/paul-edna-reconciled-20261221
+
+concurrency:
+  group: assessment-gradebook-integrity-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Gradebook integrity SQL contract
+        run: npm run validate:learning-gradebook-integrity
+      - name: Assessment runtime contract
+        run: npm run validate:learning-assessment-runtime
+      - name: Teacher assessment review contract
+        run: npm run validate:teacher-assessment-review
+      - name: TypeScript and production build
+        run: npm run build
