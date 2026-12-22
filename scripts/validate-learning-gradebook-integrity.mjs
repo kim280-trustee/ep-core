@@ -5,6 +5,8 @@ const migration = readFileSync(
   "supabase/migrations/20261222150000_gradebook_integrity_hardening.sql",
   "utf8",
 );
+const gradebookRepository = readFileSync("src/features/learning-gradebook/repositories/learning-gradebook.repository.ts", "utf8");
+const gradebookService = readFileSync("src/features/learning-gradebook/services/learning-gradebook.service.ts", "utf8");
 const calc = migration.slice(
   migration.indexOf("create or replace function public.calculate_learning_term_grade"),
   migration.indexOf("revoke all on function public.calculate_learning_term_grade"),
@@ -60,5 +62,7 @@ assert.ok(inclusion.indexOf("learning_lock_gradebook_scope") < inclusion.indexOf
 
 assert.ok(migration.includes("grant execute on function public.calculate_learning_term_grade(uuid, uuid, uuid) to authenticated"), "calculation RPC must remain available to authenticated users");
 assert.ok(migration.includes("grant execute on function public.finalize_learning_term_grade(uuid, uuid, uuid) to authenticated"), "finalization RPC must remain available to authenticated users");
+assert.match(gradebookRepository, /reason:string/, "manual grade edits and deletes must require an audit reason in the repository API");
+assert.match(gradebookService, /deleteManualEntry:\(entryId:string,reason:string\)/, "manual grade deletion must require an audit reason in the service API");
 
 console.log("Gradebook integrity SQL contract passed: shared locking, override consistency, freshness, audit reasons and assessment-result retention.");
