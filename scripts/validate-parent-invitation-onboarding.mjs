@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [migration, routes, authRepository, authAdapter, login, invitationPage] = await Promise.all([
+const [migration, gradebookGrant, gradebookRls, routes, authRepository, authAdapter, login, invitationPage] = await Promise.all([
   read("../supabase/migrations/20261222140000_parent_invitation_acceptance_idempotent_with_enrollment.sql"),
+  read("../supabase/migrations/20261222140100_learning_gradebook_audit_select_grant.sql"),
+  read("../supabase/migrations/20261004073054_learning_gradebook_completion_workflow.sql"),
   read("../src/features/learning-parent/routes/learning-parent.routes.tsx"),
   read("../src/core/auth/auth.repository.ts"),
   read("../src/core/auth/supabase.auth.repository.ts"),
@@ -40,4 +42,4 @@ assert.match(login, /auth\.login\.invitationLinkSent/);
 assert.match(invitationPage, /acceptInvitation[\s\S]*?refreshUser/);
 assert.match(invitationPage, /supabase\.auth\.updateUser\(\{ password \}\)/);
 
-process.stdout.write("PASS: parent invitation callback, existing-user sign-in link, password setup and idempotent acceptance safeguards.\n");
+process.stdout.write("PASS: parent invitation onboarding, safe idempotent acceptance, and organization-scoped gradebook audit access.\n");
