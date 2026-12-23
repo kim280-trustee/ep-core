@@ -189,6 +189,9 @@ export default {
             ],
             max_tokens: 1000,
             temperature: 0.4,
+            ...(provider === "cloudflare"
+              ? { chat_template_kwargs: { enable_thinking: false } }
+              : {}),
           }
         : { model, instructions, input, max_output_tokens: 1000, store: false };
 
@@ -208,17 +211,24 @@ export default {
       }
 
       const result = await response.json();
+      const chatMessageContent = result.choices?.[0]?.message?.content;
       const coachResponse = provider === "groq" || provider === "cloudflare"
-        ? (typeof result.choices?.[0]?.message?.content === "string"
-            ? result.choices[0].message.content.trim()
-            : "")
+        ? (typeof chatMessageContent === "string"
+            ? chatMessageContent.trim()
+            : Array.isArray(chatMessageContent)
+              ? chatMessageContent
+                  .filter((part: { type?: string; text?: string }) => part?.type === "text" && typeof part.text === "string")
+                  .map((part: { text?: string }) => part.text ?? "")
+                  .join("\\n")
+                  .trim()
+              : "")
         : (Array.isArray(result.output)
             ? result.output
                 .filter((entry: { type?: string }) => entry?.type === "message")
                 .flatMap((entry: { content?: Array<{ type?: string; text?: string }> }) => entry.content ?? [])
                 .filter((entry: { type?: string }) => entry?.type === "output_text")
                 .map((entry: { text?: string }) => entry.text ?? "")
-                .join("\n")
+                .join("\\n")
                 .trim()
             : "");
 
