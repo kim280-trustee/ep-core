@@ -61,7 +61,7 @@ function cleanTextForSpeech(markdown: string) {
     .replace(/^\s{0,3}>\s?/gm, "")
     .replace(/^\s*\|?[-:| ]+\|[-:| ]*$/gm, "")
     .replace(/`([^`]+)`/g, "$1")
-    .replace(/\\\\([\\\\`*_{}\[\]()#+.!>|~-])/g, "$1")
+    .replace(/\\\\([\\\\`*_{}[]()#+.!>|~-])/g, "$1")
     .replace(/[*_~]{1,3}/g, "")
     .replace(/[|]/g, " ")
     .replace(/&nbsp;/gi, " ")
