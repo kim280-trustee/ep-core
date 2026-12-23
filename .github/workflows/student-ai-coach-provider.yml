@@ -1,0 +1,27 @@
+name: Student AI Coach provider validation
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/learning-student-ai-coach/**"
+      - "src/features/learning-dashboard/pages/LearningAICoachPage.tsx"
+      - "supabase/migrations/20261018030000_learning_student_ai_coach.sql"
+      - "scripts/validate-student-ai-coach-provider.mjs"
+      - ".github/workflows/student-ai-coach-provider.yml"
+  push:
+    branches:
+      - "feature/student-ai-cloudflare-standalone-20261223"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-student-ai-coach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate Student AI Coach safeguards
+        run: node scripts/validate-student-ai-coach-provider.mjs
