@@ -49,6 +49,33 @@ type SpeechRecognitionInstance = {
 };
 type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 
+function cleanTextForSpeech(markdown: string) {
+  return markdown
+    .replace(/\r\n?/g, "\n")
+    .replace(/```[\w-]*\s*\n?([\s\S]*?)```/g, "$1")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/<https?:\/\/[^>]+>/g, "")
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+    .replace(/^\s{0,3}(?:[-*+]\s+|\d+[.)]\s+)/gm, "")
+    .replace(/^\s{0,3}>\s?/gm, "")
+    .replace(/^\s*\|?[-:| ]+\|[-:| ]*$/gm, "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\\\\([\\\\`*_{}\[\]()#+.!>|~-])/g, "$1")
+    .replace(/[*_~]{1,3}/g, "")
+    .replace(/[|]/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "and")
+    .replace(/&lt;/gi, "less than")
+    .replace(/&gt;/gi, "greater than")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/[ \t]+/g, " ")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(". ");
+}
 function errorFrom(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback;
 }
@@ -141,7 +168,12 @@ export default function LearningAICoachPage() {
       return;
     }
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(response);
+    const speechText = cleanTextForSpeech(response);
+    if (!speechText) {
+      setSpeechError(t("studentUi.aiCoachReadAloudUnsupported"));
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(speechText);
     utterance.lang = speechOutputLanguage;
     utterance.rate = 0.9;
     utterance.onend = () => setIsSpeaking(false);
