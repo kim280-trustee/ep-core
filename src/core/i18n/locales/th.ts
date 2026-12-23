@@ -1724,6 +1724,9 @@ export const th = {
     aiCoachReadyHelp: "เลือกบทเรียนที่เผยแพร่แล้วและถามคำถามที่ชัดเจนหนึ่งข้อเพื่อรับคำใบ้และฝึกฝนแบบมีคำแนะนำ",
     aiCoachReviewAssignments: "ตรวจดูงานที่มอบหมาย",
     lesson: "บทเรียน",
+    aiCoachYourAnswers: "คำตอบของคุณ",
+    aiCoachAnswersPlaceholder: "พิมพ์คำตอบของคุณที่นี่ คุณสามารถตอบทั้งสองข้อในข้อความเดียวได้",
+    aiCoachCheckAnswers: "ตรวจคำตอบของฉัน"
     aiCoachReadAloudLanguage: "ภาษาสำหรับอ่านข้อความออกเสียง",
     aiCoachStopAudio: "หยุดเสียง",
     aiCoachReadResponseAloud: "อ่านข้อความออกเสียง",
