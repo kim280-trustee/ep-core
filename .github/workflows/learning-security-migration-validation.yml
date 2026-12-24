@@ -17,8 +17,9 @@ permissions:
   contents: read
 
 concurrency:
-  # All refs share one isolated Supabase port range; serialize security replays.
-  group: learning-security-migrations
+  # Each hosted runner has an isolated Supabase stack and port range.
+  # Keep retries for the same ref serialized without blocking other PRs.
+  group: learning-security-migrations-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
