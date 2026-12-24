@@ -39,6 +39,10 @@ export interface PlatformAdminConsole {
     id: string; actor_auth_user_id: string; action: string; target_type: string;
     target_id: string | null; reason: string | null; created_at: string;
   }>;
+  admins: Array<{
+    auth_user_id: string; access_level: "owner" | "operations" | "support";
+    is_active: boolean; created_at: string; updated_at: string;
+  }>;
 }
 
 type RpcClient = {
@@ -55,7 +59,15 @@ export async function getPlatformAdminConsole(): Promise<PlatformAdminConsole> {
   if (!data || typeof data !== "object") {
     throw new Error("The platform administrator response was empty.");
   }
-  return data as PlatformAdminConsole;
+  const consoleData = data as PlatformAdminConsole;
+  if (consoleData.access_level === "owner") {
+    const { data: admins, error: adminError } = await rpcClient.rpc("platform_admin_list_admins");
+    if (adminError) throw new Error(adminError.message);
+    consoleData.admins = Array.isArray(admins) ? admins as PlatformAdminConsole["admins"] : [];
+  } else {
+    consoleData.admins = [];
+  }
+  return consoleData;
 }
 
 export async function updateOrganizationStatus(
@@ -156,6 +168,18 @@ export async function createIndividualSubscription(input: {
     p_period_start: input.periodStart,
     p_period_end: input.periodEnd,
     p_trial_ends_at: input.trialEndsAt,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function setPlatformAdminAccess(input: {
+  authUserId: string; accessLevel: "operations" | "support"; isActive: boolean; reason: string;
+}): Promise<void> {
+  const { error } = await rpcClient.rpc("platform_admin_set_admin_access", {
+    p_auth_user_id: input.authUserId,
+    p_access_level: input.accessLevel,
+    p_is_active: input.isActive,
+    p_reason: input.reason,
   });
   if (error) throw new Error(error.message);
 }
