@@ -144,7 +144,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          api_schemas="$(awk '/^\\[api\\]/{in_api=1;next} /^\\[/{in_api=0} in_api && /^schemas[[:space:]]*=/{print;exit}' supabase/config.toml)"
+          api_schemas="$(awk 'index($0, "[api]") == 1 {in_api=1;next} substr($0,1,1)=="[" {in_api=0} in_api && index($0, "schemas") == 1 {print;exit}' supabase/config.toml)"
           if [ -z "$api_schemas" ] || grep -Eq '"private"' <<< "$api_schemas"; then
             echo "PostgREST API schemas must be explicitly configured without the private schema"
             exit 1
