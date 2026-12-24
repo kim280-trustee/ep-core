@@ -65,6 +65,9 @@ create index if not exists tenant_subscriptions_tenant_status_idx
   on private.tenant_subscriptions (tenant_id, status);
 create index if not exists tenant_subscriptions_period_end_idx
   on private.tenant_subscriptions (current_period_end);
+create unique index if not exists tenant_subscriptions_one_current_per_tenant_idx
+  on private.tenant_subscriptions (tenant_id)
+  where status in ('trialing', 'active', 'past_due');
 
 create table if not exists private.billing_invoices (
   id uuid primary key default gen_random_uuid(),
@@ -125,13 +128,29 @@ create table if not exists private.individual_subscriptions (
 );
 create index if not exists individual_subscriptions_user_status_idx
   on private.individual_subscriptions (auth_user_id, status);
+create unique index if not exists individual_subscriptions_one_current_per_user_idx
+  on private.individual_subscriptions (auth_user_id)
+  where status in ('trialing', 'active', 'past_due');
+
+alter table private.tenant_subscriptions
+  add constraint tenant_subscriptions_id_tenant_unique unique (id, tenant_id);
+alter table private.individual_subscriptions
+  add constraint individual_subscriptions_id_user_unique unique (id, auth_user_id);
 
 alter table private.billing_invoices
   alter column tenant_id drop not null,
   add column if not exists auth_user_id uuid references auth.users(id) on delete restrict,
   add column if not exists individual_subscription_id uuid references private.individual_subscriptions(id) on delete restrict,
   add constraint billing_invoices_single_account_owner_check
-    check ((tenant_id is not null) <> (auth_user_id is not null));
+    check ((tenant_id is not null) <> (auth_user_id is not null)),
+  add constraint billing_invoices_tenant_subscription_owner_fk
+    foreign key (subscription_id, tenant_id)
+    references private.tenant_subscriptions(id, tenant_id) on delete restrict,
+  add constraint billing_invoices_individual_subscription_owner_fk
+    foreign key (individual_subscription_id, auth_user_id)
+    references private.individual_subscriptions(id, auth_user_id) on delete restrict,
+  add constraint billing_invoices_one_subscription_reference_check
+    check (not (subscription_id is not null and individual_subscription_id is not null));
 
 
 alter table private.platform_admins enable row level security;
