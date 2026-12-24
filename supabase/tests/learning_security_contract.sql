@@ -769,21 +769,38 @@ begin
     where schemaname = 'public'
       and qual = 'true'
       and not (
-        (tablename = 'learning_countries' and policyname = 'learning_countries_read')
-        or (tablename = 'learning_curricula' and policyname = 'learning_curricula_read')
-        or (tablename = 'learning_curriculum_subjects' and policyname = 'learning_curriculum_subjects_read')
-        or (tablename = 'learning_education_systems' and policyname = 'learning_education_systems_read')
-        or (tablename = 'learning_grade_levels' and policyname = 'learning_grade_levels_read')
-        or (tablename = 'learning_objective_alignments' and policyname = 'learning_objective_alignments_read')
-        or (tablename = 'learning_objective_prerequisites' and policyname = 'learning_objective_prerequisites_read')
-        or (tablename = 'learning_objectives' and policyname = 'learning_objectives_read')
-        or (tablename = 'learning_skills' and policyname = 'learning_skills_read')
-        or (tablename = 'learning_subjects' and policyname = 'learning_subjects_read')
-        or (tablename = 'learning_topics' and policyname = 'learning_topics_read')
-        or (tablename = 'permissions' and policyname = 'authenticated_users_can_read_permissions')
+        cmd = 'SELECT'
+        and not ('anon' = any(roles))
+        and not ('public' = any(roles))
+        and (
+          (tablename = 'learning_countries' and policyname = 'learning_countries_read')
+          or (tablename = 'learning_curricula' and policyname = 'learning_curricula_read')
+          or (tablename = 'learning_curriculum_subjects' and policyname = 'learning_curriculum_subjects_read')
+          or (tablename = 'learning_education_systems' and policyname = 'learning_education_systems_read')
+          or (tablename = 'learning_grade_levels' and policyname = 'learning_grade_levels_read')
+          or (tablename = 'learning_objective_alignments' and policyname = 'learning_objective_alignments_read')
+          or (tablename = 'learning_objective_prerequisites' and policyname = 'learning_objective_prerequisites_read')
+          or (tablename = 'learning_objectives' and policyname = 'learning_objectives_read')
+          or (tablename = 'learning_skills' and policyname = 'learning_skills_read')
+          or (tablename = 'learning_subjects' and policyname = 'learning_subjects_read')
+          or (tablename = 'learning_topics' and policyname = 'learning_topics_read')
+          or (tablename = 'permissions' and policyname = 'authenticated_users_can_read_permissions')
+        )
       )
   ) then
-    raise exception 'A new broad-true SELECT policy requires explicit security review and allowlisting';
+    raise exception 'A broad-true policy must be an allowlisted authenticated SELECT policy';
+  end if;
+
+  -- No API policy may grant unconditional INSERT/UPDATE access through a
+  -- true WITH CHECK expression. This catches write policies separately from
+  -- the SELECT visibility allowlist above.
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname in ('public', 'storage')
+      and with_check = 'true'
+  ) then
+    raise exception 'An RLS policy contains an unconditional true WITH CHECK expression';
   end if;
 end;
 $learning_production_security_baseline$;
