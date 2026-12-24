@@ -4,6 +4,10 @@ declare
   v_table text;
   v_definition text;
 begin
+  if not has_schema_privilege('service_role', 'private', 'USAGE') then
+    raise exception 'Service role must have private schema usage for server-side billing/webhook operations';
+  end if;
+
   foreach v_table in array array[
     'private.platform_admins',
     'private.platform_admin_audit_log',
