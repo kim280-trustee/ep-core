@@ -9,6 +9,7 @@ import { learningSchoolAdminRoutes } from "../../features/learning-school-admin"
 import { learningMarketplaceRoutes } from "../../features/learning-marketplace";
 import { learningNotificationsRoutes } from "../../features/learning-notifications";
 import { learningSchoolCalendarRoutes } from "../../features/learning-school-calendar";
+import { platformAdminRoutes } from "../../features/platform-admin";
 
 export const routes: RouteObject[] = [
   ...authRoutes,
@@ -19,6 +20,7 @@ export const routes: RouteObject[] = [
   ...learningMarketplaceRoutes,
   ...learningNotificationsRoutes,
   ...learningSchoolCalendarRoutes,
+  ...platformAdminRoutes,
   {
     path: "/",
     element: <Navigate to="/login" replace />,
