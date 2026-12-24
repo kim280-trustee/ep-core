@@ -40,13 +40,37 @@ if (!fs.existsSync(robotsPath)) {
 const envPath = path.resolve('.env');
 if (fs.existsSync(envPath)) {
   const allowedKeys = new Set(['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY']);
+  const seenKeys = new Set();
+  const values = new Map();
   const entries = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
   for (const entry of entries) {
     const line = entry.trim();
     if (!line || line.startsWith('#')) continue;
-    const key = line.split('=', 1)[0].trim();
+    const separator = line.indexOf('=');
+    if (separator <= 0) {
+      failures.push('.env contains a malformed variable declaration');
+      continue;
+    }
+    const key = line.slice(0, separator).trim();
+    const value = line.slice(separator + 1).trim();
     if (!allowedKeys.has(key)) {
       failures.push(`.env contains a non-public frontend variable name: ${key}`);
+      continue;
+    }
+    if (seenKeys.has(key)) failures.push(`.env contains a duplicate frontend variable: ${key}`);
+    if (!value) failures.push(`.env contains an empty frontend variable: ${key}`);
+    seenKeys.add(key);
+    values.set(key, value);
+  }
+  for (const key of allowedKeys) {
+    if (!seenKeys.has(key)) failures.push(`.env is missing required frontend variable: ${key}`);
+  }
+  const supabaseUrl = values.get('VITE_SUPABASE_URL');
+  if (supabaseUrl) {
+    try {
+      if (new URL(supabaseUrl).protocol !== 'https:') failures.push('VITE_SUPABASE_URL must use HTTPS');
+    } catch {
+      failures.push('VITE_SUPABASE_URL must be a valid URL');
     }
   }
 }
@@ -56,6 +80,7 @@ const forbiddenPatterns = [
   { label: 'Supabase secret API key', pattern: /sb_secret_[A-Za-z0-9_-]{16,}/ },
   { label: 'private-key PEM header', pattern: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/ },
   { label: 'service-role JWT claim', pattern: /"role"\s*:\s*"service_role"/i },
+  { label: 'source map reference', pattern: /sourceMappingURL\s*=/i },
 ];
 
 const distPath = path.resolve('dist');
