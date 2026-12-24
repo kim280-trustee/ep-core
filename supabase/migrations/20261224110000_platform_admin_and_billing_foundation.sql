@@ -267,8 +267,8 @@ begin
         union all
         select subscription.id, null::uuid as tenant_id, 'Individual learner'::text as tenant_name,
                'individual'::text as account_type,
-               plan.name as plan_name, plan.code as plan_code, plan.amount,
-               plan.currency, subscription.status, subscription.current_period_start,
+               plan.name as plan_name, plan.code as plan_code, subscription.price_amount as amount,
+               subscription.price_currency as currency, subscription.status, subscription.current_period_start,
                subscription.current_period_end, subscription.trial_ends_at,
                subscription.cancel_at_period_end, subscription.created_at
         from private.individual_subscriptions subscription
