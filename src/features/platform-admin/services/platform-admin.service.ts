@@ -100,3 +100,32 @@ export async function updateSubscriptionStatus(
   });
   if (error) throw new Error(error.message);
 }
+
+export async function createTenantSubscription(input: {
+  tenantId: string; planId: string; periodStart: string; periodEnd: string; trialEndsAt: string | null;
+}): Promise<void> {
+  const { error } = await rpcClient.rpc("platform_admin_create_tenant_subscription", {
+    p_tenant_id: input.tenantId,
+    p_plan_id: input.planId,
+    p_period_start: input.periodStart,
+    p_period_end: input.periodEnd,
+    p_trial_ends_at: input.trialEndsAt,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function createInstitutionInvoice(input: {
+  tenantId: string; invoiceNumber: string; currency: string;
+  subtotal: number; taxAmount: number; dueAt: string;
+}): Promise<void> {
+  const { error } = await rpcClient.rpc("platform_admin_create_invoice", {
+    p_tenant_id: input.tenantId,
+    p_invoice_number: input.invoiceNumber,
+    p_currency: input.currency,
+    p_subtotal: input.subtotal,
+    p_tax_amount: input.taxAmount,
+    p_due_at: input.dueAt,
+    p_line_items: [],
+  });
+  if (error) throw new Error(error.message);
+}
