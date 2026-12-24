@@ -67,6 +67,14 @@ begin
     end if;
   end loop;
 
+
+  select pg_get_functiondef('public.platform_admin_get_console()'::regprocedure)
+    into v_definition;
+  if position('v_access_level = ''owner''' in v_definition) = 0
+     or position('v_access_level in (''owner'', ''operations'')' in v_definition) = 0 then
+    raise exception 'Platform console financial and operational data must be scoped by platform admin level';
+  end if;
+
   if not exists (
     select 1 from information_schema.columns
     where table_schema = 'public'
