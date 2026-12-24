@@ -35,6 +35,7 @@ const checks = [
   ["portal chooser only opens destinations returned by authorization checks", login.includes("if (!availablePortals.includes(destination)) return") && login.includes("PORTAL_DETAILS[destination].title")],
   ["users can safely sign out from the portal chooser", login.includes("async function handlePortalSignOut()") && login.includes("await authService.signOut()") && login.includes("setAvailablePortals([])")],
   ["logout is local to the current browser session", repository.includes('signOut({ scope: "local" })')],
+  ["auth provider fetches only the minimum identity fields required by the application", provider.includes('.select("id, tenant_id, name, email, created_at")') && !provider.includes('.select("*")')],
   ["auth provider fails closed on identity lookup errors", provider.includes("if (profileError) throw profileError") && provider.includes("if (userRoleError) throw userRoleError") && provider.includes("if (roleError) throw roleError")],
   ["auth provider invalidates stale reads and handles sign-out events", provider.includes("loadRequestId.current += 1") && provider.includes('event === "SIGNED_OUT"') && provider.includes('event === "SIGNED_IN"') && provider.includes("setLoading(true)")],
   ["auth provider invalidates in-flight identity reads on every Supabase auth event", provider.includes("Every Supabase auth event can invalidate an in-flight identity read") && provider.includes("loadRequestId.current += 1;") && provider.includes("window.setTimeout(() => {")],
