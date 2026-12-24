@@ -612,6 +612,7 @@ revoke all on function public.platform_admin_update_subscription_status(uuid, te
 revoke all on function public.platform_admin_update_individual_subscription_status(uuid, text, text) from public, anon;
 revoke all on function public.platform_admin_create_tenant_subscription(uuid, uuid, timestamptz, timestamptz, timestamptz) from public, anon;
 revoke all on function public.platform_admin_create_invoice(uuid, text, text, numeric, numeric, timestamptz, jsonb) from public, anon;
+revoke all on function public.platform_admin_create_institution(text, text, text, text, text, text, text) from public, anon;
 
 grant execute on function public.platform_admin_get_console() to authenticated;
 grant execute on function public.platform_admin_update_organization_status(uuid, text, text) to authenticated;
@@ -620,6 +621,7 @@ grant execute on function public.platform_admin_update_subscription_status(uuid,
 grant execute on function public.platform_admin_update_individual_subscription_status(uuid, text, text) to authenticated;
 grant execute on function public.platform_admin_create_tenant_subscription(uuid, uuid, timestamptz, timestamptz, timestamptz) to authenticated;
 grant execute on function public.platform_admin_create_invoice(uuid, text, text, numeric, numeric, timestamptz, jsonb) to authenticated;
+grant execute on function public.platform_admin_create_institution(text, text, text, text, text, text, text) to authenticated;
 
 
 
@@ -652,6 +654,87 @@ commit;
       'due_at', p_due_at)
   );
   return v_invoice_id;
+end;
+$function$;
+
+
+create or replace function public.platform_admin_create_institution(
+  p_tenant_name text,
+  p_institution_name text,
+  p_code text,
+  p_institution_type text,
+  p_country text,
+  p_currency text,
+  p_timezone text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_auth_user_id uuid := (select auth.uid());
+  v_access_level text;
+  v_tenant_id uuid;
+  v_organization_id uuid;
+begin
+  select admin.access_level into v_access_level
+  from private.platform_admins admin
+  where admin.auth_user_id = v_auth_user_id and admin.is_active;
+
+  if v_access_level is distinct from 'owner' then
+    raise exception 'Only the platform owner can register institutions' using errcode = '42501';
+  end if;
+  if nullif(btrim(p_tenant_name), '') is null
+     or nullif(btrim(p_institution_name), '') is null
+     or nullif(btrim(p_code), '') is null
+     or nullif(btrim(p_country), '') is null
+     or upper(p_currency) !~ '^[A-Z]{3} from public, anon;
+revoke all on function public.platform_admin_update_organization_status(uuid, text, text) from public, anon;
+revoke all on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) from public, anon;
+revoke all on function public.platform_admin_update_subscription_status(uuid, text, text) from public, anon;
+revoke all on function public.platform_admin_update_individual_subscription_status(uuid, text, text) from public, anon;
+
+grant execute on function public.platform_admin_get_console() to authenticated;
+grant execute on function public.platform_admin_update_organization_status(uuid, text, text) to authenticated;
+grant execute on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) to authenticated;
+grant execute on function public.platform_admin_update_subscription_status(uuid, text, text) to authenticated;
+grant execute on function public.platform_admin_update_individual_subscription_status(uuid, text, text) to authenticated;
+
+
+
+commit;
+
+     or nullif(btrim(p_timezone), '') is null then
+    raise exception 'All institution details are required';
+  end if;
+  if p_institution_type not in ('school', 'hospital', 'bank', 'hotel', 'business', 'other') then
+    raise exception 'Unsupported institution type';
+  end if;
+
+  insert into public.tenants (name, country, currency)
+  values (btrim(p_tenant_name), upper(btrim(p_country)), upper(p_currency))
+  returning id into v_tenant_id;
+
+  insert into public.organizations (
+    tenant_id, name, code, country, currency, timezone, status, institution_type
+  ) values (
+    v_tenant_id, btrim(p_institution_name), upper(btrim(p_code)),
+    upper(btrim(p_country)), upper(p_currency), btrim(p_timezone),
+    'pending', p_institution_type
+  ) returning id into v_organization_id;
+
+  insert into private.platform_admin_audit_log (
+    actor_auth_user_id, action, target_type, target_id, reason, after_data
+  ) values (
+    v_auth_user_id, 'institution.created', 'organization', v_organization_id,
+    'Institution registered in pending approval state',
+    jsonb_build_object('tenant_id', v_tenant_id, 'name', btrim(p_institution_name),
+      'code', upper(btrim(p_code)), 'institution_type', p_institution_type,
+      'country', upper(btrim(p_country)), 'currency', upper(p_currency),
+      'timezone', btrim(p_timezone), 'status', 'pending')
+  );
+  return v_organization_id;
 end;
 $function$;
 
