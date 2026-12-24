@@ -6,13 +6,14 @@ import {
   createIndividualSubscription,
   createTenantSubscription,
   saveBillingPlan,
+  setPlatformAdminAccess,
   updateOrganizationStatus,
   updateSubscriptionStatus,
   type PlatformAdminConsole,
 } from "../services/platform-admin.service";
 import "./platform-admin.css";
 
-type Tab = "overview" | "institutions" | "billing" | "audit";
+type Tab = "overview" | "institutions" | "billing" | "access" | "audit";
 
 const emptyConsole: PlatformAdminConsole = {
   access_level: "support",
@@ -50,6 +51,7 @@ export default function PlatformAdminPage() {
   const [invoiceForm, setInvoiceForm] = useState({
     tenantId: "", invoiceNumber: "", currency: "THB", description: "", subtotal: "", taxAmount: "0", dueAt: "",
   });
+  const [adminForm, setAdminForm] = useState({ authUserId: "", accessLevel: "operations" as "operations" | "support" });
   const [plan, setPlan] = useState({
     code: "", name: "", billingInterval: "monthly" as "monthly" | "yearly",
     amount: "", currency: "THB", description: "",
@@ -123,9 +125,9 @@ export default function PlatformAdminPage() {
       {notice && <div className="ep-platform-admin__alert" role="status">{notice}</div>}
 
       <nav className="ep-platform-admin__tabs" aria-label="Platform administration sections">
-        {(["overview", "institutions", "billing", "audit"] as Tab[]).map((item) => (
+        {(["overview", "institutions", "billing", "access", "audit"] as Tab[]).map((item) => (
           <button key={item} type="button" className={tab === item ? "is-active" : ""} onClick={() => setTab(item)}>
-            {item === "overview" ? "Overview" : item === "institutions" ? "Institutions" : item === "billing" ? "Billing & plans" : "Audit trail"}
+            {item === "overview" ? "Overview" : item === "institutions" ? "Institutions" : item === "billing" ? "Billing & plans" : item === "access" ? "Admin access" : "Audit trail"}
           </button>
         ))}
       </nav>
@@ -341,6 +343,41 @@ export default function PlatformAdminPage() {
               </section>
             </div>
           )}
+
+          {tab === "access" && <section className="ep-platform-admin__panel">
+            <h2>Platform administrator access</h2>
+            <p className="ep-platform-admin__muted">Grant Edna or another approved team member limited operations/support access. Owner access cannot be granted or changed here.</p>
+            {isOwner && <form className="ep-platform-admin__form" onSubmit={(event) => {
+              event.preventDefault();
+              void runAction(() => setPlatformAdminAccess({
+                authUserId: adminForm.authUserId.trim(),
+                accessLevel: adminForm.accessLevel,
+                isActive: true,
+                reason,
+              }), "Platform administrator access granted and audited.");
+              setAdminForm({ authUserId: "", accessLevel: "operations" });
+            }}>
+              <h3>Grant platform access</h3>
+              <label>Verified Supabase Auth UUID<input required pattern="[0-9a-fA-F-]{36}" value={adminForm.authUserId} onChange={(event) => setAdminForm({ ...adminForm, authUserId: event.target.value })} placeholder="00000000-0000-4000-8000-000000000000" /></label>
+              <label>Access level<select value={adminForm.accessLevel} onChange={(event) => setAdminForm({ ...adminForm, accessLevel: event.target.value as "operations" | "support" })}>
+                <option value="operations">Operations — institution and subscription operations</option>
+                <option value="support">Support — institution directory and basic counts</option>
+              </select></label>
+              <label className="ep-platform-admin__reason">Audit reason<input required value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Why is this access being granted?" /></label>
+              <button type="submit" disabled={busy || !reason.trim()}>Grant access</button>
+            </form>}
+            {data.admins.map((admin) => <article className="ep-platform-admin__record" key={admin.auth_user_id}>
+              <div><strong>{admin.access_level.toUpperCase()} ACCESS</strong><span>{admin.auth_user_id}</span></div>
+              <span className="ep-platform-admin__status">{admin.is_active ? "active" : "inactive"}</span>
+              {isOwner && admin.access_level !== "owner" && <button type="button" disabled={busy || !reason.trim() || !admin.is_active} onClick={() => void runAction(() => setPlatformAdminAccess({
+                authUserId: admin.auth_user_id,
+                accessLevel: admin.access_level,
+                isActive: false,
+                reason,
+              }), "Platform administrator access revoked and audited.")}>Revoke access</button>}
+            </article>)}
+            {!data.admins.length && <p className="ep-platform-admin__empty">No platform administrators have been assigned yet.</p>}
+          </section>}
 
           {tab === "audit" && <section className="ep-platform-admin__panel">
             <h2>Platform administrator audit trail</h2>
