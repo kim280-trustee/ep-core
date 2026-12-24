@@ -245,7 +245,7 @@ export default function PlatformAdminPage() {
                   <span className="ep-platform-admin__status">{item.account_type} · {item.status}</span>
                   <small>{item.current_period_end ? `Period ends ${new Date(item.current_period_end).toLocaleDateString()}` : "No billing period set"}</small>
                   {isOwner && <div className="ep-platform-admin__actions">
-                    <select aria-label={`Change subscription status for ${item.tenant_name}`} defaultValue={item.status} disabled={busy} onChange={(event) => {
+                    <select aria-label={`Change subscription status for ${item.tenant_name}`} value={item.status} disabled={busy || !reason.trim()} onChange={(event) => {
                       const next = event.target.value as "trialing" | "active" | "past_due" | "canceled";
                       if (next !== item.status) void runAction(() => updateSubscriptionStatus(item.id, item.account_type, next, reason), "Subscription status updated and audited.");
                     }}>
