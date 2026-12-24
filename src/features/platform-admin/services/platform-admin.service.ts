@@ -145,3 +145,16 @@ export async function createInstitution(input: {
   });
   if (error) throw new Error(error.message);
 }
+
+export async function createIndividualSubscription(input: {
+  authUserId: string; planId: string; periodStart: string; periodEnd: string; trialEndsAt: string | null;
+}): Promise<void> {
+  const { error } = await rpcClient.rpc("platform_admin_create_individual_subscription", {
+    p_auth_user_id: input.authUserId,
+    p_plan_id: input.planId,
+    p_period_start: input.periodStart,
+    p_period_end: input.periodEnd,
+    p_trial_ends_at: input.trialEndsAt,
+  });
+  if (error) throw new Error(error.message);
+}
