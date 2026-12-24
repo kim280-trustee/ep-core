@@ -14,14 +14,14 @@ for (const entry of fs.readdirSync(workflowDirectory, { withFileTypes: true })) 
     if (reference.startsWith("./")) continue;
     const version = reference.slice(reference.lastIndexOf("@") + 1);
     if (!/^[a-f0-9]{40}$/i.test(version)) {
-      failures.push(\`\${path.relative(process.cwd(), file)} uses an action without an immutable 40-character commit SHA: \${reference}\`);
+      failures.push(path.relative(process.cwd(), file) + " uses an action without an immutable 40-character commit SHA: " + reference);
     }
   }
 }
 
 if (failures.length) {
   console.error("GitHub Actions supply-chain validation failed:");
-  for (const failure of failures) console.error(\`- \${failure}\`);
+  for (const failure of failures) console.error("- " + failure);
   process.exit(1);
 }
 
