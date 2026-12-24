@@ -212,15 +212,15 @@ begin
       'tenants', (select count(*) from public.tenants),
       'organizations', (select count(*) from public.organizations),
       'active_organizations', (select count(*) from public.organizations where status = 'active'),
-      'users', (select count(*) from public.users),
-      'active_memberships', (select count(*) from public.organization_memberships where status = 'active'),
-      'active_subscriptions', (select count(*) from private.tenant_subscriptions where status = 'active') + (select count(*) from private.individual_subscriptions where status = 'active'),
-      'trial_subscriptions', (select count(*) from private.tenant_subscriptions where status = 'trialing') + (select count(*) from private.individual_subscriptions where status = 'trialing'),
-      'individual_subscriptions', (select count(*) from private.individual_subscriptions),
-      'open_invoices', (select count(*) from private.billing_invoices where status in ('open', 'overdue')),
-      'overdue_invoices', (select count(*) from private.billing_invoices where status = 'overdue')
+      'users', case when v_access_level in ('owner', 'operations') then (select count(*) from public.users) else 0 end,
+      'active_memberships', case when v_access_level in ('owner', 'operations') then (select count(*) from public.organization_memberships where status = 'active') else 0 end,
+      'active_subscriptions', case when v_access_level in ('owner', 'operations') then (select count(*) from private.tenant_subscriptions where status = 'active') + (select count(*) from private.individual_subscriptions where status = 'active') else 0 end,
+      'trial_subscriptions', case when v_access_level in ('owner', 'operations') then (select count(*) from private.tenant_subscriptions where status = 'trialing') + (select count(*) from private.individual_subscriptions where status = 'trialing') else 0 end,
+      'individual_subscriptions', case when v_access_level in ('owner', 'operations') then (select count(*) from private.individual_subscriptions) else 0 end,
+      'open_invoices', case when v_access_level = 'owner' then (select count(*) from private.billing_invoices where status in ('open', 'overdue')) else 0 end,
+      'overdue_invoices', case when v_access_level = 'owner' then (select count(*) from private.billing_invoices where status = 'overdue') else 0 end
     ),
-    'revenue_by_currency', coalesce((
+    'revenue_by_currency', case when v_access_level = 'owner' then coalesce((
       select jsonb_agg(jsonb_build_object('currency', totals.currency, 'amount', totals.amount))
       from (
         select invoice.currency, sum(invoice.total_amount) as amount
@@ -229,21 +229,21 @@ begin
         group by invoice.currency
         order by invoice.currency
       ) totals
-    ), '[]'::jsonb),
+    ), '[]'::jsonb) else '[]'::jsonb end,
     'organizations', coalesce((
       select jsonb_agg(to_jsonb(org_row) order by org_row.created_at desc)
       from (
         select org.id, org.tenant_id, tenant.name as tenant_name,
                org.name, org.institution_type, org.code, org.country, org.currency, org.timezone,
                org.status, org.created_at,
-               (select count(*) from public.users u where u.tenant_id = org.tenant_id) as user_count
+               case when v_access_level in ('owner', 'operations') then (select count(*) from public.users u where u.tenant_id = org.tenant_id) else null end as user_count
         from public.organizations org
         join public.tenants tenant on tenant.id = org.tenant_id
         order by org.created_at desc
         limit 100
       ) org_row
     ), '[]'::jsonb),
-    'plans', coalesce((
+    'plans', case when v_access_level in ('owner', 'operations') then coalesce((
       select jsonb_agg(to_jsonb(plan_row) order by plan_row.created_at desc)
       from (
         select id, code, name, description, billing_interval, amount,
@@ -251,8 +251,8 @@ begin
         from private.billing_plans
         order by created_at desc
       ) plan_row
-    ), '[]'::jsonb),
-    'subscriptions', coalesce((
+    ), '[]'::jsonb) else '[]'::jsonb end,
+    'subscriptions', case when v_access_level in ('owner', 'operations') then coalesce((
       select jsonb_agg(to_jsonb(subscription_row) order by subscription_row.created_at desc)
       from (
         select subscription.id, subscription.tenant_id, tenant.name as tenant_name,
@@ -276,8 +276,8 @@ begin
       ) subscription_row
       order by subscription_row.created_at desc
       limit 100
-    ), '[]'::jsonb),
-    'invoices', coalesce((
+    ), '[]'::jsonb) else '[]'::jsonb end,
+    'invoices', case when v_access_level = 'owner' then coalesce((
       select jsonb_agg(to_jsonb(invoice_row) order by invoice_row.created_at desc)
       from (
         select invoice.id, invoice.tenant_id,
@@ -291,8 +291,8 @@ begin
         order by invoice.created_at desc
         limit 100
       ) invoice_row
-    ), '[]'::jsonb),
-    'audit_log', coalesce((
+    ), '[]'::jsonb) else '[]'::jsonb end,
+    'audit_log', case when v_access_level = 'owner' then coalesce((
       select jsonb_agg(to_jsonb(audit_row) order by audit_row.created_at desc)
       from (
         select id, actor_auth_user_id, action, target_type, target_id,
@@ -301,7 +301,7 @@ begin
         order by created_at desc
         limit 50
       ) audit_row
-    ), '[]'::jsonb)
+    ), '[]'::jsonb) else '[]'::jsonb end
   ) into v_result;
 
   return v_result;
