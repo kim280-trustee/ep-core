@@ -153,8 +153,9 @@ begin
       'active_organizations', (select count(*) from public.organizations where status = 'active'),
       'users', (select count(*) from public.users),
       'active_memberships', (select count(*) from public.organization_memberships where status = 'active'),
-      'active_subscriptions', (select count(*) from private.tenant_subscriptions where status = 'active'),
-      'trial_subscriptions', (select count(*) from private.tenant_subscriptions where status = 'trialing'),
+      'active_subscriptions', (select count(*) from private.tenant_subscriptions where status = 'active') + (select count(*) from private.individual_subscriptions where status = 'active'),
+      'trial_subscriptions', (select count(*) from private.tenant_subscriptions where status = 'trialing') + (select count(*) from private.individual_subscriptions where status = 'trialing'),
+      'individual_subscriptions', (select count(*) from private.individual_subscriptions),
       'open_invoices', (select count(*) from private.billing_invoices where status in ('open', 'overdue')),
       'overdue_invoices', (select count(*) from private.billing_invoices where status = 'overdue')
     ),
