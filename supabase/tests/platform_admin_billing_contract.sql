@@ -100,6 +100,19 @@ begin
     raise exception 'A tenant or individual account can receive duplicate current subscriptions';
   end if;
 
+
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'private' and table_name = 'tenant_subscriptions'
+      and column_name = 'price_amount'
+  ) or not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'private' and table_name = 'individual_subscriptions'
+      and column_name = 'price_currency'
+  ) then
+    raise exception 'Subscription records must snapshot their contracted price and currency';
+  end if;
+
   if not exists (
     select 1 from pg_constraint
     where conname = 'billing_invoices_single_account_owner_check'
