@@ -5,6 +5,9 @@ const failures = [];
 const requiredHeaders = [
   'X-Content-Type-Options: nosniff',
   'X-Frame-Options: DENY',
+  'Cross-Origin-Opener-Policy: same-origin-allow-popups',
+  'Origin-Agent-Cluster: ?1',
+  'X-Permitted-Cross-Domain-Policies: none',
   'Referrer-Policy: strict-origin-when-cross-origin',
   'Strict-Transport-Security: max-age=31536000',
   'Permissions-Policy: camera=(), microphone=(), geolocation=()',
