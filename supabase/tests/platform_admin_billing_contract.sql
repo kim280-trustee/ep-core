@@ -40,6 +40,10 @@ begin
     raise exception 'Platform console RPC must be authenticated-only';
   end if;
 
+  if to_regprocedure('public.platform_admin_create_invoice(uuid,text,text,numeric,numeric,timestamp with time zone,jsonb)') is not null then
+    raise exception 'Legacy invoice RPC without mandatory audit reason must not remain callable';
+  end if;
+
   foreach v_table in array array[
     'public.platform_admin_get_console()',
     'public.platform_admin_update_organization_status(uuid,text,text)',
@@ -48,7 +52,7 @@ begin
     'public.platform_admin_update_individual_subscription_status(uuid,text,text)',
     'public.platform_admin_create_tenant_subscription(uuid,uuid,timestamp with time zone,timestamp with time zone,timestamp with time zone)',
     'public.platform_admin_create_individual_subscription(uuid,uuid,timestamp with time zone,timestamp with time zone,timestamp with time zone)',
-    'public.platform_admin_create_invoice(uuid,text,text,numeric,numeric,timestamp with time zone,jsonb)',
+    'public.platform_admin_create_invoice(uuid,text,text,numeric,timestamp with time zone,jsonb,text)',
     'public.platform_admin_create_institution(text,text,text,text,text,text,text)'
   ] loop
     if to_regprocedure(v_table) is null then
@@ -201,7 +205,8 @@ begin
   begin
     perform public.platform_admin_create_invoice(
       '00000000-0000-4000-8000-000000000001',
-      'UNAUTHORIZED-INVOICE', 'THB', 1, 0, now() + interval '1 day', '[]'::jsonb
+      'UNAUTHORIZED-INVOICE', 'THB', 0, now() + interval '1 day',
+      '[{"description":"Test","quantity":1,"unit_amount":1}]'::jsonb, 'unauthorized'
     );
     raise exception 'A normal authenticated account issued an invoice';
   exception when insufficient_privilege then
