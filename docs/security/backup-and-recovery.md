@@ -32,7 +32,15 @@ Prerequisites:
 1. Open PowerShell in the E&P Learning repository.
 2. Authenticate with the Supabase CLI: `supabase login`.
 3. Link the local repository to project `zcutsqbzvydyosfgrbdi` using `supabase link --project-ref zcutsqbzvydyosfgrbdi`. Enter the database password only into the CLI prompt. Do not paste it into chat or save it in the repository.
-4. Create a dated backup folder outside the Git repository, for example `$env:USERPROFILE\EPLearningBackups\yyyy-MM-dd`.
+4. Create a dated backup folder outside the Git repository:
+
+```powershell
+$backupRoot = Join-Path $env:USERPROFILE "EPLearningBackups"
+$backupDate = Get-Date -Format "yyyy-MM-dd"
+$backupDir = Join-Path $backupRoot $backupDate
+New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+```
+
 5. From the repository root, create separate dumps using the Supabase CLI documented backup flow:
 
 ```powershell
@@ -41,7 +49,7 @@ supabase db dump --remote=zcutsqbzvydyosfgrbdi -f "$backupDir\schema.sql"
 supabase db dump --remote=zcutsqbzvydyosfgrbdi -f "$backupDir\data.sql" --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
 ```
 
-Set `$backupDir` to the dated folder you created. Confirm the CLI output identifies the intended project before treating the files as a valid backup. If the CLI version rejects the `--remote` project reference after linking, use the current CLI help output and official reference; do not substitute an unreviewed command.
+Confirm the CLI output identifies the intended project before treating the files as a valid backup. If the CLI version rejects the `--remote` project reference after linking, use the current CLI help output and official reference; do not substitute an unreviewed command.
 
 ## Secure storage and verification
 
