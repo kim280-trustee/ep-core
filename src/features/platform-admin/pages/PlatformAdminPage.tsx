@@ -48,7 +48,7 @@ export default function PlatformAdminPage() {
     authUserId: "", planId: "", periodStart: "", periodEnd: "", trialEndsAt: "",
   });
   const [invoiceForm, setInvoiceForm] = useState({
-    tenantId: "", invoiceNumber: "", currency: "THB", subtotal: "", taxAmount: "0", dueAt: "",
+    tenantId: "", invoiceNumber: "", currency: "THB", description: "", subtotal: "", taxAmount: "0", dueAt: "",
   });
   const [plan, setPlan] = useState({
     code: "", name: "", billingInterval: "monthly" as "monthly" | "yearly",
@@ -315,13 +315,15 @@ export default function PlatformAdminPage() {
                     tenantId: invoiceForm.tenantId,
                     invoiceNumber: invoiceForm.invoiceNumber,
                     currency: invoiceForm.currency.toUpperCase(),
-                    subtotal: Number(invoiceForm.subtotal),
                     taxAmount: Number(invoiceForm.taxAmount),
                     dueAt: new Date(invoiceForm.dueAt).toISOString(),
+                    lineItems: [{ description: invoiceForm.description.trim(), quantity: 1, unit_amount: Number(invoiceForm.subtotal) }],
+                    reason,
                   }), "Invoice issued and recorded.");
-                  setInvoiceForm({ tenantId: "", invoiceNumber: "", currency: "THB", subtotal: "", taxAmount: "0", dueAt: "" });
+                  setInvoiceForm({ tenantId: "", invoiceNumber: "", currency: "THB", description: "", subtotal: "", taxAmount: "0", dueAt: "" });
                 }}>
                   <h3>Issue an institution invoice</h3>
+                  <label className="ep-platform-admin__reason">Audit reason<input required value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Why is this invoice being issued?" /></label>
                   <div className="ep-platform-admin__form-grid">
                     <label>Institution<select required value={invoiceForm.tenantId} onChange={(event) => setInvoiceForm({ ...invoiceForm, tenantId: event.target.value })}>
                       <option value="">Select institution</option>
@@ -329,11 +331,12 @@ export default function PlatformAdminPage() {
                     </select></label>
                     <label>Invoice number<input required value={invoiceForm.invoiceNumber} onChange={(event) => setInvoiceForm({ ...invoiceForm, invoiceNumber: event.target.value })} placeholder="EP-2026-0001" /></label>
                     <label>Currency<input required minLength={3} maxLength={3} value={invoiceForm.currency} onChange={(event) => setInvoiceForm({ ...invoiceForm, currency: event.target.value.toUpperCase() })} /></label>
-                    <label>Subtotal<input required type="number" min="0" step="0.01" value={invoiceForm.subtotal} onChange={(event) => setInvoiceForm({ ...invoiceForm, subtotal: event.target.value })} /></label>
+                    <label>Line item description<input required value={invoiceForm.description} onChange={(event) => setInvoiceForm({ ...invoiceForm, description: event.target.value })} placeholder="Annual English learning platform licence" /></label>
+                    <label>Line item amount<input required type="number" min="0" step="0.01" value={invoiceForm.subtotal} onChange={(event) => setInvoiceForm({ ...invoiceForm, subtotal: event.target.value })} /></label>
                     <label>Tax amount<input required type="number" min="0" step="0.01" value={invoiceForm.taxAmount} onChange={(event) => setInvoiceForm({ ...invoiceForm, taxAmount: event.target.value })} /></label>
                     <label>Due date<input required type="date" value={invoiceForm.dueAt} onChange={(event) => setInvoiceForm({ ...invoiceForm, dueAt: event.target.value })} /></label>
                   </div>
-                  <button type="submit" disabled={busy || !data.organizations.length}>Issue invoice</button>
+                  <button type="submit" disabled={busy || !data.organizations.length || !reason.trim()}>Issue invoice</button>
                 </form>}
               </section>
             </div>
