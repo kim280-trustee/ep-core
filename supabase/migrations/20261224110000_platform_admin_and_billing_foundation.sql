@@ -500,6 +500,142 @@ begin
 end;
 $function$;
 
+
+create or replace function public.platform_admin_create_tenant_subscription(
+  p_tenant_id uuid,
+  p_plan_id uuid,
+  p_period_start timestamptz,
+  p_period_end timestamptz,
+  p_trial_ends_at timestamptz default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_auth_user_id uuid := (select auth.uid());
+  v_access_level text;
+  v_subscription_id uuid;
+begin
+  select admin.access_level into v_access_level
+  from private.platform_admins admin
+  where admin.auth_user_id = v_auth_user_id and admin.is_active;
+
+  if v_access_level is distinct from 'owner' then
+    raise exception 'Only the platform owner can create institution subscriptions' using errcode = '42501';
+  end if;
+  if p_period_start is null or p_period_end is null or p_period_end <= p_period_start then
+    raise exception 'A valid subscription billing period is required';
+  end if;
+  if not exists (select 1 from public.tenants where id = p_tenant_id) then
+    raise exception 'Institution tenant was not found';
+  end if;
+  if not exists (select 1 from private.billing_plans where id = p_plan_id and is_active) then
+    raise exception 'An active billing plan must be selected';
+  end if;
+
+  insert into private.tenant_subscriptions (
+    tenant_id, plan_id, status, current_period_start, current_period_end, trial_ends_at
+  ) values (
+    p_tenant_id, p_plan_id,
+    case when p_trial_ends_at is not null and p_trial_ends_at > now() then 'trialing' else 'active' end,
+    p_period_start, p_period_end, p_trial_ends_at
+  ) returning id into v_subscription_id;
+
+  insert into private.platform_admin_audit_log (
+    actor_auth_user_id, action, target_type, target_id, reason, after_data
+  ) values (
+    v_auth_user_id, 'subscription.created', 'subscription', v_subscription_id,
+    'Institution subscription created by platform owner',
+    jsonb_build_object('tenant_id', p_tenant_id, 'plan_id', p_plan_id,
+      'period_start', p_period_start, 'period_end', p_period_end,
+      'trial_ends_at', p_trial_ends_at)
+  );
+  return v_subscription_id;
+end;
+$function$;
+
+create or replace function public.platform_admin_create_invoice(
+  p_tenant_id uuid,
+  p_invoice_number text,
+  p_currency text,
+  p_subtotal numeric,
+  p_tax_amount numeric,
+  p_due_at timestamptz,
+  p_line_items jsonb default '[]'::jsonb
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_auth_user_id uuid := (select auth.uid());
+  v_access_level text;
+  v_invoice_id uuid;
+begin
+  select admin.access_level into v_access_level
+  from private.platform_admins admin
+  where admin.auth_user_id = v_auth_user_id and admin.is_active;
+
+  if v_access_level is distinct from 'owner' then
+    raise exception 'Only the platform owner can issue invoices' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.tenants where id = p_tenant_id) then
+    raise exception 'Institution tenant was not found';
+  end if;
+  if nullif(btrim(p_invoice_number), '') is null
+     or upper(p_currency) !~ '^[A-Z]{3} from public, anon;
+revoke all on function public.platform_admin_update_organization_status(uuid, text, text) from public, anon;
+revoke all on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) from public, anon;
+revoke all on function public.platform_admin_update_subscription_status(uuid, text, text) from public, anon;
+revoke all on function public.platform_admin_update_individual_subscription_status(uuid, text, text) from public, anon;
+revoke all on function public.platform_admin_create_tenant_subscription(uuid, uuid, timestamptz, timestamptz, timestamptz) from public, anon;
+revoke all on function public.platform_admin_create_invoice(uuid, text, text, numeric, numeric, timestamptz, jsonb) from public, anon;
+
+grant execute on function public.platform_admin_get_console() to authenticated;
+grant execute on function public.platform_admin_update_organization_status(uuid, text, text) to authenticated;
+grant execute on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) to authenticated;
+grant execute on function public.platform_admin_update_subscription_status(uuid, text, text) to authenticated;
+grant execute on function public.platform_admin_update_individual_subscription_status(uuid, text, text) to authenticated;
+grant execute on function public.platform_admin_create_tenant_subscription(uuid, uuid, timestamptz, timestamptz, timestamptz) to authenticated;
+grant execute on function public.platform_admin_create_invoice(uuid, text, text, numeric, numeric, timestamptz, jsonb) to authenticated;
+
+
+
+commit;
+
+     or p_subtotal is null or p_subtotal < 0
+     or p_tax_amount is null or p_tax_amount < 0 then
+    raise exception 'Invoice number, ISO currency and non-negative amounts are required';
+  end if;
+  if p_line_items is null or jsonb_typeof(p_line_items) <> 'array' then
+    raise exception 'Invoice line items must be a JSON array';
+  end if;
+
+  insert into private.billing_invoices (
+    tenant_id, invoice_number, status, currency, subtotal,
+    tax_amount, total_amount, due_at, line_items
+  ) values (
+    p_tenant_id, btrim(p_invoice_number), 'open', upper(p_currency),
+    p_subtotal, p_tax_amount, p_subtotal + p_tax_amount, p_due_at, p_line_items
+  ) returning id into v_invoice_id;
+
+  insert into private.platform_admin_audit_log (
+    actor_auth_user_id, action, target_type, target_id, reason, after_data
+  ) values (
+    v_auth_user_id, 'invoice.issued', 'invoice', v_invoice_id,
+    'Invoice issued by platform owner',
+    jsonb_build_object('tenant_id', p_tenant_id, 'invoice_number', btrim(p_invoice_number),
+      'currency', upper(p_currency), 'subtotal', p_subtotal,
+      'tax_amount', p_tax_amount, 'total_amount', p_subtotal + p_tax_amount,
+      'due_at', p_due_at)
+  );
+  return v_invoice_id;
+end;
+$function$;
+
 revoke all on function public.platform_admin_get_console() from public, anon;
 revoke all on function public.platform_admin_update_organization_status(uuid, text, text) from public, anon;
 revoke all on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) from public, anon;
