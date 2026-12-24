@@ -7,10 +7,8 @@ const PlatformAdminPage = lazy(() => import("../pages/PlatformAdminPage"));
 export const platformAdminRoutes: RouteObject[] = [
   {
     path: "/platform-admin",
-    element: createElement(
-      ProtectedRoute,
-      null,
-      createElement(PlatformAdminPage),
-    ),
+    element: createElement(ProtectedRoute, {
+      children: createElement(PlatformAdminPage),
+    }),
   },
 ];
