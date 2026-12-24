@@ -1,0 +1,101 @@
+import { supabase } from "@/core/database";
+
+export interface PlatformAdminConsole {
+  access_level: "owner" | "operations" | "support";
+  metrics: {
+    tenants: number;
+    organizations: number;
+    active_organizations: number;
+    users: number;
+    active_memberships: number;
+    active_subscriptions: number;
+    trial_subscriptions: number;
+    open_invoices: number;
+    overdue_invoices: number;
+  };
+  revenue_by_currency: Array<{ currency: string; amount: number }>;
+  organizations: Array<{
+    id: string; tenant_id: string; tenant_name: string; name: string; code: string;
+    country: string; currency: string; timezone: string; status: string;
+    created_at: string; user_count: number;
+  }>;
+  plans: Array<{
+    id: string; code: string; name: string; description: string | null;
+    billing_interval: "monthly" | "yearly"; amount: number; currency: string;
+    features: Record<string, unknown>; is_active: boolean; created_at: string;
+  }>;
+  subscriptions: Array<{
+    id: string; tenant_id: string; tenant_name: string; plan_name: string;
+    plan_code: string; amount: number; currency: string; status: string;
+    current_period_start: string | null; current_period_end: string | null;
+    trial_ends_at: string | null; cancel_at_period_end: boolean; created_at: string;
+  }>;
+  invoices: Array<{
+    id: string; tenant_id: string; tenant_name: string; invoice_number: string;
+    status: string; currency: string; subtotal: number; tax_amount: number;
+    total_amount: number; due_at: string | null; paid_at: string | null; created_at: string;
+  }>;
+  audit_log: Array<{
+    id: string; actor_auth_user_id: string; action: string; target_type: string;
+    target_id: string | null; reason: string | null; created_at: string;
+  }>;
+}
+
+type RpcClient = {
+  rpc: (name: string, args?: Record<string, unknown>) => Promise<{
+    data: unknown; error: { message: string } | null;
+  }>;
+};
+
+const rpcClient = supabase as unknown as RpcClient;
+
+export async function getPlatformAdminConsole(): Promise<PlatformAdminConsole> {
+  const { data, error } = await rpcClient.rpc("platform_admin_get_console");
+  if (error) throw new Error(error.message);
+  if (!data || typeof data !== "object") {
+    throw new Error("The platform administrator response was empty.");
+  }
+  return data as PlatformAdminConsole;
+}
+
+export async function updateOrganizationStatus(
+  organizationId: string,
+  status: "active" | "suspended" | "pending",
+  reason: string,
+): Promise<void> {
+  const { error } = await rpcClient.rpc("platform_admin_update_organization_status", {
+    p_organization_id: organizationId,
+    p_status: status,
+    p_reason: reason,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function saveBillingPlan(input: {
+  code: string; name: string; billingInterval: "monthly" | "yearly";
+  amount: number; currency: string; description: string;
+}): Promise<void> {
+  const { error } = await rpcClient.rpc("platform_admin_save_billing_plan", {
+    p_code: input.code,
+    p_name: input.name,
+    p_billing_interval: input.billingInterval,
+    p_amount: input.amount,
+    p_currency: input.currency,
+    p_description: input.description || null,
+    p_features: {},
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function updateSubscriptionStatus(
+  subscriptionId: string,
+  status: "trialing" | "active" | "past_due" | "canceled",
+  reason: string,
+): Promise<void> {
+  const { error } = await rpcClient.rpc("platform_admin_update_subscription_status", {
+    p_subscription_id: subscriptionId,
+    p_status: status,
+    p_reason: reason,
+  });
+  if (error) throw new Error(error.message);
+}
