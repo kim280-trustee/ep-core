@@ -129,3 +129,19 @@ export async function createInstitutionInvoice(input: {
   });
   if (error) throw new Error(error.message);
 }
+
+export async function createInstitution(input: {
+  tenantName: string; institutionName: string; code: string; institutionType: string;
+  country: string; currency: string; timezone: string;
+}): Promise<void> {
+  const { error } = await rpcClient.rpc("platform_admin_create_institution", {
+    p_tenant_name: input.tenantName,
+    p_institution_name: input.institutionName,
+    p_code: input.code,
+    p_institution_type: input.institutionType,
+    p_country: input.country,
+    p_currency: input.currency,
+    p_timezone: input.timezone,
+  });
+  if (error) throw new Error(error.message);
+}
