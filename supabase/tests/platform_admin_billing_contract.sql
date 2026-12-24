@@ -47,6 +47,7 @@ begin
     'public.platform_admin_update_subscription_status(uuid,text,text)',
     'public.platform_admin_update_individual_subscription_status(uuid,text,text)',
     'public.platform_admin_create_tenant_subscription(uuid,uuid,timestamp with time zone,timestamp with time zone,timestamp with time zone)',
+    'public.platform_admin_create_individual_subscription(uuid,uuid,timestamp with time zone,timestamp with time zone,timestamp with time zone)',
     'public.platform_admin_create_invoice(uuid,text,text,numeric,numeric,timestamp with time zone,jsonb)',
     'public.platform_admin_create_institution(text,text,text,text,text,text,text)'
   ] loop
@@ -182,6 +183,17 @@ begin
       now(), now() + interval '1 month', null
     );
     raise exception 'A normal authenticated account created a subscription';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    perform public.platform_admin_create_individual_subscription(
+      '00000000-0000-4000-8000-000000000777',
+      '00000000-0000-4000-8000-000000000002',
+      now(), now() + interval '1 month', null
+    );
+    raise exception 'A normal authenticated account created an individual subscription';
   exception when insufficient_privilege then
     null;
   end;
