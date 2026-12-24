@@ -43,7 +43,8 @@ begin
     'public.platform_admin_update_subscription_status(uuid,text,text)',
     'public.platform_admin_update_individual_subscription_status(uuid,text,text)',
     'public.platform_admin_create_tenant_subscription(uuid,uuid,timestamp with time zone,timestamp with time zone,timestamp with time zone)',
-    'public.platform_admin_create_invoice(uuid,text,text,numeric,numeric,timestamp with time zone,jsonb)'
+    'public.platform_admin_create_invoice(uuid,text,text,numeric,numeric,timestamp with time zone,jsonb)',
+    'public.platform_admin_create_institution(text,text,text,text,text,text,text)'
   ] loop
     if to_regprocedure(v_table) is null then
       raise exception 'Missing platform admin RPC: %', v_table;
