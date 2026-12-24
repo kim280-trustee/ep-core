@@ -140,6 +140,17 @@ jobs:
       - name: Initialize local Supabase configuration
         run: npx supabase init --force
 
+      - name: Verify private schema is not exposed by the local API configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          api_schemas="$(awk '/^\\[api\\]/{in_api=1;next} /^\\[/{in_api=0} in_api && /^schemas[[:space:]]*=/{print;exit}' supabase/config.toml)"
+          if [ -z "$api_schemas" ] || grep -Eq '"private"' <<< "$api_schemas"; then
+            echo "PostgREST API schemas must be explicitly configured without the private schema"
+            exit 1
+          fi
+          echo "Verified PostgREST API schemas: $api_schemas"
+
       - name: Configure isolated local Supabase ports
         shell: bash
         run: |
