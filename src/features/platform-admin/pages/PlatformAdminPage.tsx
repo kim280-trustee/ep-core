@@ -3,6 +3,7 @@ import {
   getPlatformAdminConsole,
   createInstitution,
   createInstitutionInvoice,
+  createIndividualSubscription,
   createTenantSubscription,
   saveBillingPlan,
   updateOrganizationStatus,
@@ -42,6 +43,9 @@ export default function PlatformAdminPage() {
   });
   const [subscriptionForm, setSubscriptionForm] = useState({
     tenantId: "", planId: "", periodStart: "", periodEnd: "", trialEndsAt: "",
+  });
+  const [individualSubscriptionForm, setIndividualSubscriptionForm] = useState({
+    authUserId: "", planId: "", periodStart: "", periodEnd: "", trialEndsAt: "",
   });
   const [invoiceForm, setInvoiceForm] = useState({
     tenantId: "", invoiceNumber: "", currency: "THB", subtotal: "", taxAmount: "0", dueAt: "",
@@ -227,6 +231,31 @@ export default function PlatformAdminPage() {
                     <label>Description<input value={plan.description} onChange={(event) => setPlan({ ...plan, description: event.target.value })} /></label>
                   </div>
                   <button type="submit" disabled={busy}>Save plan</button>
+                </form>}
+                {isOwner && <form className="ep-platform-admin__form" onSubmit={(event) => {
+                  event.preventDefault();
+                  void runAction(() => createIndividualSubscription({
+                    authUserId: individualSubscriptionForm.authUserId.trim(),
+                    planId: individualSubscriptionForm.planId,
+                    periodStart: new Date(individualSubscriptionForm.periodStart).toISOString(),
+                    periodEnd: new Date(individualSubscriptionForm.periodEnd).toISOString(),
+                    trialEndsAt: individualSubscriptionForm.trialEndsAt ? new Date(individualSubscriptionForm.trialEndsAt).toISOString() : null,
+                  }), "Individual learner subscription created and audited.");
+                  setIndividualSubscriptionForm({ authUserId: "", planId: "", periodStart: "", periodEnd: "", trialEndsAt: "" });
+                }}>
+                  <h3>Start an individual learner subscription</h3>
+                  <p className="ep-platform-admin__muted">Use the learner's verified Supabase Auth UUID. Do not use an email address or profile ID.</p>
+                  <div className="ep-platform-admin__form-grid">
+                    <label>Learner Auth UUID<input required pattern="[0-9a-fA-F-]{36}" value={individualSubscriptionForm.authUserId} onChange={(event) => setIndividualSubscriptionForm({ ...individualSubscriptionForm, authUserId: event.target.value })} placeholder="00000000-0000-4000-8000-000000000000" /></label>
+                    <label>Plan<select required value={individualSubscriptionForm.planId} onChange={(event) => setIndividualSubscriptionForm({ ...individualSubscriptionForm, planId: event.target.value })}>
+                      <option value="">Select plan</option>
+                      {data.plans.filter((item) => item.is_active).map((item) => <option key={item.id} value={item.id}>{item.name} · {formatMoney(Number(item.amount), item.currency)}</option>)}
+                    </select></label>
+                    <label>Period starts<input required type="date" value={individualSubscriptionForm.periodStart} onChange={(event) => setIndividualSubscriptionForm({ ...individualSubscriptionForm, periodStart: event.target.value })} /></label>
+                    <label>Period ends<input required type="date" value={individualSubscriptionForm.periodEnd} onChange={(event) => setIndividualSubscriptionForm({ ...individualSubscriptionForm, periodEnd: event.target.value })} /></label>
+                    <label>Trial ends (optional)<input type="date" value={individualSubscriptionForm.trialEndsAt} onChange={(event) => setIndividualSubscriptionForm({ ...individualSubscriptionForm, trialEndsAt: event.target.value })} /></label>
+                  </div>
+                  <button type="submit" disabled={busy || !data.plans.some((item) => item.is_active)}>Create individual subscription</button>
                 </form>}
                 {isOwner && <form className="ep-platform-admin__form" onSubmit={(event) => {
                   event.preventDefault();
