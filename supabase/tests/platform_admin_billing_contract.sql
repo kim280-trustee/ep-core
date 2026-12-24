@@ -1,0 +1,80 @@
+-- Local-only contract for the private platform owner and billing foundation.
+do $platform_admin_billing_contract$
+declare
+  v_table text;
+  v_definition text;
+begin
+  foreach v_table in array array[
+    'private.platform_admins',
+    'private.platform_admin_audit_log',
+    'private.billing_plans',
+    'private.tenant_subscriptions',
+    'private.individual_subscriptions',
+    'private.billing_invoices',
+    'private.billing_webhook_events'
+  ] loop
+    if to_regclass(v_table) is null then
+      raise exception 'Missing private platform/billing table: %', v_table;
+    end if;
+    if not (select c.relrowsecurity from pg_class c where c.oid = to_regclass(v_table)) then
+      raise exception 'RLS must be enabled on %', v_table;
+    end if;
+    if has_table_privilege('anon', v_table, 'SELECT')
+       or has_table_privilege('authenticated', v_table, 'SELECT')
+       or has_table_privilege('anon', v_table, 'INSERT')
+       or has_table_privilege('authenticated', v_table, 'INSERT')
+       or has_table_privilege('anon', v_table, 'UPDATE')
+       or has_table_privilege('authenticated', v_table, 'UPDATE')
+       or has_table_privilege('anon', v_table, 'DELETE')
+       or has_table_privilege('authenticated', v_table, 'DELETE') then
+      raise exception 'Browser roles must not access private platform/billing table % directly', v_table;
+    end if;
+  end loop;
+
+  if has_function_privilege('anon', 'public.platform_admin_get_console()', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.platform_admin_get_console()', 'EXECUTE') then
+    raise exception 'Platform console RPC must be authenticated-only';
+  end if;
+
+  foreach v_table in array array[
+    'public.platform_admin_get_console()',
+    'public.platform_admin_update_organization_status(uuid,text,text)',
+    'public.platform_admin_save_billing_plan(text,text,text,numeric,text,text,jsonb)',
+    'public.platform_admin_update_subscription_status(uuid,text,text)',
+    'public.platform_admin_update_individual_subscription_status(uuid,text,text)'
+  ] loop
+    if to_regprocedure(v_table) is null then
+      raise exception 'Missing platform admin RPC: %', v_table;
+    end if;
+    if has_function_privilege('anon', v_table, 'EXECUTE') then
+      raise exception 'Anonymous role can execute platform admin RPC %', v_table;
+    end if;
+    select pg_get_functiondef(to_regprocedure(v_table)) into v_definition;
+    if position('auth.uid()' in lower(v_definition)) = 0
+       or position('private.platform_admins' in lower(v_definition)) = 0
+       or position('search_path=""' in (
+         select array_to_string(proconfig, ',')
+         from pg_proc where oid = to_regprocedure(v_table)
+       )) = 0 then
+      raise exception 'Platform admin RPC lacks caller verification, private allow-list lookup, or empty search_path: %', v_table;
+    end if;
+  end loop;
+
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'organizations'
+      and column_name = 'institution_type'
+  ) then
+    raise exception 'Generic institution_type field is missing';
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'billing_invoices_single_account_owner_check'
+      and conrelid = 'private.billing_invoices'::regclass
+  ) then
+    raise exception 'Invoice must belong to exactly one institution or individual account';
+  end if;
+end;
+$platform_admin_billing_contract$;
