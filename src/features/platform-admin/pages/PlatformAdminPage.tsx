@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   getPlatformAdminConsole,
+  createInstitution,
   createInstitutionInvoice,
   createTenantSubscription,
   saveBillingPlan,
@@ -35,6 +36,10 @@ export default function PlatformAdminPage() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [reason, setReason] = useState("");
+  const [institutionForm, setInstitutionForm] = useState({
+    tenantName: "", institutionName: "", code: "", institutionType: "school",
+    country: "TH", currency: "THB", timezone: "Asia/Bangkok",
+  });
   const [subscriptionForm, setSubscriptionForm] = useState({
     tenantId: "", planId: "", periodStart: "", periodEnd: "", trialEndsAt: "",
   });
@@ -143,6 +148,33 @@ export default function PlatformAdminPage() {
             <section className="ep-platform-admin__panel">
               <div className="ep-platform-admin__section-heading"><h2>Institution directory</h2><span>Up to 100 most recent records</span></div>
               <p className="ep-platform-admin__muted">Institutions share the existing tenant and organization structure. User records and learning activity are not exposed here.</p>
+              {isOwner && <form className="ep-platform-admin__form" onSubmit={(event) => {
+                event.preventDefault();
+                void runAction(() => createInstitution({
+                  ...institutionForm,
+                  code: institutionForm.code.toUpperCase(),
+                  country: institutionForm.country.toUpperCase(),
+                  currency: institutionForm.currency.toUpperCase(),
+                }), "Institution registered in pending approval state.");
+                setInstitutionForm({
+                  tenantName: "", institutionName: "", code: "", institutionType: "school",
+                  country: "TH", currency: "THB", timezone: "Asia/Bangkok",
+                });
+              }}>
+                <h3>Register a new institution</h3>
+                <div className="ep-platform-admin__form-grid">
+                  <label>Tenant / customer name<input required value={institutionForm.tenantName} onChange={(event) => setInstitutionForm({ ...institutionForm, tenantName: event.target.value })} /></label>
+                  <label>Institution name<input required value={institutionForm.institutionName} onChange={(event) => setInstitutionForm({ ...institutionForm, institutionName: event.target.value })} /></label>
+                  <label>Institution code<input required value={institutionForm.code} onChange={(event) => setInstitutionForm({ ...institutionForm, code: event.target.value.toUpperCase() })} /></label>
+                  <label>Institution type<select value={institutionForm.institutionType} onChange={(event) => setInstitutionForm({ ...institutionForm, institutionType: event.target.value })}>
+                    {["school", "hospital", "bank", "hotel", "business", "other"].map((type) => <option key={type}>{type}</option>)}
+                  </select></label>
+                  <label>Country code<input required maxLength={2} minLength={2} value={institutionForm.country} onChange={(event) => setInstitutionForm({ ...institutionForm, country: event.target.value.toUpperCase() })} /></label>
+                  <label>Currency<input required maxLength={3} minLength={3} value={institutionForm.currency} onChange={(event) => setInstitutionForm({ ...institutionForm, currency: event.target.value.toUpperCase() })} /></label>
+                  <label>Timezone<input required value={institutionForm.timezone} onChange={(event) => setInstitutionForm({ ...institutionForm, timezone: event.target.value })} /></label>
+                </div>
+                <button type="submit" disabled={busy}>Register institution</button>
+              </form>}
               <InstitutionTable rows={data.organizations} isOwner={isOwner} reason={reason} setReason={setReason} busy={busy} onStatus={(id, status) => void runAction(() => updateOrganizationStatus(id, status, reason), "Institution status updated and recorded.")}/>
             </section>
           )}
