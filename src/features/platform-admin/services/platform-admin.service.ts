@@ -17,7 +17,7 @@ export interface PlatformAdminConsole {
   organizations: Array<{
     id: string; tenant_id: string; tenant_name: string; name: string; code: string;
     country: string; institution_type: string; currency: string; timezone: string; status: string;
-    created_at: string; user_count: number;
+    created_at: string; user_count: number | null;
   }>;
   plans: Array<{
     id: string; code: string; name: string; description: string | null;
