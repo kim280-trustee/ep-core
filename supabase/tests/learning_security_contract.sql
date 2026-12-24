@@ -701,7 +701,7 @@ begin
   into v_definition
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname in ('public', 'private')
+  where n.nspname = 'public'
     and p.prokind = 'f'
     and p.prosecdef
     and has_function_privilege('authenticated', p.oid, 'EXECUTE')
