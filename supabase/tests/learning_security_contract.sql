@@ -596,3 +596,162 @@ begin
   end if;
 end;
 $learning_security_contract$;
+
+
+-- Production-wide security baseline. These assertions cover every exposed
+-- table and every SECURITY DEFINER function, not only the named feature RPCs.
+-- This is a local CI contract; it does not modify the production database.
+do $learning_production_security_baseline$
+declare
+  v_definition text;
+begin
+  -- Every public table granted to an API role must have RLS enabled.
+  if exists (
+    select 1
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relkind in ('r', 'p')
+      and not c.relrowsecurity
+      and (
+        has_table_privilege('anon', c.oid, 'SELECT')
+        or has_table_privilege('anon', c.oid, 'INSERT')
+        or has_table_privilege('anon', c.oid, 'UPDATE')
+        or has_table_privilege('anon', c.oid, 'DELETE')
+        or has_table_privilege('authenticated', c.oid, 'SELECT')
+        or has_table_privilege('authenticated', c.oid, 'INSERT')
+        or has_table_privilege('authenticated', c.oid, 'UPDATE')
+        or has_table_privilege('authenticated', c.oid, 'DELETE')
+      )
+  ) then
+    raise exception 'An API-exposed public table does not have row-level security enabled';
+  end if;
+
+  -- RLS tables without policies are acceptable only when the API roles have
+  -- no direct table privileges; access must then go through vetted RPCs.
+  if exists (
+    select 1
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relkind in ('r', 'p')
+      and c.relrowsecurity
+      and not exists (
+        select 1 from pg_policies p
+        where p.schemaname = n.nspname and p.tablename = c.relname
+      )
+      and (
+        has_table_privilege('anon', c.oid, 'SELECT')
+        or has_table_privilege('anon', c.oid, 'INSERT')
+        or has_table_privilege('anon', c.oid, 'UPDATE')
+        or has_table_privilege('anon', c.oid, 'DELETE')
+        or has_table_privilege('authenticated', c.oid, 'SELECT')
+        or has_table_privilege('authenticated', c.oid, 'INSERT')
+        or has_table_privilege('authenticated', c.oid, 'UPDATE')
+        or has_table_privilege('authenticated', c.oid, 'DELETE')
+      )
+  ) then
+    raise exception 'An RLS-protected table without policies is directly accessible to an API role';
+  end if;
+
+  -- SECURITY DEFINER functions in exposed/internal application schemas must
+  -- pin search_path and must never inherit PUBLIC or anon execution rights.
+  if exists (
+    select 1
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname in ('public', 'private')
+      and p.prokind = 'f'
+      and p.prosecdef
+      and (
+        has_function_privilege('public', p.oid, 'EXECUTE')
+        or has_function_privilege('anon', p.oid, 'EXECUTE')
+        or not exists (
+          select 1
+          from unnest(coalesce(p.proconfig, array[]::text[])) setting
+          where setting like 'search_path=%'
+        )
+      )
+  ) then
+    raise exception 'A SECURITY DEFINER function has PUBLIC/anon execution or an unpinned search_path';
+  end if;
+
+  -- Every SECURITY DEFINER function executable by authenticated users must
+  -- bind its work to the caller or delegate to a known auth-bound helper.
+  if exists (
+    select 1
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname in ('public', 'private')
+      and p.prokind = 'f'
+      and p.prosecdef
+      and has_function_privilege('authenticated', p.oid, 'EXECUTE')
+      and not (
+        position('auth.uid' in lower(pg_get_functiondef(p.oid))) > 0
+        or position('learning_current_user_id' in lower(pg_get_functiondef(p.oid))) > 0
+        or position('has_permission' in lower(pg_get_functiondef(p.oid))) > 0
+        or position('is_organization_member' in lower(pg_get_functiondef(p.oid))) > 0
+        or position('learning_can_manage_academic_records' in lower(pg_get_functiondef(p.oid))) > 0
+        or position('learning_teacher_can' in lower(pg_get_functiondef(p.oid))) > 0
+        or position('learning_school_admin_can_view_user' in lower(pg_get_functiondef(p.oid))) > 0
+      )
+  ) then
+    raise exception 'An authenticated SECURITY DEFINER function has no recognized caller-bound authorization check';
+  end if;
+
+  -- Exposed views must opt into invoker permissions so they cannot silently
+  -- bypass the underlying tables' RLS policies.
+  if exists (
+    select 1
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relkind = 'v'
+      and (
+        has_table_privilege('anon', c.oid, 'SELECT')
+        or has_table_privilege('authenticated', c.oid, 'SELECT')
+      )
+      and not coalesce(c.reloptions, array[]::text[]) @> array['security_invoker=true']
+  ) then
+    raise exception 'An API-exposed public view does not use security_invoker=true';
+  end if;
+
+  -- Authorization policies must not trust user-editable JWT user_metadata.
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname in ('public', 'storage')
+      and (
+        position('user_metadata' in lower(coalesce(qual, '') || ' ' || coalesce(with_check, ''))) > 0
+        or position('raw_user_meta_data' in lower(coalesce(qual, '') || ' ' || coalesce(with_check, ''))) > 0
+      )
+  ) then
+    raise exception 'An RLS policy uses user-editable JWT metadata for authorization';
+  end if;
+
+  -- Broad SELECT policies are permitted only for authenticated access to
+  -- global curriculum/reference catalogs and the permission-code catalog.
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and qual = 'true'
+      and not (
+        (tablename = 'learning_countries' and policyname = 'learning_countries_read')
+        or (tablename = 'learning_curricula' and policyname = 'learning_curricula_read')
+        or (tablename = 'learning_curriculum_subjects' and policyname = 'learning_curriculum_subjects_read')
+        or (tablename = 'learning_education_systems' and policyname = 'learning_education_systems_read')
+        or (tablename = 'learning_grade_levels' and policyname = 'learning_grade_levels_read')
+        or (tablename = 'learning_objective_alignments' and policyname = 'learning_objective_alignments_read')
+        or (tablename = 'learning_objective_prerequisites' and policyname = 'learning_objective_prerequisites_read')
+        or (tablename = 'learning_objectives' and policyname = 'learning_objectives_read')
+        or (tablename = 'learning_skills' and policyname = 'learning_skills_read')
+        or (tablename = 'learning_subjects' and policyname = 'learning_subjects_read')
+        or (tablename = 'learning_topics' and policyname = 'learning_topics_read')
+        or (tablename = 'permissions' and policyname = 'authenticated_users_can_read_permissions')
+      )
+  ) then
+    raise exception 'A new broad-true SELECT policy requires explicit security review and allowlisting';
+  end if;
+end;
+$learning_production_security_baseline$;
