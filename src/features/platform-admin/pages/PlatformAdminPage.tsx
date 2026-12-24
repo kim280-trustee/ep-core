@@ -23,7 +23,7 @@ const emptyConsole: PlatformAdminConsole = {
     open_invoices: 0, overdue_invoices: 0,
   },
   revenue_by_currency: [], organizations: [], plans: [], subscriptions: [],
-  invoices: [], audit_log: [],
+  invoices: [], audit_log: [], admins: [],
 };
 
 function formatMoney(amount: number, currency: string) {
@@ -125,7 +125,7 @@ export default function PlatformAdminPage() {
       {notice && <div className="ep-platform-admin__alert" role="status">{notice}</div>}
 
       <nav className="ep-platform-admin__tabs" aria-label="Platform administration sections">
-        {(["overview", "institutions", "billing", "access", "audit"] as Tab[]).map((item) => (
+        {(["overview", "institutions", "billing", ...(isOwner ? ["access" as Tab, "audit" as Tab] : [])] as Tab[]).map((item) => (
           <button key={item} type="button" className={tab === item ? "is-active" : ""} onClick={() => setTab(item)}>
             {item === "overview" ? "Overview" : item === "institutions" ? "Institutions" : item === "billing" ? "Billing & plans" : item === "access" ? "Admin access" : "Audit trail"}
           </button>
@@ -371,7 +371,7 @@ export default function PlatformAdminPage() {
               <span className="ep-platform-admin__status">{admin.is_active ? "active" : "inactive"}</span>
               {isOwner && admin.access_level !== "owner" && <button type="button" disabled={busy || !reason.trim() || !admin.is_active} onClick={() => void runAction(() => setPlatformAdminAccess({
                 authUserId: admin.auth_user_id,
-                accessLevel: admin.access_level,
+                accessLevel: admin.access_level === "owner" ? "operations" : admin.access_level,
                 isActive: false,
                 reason,
               }), "Platform administrator access revoked and audited.")}>Revoke access</button>}
