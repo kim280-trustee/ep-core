@@ -169,4 +169,111 @@ $function$;
 revoke all on function public.platform_admin_create_invoice(uuid, text, text, numeric, timestamptz, jsonb, text) from public, anon;
 grant execute on function public.platform_admin_create_invoice(uuid, text, text, numeric, timestamptz, jsonb, text) to authenticated;
 
+-- The owner can grant limited operations/support access, but owner elevation
+-- remains a trusted SQL Editor bootstrap action and cannot be done in-browser.
+create or replace function public.platform_admin_list_admins()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare
+  v_auth_user_id uuid := (select auth.uid());
+  v_access_level text;
+  v_admins jsonb;
+begin
+  select admin.access_level into v_access_level
+  from private.platform_admins admin
+  where admin.auth_user_id = v_auth_user_id and admin.is_active;
+
+  if v_access_level is distinct from 'owner' then
+    raise exception 'Only the platform owner can view administrator access' using errcode = '42501';
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'auth_user_id', admin.auth_user_id,
+    'access_level', admin.access_level,
+    'is_active', admin.is_active,
+    'created_at', admin.created_at,
+    'updated_at', admin.updated_at
+  ) order by admin.created_at), '[]'::jsonb)
+  into v_admins
+  from private.platform_admins admin;
+
+  return v_admins;
+end;
+$function$;
+
+create or replace function public.platform_admin_set_admin_access(
+  p_auth_user_id uuid,
+  p_access_level text,
+  p_is_active boolean,
+  p_reason text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_actor_id uuid := (select auth.uid());
+  v_actor_level text;
+  v_before jsonb;
+  v_after jsonb;
+begin
+  select admin.access_level into v_actor_level
+  from private.platform_admins admin
+  where admin.auth_user_id = v_actor_id and admin.is_active;
+
+  if v_actor_level is distinct from 'owner' then
+    raise exception 'Only the platform owner can manage administrator access' using errcode = '42501';
+  end if;
+  if p_auth_user_id is null or p_auth_user_id = v_actor_id then
+    raise exception 'The owner cannot modify their own access through this operation';
+  end if;
+  if p_access_level not in ('operations', 'support') or p_is_active is null then
+    raise exception 'Only operations or support access can be assigned here';
+  end if;
+  if nullif(btrim(p_reason), '') is null then
+    raise exception 'A reason is required for administrator access changes';
+  end if;
+  if not exists (select 1 from auth.users where id = p_auth_user_id) then
+    raise exception 'The selected Auth account was not found';
+  end if;
+
+  select to_jsonb(admin) into v_before
+  from private.platform_admins admin
+  where admin.auth_user_id = p_auth_user_id
+  for update;
+
+  if v_before is not null and v_before->>'access_level' = 'owner' then
+    raise exception 'Owner access can only be changed through the trusted bootstrap procedure';
+  end if;
+
+  insert into private.platform_admins (auth_user_id, access_level, is_active)
+  values (p_auth_user_id, p_access_level, p_is_active)
+  on conflict (auth_user_id) do update
+    set access_level = excluded.access_level,
+        is_active = excluded.is_active,
+        updated_at = now();
+
+  select to_jsonb(admin) into v_after
+  from private.platform_admins admin
+  where admin.auth_user_id = p_auth_user_id;
+
+  insert into private.platform_admin_audit_log (
+    actor_auth_user_id, action, target_type, target_id, reason, before_data, after_data
+  ) values (
+    v_actor_id, 'platform_admin.access.changed', 'platform_admin',
+    p_auth_user_id, btrim(p_reason), v_before, v_after
+  );
+end;
+$function$;
+
+revoke all on function public.platform_admin_list_admins() from public, anon;
+revoke all on function public.platform_admin_set_admin_access(uuid, text, boolean, text) from public, anon;
+grant execute on function public.platform_admin_list_admins() to authenticated;
+grant execute on function public.platform_admin_set_admin_access(uuid, text, boolean, text) to authenticated;
+
 commit;
