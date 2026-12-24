@@ -16,7 +16,7 @@ export interface PlatformAdminConsole {
   revenue_by_currency: Array<{ currency: string; amount: number }>;
   organizations: Array<{
     id: string; tenant_id: string; tenant_name: string; name: string; code: string;
-    country: string; currency: string; timezone: string; status: string;
+    country: string; institution_type: string; currency: string; timezone: string; status: string;
     created_at: string; user_count: number;
   }>;
   plans: Array<{
@@ -25,7 +25,7 @@ export interface PlatformAdminConsole {
     features: Record<string, unknown>; is_active: boolean; created_at: string;
   }>;
   subscriptions: Array<{
-    id: string; tenant_id: string; tenant_name: string; plan_name: string;
+    id: string; tenant_id: string | null; tenant_name: string; account_type: "institution" | "individual"; plan_name: string;
     plan_code: string; amount: number; currency: string; status: string;
     current_period_start: string | null; current_period_end: string | null;
     trial_ends_at: string | null; cancel_at_period_end: boolean; created_at: string;
@@ -89,10 +89,11 @@ export async function saveBillingPlan(input: {
 
 export async function updateSubscriptionStatus(
   subscriptionId: string,
+  accountType: "institution" | "individual",
   status: "trialing" | "active" | "past_due" | "canceled",
   reason: string,
 ): Promise<void> {
-  const { error } = await rpcClient.rpc("platform_admin_update_subscription_status", {
+  const { error } = await rpcClient.rpc(accountType === "individual" ? "platform_admin_update_individual_subscription_status" : "platform_admin_update_subscription_status", {
     p_subscription_id: subscriptionId,
     p_status: status,
     p_reason: reason,
