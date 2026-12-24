@@ -28,6 +28,14 @@ set access_level = 'owner',
 5. Sign out and back in, then open `/platform-admin`. Confirm the console loads as **OWNER ACCESS**.
 6. Assign Edna only the access level and permissions she has explicitly been approved to hold. Do not give development collaborators owner access by default.
 
+## Platform administrator access levels
+
+- `owner`: Paul’s full platform-owner access, including institution onboarding/status, plans, subscriptions, invoices, revenue and audit history.
+- `operations`: institution operations and subscription/plan visibility; no collected-revenue totals, invoices or administrator audit history.
+- `support`: institution directory and basic platform counts only; no billing or financial records.
+
+All write operations remain owner-only in this first release. These roles are not school-level roles and do not grant tenant access.
+
 This is a trusted SQL Editor operation. Never expose a service-role key, create a browser-side owner-registration flow, or allow users to insert/update `private.platform_admins`. Keep the SQL Editor/bootstrap operation under the project owner's control.
 
 ## Operational notes
