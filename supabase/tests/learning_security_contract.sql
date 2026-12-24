@@ -850,3 +850,97 @@ begin
   end if;
 end;
 $learning_helper_privilege_contract$;
+
+
+-- Verify private project-evidence storage configuration and exact API policy surface.
+do $learning_storage_security_contract$
+declare
+  v_public boolean;
+  v_file_size_limit bigint;
+  v_allowed_mime_types text[];
+  v_policy_count integer;
+begin
+  select b.public, b.file_size_limit, b.allowed_mime_types
+    into v_public, v_file_size_limit, v_allowed_mime_types
+  from storage.buckets b
+  where b.id = 'learning-project-submissions';
+
+  if not found then
+    raise exception 'Private Learning project-evidence bucket is missing';
+  end if;
+  if v_public is distinct from false then
+    raise exception 'Learning project-evidence bucket must remain private';
+  end if;
+  if v_file_size_limit is distinct from 15728640 then
+    raise exception 'Learning project-evidence bucket must enforce the 15 MiB file limit';
+  end if;
+  if cardinality(v_allowed_mime_types) <> 9
+     or not (v_allowed_mime_types @> array[
+       'application/pdf',
+       'image/png',
+       'image/jpeg',
+       'image/webp',
+       'text/plain',
+       'application/zip',
+       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+       'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+     ]::text[]) then
+    raise exception 'Learning project-evidence bucket MIME allow-list has drifted';
+  end if;
+
+  if not exists (
+    select 1
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'storage'
+      and c.relname = 'objects'
+      and c.relrowsecurity
+  ) then
+    raise exception 'Storage objects must keep row-level security enabled';
+  end if;
+
+  select count(*) into v_policy_count
+  from pg_policies
+  where schemaname = 'storage'
+    and tablename = 'objects'
+    and policyname in (
+      'learning_project_submissions_student_insert',
+      'learning_project_submissions_select',
+      'learning_project_submissions_student_delete'
+    )
+    and 'authenticated' = any(roles)
+    and not ('anon' = any(roles))
+    and not ('public' = any(roles));
+
+  if v_policy_count <> 3 then
+    raise exception 'Project-evidence storage policies must be restricted to authenticated users';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname like 'learning_project_submissions%'
+      and cmd = 'UPDATE'
+  ) then
+    raise exception 'Project-evidence storage must not expose direct object updates';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname in (
+        'learning_project_submissions_student_insert',
+        'learning_project_submissions_select',
+        'learning_project_submissions_student_delete'
+      )
+      and ('anon' = any(roles) or 'public' = any(roles))
+  ) then
+    raise exception 'Anonymous or PUBLIC role has project-evidence storage policy access';
+  end if;
+end;
+$learning_storage_security_contract$;
