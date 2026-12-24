@@ -582,6 +582,7 @@ begin
 end;
 $function$;
 
+
 create or replace function public.platform_admin_create_invoice(
   p_tenant_id uuid,
   p_invoice_number text,
@@ -612,28 +613,7 @@ begin
     raise exception 'Institution tenant was not found';
   end if;
   if nullif(btrim(p_invoice_number), '') is null
-     or upper(p_currency) !~ '^[A-Z]{3} from public, anon;
-revoke all on function public.platform_admin_update_organization_status(uuid, text, text) from public, anon;
-revoke all on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) from public, anon;
-revoke all on function public.platform_admin_update_subscription_status(uuid, text, text) from public, anon;
-revoke all on function public.platform_admin_update_individual_subscription_status(uuid, text, text) from public, anon;
-revoke all on function public.platform_admin_create_tenant_subscription(uuid, uuid, timestamptz, timestamptz, timestamptz) from public, anon;
-revoke all on function public.platform_admin_create_invoice(uuid, text, text, numeric, numeric, timestamptz, jsonb) from public, anon;
-revoke all on function public.platform_admin_create_institution(text, text, text, text, text, text, text) from public, anon;
-
-grant execute on function public.platform_admin_get_console() to authenticated;
-grant execute on function public.platform_admin_update_organization_status(uuid, text, text) to authenticated;
-grant execute on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) to authenticated;
-grant execute on function public.platform_admin_update_subscription_status(uuid, text, text) to authenticated;
-grant execute on function public.platform_admin_update_individual_subscription_status(uuid, text, text) to authenticated;
-grant execute on function public.platform_admin_create_tenant_subscription(uuid, uuid, timestamptz, timestamptz, timestamptz) to authenticated;
-grant execute on function public.platform_admin_create_invoice(uuid, text, text, numeric, numeric, timestamptz, jsonb) to authenticated;
-grant execute on function public.platform_admin_create_institution(text, text, text, text, text, text, text) to authenticated;
-
-
-
-commit;
-
+     or upper(p_currency) !~ '^[A-Z]{3}$'
      or p_subtotal is null or p_subtotal < 0
      or p_tax_amount is null or p_tax_amount < 0 then
     raise exception 'Invoice number, ISO currency and non-negative amounts are required';
@@ -663,7 +643,6 @@ commit;
   return v_invoice_id;
 end;
 $function$;
-
 
 create or replace function public.platform_admin_create_institution(
   p_tenant_name text,
@@ -696,22 +675,7 @@ begin
      or nullif(btrim(p_institution_name), '') is null
      or nullif(btrim(p_code), '') is null
      or nullif(btrim(p_country), '') is null
-     or upper(p_currency) !~ '^[A-Z]{3} from public, anon;
-revoke all on function public.platform_admin_update_organization_status(uuid, text, text) from public, anon;
-revoke all on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) from public, anon;
-revoke all on function public.platform_admin_update_subscription_status(uuid, text, text) from public, anon;
-revoke all on function public.platform_admin_update_individual_subscription_status(uuid, text, text) from public, anon;
-
-grant execute on function public.platform_admin_get_console() to authenticated;
-grant execute on function public.platform_admin_update_organization_status(uuid, text, text) to authenticated;
-grant execute on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) to authenticated;
-grant execute on function public.platform_admin_update_subscription_status(uuid, text, text) to authenticated;
-grant execute on function public.platform_admin_update_individual_subscription_status(uuid, text, text) to authenticated;
-
-
-
-commit;
-
+     or upper(p_currency) !~ '^[A-Z]{3}$'
      or nullif(btrim(p_timezone), '') is null then
     raise exception 'All institution details are required';
   end if;
@@ -750,13 +714,17 @@ revoke all on function public.platform_admin_update_organization_status(uuid, te
 revoke all on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) from public, anon;
 revoke all on function public.platform_admin_update_subscription_status(uuid, text, text) from public, anon;
 revoke all on function public.platform_admin_update_individual_subscription_status(uuid, text, text) from public, anon;
+revoke all on function public.platform_admin_create_tenant_subscription(uuid, uuid, timestamptz, timestamptz, timestamptz) from public, anon;
+revoke all on function public.platform_admin_create_invoice(uuid, text, text, numeric, numeric, timestamptz, jsonb) from public, anon;
+revoke all on function public.platform_admin_create_institution(text, text, text, text, text, text, text) from public, anon;
 
 grant execute on function public.platform_admin_get_console() to authenticated;
 grant execute on function public.platform_admin_update_organization_status(uuid, text, text) to authenticated;
 grant execute on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) to authenticated;
 grant execute on function public.platform_admin_update_subscription_status(uuid, text, text) to authenticated;
 grant execute on function public.platform_admin_update_individual_subscription_status(uuid, text, text) to authenticated;
-
-
+grant execute on function public.platform_admin_create_tenant_subscription(uuid, uuid, timestamptz, timestamptz, timestamptz) to authenticated;
+grant execute on function public.platform_admin_create_invoice(uuid, text, text, numeric, numeric, timestamptz, jsonb) to authenticated;
+grant execute on function public.platform_admin_create_institution(text, text, text, text, text, text, text) to authenticated;
 
 commit;
