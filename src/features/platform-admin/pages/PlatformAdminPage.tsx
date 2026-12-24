@@ -134,7 +134,7 @@ export default function PlatformAdminPage() {
               </section>
               <section className="ep-platform-admin__panel">
                 <div className="ep-platform-admin__section-heading"><h2>Recently added institutions</h2><button type="button" onClick={() => setTab("institutions")}>View all</button></div>
-                <InstitutionTable rows={data.organizations.slice(0, 8)} isOwner={isOwner} reason={reason} busy={busy} onStatus={(id, status) => void runAction(() => updateOrganizationStatus(id, status, reason), "Institution status updated and recorded.")}/>
+                <InstitutionTable rows={data.organizations.slice(0, 8)} isOwner={isOwner} reason={reason} setReason={setReason} busy={busy} onStatus={(id, status) => void runAction(() => updateOrganizationStatus(id, status, reason), "Institution status updated and recorded.")}/>
               </section>
             </>
           )}
@@ -143,7 +143,7 @@ export default function PlatformAdminPage() {
             <section className="ep-platform-admin__panel">
               <div className="ep-platform-admin__section-heading"><h2>Institution directory</h2><span>Up to 100 most recent records</span></div>
               <p className="ep-platform-admin__muted">Institutions share the existing tenant and organization structure. User records and learning activity are not exposed here.</p>
-              <InstitutionTable rows={data.organizations} isOwner={isOwner} reason={reason} busy={busy} onStatus={(id, status) => void runAction(() => updateOrganizationStatus(id, status, reason), "Institution status updated and recorded.")}/>
+              <InstitutionTable rows={data.organizations} isOwner={isOwner} reason={reason} setReason={setReason} busy={busy} onStatus={(id, status) => void runAction(() => updateOrganizationStatus(id, status, reason), "Institution status updated and recorded.")}/>
             </section>
           )}
 
@@ -278,10 +278,10 @@ export default function PlatformAdminPage() {
 }
 
 function InstitutionTable({
-  rows, isOwner, reason, busy, onStatus,
+  rows, isOwner, reason, setReason, busy, onStatus,
 }: {
   rows: PlatformAdminConsole["organizations"];
-  isOwner: boolean; reason: string; busy: boolean;
+  isOwner: boolean; reason: string; setReason: (value: string) => void; busy: boolean;
   onStatus: (id: string, status: "active" | "suspended" | "pending") => void;
 }) {
   return (
