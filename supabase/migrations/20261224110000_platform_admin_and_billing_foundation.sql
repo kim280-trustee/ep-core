@@ -8,6 +8,13 @@ alter table public.organizations
   add column if not exists institution_type text not null default 'school'
   check (institution_type in ('school', 'hospital', 'bank', 'hotel', 'business', 'other'));
 
+-- Preserve the existing active/inactive lifecycle while adding owner-managed
+-- onboarding and suspension states used by the central console.
+alter table public.organizations drop constraint if exists organizations_status_check;
+alter table public.organizations
+  add constraint organizations_status_check
+  check (status in ('active', 'inactive', 'pending', 'suspended'));
+
 create table if not exists private.platform_admins (
   auth_user_id uuid primary key references auth.users(id) on delete cascade,
   access_level text not null check (access_level in ('owner', 'operations', 'support')),
@@ -319,7 +326,7 @@ begin
   if v_access_level is distinct from 'owner' then
     raise exception 'Only the platform owner can change institution status' using errcode = '42501';
   end if;
-  if p_status not in ('active', 'suspended', 'pending') then
+  if p_status not in ('active', 'inactive', 'suspended', 'pending') then
     raise exception 'Unsupported institution status';
   end if;
   if nullif(btrim(p_reason), '') is null then
