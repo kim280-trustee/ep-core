@@ -12,6 +12,7 @@ const requiredHeaders = [
   'Strict-Transport-Security: max-age=31536000',
   'Permissions-Policy: camera=(), microphone=(), geolocation=()',
   'X-Robots-Tag: noindex, nofollow, noarchive',
+  'Cache-Control: no-store',
 ];
 
 const headersPath = path.resolve('public/_headers');
