@@ -66,7 +66,9 @@ if (!fs.existsSync(distPath)) {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const fullPath = path.join(directory, entry.name);
       if (entry.isDirectory()) walk(fullPath);
-      else if (/\.(?:js|mjs|cjs|html|css|json|txt|map)$/i.test(entry.name)) {
+      else if (entry.name.endsWith('.map')) {
+        failures.push(`Production build contains a source map: ${path.relative(distPath, fullPath)}`);
+      } else if (/\.(?:js|mjs|cjs|html|css|json|txt)$/i.test(entry.name)) {
         const content = fs.readFileSync(fullPath, 'utf8');
         for (const item of forbiddenPatterns) {
           if (item.pattern.test(content)) {
