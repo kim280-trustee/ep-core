@@ -72,6 +72,30 @@ begin
     raise exception 'Generic institution_type field is missing';
   end if;
 
+
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.organizations'::regclass
+      and conname = 'organizations_status_check'
+      and pg_get_constraintdef(oid) like '%pending%'
+      and pg_get_constraintdef(oid) like '%suspended%'
+      and pg_get_constraintdef(oid) like '%inactive%'
+  ) then
+    raise exception 'Organization lifecycle must preserve active/inactive and support pending/suspended';
+  end if;
+
+  if not exists (
+    select 1 from pg_indexes
+    where schemaname = 'private'
+      and indexname = 'tenant_subscriptions_one_current_per_tenant_idx'
+  ) or not exists (
+    select 1 from pg_indexes
+    where schemaname = 'private'
+      and indexname = 'individual_subscriptions_one_current_per_user_idx'
+  ) then
+    raise exception 'A tenant or individual account can receive duplicate current subscriptions';
+  end if;
+
   if not exists (
     select 1 from pg_constraint
     where conname = 'billing_invoices_single_account_owner_check'
