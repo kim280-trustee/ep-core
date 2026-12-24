@@ -198,6 +198,10 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:github-actions-pinning
 
+      - name: Validate GitHub Actions least-privilege and execution limits
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:github-actions-security
+
       - name: Run ESLint
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run lint
