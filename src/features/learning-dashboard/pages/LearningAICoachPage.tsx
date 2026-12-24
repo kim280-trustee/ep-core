@@ -282,7 +282,7 @@ export default function LearningAICoachPage() {
       <section className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <form
           className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-          onSubmit={(event) => { event.preventDefault(); generate.mutate(); }}
+          onSubmit={(event) => { event.preventDefault(); generate.mutate(undefined); }}
         >
           <h2 className="font-bold text-slate-900">{t("studentUi.aiCoachWhatLearning")}</h2>
           <label className={labelClass}>{t("studentUi.school")}
