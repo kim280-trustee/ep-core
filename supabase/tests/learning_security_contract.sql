@@ -804,3 +804,49 @@ begin
   end if;
 end;
 $learning_production_security_baseline$;
+
+
+-- Pin the exact privileges of helpers hardened by the current security batch.
+do $learning_helper_privilege_contract$
+declare
+  v_config text[];
+  v_is_definer boolean;
+begin
+  select p.proconfig, p.prosecdef into v_config, v_is_definer
+  from pg_proc p
+  where p.oid = 'private.enforce_learning_project_submission_file_limit()'::regprocedure;
+  if not coalesce(v_config, array[]::text[]) @> array['search_path=""'] then
+    raise exception 'Project submission trigger helper must pin an empty search_path';
+  end if;
+  if has_function_privilege('anon', 'private.enforce_learning_project_submission_file_limit()', 'EXECUTE')
+     or has_function_privilege('authenticated', 'private.enforce_learning_project_submission_file_limit()', 'EXECUTE') then
+    raise exception 'Project submission trigger helper must not be directly executable by API roles';
+  end if;
+
+  select p.proconfig into v_config
+  from pg_proc p
+  where p.oid = 'private.learning_assignment_target_assignment_matches_org(uuid,uuid)'::regprocedure;
+  if not coalesce(v_config, array[]::text[]) @> array['search_path=""'] then
+    raise exception 'Assignment target organization helper must pin an empty search_path';
+  end if;
+  if has_function_privilege('anon', 'private.learning_assignment_target_assignment_matches_org(uuid,uuid)', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'private.learning_assignment_target_assignment_matches_org(uuid,uuid)', 'EXECUTE') then
+    raise exception 'Assignment target organization helper must be available only to authenticated policy evaluation';
+  end if;
+
+  select p.proconfig, p.prosecdef into v_config, v_is_definer
+  from pg_proc p
+  where p.oid = 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)'::regprocedure;
+  if not coalesce(v_config, array[]::text[]) @> array['search_path=""'] then
+    raise exception 'Gradebook lock helper must pin an empty search_path';
+  end if;
+  if v_is_definer then
+    raise exception 'Gradebook lock helper must use invoker security';
+  end if;
+  if has_function_privilege('anon', 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)', 'EXECUTE')
+     or not has_function_privilege('service_role', 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)', 'EXECUTE') then
+    raise exception 'Gradebook lock helper must be executable only by service_role among API roles';
+  end if;
+end;
+$learning_helper_privilege_contract$;
