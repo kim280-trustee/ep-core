@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [login, provider, context, repository, roleRoute, studentRoutes, teacherRoutes, parentRoutes, adminRoutes, studentLayout, teacherLayout, parentLayout, workspaceShell] =
+const [login, provider, context, repository, roleRoute, studentRoutes, teacherRoutes, parentRoutes, adminRoutes, studentLayout, teacherLayout, parentLayout, workspaceShell, supabaseClient] =
   await Promise.all([
     read("../src/features/auth/pages/LoginPage.tsx"),
     read("../src/core/auth/auth.provider.tsx"),
@@ -17,9 +17,13 @@ const [login, provider, context, repository, roleRoute, studentRoutes, teacherRo
     read("../src/features/learning-teacher/layouts/TeacherLayout.tsx"),
     read("../src/features/learning-parent/layouts/ParentLayout.tsx"),
     read("../src/features/learning-shared/components/LearningWorkspaceShell.tsx"),
+    read("../src/core/infrastructure/supabase/client.ts"),
   ]);
 
 const checks = [
+  ["browser authentication explicitly uses the PKCE authorization-code flow", supabaseClient.includes("flowType: \"pkce\"")],
+  ["Supabase session persistence uses the dedicated E&P Learning storage key", supabaseClient.includes("storageKey: \"ep-learning-auth-token\"") && supabaseClient.includes("persistSession: true")],
+  ["browser authentication automatically refreshes tokens and processes callback URLs", supabaseClient.includes("autoRefreshToken: true") && supabaseClient.includes("detectSessionInUrl: true")],
   ["password sign-in uses the normalized email", login.includes("authService.signIn(normalizedEmail, password)")],
   ["login verifies that Supabase established a session", login.includes("if (!session?.user)")],
   ["login rejects users without any active Learning portal", login.includes("if (destinations.length === 0)") && login.includes("await authService.signOut()")],
