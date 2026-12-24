@@ -194,6 +194,7 @@ begin
       select jsonb_agg(to_jsonb(subscription_row) order by subscription_row.created_at desc)
       from (
         select subscription.id, subscription.tenant_id, tenant.name as tenant_name,
+               'institution'::text as account_type,
                plan.name as plan_name, plan.code as plan_code, plan.amount,
                plan.currency, subscription.status, subscription.current_period_start,
                subscription.current_period_end, subscription.trial_ends_at,
@@ -201,19 +202,30 @@ begin
         from private.tenant_subscriptions subscription
         join public.tenants tenant on tenant.id = subscription.tenant_id
         join private.billing_plans plan on plan.id = subscription.plan_id
-        order by subscription.created_at desc
-        limit 100
+        union all
+        select subscription.id, null::uuid as tenant_id, 'Individual learner'::text as tenant_name,
+               'individual'::text as account_type,
+               plan.name as plan_name, plan.code as plan_code, plan.amount,
+               plan.currency, subscription.status, subscription.current_period_start,
+               subscription.current_period_end, subscription.trial_ends_at,
+               subscription.cancel_at_period_end, subscription.created_at
+        from private.individual_subscriptions subscription
+        join private.billing_plans plan on plan.id = subscription.plan_id
       ) subscription_row
+      order by subscription_row.created_at desc
+      limit 100
     ), '[]'::jsonb),
     'invoices', coalesce((
       select jsonb_agg(to_jsonb(invoice_row) order by invoice_row.created_at desc)
       from (
-        select invoice.id, invoice.tenant_id, tenant.name as tenant_name,
+        select invoice.id, invoice.tenant_id,
+               coalesce(tenant.name, 'Individual learner') as tenant_name,
+               case when invoice.tenant_id is null then 'individual' else 'institution' end as account_type,
                invoice.invoice_number, invoice.status, invoice.currency,
                invoice.subtotal, invoice.tax_amount, invoice.total_amount,
                invoice.due_at, invoice.paid_at, invoice.created_at
         from private.billing_invoices invoice
-        join public.tenants tenant on tenant.id = invoice.tenant_id
+        left join public.tenants tenant on tenant.id = invoice.tenant_id
         order by invoice.created_at desc
         limit 100
       ) invoice_row
@@ -404,15 +416,69 @@ begin
 end;
 $function$;
 
+create or replace function public.platform_admin_update_individual_subscription_status(
+  p_subscription_id uuid,
+  p_status text,
+  p_reason text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_auth_user_id uuid := (select auth.uid());
+  v_access_level text;
+  v_before jsonb;
+begin
+  select admin.access_level into v_access_level
+  from private.platform_admins admin
+  where admin.auth_user_id = v_auth_user_id and admin.is_active;
+
+  if v_access_level is distinct from 'owner' then
+    raise exception 'Only the platform owner can change individual subscription status' using errcode = '42501';
+  end if;
+  if p_status not in ('trialing', 'active', 'past_due', 'canceled') then
+    raise exception 'Unsupported subscription status';
+  end if;
+  if nullif(btrim(p_reason), '') is null then
+    raise exception 'A reason is required for subscription status changes';
+  end if;
+
+  select to_jsonb(subscription) into v_before
+  from private.individual_subscriptions subscription
+  where subscription.id = p_subscription_id
+  for update;
+
+  if v_before is null then
+    raise exception 'Individual subscription was not found';
+  end if;
+
+  update private.individual_subscriptions
+  set status = p_status, updated_at = now()
+  where id = p_subscription_id;
+
+  insert into private.platform_admin_audit_log (
+    actor_auth_user_id, action, target_type, target_id, reason, before_data, after_data
+  ) values (
+    v_auth_user_id, 'individual_subscription.status.changed', 'individual_subscription',
+    p_subscription_id, btrim(p_reason), v_before,
+    jsonb_build_object('status', p_status)
+  );
+end;
+$function$;
+
 revoke all on function public.platform_admin_get_console() from public, anon;
 revoke all on function public.platform_admin_update_organization_status(uuid, text, text) from public, anon;
 revoke all on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) from public, anon;
 revoke all on function public.platform_admin_update_subscription_status(uuid, text, text) from public, anon;
+revoke all on function public.platform_admin_update_individual_subscription_status(uuid, text, text) from public, anon;
 
 grant execute on function public.platform_admin_get_console() to authenticated;
 grant execute on function public.platform_admin_update_organization_status(uuid, text, text) to authenticated;
 grant execute on function public.platform_admin_save_billing_plan(text, text, text, numeric, text, text, jsonb) to authenticated;
 grant execute on function public.platform_admin_update_subscription_status(uuid, text, text) to authenticated;
+grant execute on function public.platform_admin_update_individual_subscription_status(uuid, text, text) to authenticated;
 
 
 -- Individual learner subscriptions use the same plan catalogue without
