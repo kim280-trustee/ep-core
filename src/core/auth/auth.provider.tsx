@@ -35,7 +35,7 @@ export function AuthProvider({ children }: Props) {
 
       const { data: profile, error: profileError } = await supabase
         .from("users")
-        .select("*")
+        .select("id, tenant_id, name, email, created_at")
         .eq("auth_user_id", authUser.id)
         .maybeSingle();
 
