@@ -944,3 +944,32 @@ begin
   end if;
 end;
 $learning_storage_security_contract$;
+
+-- The general tenant and organization helpers are SECURITY DEFINER because
+-- they resolve the caller's tenant/membership through protected tables.
+-- Their object references are schema-qualified, so an empty search_path is
+-- both safe and sufficient.
+do $tenant_helper_search_path_contract$
+declare
+  v_config text[];
+begin
+  select proconfig into v_config
+  from pg_proc
+  where oid = 'public.get_current_user_tenant_id()'::regprocedure;
+  if not coalesce(v_config, array[]::text[]) @> array['search_path=""'] then
+    raise exception 'get_current_user_tenant_id must use an empty search_path';
+  end if;
+
+  select proconfig into v_config
+  from pg_proc
+  where oid = 'public.is_organization_member(uuid)'::regprocedure;
+  if not coalesce(v_config, array[]::text[]) @> array['search_path=""'] then
+    raise exception 'is_organization_member must use an empty search_path';
+  end if;
+
+  if has_function_privilege('anon', 'public.get_current_user_tenant_id()', 'EXECUTE')
+     or has_function_privilege('anon', 'public.is_organization_member(uuid)', 'EXECUTE') then
+    raise exception 'Anonymous callers must not execute tenant authorization helpers';
+  end if;
+end;
+$tenant_helper_search_path_contract$;
