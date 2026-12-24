@@ -686,8 +686,10 @@ begin
     raise exception 'SECURITY DEFINER functions require anon revocation and a pinned search_path: %', v_definition;
   end if;
 
-  -- Every SECURITY DEFINER function executable by authenticated users must
-  -- bind its work to the caller or delegate to a known auth-bound helper.
+  -- Every SECURITY DEFINER function in the exposed public API schema that
+  -- authenticated users can execute must bind its work to the caller or
+  -- delegate to a known auth-bound helper. Private policy helpers are kept
+  -- outside PostgREST's exposed schema list by the migration workflow.
   select string_agg(
     format(
       '%I.%I(%s): %s',
