@@ -105,3 +105,42 @@ begin
   end if;
 end;
 $platform_admin_billing_contract$;
+
+-- Runtime-deny a signed-in account that is not explicitly allow-listed.
+begin;
+set local role authenticated;
+do $platform_admin_non_owner_runtime$
+declare
+  v_auth_user_id constant text := '00000000-0000-4000-8000-000000000777';
+begin
+  perform set_config('request.jwt.claim.sub', v_auth_user_id, true);
+
+  begin
+    perform public.platform_admin_get_console();
+    raise exception 'A normal authenticated account received platform console data';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    perform public.platform_admin_create_institution(
+      'Unauthorized tenant', 'Unauthorized institution', 'UNAUTHORIZED-001',
+      'hospital', 'TH', 'THB', 'Asia/Bangkok'
+    );
+    raise exception 'A normal authenticated account created an institution';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    perform public.platform_admin_save_billing_plan(
+      'UNAUTHORIZED', 'Unauthorized plan', 'monthly', 1, 'THB', null, '{}'::jsonb
+    );
+    raise exception 'A normal authenticated account created a billing plan';
+  exception when insufficient_privilege then
+    null;
+  end;
+end;
+$platform_admin_non_owner_runtime$;
+reset role;
+rollback;
