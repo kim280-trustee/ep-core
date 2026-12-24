@@ -175,12 +175,12 @@ export default function PlatformAdminPage() {
                 <h2>Subscriptions</h2>
                 {data.subscriptions.map((item) => <article className="ep-platform-admin__record" key={item.id}>
                   <div><strong>{item.tenant_name}</strong><span>{item.plan_name} · {item.plan_code}</span></div>
-                  <span className="ep-platform-admin__status">{item.status}</span>
+                  <span className="ep-platform-admin__status">{item.account_type} · {item.status}</span>
                   <small>{item.current_period_end ? `Period ends ${new Date(item.current_period_end).toLocaleDateString()}` : "No billing period set"}</small>
                   {isOwner && <div className="ep-platform-admin__actions">
                     <select aria-label={`Change subscription status for ${item.tenant_name}`} defaultValue={item.status} disabled={busy} onChange={(event) => {
                       const next = event.target.value as "trialing" | "active" | "past_due" | "canceled";
-                      if (next !== item.status) void runAction(() => updateSubscriptionStatus(item.id, next, reason), "Subscription status updated and audited.");
+                      if (next !== item.status) void runAction(() => updateSubscriptionStatus(item.id, item.account_type, next, reason), "Subscription status updated and audited.");
                     }}>
                       {["trialing", "active", "past_due", "canceled"].map((status) => <option key={status}>{status}</option>)}
                     </select>
@@ -226,15 +226,15 @@ function InstitutionTable({
   return (
     <div className="ep-platform-admin__table-wrap">
       <table>
-        <thead><tr><th>Institution</th><th>Tenant</th><th>Country</th><th>Users</th><th>Status</th>{isOwner && <th>Action</th>}</tr></thead>
+        <thead><tr><th>Institution</th><th>Tenant</th><th>Type</th><th>Country</th><th>Users</th><th>Status</th>{isOwner && <th>Action</th>}</tr></thead>
         <tbody>
           {rows.map((row) => <tr key={row.id}>
             <td><strong>{row.name}</strong><small>{row.code}</small></td>
-            <td>{row.tenant_name}</td><td>{row.country}</td><td>{row.user_count}</td>
+            <td>{row.tenant_name}</td><td>{row.institution_type}</td><td>{row.country}</td><td>{row.user_count}</td>
             <td><span className={`ep-platform-admin__status ep-platform-admin__status--${row.status}`}>{row.status}</span></td>
             {isOwner && <td><button type="button" disabled={busy || !reason.trim()} onClick={() => onStatus(row.id, row.status === "active" ? "suspended" : "active")}>{row.status === "active" ? "Suspend" : "Activate"}</button></td>}
           </tr>)}
-          {!rows.length && <tr><td colSpan={isOwner ? 6 : 5} className="ep-platform-admin__empty">No institutions found.</td></tr>}
+          {!rows.length && <tr><td colSpan={isOwner ? 7 : 6} className="ep-platform-admin__empty">No institutions found.</td></tr>}
         </tbody>
       </table>
       {isOwner && <label className="ep-platform-admin__reason ep-platform-admin__reason--table">Audit reason<input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Required before changing status" /></label>}
