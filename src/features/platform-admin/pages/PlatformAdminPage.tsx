@@ -63,7 +63,25 @@ export default function PlatformAdminPage() {
     }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    let active = true;
+    void getPlatformAdminConsole()
+      .then((nextData) => {
+        if (active) {
+          setData(nextData);
+          setError("");
+        }
+      })
+      .catch((cause: unknown) => {
+        if (active) {
+          setError(cause instanceof Error ? cause.message : "Unable to load the platform console.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   const runAction = async (action: () => Promise<void>, success: string) => {
     setBusy(true);
