@@ -52,10 +52,10 @@ export default function PlatformAdminPage() {
   });
 
   const refresh = useCallback(async () => {
-    setLoading(true);
-    setError("");
     try {
-      setData(await getPlatformAdminConsole());
+      const nextData = await getPlatformAdminConsole();
+      setData(nextData);
+      setError("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to load the platform console.");
     } finally {
@@ -93,7 +93,7 @@ export default function PlatformAdminPage() {
         </div>
         <div className="ep-platform-admin__identity">
           <span className="ep-platform-admin__access">{data.access_level.toUpperCase()} ACCESS</span>
-          <button type="button" onClick={() => void refresh()} disabled={loading}>Refresh data</button>
+          <button type="button" onClick={() => { setLoading(true); void refresh(); }} disabled={loading}>Refresh data</button>
         </div>
       </header>
 
