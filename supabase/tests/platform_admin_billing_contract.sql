@@ -140,7 +140,6 @@ begin
   exception when insufficient_privilege then
     null;
   end;
-end;
 
   begin
     perform public.platform_admin_update_organization_status(
