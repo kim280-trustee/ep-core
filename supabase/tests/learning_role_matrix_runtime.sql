@@ -132,6 +132,7 @@ set local role authenticated;
 do $matrix$
 declare
   v_org uuid := 'b2e1058a-058a-57c5-9c17-7b080838bd2c';
+  v_other_org uuid := 'b2e1058a-058a-57c5-9c17-7b080838bd2d';
   v_student uuid := 'f368d757-9321-4a69-af31-7bd3cd38b780';
   v_other_student uuid := '00000000-0000-0000-0000-000000000099';
   v_teacher_auth uuid := '8d0c1a10-4a91-4a1c-9d30-100000000005';
@@ -146,6 +147,14 @@ begin
 
   perform set_config('request.jwt.claim.sub','8d0c1a10-4a91-4a1c-9d30-100000000002',true);
   if not public.learning_can_manage_academic_records(v_org) then raise exception 'MANAGER must manage academic records'; end if;
+  if public.learning_can_manage_academic_records(v_other_org) then
+    raise exception 'MANAGER must not manage academic records in another tenant';
+  end if;
+
+  perform set_config('request.jwt.claim.sub','8d0c1a10-4a91-4a1c-9d30-100000000001',true);
+  if public.learning_can_manage_academic_records(v_other_org) then
+    raise exception 'OWNER must not manage academic records in another tenant';
+  end if;
 
   perform set_config('request.jwt.claim.sub','8d0c1a10-4a91-4a1c-9d30-100000000003',true);
   if public.learning_can_manage_academic_records(v_org) then raise exception 'STAFF must not manage academic records'; end if;
