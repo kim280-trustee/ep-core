@@ -168,6 +168,8 @@ alter table private.individual_subscriptions enable row level security;
 alter table private.billing_invoices enable row level security;
 alter table private.billing_webhook_events enable row level security;
 
+grant usage on schema private to service_role;
+
 revoke all on private.platform_admins, private.platform_admin_audit_log,
   private.billing_plans, private.tenant_subscriptions,
   private.individual_subscriptions, private.billing_invoices, private.billing_webhook_events
