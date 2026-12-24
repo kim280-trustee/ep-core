@@ -721,6 +721,16 @@ begin
     raise exception 'Authenticated SECURITY DEFINER functions need caller-bound authorization review: %', v_definition;
   end if;
 
+  -- The gradebook advisory-lock helper is an internal implementation detail.
+  -- SECURITY DEFINER gradebook RPCs invoke it as their owner; API roles must not
+  -- be able to call it directly with arbitrary lock keys.
+  if (select p.prosecdef from pg_proc p
+      where p.oid = 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)'::regprocedure)
+     or has_function_privilege('anon', 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)', 'EXECUTE') then
+    raise exception 'Gradebook scope lock must be invoker-security and unavailable to API roles';
+  end if;
+
   -- Exposed views must opt into invoker permissions so they cannot silently
   -- bypass the underlying tables' RLS policies.
   if exists (
