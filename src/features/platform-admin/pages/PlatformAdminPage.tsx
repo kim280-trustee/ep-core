@@ -126,7 +126,7 @@ export default function PlatformAdminPage() {
               </section>
               <section className="ep-platform-admin__panel">
                 <div className="ep-platform-admin__section-heading"><h2>Recently added institutions</h2><button type="button" onClick={() => setTab("institutions")}>View all</button></div>
-                <InstitutionTable rows={data.organizations.slice(0, 8)} isOwner={isOwner} reason={reason} setReason={setReason} busy={busy} onStatus={(id, status) => void runAction(() => updateOrganizationStatus(id, status, reason), "Institution status updated and recorded.")}/>
+                <InstitutionTable rows={data.organizations.slice(0, 8)} isOwner={isOwner} reason={reason} busy={busy} onStatus={(id, status) => void runAction(() => updateOrganizationStatus(id, status, reason), "Institution status updated and recorded.")}/>
               </section>
             </>
           )}
@@ -135,8 +135,7 @@ export default function PlatformAdminPage() {
             <section className="ep-platform-admin__panel">
               <div className="ep-platform-admin__section-heading"><h2>Institution directory</h2><span>Up to 100 most recent records</span></div>
               <p className="ep-platform-admin__muted">Institutions share the existing tenant and organization structure. User records and learning activity are not exposed here.</p>
-              <label className="ep-platform-admin__reason">Reason for status changes<input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Required audit reason" /></label>
-              <InstitutionTable rows={data.organizations} isOwner={isOwner} reason={reason} setReason={setReason} busy={busy} onStatus={(id, status) => void runAction(() => updateOrganizationStatus(id, status, reason), "Institution status updated and recorded.")}/>
+              <InstitutionTable rows={data.organizations} isOwner={isOwner} reason={reason} busy={busy} onStatus={(id, status) => void runAction(() => updateOrganizationStatus(id, status, reason), "Institution status updated and recorded.")}/>
             </section>
           )}
 
@@ -144,6 +143,7 @@ export default function PlatformAdminPage() {
             <div className="ep-platform-admin__billing-grid">
               <section className="ep-platform-admin__panel">
                 <h2>Subscription plans</h2>
+                <label className="ep-platform-admin__reason">Reason for subscription status changes<input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Required audit reason" /></label>
                 <div className="ep-platform-admin__plan-list">
                   {data.plans.map((item) => <article className="ep-platform-admin__plan" key={item.id}>
                     <div><strong>{item.name}</strong><span>{item.code} · {item.billing_interval}</span></div>
@@ -217,10 +217,10 @@ export default function PlatformAdminPage() {
 }
 
 function InstitutionTable({
-  rows, isOwner, reason, setReason, busy, onStatus,
+  rows, isOwner, reason, busy, onStatus,
 }: {
   rows: PlatformAdminConsole["organizations"];
-  isOwner: boolean; reason: string; setReason: (value: string) => void; busy: boolean;
+  isOwner: boolean; reason: string; busy: boolean;
   onStatus: (id: string, status: "active" | "suspended" | "pending") => void;
 }) {
   return (
