@@ -141,6 +141,55 @@ begin
     null;
   end;
 end;
+
+  begin
+    perform public.platform_admin_update_organization_status(
+      '00000000-0000-4000-8000-000000000001', 'suspended', 'unauthorized'
+    );
+    raise exception 'A normal authenticated account changed institution status';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    perform public.platform_admin_create_tenant_subscription(
+      '00000000-0000-4000-8000-000000000001',
+      '00000000-0000-4000-8000-000000000002',
+      now(), now() + interval '1 month', null
+    );
+    raise exception 'A normal authenticated account created a subscription';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    perform public.platform_admin_create_invoice(
+      '00000000-0000-4000-8000-000000000001',
+      'UNAUTHORIZED-INVOICE', 'THB', 1, 0, now() + interval '1 day', '[]'::jsonb
+    );
+    raise exception 'A normal authenticated account issued an invoice';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    perform public.platform_admin_update_subscription_status(
+      '00000000-0000-4000-8000-000000000001', 'canceled', 'unauthorized'
+    );
+    raise exception 'A normal authenticated account changed subscription status';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    perform public.platform_admin_update_individual_subscription_status(
+      '00000000-0000-4000-8000-000000000001', 'canceled', 'unauthorized'
+    );
+    raise exception 'A normal authenticated account changed individual subscription status';
+  exception when insufficient_privilege then
+    null;
+  end;
+end;
 $platform_admin_non_owner_runtime$;
 reset role;
 rollback;
