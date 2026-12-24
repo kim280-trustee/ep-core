@@ -688,25 +688,35 @@ begin
 
   -- Every SECURITY DEFINER function executable by authenticated users must
   -- bind its work to the caller or delegate to a known auth-bound helper.
-  if exists (
-    select 1
-    from pg_proc p
-    join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname in ('public', 'private')
-      and p.prokind = 'f'
-      and p.prosecdef
-      and has_function_privilege('authenticated', p.oid, 'EXECUTE')
-      and not (
-        position('auth.uid' in lower(pg_get_functiondef(p.oid))) > 0
-        or position('learning_current_user_id' in lower(pg_get_functiondef(p.oid))) > 0
-        or position('has_permission' in lower(pg_get_functiondef(p.oid))) > 0
-        or position('is_organization_member' in lower(pg_get_functiondef(p.oid))) > 0
-        or position('learning_can_manage_academic_records' in lower(pg_get_functiondef(p.oid))) > 0
-        or position('learning_teacher_can' in lower(pg_get_functiondef(p.oid))) > 0
-        or position('learning_school_admin_can_view_user' in lower(pg_get_functiondef(p.oid))) > 0
-      )
-  ) then
-    raise exception 'An authenticated SECURITY DEFINER function has no recognized caller-bound authorization check';
+  select string_agg(
+    format(
+      '%I.%I(%s): %s',
+      n.nspname,
+      p.proname,
+      pg_get_function_identity_arguments(p.oid),
+      left(regexp_replace(pg_get_functiondef(p.oid), '\\s+', ' ', 'g'), 1200)
+    ),
+    E'\\n---\\n'
+  )
+  into v_definition
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname in ('public', 'private')
+    and p.prokind = 'f'
+    and p.prosecdef
+    and has_function_privilege('authenticated', p.oid, 'EXECUTE')
+    and not (
+      position('auth.uid' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('learning_current_user_id' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('has_permission' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('is_organization_member' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('learning_can_manage_academic_records' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('learning_teacher_can' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('learning_school_admin_can_view_user' in lower(pg_get_functiondef(p.oid))) > 0
+    );
+
+  if v_definition is not null then
+    raise exception 'Authenticated SECURITY DEFINER functions need caller-bound authorization review: %', v_definition;
   end if;
 
   -- Exposed views must opt into invoker permissions so they cannot silently
