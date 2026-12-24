@@ -125,11 +125,11 @@ commit;
   loop
     if jsonb_typeof(v_item) <> 'object'
        or nullif(btrim(v_item->>'description'), '') is null
-       or coalesce(v_item->>'quantity', '') !~ '^[0-9]+(\\.[0-9]+)?
+       or coalesce(v_item->>'quantity', '') !~ '^[0-9]+(\.[0-9]+)?
 
 commit;
 
-       or coalesce(v_item->>'unit_amount', '') !~ '^[0-9]+(\\.[0-9]{1,2})?
+       or coalesce(v_item->>'unit_amount', '') !~ '^[0-9]+(\.[0-9]{1,2})?
 
 commit;
  then
