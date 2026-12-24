@@ -188,6 +188,10 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run build
 
+      - name: Validate production security headers and frontend artifact exposure
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:production-security-artifacts
+
       - name: Run ESLint
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run lint
