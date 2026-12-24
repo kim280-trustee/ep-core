@@ -104,6 +104,36 @@ create table if not exists private.billing_webhook_events (
   unique (provider, provider_event_id)
 );
 
+-- Individual learner subscriptions use the same plan catalogue without
+-- forcing individual accounts into the institution tenant model.
+create table if not exists private.individual_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  auth_user_id uuid not null references auth.users(id) on delete restrict,
+  plan_id uuid not null references private.billing_plans(id) on delete restrict,
+  status text not null default 'trialing'
+    check (status in ('trialing', 'active', 'past_due', 'canceled')),
+  current_period_start timestamptz,
+  current_period_end timestamptz,
+  trial_ends_at timestamptz,
+  cancel_at_period_end boolean not null default false,
+  provider text,
+  provider_customer_id text,
+  provider_subscription_id text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (provider, provider_subscription_id)
+);
+create index if not exists individual_subscriptions_user_status_idx
+  on private.individual_subscriptions (auth_user_id, status);
+
+alter table private.billing_invoices
+  alter column tenant_id drop not null,
+  add column if not exists auth_user_id uuid references auth.users(id) on delete restrict,
+  add column if not exists individual_subscription_id uuid references private.individual_subscriptions(id) on delete restrict,
+  add constraint billing_invoices_single_account_owner_check
+    check ((tenant_id is not null) <> (auth_user_id is not null));
+
+
 alter table private.platform_admins enable row level security;
 alter table private.platform_admin_audit_log enable row level security;
 alter table private.billing_plans enable row level security;
@@ -482,37 +512,5 @@ grant execute on function public.platform_admin_update_subscription_status(uuid,
 grant execute on function public.platform_admin_update_individual_subscription_status(uuid, text, text) to authenticated;
 
 
--- Individual learner subscriptions use the same plan catalogue without
--- forcing individual accounts into the institution tenant model.
-create table if not exists private.individual_subscriptions (
-  id uuid primary key default gen_random_uuid(),
-  auth_user_id uuid not null references auth.users(id) on delete restrict,
-  plan_id uuid not null references private.billing_plans(id) on delete restrict,
-  status text not null default 'trialing'
-    check (status in ('trialing', 'active', 'past_due', 'canceled')),
-  current_period_start timestamptz,
-  current_period_end timestamptz,
-  trial_ends_at timestamptz,
-  cancel_at_period_end boolean not null default false,
-  provider text,
-  provider_customer_id text,
-  provider_subscription_id text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  unique (provider, provider_subscription_id)
-);
-create index if not exists individual_subscriptions_user_status_idx
-  on private.individual_subscriptions (auth_user_id, status);
-
-alter table private.billing_invoices
-  alter column tenant_id drop not null,
-  add column if not exists auth_user_id uuid references auth.users(id) on delete restrict,
-  add column if not exists individual_subscription_id uuid references private.individual_subscriptions(id) on delete restrict,
-  add constraint billing_invoices_single_account_owner_check
-    check ((tenant_id is not null) <> (auth_user_id is not null));
-
-alter table private.individual_subscriptions enable row level security;
-revoke all on private.individual_subscriptions from public, anon, authenticated;
-grant all on private.individual_subscriptions to service_role;
 
 commit;
