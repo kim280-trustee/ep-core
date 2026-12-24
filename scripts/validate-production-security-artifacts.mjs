@@ -38,6 +38,27 @@ if (!fs.existsSync(robotsPath)) {
   }
 }
 
+const headerRules = fs.existsSync(headersPath)
+  ? fs.readFileSync(headersPath, 'utf8').split(/\\r?\\n/).reduce((rules, line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) return rules;
+      if (!line.startsWith(' ') && !line.startsWith('\\t')) rules.push({ path: trimmed, directives: [] });
+      else if (rules.length) rules[rules.length - 1].directives.push(trimmed);
+      return rules;
+    }, [])
+  : [];
+const globalRule = headerRules.find((rule) => rule.path === '/*');
+const assetRule = headerRules.find((rule) => rule.path === '/assets/*');
+if (!globalRule?.directives.some((directive) => /^Cache-Control:\\s*no-store$/i.test(directive))) {
+  failures.push('Global application responses must use Cache-Control: no-store');
+}
+if (!assetRule?.directives.some((directive) => /^Cache-Control:\\s*public,\\s*max-age=31536000,\\s*immutable$/i.test(directive))) {
+  failures.push('Versioned frontend assets must use one-year immutable caching');
+}
+if (globalRule?.directives.some((directive) => /^Cache-Control:/i.test(directive) && !/^Cache-Control:\\s*no-store$/i.test(directive))) {
+  failures.push('Global application cache policy must not permit shared or persistent caching');
+}
+
 const envPath = path.resolve('.env');
 if (fs.existsSync(envPath)) {
   const allowedKeys = new Set(['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY']);
