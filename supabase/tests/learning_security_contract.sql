@@ -656,24 +656,34 @@ begin
 
   -- SECURITY DEFINER functions in exposed/internal application schemas must
   -- pin search_path and must never inherit PUBLIC or anon execution rights.
-  if exists (
-    select 1
-    from pg_proc p
-    join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname in ('public', 'private')
-      and p.prokind = 'f'
-      and p.prosecdef
-      and (
-        has_function_privilege('public', p.oid, 'EXECUTE')
-        or has_function_privilege('anon', p.oid, 'EXECUTE')
-        or not exists (
-          select 1
-          from unnest(coalesce(p.proconfig, array[]::text[])) setting
-          where setting like 'search_path=%'
-        )
+  select string_agg(
+    format(
+      '%I.%I(%s) [anon_execute=%s, settings=%s]',
+      n.nspname,
+      p.proname,
+      pg_get_function_identity_arguments(p.oid),
+      has_function_privilege('anon', p.oid, 'EXECUTE'),
+      coalesce(array_to_string(p.proconfig, ', '), '(none)')
+    ),
+    '; '
+  )
+  into v_definition
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname in ('public', 'private')
+    and p.prokind = 'f'
+    and p.prosecdef
+    and (
+      has_function_privilege('anon', p.oid, 'EXECUTE')
+      or not exists (
+        select 1
+        from unnest(coalesce(p.proconfig, array[]::text[])) setting
+        where setting like 'search_path=%'
       )
-  ) then
-    raise exception 'A SECURITY DEFINER function has PUBLIC/anon execution or an unpinned search_path';
+    );
+
+  if v_definition is not null then
+    raise exception 'SECURITY DEFINER functions require anon revocation and a pinned search_path: %', v_definition;
   end if;
 
   -- Every SECURITY DEFINER function executable by authenticated users must
