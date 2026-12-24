@@ -116,16 +116,17 @@ export async function createTenantSubscription(input: {
 
 export async function createInstitutionInvoice(input: {
   tenantId: string; invoiceNumber: string; currency: string;
-  subtotal: number; taxAmount: number; dueAt: string;
+  taxAmount: number; dueAt: string; lineItems: Array<{ description: string; quantity: number; unit_amount: number }>;
+  reason: string;
 }): Promise<void> {
   const { error } = await rpcClient.rpc("platform_admin_create_invoice", {
     p_tenant_id: input.tenantId,
     p_invoice_number: input.invoiceNumber,
     p_currency: input.currency,
-    p_subtotal: input.subtotal,
     p_tax_amount: input.taxAmount,
     p_due_at: input.dueAt,
-    p_line_items: [],
+    p_line_items: input.lineItems,
+    p_reason: input.reason,
   });
   if (error) throw new Error(error.message);
 }
