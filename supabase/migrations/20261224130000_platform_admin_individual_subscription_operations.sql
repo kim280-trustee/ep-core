@@ -107,10 +107,7 @@ begin
     raise exception 'Institution tenant was not found';
   end if;
   if nullif(btrim(p_invoice_number), '') is null
-     or upper(p_currency) !~ '^[A-Z]{3}
-
-commit;
-
+     or upper(p_currency) !~ '^[A-Z]{3}$'
      or p_tax_amount is null or p_tax_amount < 0
      or p_due_at is null
      or nullif(btrim(p_reason), '') is null then
@@ -125,14 +122,8 @@ commit;
   loop
     if jsonb_typeof(v_item) <> 'object'
        or nullif(btrim(v_item->>'description'), '') is null
-       or coalesce(v_item->>'quantity', '') !~ '^[0-9]+(\.[0-9]+)?
-
-commit;
-
-       or coalesce(v_item->>'unit_amount', '') !~ '^[0-9]+(\.[0-9]{1,2})?
-
-commit;
- then
+       or coalesce(v_item->>'quantity', '') !~ '^[0-9]+([.][0-9]+)?$'
+       or coalesce(v_item->>'unit_amount', '') !~ '^[0-9]+([.][0-9]{1,2})?$' then
       raise exception 'Each invoice line item needs a description, positive quantity and non-negative unit amount';
     end if;
     v_description := btrim(v_item->>'description');
@@ -232,7 +223,7 @@ begin
   if p_auth_user_id is null or p_auth_user_id = v_actor_id then
     raise exception 'The owner cannot modify their own access through this operation';
   end if;
-  if p_access_level not in ('operations', 'support') or p_is_active is null then
+  if p_access_level is null or p_access_level not in ('operations', 'support') or p_is_active is null then
     raise exception 'Only operations or support access can be assigned here';
   end if;
   if nullif(btrim(p_reason), '') is null then
