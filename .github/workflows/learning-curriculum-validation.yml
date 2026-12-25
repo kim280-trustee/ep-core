@@ -23,10 +23,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 20
           cache: npm
@@ -187,6 +189,18 @@ jobs:
       - name: Build production application
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run build
+
+      - name: Validate production security headers and frontend artifact exposure
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:production-security-artifacts
+
+      - name: Validate immutable GitHub Actions references
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:github-actions-pinning
+
+      - name: Validate GitHub Actions least-privilege and execution limits
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:github-actions-security
 
       - name: Run ESLint
         if: ${{ always() && steps.install.outcome == 'success' }}

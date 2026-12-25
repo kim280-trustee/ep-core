@@ -596,3 +596,380 @@ begin
   end if;
 end;
 $learning_security_contract$;
+
+
+-- Production-wide security baseline. These assertions cover every exposed
+-- table and every SECURITY DEFINER function, not only the named feature RPCs.
+-- This is a local CI contract; it does not modify the production database.
+do $learning_production_security_baseline$
+declare
+  v_definition text;
+begin
+  -- Every public table granted to an API role must have RLS enabled.
+  if exists (
+    select 1
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relkind in ('r', 'p')
+      and not c.relrowsecurity
+      and (
+        has_table_privilege('anon', c.oid, 'SELECT')
+        or has_table_privilege('anon', c.oid, 'INSERT')
+        or has_table_privilege('anon', c.oid, 'UPDATE')
+        or has_table_privilege('anon', c.oid, 'DELETE')
+        or has_table_privilege('authenticated', c.oid, 'SELECT')
+        or has_table_privilege('authenticated', c.oid, 'INSERT')
+        or has_table_privilege('authenticated', c.oid, 'UPDATE')
+        or has_table_privilege('authenticated', c.oid, 'DELETE')
+      )
+  ) then
+    raise exception 'An API-exposed public table does not have row-level security enabled';
+  end if;
+
+  -- RLS tables without policies are acceptable only when the API roles have
+  -- no direct table privileges; access must then go through vetted RPCs.
+  if exists (
+    select 1
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relkind in ('r', 'p')
+      and c.relrowsecurity
+      and not exists (
+        select 1 from pg_policies p
+        where p.schemaname = n.nspname and p.tablename = c.relname
+      )
+      and (
+        has_table_privilege('anon', c.oid, 'SELECT')
+        or has_table_privilege('anon', c.oid, 'INSERT')
+        or has_table_privilege('anon', c.oid, 'UPDATE')
+        or has_table_privilege('anon', c.oid, 'DELETE')
+        or has_table_privilege('authenticated', c.oid, 'SELECT')
+        or has_table_privilege('authenticated', c.oid, 'INSERT')
+        or has_table_privilege('authenticated', c.oid, 'UPDATE')
+        or has_table_privilege('authenticated', c.oid, 'DELETE')
+      )
+  ) then
+    raise exception 'An RLS-protected table without policies is directly accessible to an API role';
+  end if;
+
+  -- SECURITY DEFINER functions in exposed/internal application schemas must
+  -- pin search_path and must never inherit PUBLIC or anon execution rights.
+  select string_agg(
+    format(
+      '%I.%I(%s) [anon_execute=%s, settings=%s]',
+      n.nspname,
+      p.proname,
+      pg_get_function_identity_arguments(p.oid),
+      has_function_privilege('anon', p.oid, 'EXECUTE'),
+      coalesce(array_to_string(p.proconfig, ', '), '(none)')
+    ),
+    '; '
+  )
+  into v_definition
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname in ('public', 'private')
+    and p.prokind = 'f'
+    and p.prosecdef
+    and (
+      has_function_privilege('anon', p.oid, 'EXECUTE')
+      or not exists (
+        select 1
+        from unnest(coalesce(p.proconfig, array[]::text[])) setting
+        where setting like 'search_path=%'
+      )
+    );
+
+  if v_definition is not null then
+    raise exception 'SECURITY DEFINER functions require anon revocation and a pinned search_path: %', v_definition;
+  end if;
+
+  -- Every SECURITY DEFINER function in the exposed public API schema that
+  -- authenticated users can execute must bind its work to the caller or
+  -- delegate to a known auth-bound helper. Private policy helpers are kept
+  -- outside PostgREST's exposed schema list by the migration workflow.
+  select string_agg(
+    format(
+      '%I.%I(%s): %s',
+      n.nspname,
+      p.proname,
+      pg_get_function_identity_arguments(p.oid),
+      left(regexp_replace(pg_get_functiondef(p.oid), '\\s+', ' ', 'g'), 1200)
+    ),
+    E'\\n---\\n'
+  )
+  into v_definition
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.prokind = 'f'
+    and p.prosecdef
+    and has_function_privilege('authenticated', p.oid, 'EXECUTE')
+    and not (
+      position('auth.uid' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('learning_current_user_id' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('has_permission' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('is_organization_member' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('learning_can_manage_academic_records' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('learning_teacher_can' in lower(pg_get_functiondef(p.oid))) > 0
+      or position('learning_school_admin_can_view_user' in lower(pg_get_functiondef(p.oid))) > 0
+    );
+
+  if v_definition is not null then
+    raise exception 'Authenticated SECURITY DEFINER functions need caller-bound authorization review: %', v_definition;
+  end if;
+
+  -- The gradebook advisory-lock helper is an internal implementation detail.
+  -- SECURITY DEFINER gradebook RPCs invoke it as their owner; API roles must not
+  -- be able to call it directly with arbitrary lock keys.
+  if (select p.prosecdef from pg_proc p
+      where p.oid = 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)'::regprocedure)
+     or has_function_privilege('anon', 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)', 'EXECUTE') then
+    raise exception 'Gradebook scope lock must be invoker-security and unavailable to API roles';
+  end if;
+
+  -- Exposed views must opt into invoker permissions so they cannot silently
+  -- bypass the underlying tables' RLS policies.
+  if exists (
+    select 1
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relkind = 'v'
+      and (
+        has_table_privilege('anon', c.oid, 'SELECT')
+        or has_table_privilege('authenticated', c.oid, 'SELECT')
+      )
+      and not coalesce(c.reloptions, array[]::text[]) @> array['security_invoker=true']
+  ) then
+    raise exception 'An API-exposed public view does not use security_invoker=true';
+  end if;
+
+  -- Authorization policies must not trust user-editable JWT user_metadata.
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname in ('public', 'storage')
+      and (
+        position('user_metadata' in lower(coalesce(qual, '') || ' ' || coalesce(with_check, ''))) > 0
+        or position('raw_user_meta_data' in lower(coalesce(qual, '') || ' ' || coalesce(with_check, ''))) > 0
+      )
+  ) then
+    raise exception 'An RLS policy uses user-editable JWT metadata for authorization';
+  end if;
+
+  -- Broad SELECT policies are permitted only for authenticated access to
+  -- global curriculum/reference catalogs and the permission-code catalog.
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and qual = 'true'
+      and not (
+        cmd = 'SELECT'
+        and not ('anon' = any(roles))
+        and not ('public' = any(roles))
+        and (
+          (tablename = 'learning_countries' and policyname = 'learning_countries_read')
+          or (tablename = 'learning_curricula' and policyname = 'learning_curricula_read')
+          or (tablename = 'learning_curriculum_subjects' and policyname = 'learning_curriculum_subjects_read')
+          or (tablename = 'learning_education_systems' and policyname = 'learning_education_systems_read')
+          or (tablename = 'learning_grade_levels' and policyname = 'learning_grade_levels_read')
+          or (tablename = 'learning_objective_alignments' and policyname = 'learning_objective_alignments_read')
+          or (tablename = 'learning_objective_prerequisites' and policyname = 'learning_objective_prerequisites_read')
+          or (tablename = 'learning_objectives' and policyname = 'learning_objectives_read')
+          or (tablename = 'learning_skills' and policyname = 'learning_skills_read')
+          or (tablename = 'learning_subjects' and policyname = 'learning_subjects_read')
+          or (tablename = 'learning_topics' and policyname = 'learning_topics_read')
+          or (tablename = 'permissions' and policyname = 'authenticated_users_can_read_permissions')
+        )
+      )
+  ) then
+    raise exception 'A broad-true policy must be an allowlisted authenticated SELECT policy';
+  end if;
+
+  -- No API policy may grant unconditional INSERT/UPDATE access through a
+  -- true WITH CHECK expression. This catches write policies separately from
+  -- the SELECT visibility allowlist above.
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname in ('public', 'storage')
+      and with_check = 'true'
+  ) then
+    raise exception 'An RLS policy contains an unconditional true WITH CHECK expression';
+  end if;
+end;
+$learning_production_security_baseline$;
+
+
+-- Pin the exact privileges of helpers hardened by the current security batch.
+do $learning_helper_privilege_contract$
+declare
+  v_config text[];
+  v_is_definer boolean;
+begin
+  select p.proconfig, p.prosecdef into v_config, v_is_definer
+  from pg_proc p
+  where p.oid = 'private.enforce_learning_project_submission_file_limit()'::regprocedure;
+  if not coalesce(v_config, array[]::text[]) @> array['search_path=""'] then
+    raise exception 'Project submission trigger helper must pin an empty search_path';
+  end if;
+  if has_function_privilege('anon', 'private.enforce_learning_project_submission_file_limit()', 'EXECUTE')
+     or has_function_privilege('authenticated', 'private.enforce_learning_project_submission_file_limit()', 'EXECUTE') then
+    raise exception 'Project submission trigger helper must not be directly executable by API roles';
+  end if;
+
+  select p.proconfig into v_config
+  from pg_proc p
+  where p.oid = 'private.learning_assignment_target_assignment_matches_org(uuid,uuid)'::regprocedure;
+  if not coalesce(v_config, array[]::text[]) @> array['search_path=""'] then
+    raise exception 'Assignment target organization helper must pin an empty search_path';
+  end if;
+  if has_function_privilege('anon', 'private.learning_assignment_target_assignment_matches_org(uuid,uuid)', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'private.learning_assignment_target_assignment_matches_org(uuid,uuid)', 'EXECUTE') then
+    raise exception 'Assignment target organization helper must be available only to authenticated policy evaluation';
+  end if;
+
+  select p.proconfig, p.prosecdef into v_config, v_is_definer
+  from pg_proc p
+  where p.oid = 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)'::regprocedure;
+  if not coalesce(v_config, array[]::text[]) @> array['search_path=""'] then
+    raise exception 'Gradebook lock helper must pin an empty search_path';
+  end if;
+  if v_is_definer then
+    raise exception 'Gradebook lock helper must use invoker security';
+  end if;
+  if has_function_privilege('anon', 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)', 'EXECUTE')
+     or not has_function_privilege('service_role', 'public.learning_lock_gradebook_scope(uuid,uuid,uuid)', 'EXECUTE') then
+    raise exception 'Gradebook lock helper must be executable only by service_role among API roles';
+  end if;
+end;
+$learning_helper_privilege_contract$;
+
+
+-- Verify private project-evidence storage configuration and exact API policy surface.
+do $learning_storage_security_contract$
+declare
+  v_public boolean;
+  v_file_size_limit bigint;
+  v_allowed_mime_types text[];
+  v_policy_count integer;
+begin
+  select b.public, b.file_size_limit, b.allowed_mime_types
+    into v_public, v_file_size_limit, v_allowed_mime_types
+  from storage.buckets b
+  where b.id = 'learning-project-submissions';
+
+  if not found then
+    raise exception 'Private Learning project-evidence bucket is missing';
+  end if;
+  if v_public is distinct from false then
+    raise exception 'Learning project-evidence bucket must remain private';
+  end if;
+  if v_file_size_limit is distinct from 15728640 then
+    raise exception 'Learning project-evidence bucket must enforce the 15 MiB file limit';
+  end if;
+  if cardinality(v_allowed_mime_types) <> 9
+     or not (v_allowed_mime_types @> array[
+       'application/pdf',
+       'image/png',
+       'image/jpeg',
+       'image/webp',
+       'text/plain',
+       'application/zip',
+       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+       'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+     ]::text[]) then
+    raise exception 'Learning project-evidence bucket MIME allow-list has drifted';
+  end if;
+
+  if not exists (
+    select 1
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'storage'
+      and c.relname = 'objects'
+      and c.relrowsecurity
+  ) then
+    raise exception 'Storage objects must keep row-level security enabled';
+  end if;
+
+  select count(*) into v_policy_count
+  from pg_policies
+  where schemaname = 'storage'
+    and tablename = 'objects'
+    and policyname in (
+      'learning_project_submissions_student_insert',
+      'learning_project_submissions_select',
+      'learning_project_submissions_student_delete'
+    )
+    and 'authenticated' = any(roles)
+    and not ('anon' = any(roles))
+    and not ('public' = any(roles));
+
+  if v_policy_count <> 3 then
+    raise exception 'Project-evidence storage policies must be restricted to authenticated users';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname like 'learning_project_submissions%'
+      and cmd = 'UPDATE'
+  ) then
+    raise exception 'Project-evidence storage must not expose direct object updates';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname in (
+        'learning_project_submissions_student_insert',
+        'learning_project_submissions_select',
+        'learning_project_submissions_student_delete'
+      )
+      and ('anon' = any(roles) or 'public' = any(roles))
+  ) then
+    raise exception 'Anonymous or PUBLIC role has project-evidence storage policy access';
+  end if;
+end;
+$learning_storage_security_contract$;
+
+-- The general tenant and organization helpers are SECURITY DEFINER because
+-- they resolve the caller's tenant/membership through protected tables.
+-- Their object references are schema-qualified, so an empty search_path is
+-- both safe and sufficient.
+do $tenant_helper_search_path_contract$
+declare
+  v_config text[];
+begin
+  select proconfig into v_config
+  from pg_proc
+  where oid = 'public.get_current_user_tenant_id()'::regprocedure;
+  if not coalesce(v_config, array[]::text[]) @> array['search_path=""'] then
+    raise exception 'get_current_user_tenant_id must use an empty search_path';
+  end if;
+
+  select proconfig into v_config
+  from pg_proc
+  where oid = 'public.is_organization_member(uuid)'::regprocedure;
+  if not coalesce(v_config, array[]::text[]) @> array['search_path=""'] then
+    raise exception 'is_organization_member must use an empty search_path';
+  end if;
+
+  if has_function_privilege('anon', 'public.get_current_user_tenant_id()', 'EXECUTE')
+     or has_function_privilege('anon', 'public.is_organization_member(uuid)', 'EXECUTE') then
+    raise exception 'Anonymous callers must not execute tenant authorization helpers';
+  end if;
+end;
+$tenant_helper_search_path_contract$;

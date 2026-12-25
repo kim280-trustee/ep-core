@@ -17,8 +17,9 @@ permissions:
   contents: read
 
 concurrency:
-  # All refs share one isolated Supabase port range; serialize security replays.
-  group: learning-security-migrations
+  # Each hosted runner has an isolated Supabase stack and port range.
+  # Keep retries for the same ref serialized without blocking other PRs.
+  group: learning-security-migrations-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -28,12 +29,13 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout verification branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Node.js for Gradebook source contract
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
 
@@ -139,6 +141,17 @@ jobs:
       - name: Initialize local Supabase configuration
         run: npx supabase init --force
 
+      - name: Verify private schema is not exposed by the local API configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          api_schemas="$(awk 'index($0, "[api]") == 1 {in_api=1;next} substr($0,1,1)=="[" {in_api=0} in_api && index($0, "schemas") == 1 {print;exit}' supabase/config.toml)"
+          if [ -z "$api_schemas" ] || grep -Eq '"private"' <<< "$api_schemas"; then
+            echo "PostgREST API schemas must be explicitly configured without the private schema"
+            exit 1
+          fi
+          echo "Verified PostgREST API schemas: $api_schemas"
+
       - name: Configure isolated local Supabase ports
         shell: bash
         run: |
@@ -205,7 +218,9 @@ jobs:
               '20261126160000',
               '20261126170000',
               '20261204090000',
-              '20261222150000'
+              '20261222150000',
+              '20261224090000',
+              '20261224093000'
             ];
             missing text[];
           BEGIN

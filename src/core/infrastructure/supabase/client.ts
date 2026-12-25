@@ -18,6 +18,10 @@ export const supabase = createClient<Database>(
   {
     auth: {
       storageKey: "ep-learning-auth-token",
+      // Use the authorization-code flow with PKCE for browser-based sign-in.
+      // An intercepted authorization code cannot be redeemed without the
+      // verifier held by this browser session.
+      flowType: "pkce",
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,

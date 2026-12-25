@@ -22,7 +22,29 @@ declare
   v_owner_role uuid := '8d0c1a10-4a91-4a1c-9d30-200000000001';
   v_manager_role uuid := '8d0c1a10-4a91-4a1c-9d30-200000000002';
   v_staff_role uuid := '8d0c1a10-4a91-4a1c-9d30-200000000003';
+  v_other_tenant uuid := '2671fd05-2ebf-487c-bd5c-5bc71c7d4ac4';
+  v_other_org uuid := 'b2e1058a-058a-57c5-9c17-7b080838bd2d';
+  v_other_tenant_student uuid := '00000000-0000-0000-0000-000000000098';
+  v_other_tenant_student_auth uuid := '8d0c1a10-4a91-4a1c-9d30-100000000098';
 begin
+  -- A second independent school/tenant proves the authorization checks do not
+  -- accidentally rely only on an unlinked student inside the primary tenant.
+  insert into public.tenants(id,name,country,currency) values
+    (v_other_tenant,'Runtime Isolation Tenant','TH','THB')
+  on conflict (id) do update set name=excluded.name,country=excluded.country,currency=excluded.currency;
+
+  insert into public.organizations(
+    id,tenant_id,name,code,country,currency,timezone,status
+  ) values (
+    v_other_org,v_other_tenant,'Runtime Isolation School','RUNTIME-SECURITY-ISOLATION',
+    'TH','THB','Asia/Bangkok','active'
+  )
+  on conflict (id) do update set tenant_id=excluded.tenant_id,name=excluded.name,status='active';
+
+  insert into public.users(id,tenant_id,name,email,auth_user_id) values
+    (v_other_tenant_student,v_other_tenant,'Other Tenant Student','other-tenant-student@example.invalid',v_other_tenant_student_auth)
+  on conflict (id) do update set tenant_id=excluded.tenant_id,auth_user_id=excluded.auth_user_id;
+
   insert into public.users(id,tenant_id,name,email,auth_user_id) values
     (v_owner,v_tenant,'Runtime Owner','runtime-owner@example.invalid',v_owner_auth),
     (v_manager,v_tenant,'Runtime Manager','runtime-manager@example.invalid',v_manager_auth),
@@ -110,6 +132,7 @@ set local role authenticated;
 do $matrix$
 declare
   v_org uuid := 'b2e1058a-058a-57c5-9c17-7b080838bd2c';
+  v_other_org uuid := 'b2e1058a-058a-57c5-9c17-7b080838bd2d';
   v_student uuid := 'f368d757-9321-4a69-af31-7bd3cd38b780';
   v_other_student uuid := '00000000-0000-0000-0000-000000000099';
   v_teacher_auth uuid := '8d0c1a10-4a91-4a1c-9d30-100000000005';
@@ -124,6 +147,14 @@ begin
 
   perform set_config('request.jwt.claim.sub','8d0c1a10-4a91-4a1c-9d30-100000000002',true);
   if not public.learning_can_manage_academic_records(v_org) then raise exception 'MANAGER must manage academic records'; end if;
+  if public.learning_can_manage_academic_records(v_other_org) then
+    raise exception 'MANAGER must not manage academic records in another tenant';
+  end if;
+
+  perform set_config('request.jwt.claim.sub','8d0c1a10-4a91-4a1c-9d30-100000000001',true);
+  if public.learning_can_manage_academic_records(v_other_org) then
+    raise exception 'OWNER must not manage academic records in another tenant';
+  end if;
 
   perform set_config('request.jwt.claim.sub','8d0c1a10-4a91-4a1c-9d30-100000000003',true);
   if public.learning_can_manage_academic_records(v_org) then raise exception 'STAFF must not manage academic records'; end if;
@@ -131,6 +162,9 @@ begin
   perform set_config('request.jwt.claim.sub',v_teacher_auth::text,true);
   if not public.learning_teacher_can_view_student(v_org,v_student) then raise exception 'Assigned teacher must view the enrolled student'; end if;
   if public.learning_teacher_can_view_student(v_org,v_other_student) then raise exception 'Teacher must not view an unrelated student'; end if;
+  if public.learning_teacher_can_view_student(v_org,'00000000-0000-0000-0000-000000000098') then
+    raise exception 'Teacher must not view a student from another tenant';
+  end if;
   if public.learning_can_manage_academic_records(v_org) then raise exception 'Teacher without manager permission must not manage academic records'; end if;
   if not exists (
     select 1 from public.list_learning_teacher_timetable()
@@ -149,6 +183,9 @@ begin
   perform set_config('request.jwt.claim.sub','8d0c1a10-4a91-4a1c-9d30-100000000004',true);
   if not private.learning_parent_can_view_student(v_org,v_student) then raise exception 'Parent must view the actively linked student'; end if;
   if private.learning_parent_can_view_student(v_org,v_other_student) then raise exception 'Parent must not view an unlinked student'; end if;
+  if private.learning_parent_can_view_student(v_org,'00000000-0000-0000-0000-000000000098') then
+    raise exception 'Parent must not view a student from another tenant';
+  end if;
   if private.learning_parent_can_view_student('00000000-0000-0000-0000-000000000099',v_student) then raise exception 'Parent link must not cross organization boundaries'; end if;
 
   -- Exercise the complete leave-review-substitute flow with separate teacher,
@@ -233,6 +270,12 @@ begin
     select 1 from public.users where id=v_other_student
   ) then
     raise exception 'Parent table RLS exposed an unlinked student profile';
+  end if;
+
+  if exists (
+    select 1 from public.users where id='00000000-0000-0000-0000-000000000098'
+  ) then
+    raise exception 'Parent table RLS exposed a student from another tenant';
   end if;
 
   if not exists (

@@ -42,7 +42,10 @@
     "validate:learning-authentication": "node scripts/validate-learning-authentication.mjs",
     "validate:parent-invitation-onboarding": "node scripts/validate-parent-invitation-onboarding.mjs",
     "validate:learning-gradebook-integrity": "node scripts/validate-learning-gradebook-integrity.mjs",
-    "test:learning-authentication-browser": "playwright test"
+    "test:learning-authentication-browser": "playwright test",
+    "validate:production-security-artifacts": "node scripts/validate-production-security-artifacts.mjs",
+    "validate:github-actions-pinning": "node scripts/validate-github-actions-pinning.mjs",
+    "validate:github-actions-security": "node scripts/validate-github-actions-security.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",

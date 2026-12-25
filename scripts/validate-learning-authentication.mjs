@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [login, provider, context, repository, roleRoute, studentRoutes, teacherRoutes, parentRoutes, adminRoutes, studentLayout, teacherLayout, parentLayout, workspaceShell] =
+const [login, provider, context, repository, roleRoute, studentRoutes, teacherRoutes, parentRoutes, adminRoutes, studentLayout, teacherLayout, parentLayout, workspaceShell, supabaseClient] =
   await Promise.all([
     read("../src/features/auth/pages/LoginPage.tsx"),
     read("../src/core/auth/auth.provider.tsx"),
@@ -17,9 +17,13 @@ const [login, provider, context, repository, roleRoute, studentRoutes, teacherRo
     read("../src/features/learning-teacher/layouts/TeacherLayout.tsx"),
     read("../src/features/learning-parent/layouts/ParentLayout.tsx"),
     read("../src/features/learning-shared/components/LearningWorkspaceShell.tsx"),
+    read("../src/core/infrastructure/supabase/client.ts"),
   ]);
 
 const checks = [
+  ["browser authentication explicitly uses the PKCE authorization-code flow", supabaseClient.includes("flowType: \"pkce\"")],
+  ["Supabase session persistence uses the dedicated E&P Learning storage key", supabaseClient.includes("storageKey: \"ep-learning-auth-token\"") && supabaseClient.includes("persistSession: true")],
+  ["browser authentication automatically refreshes tokens and processes callback URLs", supabaseClient.includes("autoRefreshToken: true") && supabaseClient.includes("detectSessionInUrl: true")],
   ["password sign-in uses the normalized email", login.includes("authService.signIn(normalizedEmail, password)")],
   ["login verifies that Supabase established a session", login.includes("if (!session?.user)")],
   ["login rejects users without any active Learning portal", login.includes("if (destinations.length === 0)") && login.includes("await authService.signOut()")],
@@ -31,6 +35,7 @@ const checks = [
   ["portal chooser only opens destinations returned by authorization checks", login.includes("if (!availablePortals.includes(destination)) return") && login.includes("PORTAL_DETAILS[destination].title")],
   ["users can safely sign out from the portal chooser", login.includes("async function handlePortalSignOut()") && login.includes("await authService.signOut()") && login.includes("setAvailablePortals([])")],
   ["logout is local to the current browser session", repository.includes('signOut({ scope: "local" })')],
+  ["auth provider fetches only the minimum identity fields required by the application", provider.includes('.select("id, tenant_id, name, email, created_at")') && !provider.includes('.select("*")')],
   ["auth provider fails closed on identity lookup errors", provider.includes("if (profileError) throw profileError") && provider.includes("if (userRoleError) throw userRoleError") && provider.includes("if (roleError) throw roleError")],
   ["auth provider invalidates stale reads and handles sign-out events", provider.includes("loadRequestId.current += 1") && provider.includes('event === "SIGNED_OUT"') && provider.includes('event === "SIGNED_IN"') && provider.includes("setLoading(true)")],
   ["auth provider invalidates in-flight identity reads on every Supabase auth event", provider.includes("Every Supabase auth event can invalidate an in-flight identity read") && provider.includes("loadRequestId.current += 1;") && provider.includes("window.setTimeout(() => {")],
