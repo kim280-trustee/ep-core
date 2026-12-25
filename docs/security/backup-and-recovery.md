@@ -2,7 +2,7 @@
 
 ## Current platform constraints
 
-The Supabase organization currently uses the Free plan. Supabase's managed daily downloadable database backups are available on Pro, Team, and Enterprise plans, not Free. The project therefore needs an independently maintained backup.
+The Supabase organization currently uses the Free plan. Supabase-managed daily downloadable database backups are not available on this plan. E&P Learning therefore maintains an independent backup.
 
 Official references:
 - https://supabase.com/docs/guides/platform/backups
@@ -11,28 +11,29 @@ Official references:
 
 ## Backup scope
 
-A database dump alone is not a complete Supabase project backup. Maintain separate recovery copies or deployment records for:
+A PostgreSQL database dump is not a complete Supabase project backup. Maintain separate recovery copies or deployment records for:
 
-- PostgreSQL roles, schema, policies, functions, triggers, and application data.
-- Storage bucket objects and bucket configuration. Database dumps contain Storage metadata, not the actual uploaded files.
-- Edge Function source and configuration.
+- PostgreSQL schema, data, functions, policies, triggers, and database metadata.
+- Storage bucket configuration and object files. Database dumps contain Storage metadata, not the underlying files.
+- Edge Function source and deployment configuration.
 - Auth provider settings, redirect URLs, SMTP configuration, MFA configuration, and project-level settings.
 - Cloudflare Pages configuration, environment variable names, domains, and the last known-good deployment.
 - Supabase migrations and application source in GitHub.
 
 Never commit database dumps, database connection strings, passwords, access tokens, service-role keys, or auth secrets to Git.
 
-## Manual database backup on Windows
+## Windows database backup using the installed PostgreSQL tools
 
-Prerequisites:
-- Supabase CLI v3.
-- Docker Desktop running (the CLI uses a container for pg_dump).
-- Access to the E&P Learning Supabase project and its database password.
+Docker and the Supabase CLI are not required for a direct PostgreSQL custom-format dump. Docker is useful later for a local Supabase restore rehearsal.
 
-1. Open PowerShell in the E&P Learning repository.
-2. Authenticate with the Supabase CLI: `supabase login`.
-3. Link the local repository to project `zcutsqbzvydyosfgrbdi` using `supabase link --project-ref zcutsqbzvydyosfgrbdi`. Enter the database password only into the CLI prompt. Do not paste it into chat or save it in the repository.
-4. Create a dated backup folder outside the Git repository:
+Verified operator environment:
+- Windows PowerShell.
+- PostgreSQL client tools 18.6.
+- Supabase database reached through the Session Pooler.
+- Database: `postgres`.
+- Project reference: `zcutsqbzvydyosfgrbdi`.
+
+Create a dated backup folder outside the repository:
 
 ```powershell
 $backupRoot = Join-Path $env:USERPROFILE "EPLearningBackups"
@@ -41,37 +42,73 @@ $backupDir = Join-Path $backupRoot $backupDate
 New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
 ```
 
-5. From the repository root, create separate dumps using the Supabase CLI documented backup flow:
+Create a compressed custom-format database dump. The password is requested interactively and must never be placed in the command or committed to a file:
 
 ```powershell
-supabase db dump --remote=zcutsqbzvydyosfgrbdi -f "$backupDir\roles.sql" --role-only
-supabase db dump --remote=zcutsqbzvydyosfgrbdi -f "$backupDir\schema.sql"
-supabase db dump --remote=zcutsqbzvydyosfgrbdi -f "$backupDir\data.sql" --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+& "C:\Program Files\PostgreSQL\18\bin\pg_dump.exe" `
+  -h "aws-0-ap-southeast-1.pooler.supabase.com" `
+  -p 5432 `
+  -U "postgres.zcutsqbzvydyosfgrbdi" `
+  -d postgres `
+  -W `
+  -F c `
+  -f "$backupDir\ep-learning-full.dump"
 ```
 
-Confirm the CLI output identifies the intended project before treating the files as a valid backup. If the CLI version rejects the `--remote` project reference after linking, use the current CLI help output and official reference; do not substitute an unreviewed command.
+Verify the archive is readable and record its size:
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\pg_restore.exe" --list "$backupDir\ep-learning-full.dump" | Select-Object -First 10
+Get-Item "$backupDir\ep-learning-full.dump" | Select-Object Name, @{Name="SizeMB";Expression={[math]::Round($_.Length/1MB,2)}}, LastWriteTime
+Get-FileHash "$backupDir\ep-learning-full.dump" -Algorithm SHA256
+```
+
+The custom-format dump does not include cluster-global role definitions. Supabase-managed roles and project configuration must be handled according to the current Supabase restore guide. Do not assume a single `pg_dump` archive is a complete project recovery image.
+
+## First backup record — 2026-12-25
+
+- Database archive: `ep-learning-full.dump`.
+- Size: 4.95 MB.
+- Format: PostgreSQL custom archive, gzip compression.
+- Archive directory entries: 2,586.
+- Source database version reported by the archive: PostgreSQL 17.6.
+- Client utility: `pg_dump` 18.6.
+- Archive listing: verified readable with `pg_restore --list`.
+- SHA-256: calculated by the operator; the complete value must be retained in the local backup inventory (not in Git or chat).
+- Off-device encrypted copy: not yet confirmed.
+- Isolated restore rehearsal: not yet completed.
+
+## Current Storage and Edge Function inventory — 2026-12-25
+
+Live read-only inspection found:
+- Storage buckets: 0.
+- Storage objects: 0.
+- Therefore there are no existing Storage objects to export at this time. Recheck after the security migrations are approved and applied; the repository's Storage contract expects the private `learning-project-submissions` bucket to exist after its migration.
+- Four active Edge Functions were found: `invite-parent` v12, `invite-student` v11, `generate-teaching-material` v12, and `learning-student-ai-coach` v14. All currently require JWT verification.
+- Edge Function source is tracked in the repository. Live source matches the branch for `invite-student` and `learning-student-ai-coach`; it differs for `invite-parent` and `generate-teaching-material`. Reconcile these differences before a release. Do not overwrite or deploy live functions as part of a backup operation.
 
 ## Secure storage and verification
 
-- Store the backup in an encrypted location outside the repository (for example, an encrypted external drive or encrypted cloud storage with MFA).
+- Store backups in an encrypted location outside the repository (for example, an encrypted external drive or encrypted cloud storage with MFA).
 - Keep at least one copy separate from the laptop.
 - Do not send backup files through chat or email.
 - Treat dumps as highly sensitive: they may contain student and parent personal data, password hashes, MFA factor secrets, and active refresh tokens.
-- Record the backup date, project reference, CLI version, file sizes, and SHA-256 hashes in a separate inventory that contains no secrets.
-- Verify that each dump file is non-empty and that the CLI completed successfully. Periodically test restore into a separate, isolated Supabase project before relying on the backup.
+- Record the backup date, project reference, utility version, file sizes, and full SHA-256 hashes in a separate inventory that contains no secrets.
+- Verify each archive is non-empty and readable. Periodically test restoration into a separate, isolated environment before relying on the backup.
 
 ## Restore and disaster recovery
 
 Never test a restore against the live E&P Learning project.
 
-For a restore test:
-1. Create a separate recovery project (confirm any Supabase cost before creating it).
-2. Restore roles, schema, and data in the order specified by Supabase's current restore guide.
-3. Reconfigure settings not included in database dumps, including Auth, Edge Functions, Storage objects, Realtime, extensions, and integrations.
-4. Run the application security checks and verify tenant isolation and representative student, teacher, parent, and school-admin workflows.
-5. Record any missing objects, settings, or manual recovery steps.
+For a restore rehearsal:
+1. Use a separate, isolated local Supabase stack (Docker) or a separate non-production Supabase project. A separate hosted project may incur cost; confirm cost before creating one.
+2. Restore the database archive using the current Supabase/PostgreSQL restore procedure, accounting for Supabase-managed roles and extensions.
+3. Restore or recreate Storage buckets and restore object files separately if any exist.
+4. Reconfigure settings not included in the database dump, including Auth, Edge Functions, Storage, Realtime, extensions, and integrations.
+5. Run application security checks and verify tenant isolation and representative student, teacher, parent, and school-admin workflows.
+6. Record missing objects, settings, and manual recovery steps.
 
-A database dump does not back up uploaded Storage objects. Those objects require a separate export and restore procedure. Do not claim full disaster-recovery readiness until database and Storage recovery have both been tested.
+Do not claim full disaster-recovery readiness until an isolated restore rehearsal is complete and every required non-database component has a documented recovery path.
 
 ## Backup cadence and ownership
 
@@ -82,8 +119,11 @@ A database dump does not back up uploaded Storage objects. Those objects require
 
 ## Current status
 
-- [ ] Supabase CLI and Docker Desktop availability confirmed on the operator's Windows machine.
-- [ ] First off-site database backup created and verified.
-- [ ] Storage objects separately backed up.
-- [ ] Isolated restore test completed successfully.
+- [x] PostgreSQL 18.6 backup and restore utilities verified on Windows.
+- [x] First database archive created and verified readable.
+- [ ] Full SHA-256 fingerprint saved in the local backup inventory.
+- [ ] Encrypted off-device database backup copy verified.
+- [x] Storage inventory checked: zero buckets and zero objects currently exist.
+- [x] Four deployed Edge Functions inventoried; source drift identified for two.
+- [ ] Isolated restore rehearsal completed.
 - [ ] Recovery checklist and restore results recorded.
