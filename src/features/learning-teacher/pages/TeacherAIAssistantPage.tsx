@@ -337,7 +337,6 @@ export default function TeacherAIAssistantPage() {
     const request = generatedRequest;
     return {
       exportedAt: new Date().toISOString(),
-      school: { organizationId: request?.organizationId ?? organizationId },
       subject: request?.subject ?? subject.trim(),
       gradeLevel: request?.gradeLevel ?? gradeLevel.trim(),
       topic: request?.topic ?? topic.trim(),
@@ -384,7 +383,6 @@ export default function TeacherAIAssistantPage() {
       `- **Language:** ${context.language}`,
       `- **Learning objective:** ${context.objective}`,
       `- **Duration:** ${context.durationMinutes} minutes`,
-      `- **Organization ID:** ${context.school.organizationId || "Not specified"}`,
       `- **Country / system:** ${context.country || "Not specified"} / ${context.educationSystem || "Not specified"}`,
       `- **Curriculum reference:** ${context.curriculumReference || "Not supplied"}`,
       "",
