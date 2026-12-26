@@ -80,9 +80,7 @@ export function normalizeBeginnerIntroductionLessonPlan(input) {
   );
   output = output.replace(
     /\b(My name is|My hobby is|My favorite [^:\n.]+)\s*-\s*(?!_+)(?:\.\s*)?/gi,
-    (match, starter, nationalityChoice) => nationalityChoice
-      ? starter + " - __________. (Write your own nationality.)"
-      : starter + " - __________",
+    (_match, starter) => starter + " - __________.",
   );
   output = output.replace(
     /\b(I am)\s*-\s*(?!_+)(?=years old\b)/gi,
