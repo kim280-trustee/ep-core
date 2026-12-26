@@ -56,8 +56,8 @@ export default function SchoolStudentAdmissionsPage() {
     },
     enabled: Boolean(organizationId && canManage && gradeCurriculumIds.length),
   });
-  const academicYearById = new Map((academicYearsQuery.data ?? []).map((item) => [item.id, item]));
-  const gradeLevelById = new Map((gradeLevelsQuery.data ?? []).map((item) => [item.id, item]));
+  const academicYearById = new Map((academicYearsQuery.data ?? []).map((item) => [item.id, item] as const));
+  const gradeLevelById = new Map((gradeLevelsQuery.data ?? []).map((item) => [item.id, item] as const));
 
   const pendingInvitationsQuery = useQuery({
     queryKey: ["school-admin", "pending-student-invitations", organizationId],
