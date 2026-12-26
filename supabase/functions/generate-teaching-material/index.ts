@@ -265,7 +265,12 @@ export default {
         return Response.json({ error: "The AI service could not generate a draft right now. Your attempt has been counted; try again later.", code: "TEACHER_AI_PROVIDER_ERROR", usage: reservedUsage }, { status: 502 });
       }
 
-      let result: Record<string, any>;
+      let result: Record<string, unknown> & {
+        model?: string;
+        status?: string;
+        incomplete_details?: { reason?: string | null };
+        choices?: Array<{ finish_reason?: string | null }>;
+      };
       try {
         result = await response.json();
       } catch {
