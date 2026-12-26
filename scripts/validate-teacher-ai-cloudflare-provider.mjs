@@ -34,6 +34,7 @@ assert.match(repairedFlattenedOutput, /My name is - __________/, "Flattened name
 assert.match(repairedFlattenedOutput, /I am - __________ years old/, "Flattened age frames must retain the years-old suffix.");
 assert.match(repairedFlattenedOutput, /I am - __________\. \(Write your own nationality\.\)/, "Flattened nationality frames must request the learner's own nationality.");
 assert.doesNotMatch(repairedFlattenedOutput, /Thai \/ English/i, "Flattened nationality choices must be removed.");
+assert.match(repairedFlattenedOutput, /Words: 12 \/ Somchai \/ reading\. Write your own nationality\./i, "The supported word bank must not preselect a nationality.");
 assert.match(repairedFlattenedOutput, /My hobby is - __________/, "Flattened hobby frames must receive a visible answer line.");
 assert.equal(normalizeBeginnerIntroductionLessonPlan(repairedFlattenedOutput), repairedFlattenedOutput, "Flattened output normalization must be idempotent.");
 assert.equal(normalizeBeginnerIntroductionLessonPlan("A worksheet with I am - ."), "A worksheet with I am - .", "Unrelated material must remain unchanged.");
