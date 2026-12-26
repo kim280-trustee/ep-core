@@ -80,11 +80,39 @@ export const learningEnrollmentRepository = {
     const { error } = await supabase.from("learning_class_memberships").update({status:"inactive"}).eq("id",id);
     if (error) throw error;
   },
-  async inviteStudent(input: { organizationId: string; classGroupId: string; studentEmail: string; studentName: string }) {
-    const { data, error } = await supabase.functions.invoke("invite-student", { body: input });
+  async listPendingStudentInvitations(organizationId: string) {
+    const { data, error } = await supabase
+      .from("learning_student_invitations")
+      .select("id,student_email,student_name,class_group_id,invited_at,expires_at,email_sent_at")
+      .eq("organization_id", organizationId)
+      .eq("status", "pending")
+      .gt("expires_at", new Date().toISOString())
+      .order("invited_at", { ascending: false });
     if (error) throw error;
-    if (data?.error) throw new Error(data.error);
-    return data as { invitationId: string; sent: boolean };
+    return data ?? [];
+  },
+  async inviteStudent(input: { organizationId?: string; classGroupId?: string; studentEmail?: string; studentName?: string; invitationId?: string }) {
+    const { data, error } = await supabase.functions.invoke("invite-student", { body: input });
+    if (error) {
+      const context = (error as Error & { context?: unknown }).context;
+      let payload: { error?: string; invitationId?: string } = {};
+      if (context instanceof Response) {
+        try {
+          payload = await context.clone().json() as typeof payload;
+        } catch {
+          // Fall back to the Supabase Functions error when no JSON body exists.
+        }
+      }
+      const failure = new Error(payload.error || error.message || "Student invitation failed") as Error & { invitationId?: string };
+      if (payload.invitationId) failure.invitationId = payload.invitationId;
+      throw failure;
+    }
+    if (data?.error) {
+      const failure = new Error(String(data.error)) as Error & { invitationId?: string };
+      if (typeof data.invitationId === "string") failure.invitationId = data.invitationId;
+      throw failure;
+    }
+    return data as { invitationId: string; sent: boolean; retryable?: boolean };
   },
   async acceptStudentInvitation(invitationId: string) {
     const { data, error } = await supabase.rpc("accept_learning_student_invitation", { p_invitation_id: invitationId });

@@ -115,23 +115,16 @@ export const learningSchoolAdminRepository = {
     return [...profiles.values()].sort((a, b) => a.name.localeCompare(b.name));
   },
 
-  async listEligibleUsers(organizationId: string, tenantId: string): Promise<SchoolAdminUser[]> {
-    const memberships = await fetchAllPages(supabase
-      .from("organization_memberships")
-      .select("user_id")
-      .eq("organization_id", organizationId)
-      .eq("status", "active"));
-
-    const userIds = [...new Set((memberships ?? []).map((item) => item.user_id))];
-    if (!userIds.length) return [];
-
-    const data = await fetchByIdBatches(userIds, (batch) => fetchAllPages(supabase
-      .from("users")
-      .select("id,name,email")
-      .eq("tenant_id", tenantId)
-      .in("id", batch)
-      .order("name", { ascending: true })));
-    return (data as UserRow[]).map(mapUser);
+  async listEligibleUsers(organizationId: string): Promise<SchoolAdminUser[]> {
+    const { data, error } = await supabase.rpc("list_learning_school_eligible_accounts", {
+      p_organization_id: organizationId,
+    });
+    if (error) throw error;
+    return (data ?? []).map((row) => ({
+      id: row.id,
+      name: row.name || "Unnamed user",
+      email: row.email || "",
+    }));
   },
 
   async setStaffMembershipStatus(membershipId: string, status: SchoolStaffMembershipStatus): Promise<boolean> {

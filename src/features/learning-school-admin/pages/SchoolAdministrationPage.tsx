@@ -354,7 +354,7 @@ export default function SchoolAdministrationPage() {
 
   const eligibleUsersQuery = useQuery({
     queryKey: ["school-admin", "eligible-users", organizationId, user?.tenantId],
-    queryFn: () => learningSchoolAdminService.listEligibleUsers(organizationId, user!.tenantId),
+    queryFn: () => learningSchoolAdminService.listEligibleUsers(organizationId),
     enabled: Boolean(organizationId && user?.tenantId) && canManage,
   });
   const eligibleUsers = eligibleUsersQuery.data ?? [];

@@ -24,6 +24,7 @@ export default function SchoolStudentAdmissionsPage() {
   const [studentEmail, setStudentEmail] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [notice, setNotice] = useState("");
+  const [pendingInvitationId, setPendingInvitationId] = useState("");
 
   const organizationsQuery = useQuery({
     queryKey: ["school-admin", "organizations", user?.id],
@@ -39,6 +40,47 @@ export default function SchoolStudentAdmissionsPage() {
     enabled: Boolean(organizationId && canManage),
   });
   const classes = (classesQuery.data ?? []).filter((item) => item.status === "active");
+  const academicYearsQuery = useQuery({
+    queryKey: ["school-admin", "admissions-academic-years", organizationId],
+    queryFn: () => learningAcademicService.listAcademicYears(organizationId),
+    enabled: Boolean(organizationId && canManage),
+  });
+  const gradeCurriculumIds = [...new Set(classes.map((item) => item.curriculumId))];
+  const gradeLevelsQuery = useQuery({
+    queryKey: ["school-admin", "admissions-grade-levels", organizationId, gradeCurriculumIds],
+    queryFn: async () => {
+      const groups = await Promise.all(gradeCurriculumIds.map((curriculumId) =>
+        learningAcademicService.listGradeLevels(curriculumId),
+      ));
+      return groups.flat();
+    },
+    enabled: Boolean(organizationId && canManage && gradeCurriculumIds.length),
+  });
+  const academicYearById = new Map((academicYearsQuery.data ?? []).map((item) => [item.id, item] as const));
+  const gradeLevelById = new Map((gradeLevelsQuery.data ?? []).map((item) => [item.id, item] as const));
+
+  const pendingInvitationsQuery = useQuery({
+    queryKey: ["school-admin", "pending-student-invitations", organizationId],
+    queryFn: () => learningEnrollmentService.listPendingStudentInvitations(organizationId),
+    enabled: Boolean(organizationId && canManage),
+  });
+
+  const retryInvitationMutation = useMutation({
+    mutationFn: (invitationId: string) => learningEnrollmentService.retryStudentInvitation(invitationId),
+    onSuccess: async () => {
+      setErrorMessage("");
+      setNotice(t("schoolAdmin.studentInvitationSent"));
+      setPendingInvitationId("");
+      await queryClient.invalidateQueries({ queryKey: ["school-admin", "pending-student-invitations", organizationId] });
+    },
+    onError: async (error) => {
+      const invitationError = error as Error & { invitationId?: string };
+      if (invitationError.invitationId) setPendingInvitationId(invitationError.invitationId);
+      setNotice("");
+      setErrorMessage(invitationError.message || t("admissionsUi.invitationFailed"));
+      await queryClient.invalidateQueries({ queryKey: ["school-admin", "pending-student-invitations", organizationId] });
+    },
+  });
 
   const inviteMutation = useMutation({
     mutationFn: () => {
@@ -50,10 +92,12 @@ export default function SchoolStudentAdmissionsPage() {
         classGroupId,
         studentName: studentName.trim(),
         studentEmail: studentEmail.trim().toLowerCase(),
+        ...(pendingInvitationId ? { invitationId: pendingInvitationId } : {}),
       });
     },
     onSuccess: async (result) => {
       setErrorMessage("");
+      setPendingInvitationId("");
       setNotice(result.sent
         ? t("schoolAdmin.studentInvitationSent")
         : t("schoolAdmin.studentInvitationUnconfirmed"));
@@ -63,7 +107,10 @@ export default function SchoolStudentAdmissionsPage() {
     },
     onError: (error) => {
       setNotice("");
-      setErrorMessage(error instanceof Error && error.message ? error.message : t("admissionsUi.invitationFailed"));
+      const invitationError = error as Error & { invitationId?: string };
+      if (invitationError.invitationId) setPendingInvitationId(invitationError.invitationId);
+      setErrorMessage(invitationError.message || t("admissionsUi.invitationFailed"));
+      void queryClient.invalidateQueries({ queryKey: ["school-admin", "pending-student-invitations", organizationId] });
     },
   });
 
@@ -86,6 +133,7 @@ export default function SchoolStudentAdmissionsPage() {
       </header>
 
       {errorMessage && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errorMessage}</div>}
+      {pendingInvitationId && <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">{t("schoolAdmin.studentInvitationRetryDescription")}</div>}
       {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{notice}</div>}
       {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolListError")} {t("schoolAdmin.refreshAndRetry")}</div>}
 
@@ -94,32 +142,95 @@ export default function SchoolStudentAdmissionsPage() {
         <p className="mt-1 text-sm text-slate-500">{t("schoolAdmin.invitationExpiry")}</p>
         <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); setErrorMessage(""); setNotice(""); void inviteMutation.mutateAsync().catch(() => undefined); }}>
           <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.schoolOrganization")}
-            <select className={fieldClass} value={organizationId} onChange={(event) => { setSelectedOrganizationId(event.target.value); setClassGroupId(""); setErrorMessage(""); setNotice(""); }} required>
+            <select className={fieldClass} value={organizationId} disabled={Boolean(pendingInvitationId)} onChange={(event) => { setSelectedOrganizationId(event.target.value); setClassGroupId(""); setErrorMessage(""); setNotice(""); }} required>
               <option value="">{t("schoolAdmin.selectSchool")}</option>
               {organizations.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </label>
           <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.class")}
-            <select className={fieldClass} value={classGroupId} onChange={(event) => setClassGroupId(event.target.value)} required>
+            <select className={fieldClass} value={classGroupId} disabled={Boolean(pendingInvitationId)} onChange={(event) => setClassGroupId(event.target.value)} required>
               <option value="">{t("schoolAdmin.selectActiveClass")}</option>
-              {classes.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
+              {classes.map((item) => {
+                const academicYear = academicYearById.get(item.academicYearId);
+                const gradeLevel = gradeLevelById.get(item.gradeLevelId);
+                const academicContext = [academicYear?.name, gradeLevel?.name].filter(Boolean).join(" · ");
+                return <option key={item.id} value={item.id}>{academicContext ? `${academicContext} · ` : ""}{item.name} ({item.code})</option>;
+              })}
             </select>
           </label>
           <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.studentFullName")}
-            <input className={fieldClass} value={studentName} onChange={(event) => setStudentName(event.target.value)} maxLength={120} autoComplete="name" required />
+            <input className={fieldClass} value={studentName} readOnly={Boolean(pendingInvitationId)} onChange={(event) => setStudentName(event.target.value)} maxLength={120} autoComplete="name" required />
           </label>
           <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.studentEmail")}
-            <input className={fieldClass} type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} maxLength={254} autoComplete="email" required />
+            <input className={fieldClass} type="email" value={studentEmail} readOnly={Boolean(pendingInvitationId)} onChange={(event) => setStudentEmail(event.target.value)} maxLength={254} autoComplete="email" required />
           </label>
           <div className="sm:col-span-2">
             {classesQuery.isPending && <p className="mb-3 text-sm text-slate-500">{t("schoolAdmin.loadingClasses")}</p>}
             {classesQuery.isError && <p role="alert" className="mb-3 text-sm text-red-700">{t("schoolAdmin.classesLoadError")}</p>}
             {!classesQuery.isPending && !classesQuery.isError && classes.length === 0 && <p className="mb-3 text-sm text-amber-800">{t("schoolAdmin.createClassFirst")}</p>}
-            <button className={buttonClass} type="submit" disabled={inviteMutation.isPending || classesQuery.isPending || !classes.length || !organizationId || !classes.some((item) => item.id === classGroupId)}>
-              {inviteMutation.isPending ? t("schoolAdmin.sendingInvitation") : t("schoolAdmin.sendInvitation")}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button className={buttonClass} type="submit" disabled={inviteMutation.isPending || classesQuery.isPending || !classes.length || !organizationId || !classes.some((item) => item.id === classGroupId)}>
+                {inviteMutation.isPending ? t("schoolAdmin.sendingInvitation") : pendingInvitationId ? t("schoolAdmin.retryStudentInvitation") : t("schoolAdmin.sendInvitation")}
+              </button>
+              {pendingInvitationId && (
+                <button
+                  className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700"
+                  type="button"
+                  onClick={() => {
+                    setPendingInvitationId("");
+                    setStudentName("");
+                    setStudentEmail("");
+                    setErrorMessage("");
+                    setNotice("");
+                  }}
+                >
+                  {t("schoolAdmin.inviteStudent")}
+                </button>
+              )}
+            </div>
           </div>
         </form>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-950">{t("schoolAdmin.pendingStudentInvitations")}</h2>
+        <p className="mt-1 text-sm text-slate-500">{t("schoolAdmin.pendingStudentInvitationsDescription")}</p>
+        {pendingInvitationsQuery.isPending ? (
+          <p className="mt-4 text-sm text-slate-500">{t("common.loading")}</p>
+        ) : pendingInvitationsQuery.isError ? (
+          <p role="alert" className="mt-4 text-sm text-red-700">{t("schoolAdmin.pendingStudentInvitationsLoadError")}</p>
+        ) : (pendingInvitationsQuery.data ?? []).length ? (
+          <div className="mt-4 space-y-3">
+            {(pendingInvitationsQuery.data ?? []).map((invitation) => (
+              <div key={invitation.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-900">{invitation.student_name}</p>
+                  <p className="break-all text-sm text-slate-600">{invitation.student_email}</p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {(classes.find((item) => item.id === invitation.class_group_id)?.name ?? t("schoolAdmin.class"))}
+                    {" · "}{t("schoolAdmin.invitationExpires")} {new Date(invitation.expires_at).toLocaleDateString()}
+                  </p>
+                </div>
+                {invitation.email_sent_at ? (
+                  <span className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">
+                    {t("schoolAdmin.studentInvitationEmailSent")}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className={buttonClass}
+                    disabled={retryInvitationMutation.isPending}
+                    onClick={() => retryInvitationMutation.mutate(invitation.id)}
+                  >
+                    {retryInvitationMutation.isPending ? t("schoolAdmin.sendingInvitation") : t("schoolAdmin.retryStudentInvitation")}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-4 text-sm text-slate-500">{t("schoolAdmin.noPendingStudentInvitations")}</p>
+        )}
       </section>
     </main>
   );
