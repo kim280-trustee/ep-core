@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { learningEnrollmentService } from "@/features/learning-enrollment";
+import { useAuth } from "@/core/auth";
 import { getLanguage } from "@/core/i18n/i18n";
 import { supabase } from "@/core/infrastructure/supabase/client";
 
@@ -23,6 +24,7 @@ const invitationCopy = {
 
 export default function StudentInvitationPage() {
   const navigate = useNavigate();
+  const { refreshUser } = useAuth();
   const [status, setStatus] = useState<string>(invitationCopy[getLanguage()].accepting);
   const [error, setError] = useState("");
 
@@ -45,7 +47,16 @@ export default function StudentInvitationPage() {
           return;
         }
 
-        await learningEnrollmentService.acceptStudentInvitation(String(invitationId));
+        const acceptedProfileId = await learningEnrollmentService.acceptStudentInvitation(String(invitationId));
+        if (!acceptedProfileId) throw new Error(invitationCopy[getLanguage()].failed);
+
+        // The RPC creates the E&P profile and active class membership. Refresh
+        // the global identity before entering the protected student workspace.
+        const authenticatedUser = await refreshUser();
+        if (!authenticatedUser) {
+          throw new Error("Your invitation was accepted, but your student profile could not be loaded. Please sign in again.");
+        }
+
         if (active) {
           setStatus(invitationCopy[getLanguage()].accepted);
           redirectTimer = window.setTimeout(() => {

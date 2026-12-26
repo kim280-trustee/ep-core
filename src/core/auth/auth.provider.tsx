@@ -42,9 +42,15 @@ export function AuthProvider({ children }: Props) {
       if (profileError) throw profileError;
       if (requestId !== loadRequestId.current) return null;
 
-      // A valid Supabase session without an application profile is not an
-      // authenticated E&P account. Clear the local session to avoid a login loop.
+      // New student invitations authenticate the email before the E&P profile
+      // exists. Preserve only that explicitly tagged onboarding session so the
+      // public invitation callback can create the profile and class membership.
+      // All other profile-less sessions are cleared as before.
       if (!profile) {
+        if (authUser.user_metadata?.student_invitation_id) {
+          setUser(null);
+          return null;
+        }
         const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
         if (signOutError) throw signOutError;
         setUser(null);
