@@ -61,7 +61,7 @@ export default {
         !Number.isInteger(questionCount) || questionCount < 5 || questionCount > 80 ||
         !Number.isInteger(totalMarks) || totalMarks < 5 || totalMarks > 300 ||
         !Number.isInteger(examDurationMinutes) || examDurationMinutes < 10 || examDurationMinutes > 240 ||
-        (format === "marking_feedback" && (!studentResponse || !Number.isFinite(maxMarks) || maxMarks <= 0 || maxMarks > 100))
+        (format === "marking_feedback" && (!studentResponse || !Number.isInteger(maxMarks) || maxMarks < 1 || maxMarks > 100))
       ) {
         return Response.json({ error: "Choose a supported material type, language and difficulty." }, { status: 400 });
       }
