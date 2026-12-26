@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+const read = (path) => readFile(resolve(process.cwd(), path), "utf8");
+const [teacherFunction, teacherPage, quotaMigration, initialQuotaMigration] = await Promise.all([
+  read("supabase/functions/generate-teaching-material/index.ts"),
+  read("src/features/learning-teacher/pages/TeacherAIAssistantPage.tsx"),
+  read("supabase/migrations/20261226120000_increase_teacher_ai_quota_to_20.sql"),
+  read("supabase/migrations/20261018020000_learning_ai_usage_limits.sql"),
+]);
+
+assert.ok(teacherFunction.includes('withSupabase({ auth: "user" }'), "Teacher AI must require an authenticated E&P user.");
+assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_DISABLED') && teacherFunction.includes('=== "true"'), "Teacher AI must retain its emergency pause.");
+assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_PROVIDER'), "Teacher AI provider selection must remain server-side.");
+assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_ACCOUNT_ID")'), "Teacher AI must read the Cloudflare account ID server-side.");
+assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_API_TOKEN")'), "Teacher AI must read the Cloudflare token server-side.");
+assert.ok(teacherFunction.includes('@cf/google/gemma-4-26b-a4b-it'), "Teacher AI must default to the free-tier Gemma model.");
+assert.ok(teacherFunction.includes('https://api.cloudflare.com/client/v4/accounts/'), "Teacher AI must call the account-scoped Cloudflare endpoint.");
+assert.ok(teacherFunction.includes('chat_template_kwargs: { enable_thinking: false }'), "Teacher AI must disable model reasoning traces.");
+assert.ok(teacherFunction.includes('result.choices?.[0]?.message?.content'), "Teacher AI must parse chat-completion responses.");
+assert.ok(teacherFunction.includes('STUDENT_IDENTIFIER_PATTERNS.some'), "Marking feedback must reject common direct identifiers.");
+assert.ok(teacherFunction.includes('reserve_learning_ai_generation'), "Teacher AI must reserve usage server-side.");
+assert.ok(teacherFunction.includes('requiresTeacherReview: true'), "Generated material must remain a teacher-reviewed draft.");
+assert.ok(teacherFunction.includes('console.error("AI material generation provider error", provider, response.status)'), "Provider errors must not log response bodies.");
+assert.ok(teacherPage.includes('createVersion('), "Teacher AI must save generated content as a versioned draft.");
+assert.ok(teacherPage.includes('requiresTeacherReview: true'), "Saved AI content must require teacher review.");
+assert.ok(teacherPage.includes('/teacher/content/'), "Teachers must be able to reopen saved AI content.");
+assert.ok(teacherPage.includes('generate.data.usage.remainingRequests'), "Teachers must see remaining daily generations.");
+assert.ok(quotaMigration.includes('v_limit constant integer := 20'), "Teachers must receive 20 generations per rolling 24 hours.");
+assert.ok(quotaMigration.includes('pg_advisory_xact_lock'), "Concurrent teacher quota reservations must be serialized.");
+assert.ok(quotaMigration.includes('revoke all on function public.reserve_learning_ai_generation(uuid, text) from public, anon'), "Quota RPC must not be executable by anonymous/public roles.");
+assert.ok(initialQuotaMigration.includes('revoke all on public.learning_ai_generation_usage from anon, authenticated'), "Usage metadata must remain inaccessible to client roles.");
+
+console.log("PASS: Teacher AI Cloudflare provider, credentials, authentication, PII screening, server-side quota, teacher review, saved-draft reopening and usage display.");
