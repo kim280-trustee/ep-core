@@ -80,6 +80,16 @@ export const learningEnrollmentRepository = {
     const { error } = await supabase.from("learning_class_memberships").update({status:"inactive"}).eq("id",id);
     if (error) throw error;
   },
+  async listPendingStudentInvitations(organizationId: string) {
+    const { data, error } = await supabase
+      .from("learning_student_invitations")
+      .select("id,student_email,student_name,class_group_id,invited_at,expires_at")
+      .eq("organization_id", organizationId)
+      .eq("status", "pending")
+      .order("invited_at", { ascending: false });
+    if (error) throw error;
+    return data ?? [];
+  },
   async inviteStudent(input: { organizationId?: string; classGroupId?: string; studentEmail?: string; studentName?: string; invitationId?: string }) {
     const { data, error } = await supabase.functions.invoke("invite-student", { body: input });
     if (error) {
