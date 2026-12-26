@@ -30,6 +30,6 @@ assert.match(studentPage, /speechSynthesis\.speak/, "Read-aloud must remain avai
 assert.match(studentPage, /en-US[\s\S]*th-TH/, "English and Thai speech options must remain available.");
 assert.match(quotaMigration, /v_limit constant integer := 8/, "Student AI must enforce eight responses per rolling 24 hours.");
 assert.match(quotaMigration, /pg_advisory_xact_lock/, "Concurrent quota reservations must be serialized.");
-assert.match(quotaMigration, /revoke all on public\.learning_student_ai_coach_usage from anon, authenticated/i, "Usage metadata must remain inaccessible to client roles.");
+assert.match(initialQuotaMigration, /revoke all on public\.learning_student_ai_coach_usage from anon, authenticated/i, "Usage metadata must remain inaccessible to client roles.");
 
 console.log("PASS: Student AI provider, Cloudflare credentials, authentication, published-only context, privacy safeguards, quotas, bilingual speech and response limits.");
