@@ -14,11 +14,12 @@ assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse:
 assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "Call 0812345678", markingCriteria: "", maxMarks: 10 }), "Thai phone numbers must be rejected.");
 assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "National number 1234567890123", markingCriteria: "", maxMarks: 10 }), "Thirteen-digit national identifiers must be rejected.");
 assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "Student ID: M1-1234", markingCriteria: "", maxMarks: 10 }), "Explicit student identifiers must be rejected.");
-const [teacherFunction, teacherPage, quotaMigration, initialQuotaMigration] = await Promise.all([
+const [teacherFunction, teacherPage, quotaMigration, initialQuotaMigration, teacherValidation] = await Promise.all([
   read("supabase/functions/generate-teaching-material/index.ts"),
   read("src/features/learning-teacher/pages/TeacherAIAssistantPage.tsx"),
   read("supabase/migrations/20261226120000_increase_teacher_ai_quota_to_20.sql"),
   read("supabase/migrations/20261018020000_learning_ai_usage_limits.sql"),
+  read("supabase/functions/_shared/teacher-ai-validation.mjs"),
 ]);
 
 assert.ok(teacherFunction.includes('withSupabase({ auth: "user" }'), "Teacher AI must require an authenticated E&P user.");
@@ -47,7 +48,7 @@ assert.ok(teacherPage.includes('teacherAI.markingPrivacy') && teacherPage.includ
 assert.ok(teacherPage.includes('aiDraftContext: safeDraftContext') && teacherPage.includes('...safeDraftContext'), "Saved marking drafts must not retain the learner's source response or marking criteria.");
 assert.ok(teacherPage.includes("request.organizationId !== organizationId"), "A generated draft must not be saved into a different selected school.");
 assert.ok(teacherPage.includes("generatedRequest?.format ?? format"), "Exports must use the format that generated the current draft.");
-assert.ok(teacherFunction.includes('!Number.isInteger(maxMarks)') && teacherFunction.includes('maxMarks < 1'), "Marking maximum must be a positive whole number enforced server-side.");
+assert.ok(teacherValidation.includes("!Number.isInteger(maxMarks)") && teacherValidation.includes("maxMarks < 1") && teacherFunction.includes("validateMarkingFeedback"), "Marking maximum must be a positive whole number enforced server-side.");
 assert.ok(quotaMigration.includes('v_limit constant integer := 20'), "Teachers must receive 20 generations per rolling 24 hours.");
 assert.ok(quotaMigration.includes('pg_advisory_xact_lock'), "Concurrent teacher quota reservations must be serialized.");
 assert.ok(quotaMigration.includes('auth.uid()'), "Quota reservations must require an authenticated user.");
