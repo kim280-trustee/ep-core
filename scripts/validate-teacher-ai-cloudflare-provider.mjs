@@ -34,6 +34,8 @@ assert.ok(teacherPage.includes('"marking_feedback"') && teacherPage.includes('st
 assert.ok(teacherPage.includes('markingCriteria: markingCriteria.trim()') && teacherPage.includes('maxMarks: Number(maxMarks)'), "Teacher UI must submit optional marking criteria and maximum marks.");
 assert.ok(teacherPage.includes('teacherAI.markingPrivacy') && teacherPage.includes('teacherAI.studentResponse'), "Teacher UI must show the anonymization warning and response field.");
 assert.ok(teacherPage.includes('aiDraftContext: safeDraftContext') && teacherPage.includes('...safeDraftContext'), "Saved marking drafts must not retain the learner's source response or marking criteria.");
+assert.ok(teacherPage.includes("request.organizationId !== organizationId"), "A generated draft must not be saved into a different selected school.");
+assert.ok(teacherPage.includes("generatedRequest?.format ?? format"), "Exports must use the format that generated the current draft.");
 assert.ok(teacherFunction.includes('!Number.isInteger(maxMarks)') && teacherFunction.includes('maxMarks < 1'), "Marking maximum must be a positive whole number enforced server-side.");
 assert.ok(quotaMigration.includes('v_limit constant integer := 20'), "Teachers must receive 20 generations per rolling 24 hours.");
 assert.ok(quotaMigration.includes('pg_advisory_xact_lock'), "Concurrent teacher quota reservations must be serialized.");
