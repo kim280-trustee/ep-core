@@ -76,7 +76,12 @@ export default {
         return Response.json({ error: "Sign in again before generating teaching material." }, { status: 401 });
       }
 
-      // Explicit deployment-wide emergency pause; otherwise enabled when provider credentials exist.
+      // Preserve the existing administrator-controlled feature gate.
+      if (Deno.env.get("AI_TEACHER_ASSISTANT_ENABLED") !== "true") {
+        return Response.json({ error: "AI drafting is currently disabled by the administrator." }, { status: 503 });
+      }
+
+      // Explicit emergency pause takes precedence over the normal enable switch.
       if (Deno.env.get("AI_TEACHER_ASSISTANT_DISABLED") === "true") {
         return Response.json({ error: "AI drafting is temporarily disabled by deployment configuration. Please try again later." }, { status: 503 });
       }
@@ -200,14 +205,22 @@ export default {
           }
         : { model, instructions, input, max_output_tokens: maxOutputTokens, store: false };
 
-      const response = await fetch(providerUrl, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(providerPayload),
-      });
+      let response: Response;
+      try {
+        response = await fetch(providerUrl, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(providerPayload),
+          signal: AbortSignal.timeout(45_000),
+        });
+      } catch {
+        // Do not log exception details: network errors can contain request metadata.
+        console.error("AI material generation provider request failed", provider);
+        return Response.json({ error: "The AI service did not respond in time. Your attempt has been counted; please try again later." }, { status: 502 });
+      }
 
       if (!response.ok) {
         // Provider response bodies may echo prompts; log only provider and status.
@@ -215,7 +228,13 @@ export default {
         return Response.json({ error: "The AI service could not generate a draft right now. Try again later." }, { status: 502 });
       }
 
-      const result = await response.json();
+      let result: Record<string, any>;
+      try {
+        result = await response.json();
+      } catch {
+        console.error("AI material generation provider returned invalid JSON", provider);
+        return Response.json({ error: "The AI service returned an invalid response. Your attempt has been counted; please try again later." }, { status: 502 });
+      }
       const outputText = provider === "cloudflare"
         ? (typeof result.choices?.[0]?.message?.content === "string"
             ? result.choices[0].message.content.trim()
