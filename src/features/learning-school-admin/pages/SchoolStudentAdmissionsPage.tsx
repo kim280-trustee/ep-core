@@ -40,6 +40,24 @@ export default function SchoolStudentAdmissionsPage() {
     enabled: Boolean(organizationId && canManage),
   });
   const classes = (classesQuery.data ?? []).filter((item) => item.status === "active");
+  const academicYearsQuery = useQuery({
+    queryKey: ["school-admin", "admissions-academic-years", organizationId],
+    queryFn: () => learningAcademicService.listAcademicYears(organizationId),
+    enabled: Boolean(organizationId && canManage),
+  });
+  const gradeCurriculumIds = [...new Set(classes.map((item) => item.curriculumId))];
+  const gradeLevelsQuery = useQuery({
+    queryKey: ["school-admin", "admissions-grade-levels", organizationId, gradeCurriculumIds],
+    queryFn: async () => {
+      const groups = await Promise.all(gradeCurriculumIds.map((curriculumId) =>
+        learningAcademicService.listGradeLevels(curriculumId),
+      ));
+      return groups.flat();
+    },
+    enabled: Boolean(organizationId && canManage && gradeCurriculumIds.length),
+  });
+  const academicYearById = new Map((academicYearsQuery.data ?? []).map((item) => [item.id, item]));
+  const gradeLevelById = new Map((gradeLevelsQuery.data ?? []).map((item) => [item.id, item]));
 
   const pendingInvitationsQuery = useQuery({
     queryKey: ["school-admin", "pending-student-invitations", organizationId],
@@ -132,7 +150,12 @@ export default function SchoolStudentAdmissionsPage() {
           <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.class")}
             <select className={fieldClass} value={classGroupId} disabled={Boolean(pendingInvitationId)} onChange={(event) => setClassGroupId(event.target.value)} required>
               <option value="">{t("schoolAdmin.selectActiveClass")}</option>
-              {classes.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
+              {classes.map((item) => {
+                const academicYear = academicYearById.get(item.academicYearId);
+                const gradeLevel = gradeLevelById.get(item.gradeLevelId);
+                const academicContext = [academicYear?.name, gradeLevel?.name].filter(Boolean).join(" · ");
+                return <option key={item.id} value={item.id}>{academicContext ? `${academicContext} · ` : ""}{item.name} ({item.code})</option>;
+              })}
             </select>
           </label>
           <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.studentFullName")}
