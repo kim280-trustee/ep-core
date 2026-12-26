@@ -184,6 +184,10 @@ jobs:
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run validate:parent-invitation-onboarding
 
+      - name: Validate Teacher AI Cloudflare provider, privacy and quota safeguards
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run validate:teacher-ai-provider
+
       - name: Build production application
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run build

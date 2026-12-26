@@ -42,7 +42,8 @@
     "validate:learning-authentication": "node scripts/validate-learning-authentication.mjs",
     "validate:parent-invitation-onboarding": "node scripts/validate-parent-invitation-onboarding.mjs",
     "validate:learning-gradebook-integrity": "node scripts/validate-learning-gradebook-integrity.mjs",
-    "test:learning-authentication-browser": "playwright test"
+    "test:learning-authentication-browser": "playwright test",
+    "validate:teacher-ai-provider": "node scripts/validate-teacher-ai-cloudflare-provider.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",

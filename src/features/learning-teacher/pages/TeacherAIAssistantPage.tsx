@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AlertCircle, Copy, Download, FileJson, Sparkles } from "lucide-react";
 import { useAuth } from "@/core/auth";
 import { useTranslation } from "@/core/i18n/useTranslation";
@@ -7,7 +7,7 @@ import { supabase } from "@/core/infrastructure/supabase/client";
 import { learningTeacherService } from "../services/learning-teacher.service";
 import { learningContentService } from "@/features/learning-content";
 
-type MaterialFormat = "lesson" | "worksheet" | "quiz" | "lesson_plan" | "differentiated_pack" | "exam";
+type MaterialFormat = "lesson" | "worksheet" | "quiz" | "lesson_plan" | "differentiated_pack" | "exam" | "marking_feedback";
 type DraftRequest = {
   organizationId: string;
   subject: string;
@@ -33,11 +33,13 @@ type DraftRequest = {
   questionCount: number;
   totalMarks: number;
   examDurationMinutes: number;
+  maxMarks: number;
 };
 type DraftResponse = {
   draft: string;
   model?: string;
   requiresTeacherReview: true;
+  truncated?: boolean;
   usage?: {
     usedLast24Hours: number;
     dailyLimit: number;
@@ -67,6 +69,10 @@ export default function TeacherAIAssistantPage() {
   const [questionCount, setQuestionCount] = useState("20");
   const [totalMarks, setTotalMarks] = useState("50");
   const [examDurationMinutes, setExamDurationMinutes] = useState("60");
+  const [studentResponse, setStudentResponse] = useState("");
+  const [markingCriteria, setMarkingCriteria] = useState("");
+  const [markingSourceChanged, setMarkingSourceChanged] = useState(false);
+  const [maxMarks, setMaxMarks] = useState("10");
   const [curriculumId, setCurriculumId] = useState("");
   const [gradeLevelId, setGradeLevelId] = useState("");
   const [subjectId, setSubjectId] = useState("");
@@ -75,6 +81,9 @@ export default function TeacherAIAssistantPage() {
   const [objectiveId, setObjectiveId] = useState("");
 
   const [copyMessage, setCopyMessage] = useState("");
+  const [quotaUsage, setQuotaUsage] = useState<DraftResponse["usage"]>();
+  // Keep learner work out of React Query mutation variables/cache; send it only in the request body.
+  const markingInputRef = useRef<{ studentResponse: string; markingCriteria: string } | null>(null);
 
   const classes = useQuery({
     queryKey: ["learning", "teacher-ai-classes", user?.id],
@@ -126,22 +135,84 @@ export default function TeacherAIAssistantPage() {
 
   const generate = useMutation({
     mutationFn: async (request: DraftRequest): Promise<DraftResponse> => {
-      const { data, error } = await supabase.functions.invoke("generate-teaching-material", {
-        body: request,
-      });
-      if (error) {
-        const context = (error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
-        const details = await context?.json?.().catch(() => null);
-        throw new Error(details?.error || error.message || t("teacherAI.generateError"));
+      try {
+        const privateMarkingInput = markingInputRef.current;
+        const body = request.format === "marking_feedback"
+          ? {
+              ...request,
+              studentResponse: privateMarkingInput?.studentResponse ?? "",
+              markingCriteria: privateMarkingInput?.markingCriteria ?? "",
+            }
+          : request;
+        const { data, error } = await supabase.functions.invoke("generate-teaching-material", { body });
+        if (error) {
+          const context = (error as { context?: { json?: () => Promise<{ error?: string; code?: string; usage?: DraftResponse["usage"] }> } }).context;
+          const details = await context?.json?.().catch(() => null);
+          if (details?.usage) setQuotaUsage(details.usage);
+          const localizedError = details?.code === "MARKING_FEEDBACK_PRIVACY" ? t("teacherAI.markingPrivacyError")
+            : details?.code === "MARKING_FEEDBACK_INVALID" ? t("teacherAI.markingInputError")
+            : details?.code === "TEACHER_AI_QUOTA_EXCEEDED" ? t("teacherAI.quotaReached")
+            : details?.code === "TEACHER_AI_DISABLED" || details?.code === "TEACHER_AI_PAUSED" ? t("teacherAI.disabled")
+            : details?.code === "TEACHER_AI_NOT_CONFIGURED" || details?.code === "TEACHER_AI_PROVIDER_UNSUPPORTED" ? t("teacherAI.notConfigured")
+            : details?.code === "TEACHER_ASSIGNMENT_REQUIRED" ? t("teacherAI.teacherAccessRequired")
+            : details?.code === "TEACHER_AI_REQUEST_TOO_LARGE" ? t("teacherAI.requestTooLarge")
+            : details?.code === "TEACHER_AI_PROVIDER_TIMEOUT" ? t("teacherAI.providerTimeout")
+            : details?.code === "TEACHER_AI_INVALID_PROVIDER_RESPONSE" || details?.code === "TEACHER_AI_EMPTY_PROVIDER_RESPONSE" ? t("teacherAI.providerInvalidResponse")
+            : details?.code === "TEACHER_AI_PROVIDER_ERROR" || details?.code === "TEACHER_AI_GENERATION_FAILED" ? t("teacherAI.providerError")
+            : null;
+          throw new Error(localizedError || t("teacherAI.generateError"));
+        }
+        if (!data || typeof data.draft !== "string" || !data.draft.trim()) {
+          throw new Error(t("teacherAI.invalidDraft"));
+        }
+        const draftResponse = data as DraftResponse;
+        setQuotaUsage(draftResponse.usage);
+        return draftResponse;
+      } finally {
+        // The Edge Function has received the source text; clear every short-lived client copy.
+        markingInputRef.current = null;
+        setStudentResponse("");
+        setMarkingCriteria("");
       }
-      if (!data || typeof data.draft !== "string" || !data.draft.trim()) {
-        throw new Error(t("teacherAI.invalidDraft"));
-      }
-      return data as DraftResponse;
     },
   });
 
   const generatedRequest = generate.variables;
+  const currentUsage = generate.data?.usage ?? quotaUsage;
+  const currentFormRequest: DraftRequest = {
+    organizationId,
+    subject: subject.trim(),
+    gradeLevel: gradeLevel.trim(),
+    topic: topic.trim(),
+    objective: objective.trim(),
+    format,
+    language,
+    difficulty,
+    country: country.trim(),
+    educationSystem: educationSystem.trim(),
+    curriculumReference: curriculumReference.trim(),
+    durationMinutes: Number(durationMinutes),
+    priorKnowledge: priorKnowledge.trim(),
+    availableMaterials: availableMaterials.trim(),
+    teacherNeeds: teacherNeeds.trim(),
+    curriculumId,
+    gradeLevelId,
+    subjectId,
+    skillId,
+    topicId,
+    objectiveId,
+    questionCount: Number(questionCount),
+    totalMarks: Number(totalMarks),
+    examDurationMinutes: Number(examDurationMinutes),
+    maxMarks: Number(maxMarks),
+  };
+  const draftMatchesCurrentRequest = Boolean(
+    generate.data?.draft
+    && generatedRequest
+    && !(generatedRequest.format === "marking_feedback" && markingSourceChanged)
+    && (Object.keys(generatedRequest) as (keyof DraftRequest)[])
+      .every((key) => generatedRequest[key] === currentFormRequest[key]),
+  );
 
   const saveDraft = useMutation({
     mutationFn: async () => {
@@ -150,7 +221,10 @@ export default function TeacherAIAssistantPage() {
       if (!user?.id || !organizationId || !generatedDraft?.trim()) {
         throw new Error(t("teacherAI.savePrerequisite"));
       }
-      const draftFormat = request?.format ?? format;
+      if (!request || request.organizationId !== organizationId || !draftMatchesCurrentRequest) {
+        throw new Error(t("teacherAI.selectionChanged"));
+      }
+      const draftFormat = request.format;
       const draftTopic = request?.topic ?? topic.trim();
       const draftLanguage = request?.language ?? language;
       const draftObjectiveId = request?.objectiveId ?? objectiveId;
@@ -174,10 +248,37 @@ export default function TeacherAIAssistantPage() {
         organizationId,
         code,
         title: title.slice(0, 180),
-        contentType: draftFormat === "worksheet" ? "worksheet" : draftFormat === "quiz" || draftFormat === "exam" ? "other" : "lesson",
+        contentType: draftFormat === "worksheet" ? "worksheet" : draftFormat === "quiz" || draftFormat === "exam" || draftFormat === "marking_feedback" ? "other" : "lesson",
         languageCode: draftLanguage === "Thai" ? "th" : "en",
         createdBy: user.id,
       });
+      // Do not persist the learner's source response or teacher rubric with the saved draft.
+      // The generated feedback remains available for teacher review; source work is data-minimized.
+      // Persist only structured curriculum/request metadata. Free-text support notes and learner work stay out of the saved context.
+      const safeDraftContext = {
+        organizationId: request.organizationId,
+        subject: request.subject,
+        gradeLevel: request.gradeLevel,
+        topic: request.topic,
+        objective: request.objective,
+        format: request.format,
+        language: request.language,
+        difficulty: request.difficulty,
+        country: request.country,
+        educationSystem: request.educationSystem,
+        curriculumReference: request.curriculumReference,
+        durationMinutes: request.durationMinutes,
+        curriculumId: request.curriculumId,
+        gradeLevelId: request.gradeLevelId,
+        subjectId: request.subjectId,
+        skillId: request.skillId,
+        topicId: request.topicId,
+        objectiveId: request.objectiveId,
+        questionCount: request.questionCount,
+        totalMarks: request.totalMarks,
+        examDurationMinutes: request.examDurationMinutes,
+        maxMarks: request.maxMarks,
+      };
       try {
         await learningContentService.createVersion({
           contentItemId: content.id,
@@ -186,7 +287,7 @@ export default function TeacherAIAssistantPage() {
           createdBy: user.id,
           body: {
             sections: [{ type: "text", title: "AI-generated draft", body: generatedDraft }],
-            aiDraftContext: request,
+            aiDraftContext: safeDraftContext,
             requiresTeacherReview: true,
           },
         });
@@ -211,11 +312,18 @@ export default function TeacherAIAssistantPage() {
   const handleGenerate = () => {
     saveDraft.reset();
     setCopyMessage("");
+    setQuotaUsage(undefined);
     if (!organizationId) {
+      markingInputRef.current = null;
       generate.reset();
       return;
     }
     if (!subject.trim() || !gradeLevel.trim() || !topic.trim() || !objective.trim()) return;
+    setCopyMessage("");
+    setMarkingSourceChanged(false);
+    markingInputRef.current = format === "marking_feedback"
+      ? { studentResponse: studentResponse.trim(), markingCriteria: markingCriteria.trim() }
+      : null;
     generate.mutate({
       organizationId,
       subject: subject.trim(),
@@ -241,11 +349,12 @@ export default function TeacherAIAssistantPage() {
       questionCount: Number(questionCount),
       totalMarks: Number(totalMarks),
       examDurationMinutes: Number(examDurationMinutes),
+      maxMarks: Number(maxMarks),
     });
   };
 
   const copyDraft = async () => {
-    if (!generate.data?.draft) return;
+    if (!generate.data?.draft || !draftMatchesCurrentRequest) return;
     try {
       await navigator.clipboard.writeText(generate.data.draft);
       setCopyMessage(t("teacherAI.copied"));
@@ -265,7 +374,6 @@ export default function TeacherAIAssistantPage() {
     const request = generatedRequest;
     return {
       exportedAt: new Date().toISOString(),
-      school: { organizationId: request?.organizationId ?? organizationId },
       subject: request?.subject ?? subject.trim(),
       gradeLevel: request?.gradeLevel ?? gradeLevel.trim(),
       topic: request?.topic ?? topic.trim(),
@@ -277,12 +385,10 @@ export default function TeacherAIAssistantPage() {
       educationSystem: request?.educationSystem ?? educationSystem.trim(),
       curriculumReference: request?.curriculumReference ?? curriculumReference.trim(),
       durationMinutes: request?.durationMinutes ?? Number(durationMinutes),
-      priorKnowledge: request?.priorKnowledge ?? priorKnowledge.trim(),
-      availableMaterials: request?.availableMaterials ?? availableMaterials.trim(),
-      teacherNeeds: request?.teacherNeeds ?? teacherNeeds.trim(),
       questionCount: request?.questionCount ?? Number(questionCount),
       totalMarks: request?.totalMarks ?? Number(totalMarks),
       examDurationMinutes: request?.examDurationMinutes ?? Number(examDurationMinutes),
+      maxMarks: request?.maxMarks ?? Number(maxMarks),
       requiresTeacherReview: true as const,
     };
   };
@@ -300,7 +406,7 @@ export default function TeacherAIAssistantPage() {
   };
 
   const downloadMarkdownPack = () => {
-    if (!generate.data?.draft) return;
+    if (!generate.data?.draft || !draftMatchesCurrentRequest) return;
     const context = lessonPackContext();
     const markdown = [
       `# ${context.topic}`,
@@ -311,7 +417,6 @@ export default function TeacherAIAssistantPage() {
       `- **Language:** ${context.language}`,
       `- **Learning objective:** ${context.objective}`,
       `- **Duration:** ${context.durationMinutes} minutes`,
-      `- **Organization ID:** ${context.school.organizationId || "Not specified"}`,
       `- **Country / system:** ${context.country || "Not specified"} / ${context.educationSystem || "Not specified"}`,
       `- **Curriculum reference:** ${context.curriculumReference || "Not supplied"}`,
       "",
@@ -325,12 +430,12 @@ export default function TeacherAIAssistantPage() {
       "",
       `Exported: ${context.exportedAt}`,
     ].join("\n");
-    downloadTextFile(`${exportBaseName()}-${format}.md`, markdown, "text/markdown;charset=utf-8");
+    downloadTextFile(`${exportBaseName()}-${generatedRequest?.format ?? format}.md`, markdown, "text/markdown;charset=utf-8");
     setCopyMessage(t("teacherAI.draftCopiedDownload"));
   };
 
   const downloadWordDocument = () => {
-    if (!generate.data?.draft) return;
+    if (!generate.data?.draft || !draftMatchesCurrentRequest) return;
     const context = lessonPackContext();
     const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const documentHtml = [
@@ -341,12 +446,12 @@ export default function TeacherAIAssistantPage() {
       "<p class=\"notice\"><strong>Teacher review required.</strong> Verify accuracy, answer keys, marking guidance and curriculum alignment before classroom use.</p>",
       "<pre>" + escapeHtml(generate.data.draft) + "</pre></body></html>",
     ].join("");
-    downloadTextFile(exportBaseName() + "-" + format + ".doc", documentHtml, "application/msword;charset=utf-8");
+    downloadTextFile(exportBaseName() + "-" + (generatedRequest?.format ?? format) + ".doc", documentHtml, "application/msword;charset=utf-8");
     setCopyMessage(t("teacherAI.wordDownloaded"));
   };
 
   const downloadJsonPack = () => {
-    if (!generate.data?.draft) return;
+    if (!generate.data?.draft || !draftMatchesCurrentRequest) return;
     const pack = {
       schemaVersion: 1,
       product: "E&P Learning",
@@ -358,7 +463,7 @@ export default function TeacherAIAssistantPage() {
         usage: generate.data.usage ?? null,
       },
     };
-    downloadTextFile(`${exportBaseName()}-${format}.json`, JSON.stringify(pack, null, 2), "application/json;charset=utf-8");
+    downloadTextFile(`${exportBaseName()}-${generatedRequest?.format ?? format}.json`, JSON.stringify(pack, null, 2), "application/json;charset=utf-8");
     setCopyMessage(t("teacherAI.jsonDownloaded"));
   };
 
@@ -409,7 +514,7 @@ export default function TeacherAIAssistantPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>{t("teacherAI.materialType")}
                 <select className={fieldClass} value={format} onChange={(event) => setFormat(event.target.value as MaterialFormat)}>
-                  <option value="lesson">{t("teacherAI.lesson")}</option><option value="worksheet">{t("teacherAI.worksheet")}</option><option value="quiz">{t("teacherAI.quiz")}</option><option value="lesson_plan">{t("teacherAI.lessonPlan")}</option><option value="differentiated_pack">{t("teacherAI.differentiatedPack")}</option><option value="exam">{t("teacherAI.examPaper")}</option>
+                  <option value="lesson">{t("teacherAI.lesson")}</option><option value="worksheet">{t("teacherAI.worksheet")}</option><option value="quiz">{t("teacherAI.quiz")}</option><option value="lesson_plan">{t("teacherAI.lessonPlan")}</option><option value="differentiated_pack">{t("teacherAI.differentiatedPack")}</option><option value="exam">{t("teacherAI.examPaper")}</option><option value="marking_feedback">{t("teacherAI.markingFeedback")}</option>
                 </select>
               </label>
               <label className={labelClass}>{t("teacherAI.language")}
@@ -451,7 +556,13 @@ export default function TeacherAIAssistantPage() {
               {objectiveId && objectiveAlignments.isPending && <p className="text-xs text-slate-500">{t("teacherAI.checking")}</p>}
               {objectiveId && !objectiveAlignments.isPending && !alignedObjectiveIds.has(objectiveId) && <p role="alert" className="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">{t("teacherAI.notAligned")}</p>}
             </section>
-            {format === "exam" && <section className="grid gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 sm:grid-cols-3"><div className="sm:col-span-3"><h3 className="text-sm font-semibold text-slate-900">{t("teacherAI.examSettings")}</h3><p className="mt-1 text-xs text-slate-600">{t("teacherAI.examSettingsHelp")}</p></div><label className={labelClass}>{t("teacherAI.numberOfQuestions")}<input className={fieldClass} type="number" min={5} max={80} step={1} value={questionCount} onChange={(event) => setQuestionCount(event.target.value)} /></label><label className={labelClass}>{t("teacherAI.totalMarks")}<input className={fieldClass} type="number" min={5} max={300} step={1} value={totalMarks} onChange={(event) => setTotalMarks(event.target.value)} /></label><label className={labelClass}>{t("teacherAI.examTime")}<input className={fieldClass} type="number" min={10} max={240} step={5} value={examDurationMinutes} onChange={(event) => setExamDurationMinutes(event.target.value)} /></label></section>}
+            {format === "exam" && <section className="grid gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 sm:grid-cols-3"><div className="sm:col-span-3"><h3 className="text-sm font-semibold text-slate-900">{t("teacherAI.examSettings")}</h3><p className="mt-1 text-xs text-slate-600">{t("teacherAI.examSettingsHelp")}</p></div><label className={labelClass}>{t("teacherAI.numberOfQuestions")}<input className={fieldClass} type="number" min={5} max={80} step={1} required value={questionCount} onChange={(event) => setQuestionCount(event.target.value)} /></label><label className={labelClass}>{t("teacherAI.totalMarks")}<input className={fieldClass} type="number" min={5} max={300} step={1} required value={totalMarks} onChange={(event) => setTotalMarks(event.target.value)} /></label><label className={labelClass}>{t("teacherAI.examTime")}<input className={fieldClass} type="number" min={10} max={240} step={1} required value={examDurationMinutes} onChange={(event) => setExamDurationMinutes(event.target.value)} /></label></section>}
+            {format === "marking_feedback" && <section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+              <div><h3 className="text-sm font-semibold text-slate-900">{t("teacherAI.markingFeedback")}</h3><p className="text-xs leading-5 text-slate-700">{t("teacherAI.markingPrivacy")}</p></div>
+              <label className={labelClass}>{t("teacherAI.studentResponse")}<textarea className={fieldClass} value={studentResponse} onChange={(event) => { setStudentResponse(event.target.value); setMarkingSourceChanged(true); }} maxLength={6000} rows={6} placeholder={t("teacherAI.studentResponsePlaceholder")} required /></label>
+              <label className={labelClass}>{t("teacherAI.markingCriteria")}<textarea className={fieldClass} value={markingCriteria} onChange={(event) => { setMarkingCriteria(event.target.value); setMarkingSourceChanged(true); }} maxLength={2000} rows={3} placeholder={t("teacherAI.markingCriteriaPlaceholder")} /></label>
+              <label className={labelClass}>{t("teacherAI.maximumMarks")}<input className={fieldClass} type="number" min={1} max={100} step={1} value={maxMarks} onChange={(event) => setMaxMarks(event.target.value)} required /></label>
+            </section>}
             <label className={labelClass}>{t("teacherAI.curriculumReferenceOptional")}
               <input className={fieldClass} value={curriculumReference} onChange={(event) => setCurriculumReference(event.target.value)} maxLength={500} placeholder={t("teacherAI.referencePlaceholder")} />
             </label>
@@ -473,7 +584,17 @@ export default function TeacherAIAssistantPage() {
               </select>
             </label>
             {generate.isError && <div role="alert" className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"><AlertCircle size={18} className="mt-0.5 shrink-0" /><span>{generate.error.message}</span></div>}
-            <button type="button" onClick={handleGenerate} disabled={generate.isPending || !organizationId || !subject.trim() || !gradeLevel.trim() || !topic.trim() || !objective.trim()} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-700 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50">
+            {generate.isError && currentUsage && <p className="text-xs text-slate-500" role="status">{t("teacherAI.aiUsage")} {currentUsage.usedLast24Hours} {t("teacherAI.of")} {currentUsage.dailyLimit} {t("teacherAI.used")} · {currentUsage.remainingRequests} {t("teacherAI.remaining")}{currentUsage.resetAt && <> · {t("teacherAI.resets")} {new Date(currentUsage.resetAt).toLocaleString()}</>}</p>}
+            <button type="button" onClick={handleGenerate} disabled={
+                generate.isPending || !organizationId || !subject.trim() || !gradeLevel.trim() || !topic.trim() || !objective.trim() ||
+                !Number.isInteger(Number(durationMinutes)) || Number(durationMinutes) < 5 || Number(durationMinutes) > 240 ||
+                (format === "exam" && (
+                  !Number.isInteger(Number(questionCount)) || Number(questionCount) < 5 || Number(questionCount) > 80 ||
+                  !Number.isInteger(Number(totalMarks)) || Number(totalMarks) < 5 || Number(totalMarks) > 300 ||
+                  !Number.isInteger(Number(examDurationMinutes)) || Number(examDurationMinutes) < 10 || Number(examDurationMinutes) > 240
+                )) ||
+                (format === "marking_feedback" && (!studentResponse.trim() || !Number.isInteger(Number(maxMarks)) || Number(maxMarks) < 1 || Number(maxMarks) > 100))
+              } className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-700 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50">
               <Sparkles size={16} />{generate.isPending ? t("teacherAI.generating") : t("teacherAI.generate")}
             </button>
             <p className="text-xs leading-5 text-slate-500">{t("teacherAI.privacy")}</p>
@@ -483,11 +604,11 @@ export default function TeacherAIAssistantPage() {
         <section className="min-h-[28rem] rounded-2xl border border-slate-200 bg-white p-5 shadow-sm print:border-0 print:p-0 print:shadow-none">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><h2 className="text-base font-bold text-slate-900">{t("teacherAI.generated")}</h2><p className="mt-1 text-xs text-slate-500">{t("teacherAI.notSaved")}</p></div>
-            {generate.data && <div className="flex flex-wrap gap-2 print:hidden"><button type="button" onClick={() => void copyDraft()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Copy size={14} />{t("teacherAI.copy")}</button><button type="button" onClick={downloadMarkdownPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Download size={14} />{t("teacherAI.markdown")}</button><button type="button" onClick={downloadJsonPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><FileJson size={14} />{t("teacherAI.json")}</button><button type="button" onClick={downloadWordDocument} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.wordDocument")}</button><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.printSavePdf")}</button></div>}
+            {generate.data && <div className="flex flex-wrap gap-2 print:hidden"><button type="button" disabled={!draftMatchesCurrentRequest} onClick={() => void copyDraft()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"><Copy size={14} />{t("teacherAI.copy")}</button><button type="button" disabled={!draftMatchesCurrentRequest} onClick={downloadMarkdownPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"><Download size={14} />{t("teacherAI.markdown")}</button><button type="button" disabled={!draftMatchesCurrentRequest} onClick={downloadJsonPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"><FileJson size={14} />{t("teacherAI.json")}</button><button type="button" disabled={!draftMatchesCurrentRequest} onClick={downloadWordDocument} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">{t("teacherAI.wordDocument")}</button><button type="button" disabled={!draftMatchesCurrentRequest} onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">{t("teacherAI.printSavePdf")}</button></div>}
           </div>
           {copyMessage && <p role="status" className="mt-3 text-xs text-slate-600">{copyMessage}</p>}
           {generate.isPending ? <div className="mt-6 space-y-3" aria-label={t("teacherAI.generatingDraft")}><div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" /><div className="h-4 w-full animate-pulse rounded bg-slate-200" /><div className="h-4 w-5/6 animate-pulse rounded bg-slate-200" /><div className="h-32 animate-pulse rounded-xl bg-slate-100" /></div>
-            : generate.data ? <><div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 print:hidden"><strong>{t("teacherAI.review")}</strong> {t("teacherAI.draftNotValidated")}</div>{generate.data.usage && <p className="mt-3 text-xs text-slate-500" role="status">{t("teacherAI.aiUsage")} {generate.data.usage.remainingRequests} {t("teacherAI.of")} {generate.data.usage.dailyLimit} {t("teacherAI.remaining")}</p>}<div className="mt-4 flex flex-wrap gap-2 print:hidden"><button type="button" onClick={() => saveDraft.mutate()} disabled={saveDraft.isPending || !organizationId || !curriculumId || !gradeLevelId || !subjectId || !skillId || !topicId || !objectiveId || objectiveAlignments.isPending || objectiveAlignments.isError || !alignedObjectiveIds.has(objectiveId)} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">{saveDraft.isPending ? t("teacherAI.saving") : t("teacherAI.save")}</button><a href="/teacher/content" className="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.openLibrary")}</a></div>{saveDraft.isError && <p role="alert" className="mt-3 text-sm text-red-700">{saveDraft.error.message}</p>}{saveDraft.data && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{t("teacherAI.savedDraftPrefix")}{saveDraft.data.title}{t("teacherAI.savedDraftSuffix")} <a className="font-semibold underline" href={`/teacher/content/${saveDraft.data.id}`}>{t("teacherAI.openDraft")}</a></p>}<pre className="mt-4 whitespace-pre-wrap break-words font-sans text-sm leading-6 text-slate-800 print:mt-0 print:text-black">{generate.data.draft}</pre></>
+            : generate.data ? <><div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 print:hidden"><strong>{t("teacherAI.review")}</strong> {t("teacherAI.draftNotValidated")}</div>{generate.data.truncated && <div role="alert" className="mt-3 rounded-xl border border-orange-200 bg-orange-50 p-3 text-sm text-orange-950 print:hidden">{t("teacherAI.truncatedNotice")}</div>}{currentUsage && <p className="mt-3 text-xs text-slate-500" role="status">{t("teacherAI.aiUsage")} {currentUsage.usedLast24Hours} {t("teacherAI.of")} {currentUsage.dailyLimit} {t("teacherAI.used")} · {currentUsage.remainingRequests} {t("teacherAI.remaining")}{currentUsage.resetAt && <> · {t("teacherAI.resets")} {new Date(currentUsage.resetAt).toLocaleString()}</>}</p>}{!draftMatchesCurrentRequest && <p role="status" className="mt-3 text-sm text-amber-800">{t("teacherAI.draftOutOfDate")}</p>}<div className="mt-4 flex flex-wrap gap-2 print:hidden"><button type="button" onClick={() => saveDraft.mutate()} disabled={!draftMatchesCurrentRequest || saveDraft.isPending || !organizationId || !curriculumId || !gradeLevelId || !subjectId || !skillId || !topicId || !objectiveId || objectiveAlignments.isPending || objectiveAlignments.isError || !alignedObjectiveIds.has(objectiveId)} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">{saveDraft.isPending ? t("teacherAI.saving") : t("teacherAI.save")}</button><a href="/teacher/content" className="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.openLibrary")}</a></div>{saveDraft.isError && <p role="alert" className="mt-3 text-sm text-red-700">{saveDraft.error.message}</p>}{saveDraft.data && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{t("teacherAI.savedDraftPrefix")}{saveDraft.data.title}{t("teacherAI.savedDraftSuffix")} <a className="font-semibold underline" href={`/teacher/content/${saveDraft.data.id}`}>{t("teacherAI.openDraft")}</a></p>}<pre className="mt-4 whitespace-pre-wrap break-words font-sans text-sm leading-6 text-slate-800 print:mt-0 print:text-black">{generate.data.draft}</pre></>
             : <div className="mt-8 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"><Sparkles size={24} className="mx-auto text-slate-400" /><p className="mt-3 text-sm font-semibold text-slate-700">{t("teacherAI.draftHere")}</p><p className="mt-1 text-sm text-slate-500">{t("teacherAI.enterObjective")}</p></div>}
         </section>
       </div>

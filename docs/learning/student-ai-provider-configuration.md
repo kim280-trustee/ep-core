@@ -37,3 +37,8 @@ OpenAI is also retained as an alternative. Set `AI_STUDENT_COACH_PROVIDER=openai
 ## Deployment
 
 No secret is included in this repository. After an administrator has created and approved the provider account, add the secrets in Supabase Edge Function secrets and deploy the updated `learning-student-ai-coach` function. This repository change alone does not enable live AI.
+
+
+## Pilot allowance
+
+The pilot allowance is **8 responses per student in a rolling 24-hour window**, enforced by an atomic server-side quota reservation. This is separate from the teacher's 20-generation daily allowance.
