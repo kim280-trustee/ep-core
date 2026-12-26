@@ -1,5 +1,5 @@
 import { withSupabase } from "npm:@supabase/server";
-import { validateMarkingFeedback } from "../_shared/teacher-ai-validation.mjs";
+import { extractTeacherAiOutput, validateMarkingFeedback } from "../_shared/teacher-ai-validation.mjs";
 
 const ALLOWED_FORMATS = new Set(["lesson", "worksheet", "quiz", "lesson_plan", "differentiated_pack", "exam", "marking_feedback"]);
 const ALLOWED_LANGUAGES = new Set(["English", "Thai", "English and Thai"]);
@@ -229,19 +229,7 @@ export default {
         console.error("AI material generation provider returned invalid JSON", provider);
         return Response.json({ error: "The AI service returned an invalid response. Your attempt has been counted; please try again later." }, { status: 502 });
       }
-      const outputText = provider === "cloudflare"
-        ? (typeof result.choices?.[0]?.message?.content === "string"
-            ? result.choices[0].message.content.trim()
-            : "")
-        : (Array.isArray(result.output)
-            ? result.output
-                .filter((item: { type?: string }) => item?.type === "message")
-                .flatMap((item: { content?: Array<{ type?: string; text?: string }> }) => item.content ?? [])
-                .filter((item: { type?: string }) => item?.type === "output_text")
-                .map((item: { text?: string }) => item.text ?? "")
-                .join("\n")
-                .trim()
-            : "");
+      const outputText = extractTeacherAiOutput(provider, result);
 
       if (!outputText) {
         return Response.json({ error: "The AI service returned an empty draft. Please try again." }, { status: 502 });
