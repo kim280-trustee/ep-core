@@ -71,7 +71,7 @@ export default {
         // Preserve the pending record so email delivery can be retried without
         // creating a duplicate invitation or losing the admission audit trail.
         return Response.json({
-          error: \`The invitation was recorded, but Supabase could not send the email: \${inviteError.message}\`,
+          error: `The invitation was recorded, but Supabase could not send the email: ${inviteError.message}`,
           invitationId,
           sent: false,
           retryable: true,
