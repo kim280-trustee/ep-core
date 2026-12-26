@@ -1,16 +1,10 @@
 import { withSupabase } from "npm:@supabase/server";
+import { validateMarkingFeedback } from "../_shared/teacher-ai-validation.mjs";
 
 const ALLOWED_FORMATS = new Set(["lesson", "worksheet", "quiz", "lesson_plan", "differentiated_pack", "exam", "marking_feedback"]);
 const ALLOWED_LANGUAGES = new Set(["English", "Thai", "English and Thai"]);
 const ALLOWED_DIFFICULTIES = new Set(["beginner", "developing", "on_level", "stretch"]);
 
-// Marking feedback must use anonymized learner work before external processing.
-const STUDENT_IDENTIFIER_PATTERNS = [
-  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
-  /(?:\+?66|0)[ -]?(?:[0-9][ -]?){8,9}/,
-  /\b[0-9](?:[ -]?[0-9]){12}\b/,
-  /\b(?:student|school|national)\s*(?:id|number|no\.?)\s*[:#-]?\s*[A-Z0-9-]{3,}\b/i,
-];
 
 export default {
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
@@ -60,14 +54,14 @@ export default {
         !Number.isInteger(durationMinutes) || durationMinutes < 5 || durationMinutes > 240 ||
         !Number.isInteger(questionCount) || questionCount < 5 || questionCount > 80 ||
         !Number.isInteger(totalMarks) || totalMarks < 5 || totalMarks > 300 ||
-        !Number.isInteger(examDurationMinutes) || examDurationMinutes < 10 || examDurationMinutes > 240 ||
-        (format === "marking_feedback" && (!studentResponse || !Number.isInteger(maxMarks) || maxMarks < 1 || maxMarks > 100))
+        !Number.isInteger(examDurationMinutes) || examDurationMinutes < 10 || examDurationMinutes > 240
       ) {
         return Response.json({ error: "Choose a supported material type, language and difficulty." }, { status: 400 });
       }
 
-      if (format === "marking_feedback" && STUDENT_IDENTIFIER_PATTERNS.some((pattern) => pattern.test(`${studentResponse}\n${markingCriteria}`))) {
-        return Response.json({ error: "Remove names, email addresses, phone numbers and student identifiers from the response before requesting AI marking feedback." }, { status: 400 });
+      const markingValidationError = validateMarkingFeedback({ format, studentResponse, markingCriteria, maxMarks });
+      if (markingValidationError) {
+        return Response.json({ error: markingValidationError }, { status: 400 });
       }
 
       const { data: authData, error: authError } = await ctx.supabase.auth.getUser();
