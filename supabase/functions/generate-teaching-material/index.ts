@@ -12,6 +12,7 @@ export default {
     }
 
     let quotaReserved = false;
+    let reservedUsage: { usedLast24Hours: number; dailyLimit: number; remainingRequests: number; resetAt: string | null } | null = null;
     try {
       const body = await req.json();
       const organizationId = typeof body.organizationId === "string" ? body.organizationId.trim() : "";
@@ -141,6 +142,12 @@ export default {
         }, { status: 429 });
       }
       quotaReserved = true;
+      reservedUsage = {
+        usedLast24Hours: quota.used_last_24_hours,
+        dailyLimit: quota.daily_limit,
+        remainingRequests: Math.max(0, quota.daily_limit - quota.used_last_24_hours),
+        resetAt: typeof quota.reset_at === "string" ? quota.reset_at : null,
+      };
 
       const instructions = [
         "You are an assistant for a professional school teacher.",
@@ -219,13 +226,13 @@ export default {
       } catch {
         // Do not log exception details: network errors can contain request metadata.
         console.error("AI material generation provider request failed", provider);
-        return Response.json({ error: "The AI service did not respond in time. Your attempt has been counted; please try again later.", code: "TEACHER_AI_PROVIDER_TIMEOUT" }, { status: 502 });
+        return Response.json({ error: "The AI service did not respond in time. Your attempt has been counted; please try again later.", code: "TEACHER_AI_PROVIDER_TIMEOUT", usage: reservedUsage }, { status: 502 });
       }
 
       if (!response.ok) {
         // Provider response bodies may echo prompts; log only provider and status.
         console.error("AI material generation provider error", provider, response.status);
-        return Response.json({ error: "The AI service could not generate a draft right now. Your attempt has been counted; try again later.", code: "TEACHER_AI_PROVIDER_ERROR" }, { status: 502 });
+        return Response.json({ error: "The AI service could not generate a draft right now. Your attempt has been counted; try again later.", code: "TEACHER_AI_PROVIDER_ERROR", usage: reservedUsage }, { status: 502 });
       }
 
       let result: Record<string, any>;
@@ -233,12 +240,12 @@ export default {
         result = await response.json();
       } catch {
         console.error("AI material generation provider returned invalid JSON", provider);
-        return Response.json({ error: "The AI service returned an invalid response. Your attempt has been counted; please try again later.", code: "TEACHER_AI_INVALID_PROVIDER_RESPONSE" }, { status: 502 });
+        return Response.json({ error: "The AI service returned an invalid response. Your attempt has been counted; please try again later.", code: "TEACHER_AI_INVALID_PROVIDER_RESPONSE", usage: reservedUsage }, { status: 502 });
       }
       const outputText = extractTeacherAiOutput(provider, result);
 
       if (!outputText) {
-        return Response.json({ error: "The AI service returned an empty draft. Your attempt has been counted; please try again.", code: "TEACHER_AI_EMPTY_PROVIDER_RESPONSE" }, { status: 502 });
+        return Response.json({ error: "The AI service returned an empty draft. Your attempt has been counted; please try again.", code: "TEACHER_AI_EMPTY_PROVIDER_RESPONSE", usage: reservedUsage }, { status: 502 });
       }
       const outputTruncated = provider === "cloudflare"
         ? result.choices?.[0]?.finish_reason === "length"
@@ -249,17 +256,12 @@ export default {
         truncated: outputTruncated,
         model: typeof result.model === "string" ? result.model : model,
         requiresTeacherReview: true,
-        usage: {
-          usedLast24Hours: quota.used_last_24_hours,
-          dailyLimit: quota.daily_limit,
-          remainingRequests: Math.max(0, quota.daily_limit - quota.used_last_24_hours),
-          resetAt: typeof quota.reset_at === "string" ? quota.reset_at : null,
-        },
+        usage: reservedUsage,
       });
     } catch {
       console.error("AI material generation request failed");
       return quotaReserved
-        ? Response.json({ error: "The draft could not be generated. Your attempt has been counted; try again later.", code: "TEACHER_AI_GENERATION_FAILED" }, { status: 502 })
+        ? Response.json({ error: "The draft could not be generated. Your attempt has been counted; try again later.", code: "TEACHER_AI_GENERATION_FAILED", usage: reservedUsage }, { status: 502 })
         : Response.json({ error: "The draft could not be generated. Check the request and try again." }, { status: 400 });
     }
   }),

@@ -80,6 +80,7 @@ export default function TeacherAIAssistantPage() {
   const [objectiveId, setObjectiveId] = useState("");
 
   const [copyMessage, setCopyMessage] = useState("");
+  const [quotaUsage, setQuotaUsage] = useState<DraftResponse["usage"]>();
   // Keep learner work out of React Query mutation variables/cache; send it only in the request body.
   const markingInputRef = useRef<{ studentResponse: string; markingCriteria: string } | null>(null);
 
@@ -144,8 +145,9 @@ export default function TeacherAIAssistantPage() {
           : request;
         const { data, error } = await supabase.functions.invoke("generate-teaching-material", { body });
         if (error) {
-          const context = (error as { context?: { json?: () => Promise<{ error?: string; code?: string }> } }).context;
+          const context = (error as { context?: { json?: () => Promise<{ error?: string; code?: string; usage?: DraftResponse["usage"] }> } }).context;
           const details = await context?.json?.().catch(() => null);
+          if (details?.usage) setQuotaUsage(details.usage);
           const localizedError = details?.code === "MARKING_FEEDBACK_PRIVACY" ? t("teacherAI.markingPrivacyError")
             : details?.code === "MARKING_FEEDBACK_INVALID" ? t("teacherAI.markingInputError")
             : details?.code === "TEACHER_AI_QUOTA_EXCEEDED" ? t("teacherAI.quotaReached")
@@ -161,7 +163,9 @@ export default function TeacherAIAssistantPage() {
         if (!data || typeof data.draft !== "string" || !data.draft.trim()) {
           throw new Error(t("teacherAI.invalidDraft"));
         }
-        return data as DraftResponse;
+        const draftResponse = data as DraftResponse;
+        setQuotaUsage(draftResponse.usage);
+        return draftResponse;
       } finally {
         // The Edge Function has received the source text; do not retain it in the request ref.
         markingInputRef.current = null;
@@ -170,6 +174,7 @@ export default function TeacherAIAssistantPage() {
   });
 
   const generatedRequest = generate.variables;
+  const currentUsage = generate.data?.usage ?? quotaUsage;
 
   const saveDraft = useMutation({
     mutationFn: async () => {
@@ -269,6 +274,7 @@ export default function TeacherAIAssistantPage() {
   const handleGenerate = () => {
     saveDraft.reset();
     setCopyMessage("");
+    setQuotaUsage(undefined);
     if (!organizationId) {
       markingInputRef.current = null;
       generate.reset();
@@ -566,7 +572,7 @@ export default function TeacherAIAssistantPage() {
           </div>
           {copyMessage && <p role="status" className="mt-3 text-xs text-slate-600">{copyMessage}</p>}
           {generate.isPending ? <div className="mt-6 space-y-3" aria-label={t("teacherAI.generatingDraft")}><div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" /><div className="h-4 w-full animate-pulse rounded bg-slate-200" /><div className="h-4 w-5/6 animate-pulse rounded bg-slate-200" /><div className="h-32 animate-pulse rounded-xl bg-slate-100" /></div>
-            : generate.data ? <><div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 print:hidden"><strong>{t("teacherAI.review")}</strong> {t("teacherAI.draftNotValidated")}</div>{generate.data.truncated && <div role="alert" className="mt-3 rounded-xl border border-orange-200 bg-orange-50 p-3 text-sm text-orange-950 print:hidden">{t("teacherAI.truncatedNotice")}</div>}{generate.data.usage && <p className="mt-3 text-xs text-slate-500" role="status">{t("teacherAI.aiUsage")} {generate.data.usage.remainingRequests} {t("teacherAI.of")} {generate.data.usage.dailyLimit} {t("teacherAI.remaining")}{generate.data.usage.resetAt && <> · {t("teacherAI.resets")} {new Date(generate.data.usage.resetAt).toLocaleString()}</>}</p>}<div className="mt-4 flex flex-wrap gap-2 print:hidden"><button type="button" onClick={() => saveDraft.mutate()} disabled={saveDraft.isPending || !organizationId || !curriculumId || !gradeLevelId || !subjectId || !skillId || !topicId || !objectiveId || objectiveAlignments.isPending || objectiveAlignments.isError || !alignedObjectiveIds.has(objectiveId)} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">{saveDraft.isPending ? t("teacherAI.saving") : t("teacherAI.save")}</button><a href="/teacher/content" className="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.openLibrary")}</a></div>{saveDraft.isError && <p role="alert" className="mt-3 text-sm text-red-700">{saveDraft.error.message}</p>}{saveDraft.data && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{t("teacherAI.savedDraftPrefix")}{saveDraft.data.title}{t("teacherAI.savedDraftSuffix")} <a className="font-semibold underline" href={`/teacher/content/${saveDraft.data.id}`}>{t("teacherAI.openDraft")}</a></p>}<pre className="mt-4 whitespace-pre-wrap break-words font-sans text-sm leading-6 text-slate-800 print:mt-0 print:text-black">{generate.data.draft}</pre></>
+            : generate.data ? <><div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 print:hidden"><strong>{t("teacherAI.review")}</strong> {t("teacherAI.draftNotValidated")}</div>{generate.data.truncated && <div role="alert" className="mt-3 rounded-xl border border-orange-200 bg-orange-50 p-3 text-sm text-orange-950 print:hidden">{t("teacherAI.truncatedNotice")}</div>}{currentUsage && <p className="mt-3 text-xs text-slate-500" role="status">{t("teacherAI.aiUsage")} {currentUsage.remainingRequests} {t("teacherAI.of")} {currentUsage.dailyLimit} {t("teacherAI.remaining")}{currentUsage.resetAt && <> · {t("teacherAI.resets")} {new Date(currentUsage.resetAt).toLocaleString()}</>}</p>}<div className="mt-4 flex flex-wrap gap-2 print:hidden"><button type="button" onClick={() => saveDraft.mutate()} disabled={saveDraft.isPending || !organizationId || !curriculumId || !gradeLevelId || !subjectId || !skillId || !topicId || !objectiveId || objectiveAlignments.isPending || objectiveAlignments.isError || !alignedObjectiveIds.has(objectiveId)} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">{saveDraft.isPending ? t("teacherAI.saving") : t("teacherAI.save")}</button><a href="/teacher/content" className="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.openLibrary")}</a></div>{saveDraft.isError && <p role="alert" className="mt-3 text-sm text-red-700">{saveDraft.error.message}</p>}{saveDraft.data && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{t("teacherAI.savedDraftPrefix")}{saveDraft.data.title}{t("teacherAI.savedDraftSuffix")} <a className="font-semibold underline" href={`/teacher/content/${saveDraft.data.id}`}>{t("teacherAI.openDraft")}</a></p>}<pre className="mt-4 whitespace-pre-wrap break-words font-sans text-sm leading-6 text-slate-800 print:mt-0 print:text-black">{generate.data.draft}</pre></>
             : <div className="mt-8 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"><Sparkles size={24} className="mx-auto text-slate-400" /><p className="mt-3 text-sm font-semibold text-slate-700">{t("teacherAI.draftHere")}</p><p className="mt-1 text-sm text-slate-500">{t("teacherAI.enterObjective")}</p></div>}
         </section>
       </div>

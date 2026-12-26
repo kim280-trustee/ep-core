@@ -34,7 +34,7 @@ assert.ok(teacherFunction.includes('withSupabase({ auth: "user" }'), "Teacher AI
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_ENABLED') && teacherFunction.includes('!== "true"') && teacherFunction.includes('code: "TEACHER_AI_DISABLED"'), "Teacher AI must preserve the administrator-controlled enable gate and return a stable error code.");
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_DISABLED') && teacherFunction.includes('=== "true"'), "Teacher AI must retain its emergency pause.");
 assert.ok(teacherFunction.includes('AbortSignal.timeout(45_000)'), "Provider requests must have a bounded timeout.");
-assert.ok(teacherFunction.includes('Your attempt has been counted') && teacherFunction.includes("quotaReserved = true"), "Every failure after quota reservation must explain that the reserved attempt is consumed.");
+assert.ok(teacherFunction.includes('Your attempt has been counted') && teacherFunction.includes("quotaReserved = true") && teacherFunction.includes("usage: reservedUsage"), "Every failure after quota reservation must explain the consumed attempt and return updated quota usage.");
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_PROVIDER'), "Teacher AI provider selection must remain server-side.");
 assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_ACCOUNT_ID")'), "Teacher AI must read the Cloudflare account ID server-side.");
 assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_API_TOKEN")'), "Teacher AI must read the Cloudflare token server-side.");
@@ -51,7 +51,7 @@ assert.ok(teacherFunction.includes('console.error("AI material generation provid
 assert.ok(teacherPage.includes('createVersion('), "Teacher AI must save generated content as a versioned draft.");
 assert.ok(teacherPage.includes('requiresTeacherReview: true'), "Saved AI content must require teacher review.");
 assert.ok(teacherPage.includes('/teacher/content/'), "Teachers must be able to reopen saved AI content.");
-assert.ok(teacherPage.includes('generate.data.usage.remainingRequests') && teacherPage.includes('generate.data.usage.resetAt'), "Teachers must see rolling 24-hour remaining generations and the quota reset time.");
+assert.ok(teacherPage.includes("currentUsage.remainingRequests") && teacherPage.includes("currentUsage.resetAt") && teacherPage.includes("setQuotaUsage(details.usage)"), "Teachers must see rolling 24-hour remaining generations and reset time after successful and failed requests.");
 assert.ok(teacherPage.includes('details?.code === "TEACHER_AI_QUOTA_EXCEEDED"') && teacherPage.includes('t("teacherAI.quotaReached")') && teacherPage.includes('t("teacherAI.providerError")'), "Teacher AI provider and quota errors must be localized in the selected portal language.");
 assert.ok(teacherPage.includes('"marking_feedback"') && teacherPage.includes('studentResponse: privateMarkingInput?.studentResponse'), "Teacher UI must submit marking source text only from its short-lived private ref.");
 assert.ok(teacherPage.includes('markingCriteria: privateMarkingInput?.markingCriteria') && teacherPage.includes('maxMarks: Number(maxMarks)'), "Teacher UI must submit optional marking criteria and maximum marks.");
