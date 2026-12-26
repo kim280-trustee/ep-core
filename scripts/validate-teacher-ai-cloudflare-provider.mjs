@@ -35,6 +35,7 @@ assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_ENABLED') && teacherFun
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_DISABLED') && teacherFunction.includes('=== "true"'), "Teacher AI must retain its emergency pause.");
 assert.ok(teacherFunction.includes('AbortSignal.timeout(45_000)'), "Provider requests must have a bounded timeout.");
 assert.ok(teacherFunction.includes("req.body?.getReader()") && teacherFunction.includes("bodyBytes > 64 * 1024") && teacherFunction.includes("await reader.cancel()"), "Oversized request bodies must be rejected during streaming before the full body is buffered.");
+assert.ok(teacherFunction.includes("if (!reader)") && teacherFunction.includes("A JSON request body is required."), "Requests without a body must return a controlled client error.");
 assert.ok(teacherFunction.includes('Your attempt has been counted') && teacherFunction.includes("quotaReserved = true") && teacherFunction.includes("usage: reservedUsage"), "Every failure after quota reservation must explain the consumed attempt and return updated quota usage.");
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_PROVIDER'), "Teacher AI provider selection must remain server-side.");
 assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_ACCOUNT_ID")'), "Teacher AI must read the Cloudflare account ID server-side.");
