@@ -5,6 +5,26 @@ const ALLOWED_FORMATS = new Set(["lesson", "worksheet", "quiz", "lesson_plan", "
 const ALLOWED_LANGUAGES = new Set(["English", "Thai", "English and Thai"]);
 const ALLOWED_DIFFICULTIES = new Set(["beginner", "developing", "on_level", "stretch"]);
 
+const DIFFICULTY_DISPLAY_LABELS: Record<string, string> = {
+  beginner: "Beginner",
+  developing: "Developing",
+  on_level: "On level",
+  stretch: "Stretch",
+};
+
+function normalizeLessonPlanDifficulty(draft: string, difficulty: string): string {
+  const selectedLabel = DIFFICULTY_DISPLAY_LABELS[difficulty] || "Developing";
+  return draft.split("\n").map((line) => {
+    if (/^\s*(?:Difficulty|Grade Level)\s*:/i.test(line)) {
+      return line.replace(/\b(Beginner|Developing|On[ -]?level|Stretch)\b/gi, selectedLabel);
+    }
+    return line.replace(
+      /\b(Beginner|Developing|On[ -]?level|Stretch)(?=\s+(?:level|students?|learners?)\b)/gi,
+      selectedLabel,
+    );
+  }).join("\n");
+}
+
 export default {
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
     if (req.method !== "POST") {
@@ -288,6 +308,9 @@ export default {
         return Response.json({ error: "The AI service returned an invalid response. Your attempt has been counted; please try again later.", code: "TEACHER_AI_INVALID_PROVIDER_RESPONSE", usage: reservedUsage }, { status: 502 });
       }
       const outputText = extractTeacherAiOutput(provider, result);
+      const normalizedOutputText = format === "lesson_plan"
+        ? normalizeLessonPlanDifficulty(outputText, difficulty)
+        : outputText;
 
       if (!outputText) {
         return Response.json({ error: "The AI service returned an empty draft. Your attempt has been counted; please try again.", code: "TEACHER_AI_EMPTY_PROVIDER_RESPONSE", usage: reservedUsage }, { status: 502 });
@@ -297,7 +320,7 @@ export default {
         : result.status === "incomplete" || result.incomplete_details?.reason === "max_output_tokens";
 
       return Response.json({
-        draft: outputText,
+        draft: normalizedOutputText,
         truncated: outputTruncated,
         model: typeof result.model === "string" ? result.model : model,
         requiresTeacherReview: true,

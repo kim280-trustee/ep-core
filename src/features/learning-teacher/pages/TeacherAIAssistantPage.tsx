@@ -39,6 +39,8 @@ function cleanTeacherAiDraft(input: string): string {
   return input
     .replace(/\\?<br\s*\/?\s*>/gi, "\n")
     .replace(/\\([#*|])/g, "$1")
+    .replace(/\$\s*\\rightarrow\s*\$|\\rightarrow/g, "→")
+    .replace(/\\{2,}/g, "________")
     .split(/\r?\n/)
     .map((line) => {
       const trimmed = line.trim();
