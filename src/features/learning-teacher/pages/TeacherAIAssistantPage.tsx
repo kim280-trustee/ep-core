@@ -71,6 +71,7 @@ export default function TeacherAIAssistantPage() {
   const [examDurationMinutes, setExamDurationMinutes] = useState("60");
   const [studentResponse, setStudentResponse] = useState("");
   const [markingCriteria, setMarkingCriteria] = useState("");
+  const [markingSourceChanged, setMarkingSourceChanged] = useState(false);
   const [maxMarks, setMaxMarks] = useState("10");
   const [curriculumId, setCurriculumId] = useState("");
   const [gradeLevelId, setGradeLevelId] = useState("");
@@ -208,6 +209,7 @@ export default function TeacherAIAssistantPage() {
   const draftMatchesCurrentRequest = Boolean(
     generate.data?.draft
     && generatedRequest
+    && !(generatedRequest.format === "marking_feedback" && markingSourceChanged)
     && (Object.keys(generatedRequest) as (keyof DraftRequest)[])
       .every((key) => generatedRequest[key] === currentFormRequest[key]),
   );
@@ -317,6 +319,7 @@ export default function TeacherAIAssistantPage() {
       return;
     }
     if (!subject.trim() || !gradeLevel.trim() || !topic.trim() || !objective.trim()) return;
+    setMarkingSourceChanged(false);
     markingInputRef.current = format === "marking_feedback"
       ? { studentResponse: studentResponse.trim(), markingCriteria: markingCriteria.trim() }
       : null;
@@ -555,8 +558,8 @@ export default function TeacherAIAssistantPage() {
             {format === "exam" && <section className="grid gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 sm:grid-cols-3"><div className="sm:col-span-3"><h3 className="text-sm font-semibold text-slate-900">{t("teacherAI.examSettings")}</h3><p className="mt-1 text-xs text-slate-600">{t("teacherAI.examSettingsHelp")}</p></div><label className={labelClass}>{t("teacherAI.numberOfQuestions")}<input className={fieldClass} type="number" min={5} max={80} step={1} required value={questionCount} onChange={(event) => setQuestionCount(event.target.value)} /></label><label className={labelClass}>{t("teacherAI.totalMarks")}<input className={fieldClass} type="number" min={5} max={300} step={1} required value={totalMarks} onChange={(event) => setTotalMarks(event.target.value)} /></label><label className={labelClass}>{t("teacherAI.examTime")}<input className={fieldClass} type="number" min={10} max={240} step={1} required value={examDurationMinutes} onChange={(event) => setExamDurationMinutes(event.target.value)} /></label></section>}
             {format === "marking_feedback" && <section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
               <div><h3 className="text-sm font-semibold text-slate-900">{t("teacherAI.markingFeedback")}</h3><p className="text-xs leading-5 text-slate-700">{t("teacherAI.markingPrivacy")}</p></div>
-              <label className={labelClass}>{t("teacherAI.studentResponse")}<textarea className={fieldClass} value={studentResponse} onChange={(event) => setStudentResponse(event.target.value)} maxLength={6000} rows={6} placeholder={t("teacherAI.studentResponsePlaceholder")} required /></label>
-              <label className={labelClass}>{t("teacherAI.markingCriteria")}<textarea className={fieldClass} value={markingCriteria} onChange={(event) => setMarkingCriteria(event.target.value)} maxLength={2000} rows={3} placeholder={t("teacherAI.markingCriteriaPlaceholder")} /></label>
+              <label className={labelClass}>{t("teacherAI.studentResponse")}<textarea className={fieldClass} value={studentResponse} onChange={(event) => { setStudentResponse(event.target.value); setMarkingSourceChanged(true); }} maxLength={6000} rows={6} placeholder={t("teacherAI.studentResponsePlaceholder")} required /></label>
+              <label className={labelClass}>{t("teacherAI.markingCriteria")}<textarea className={fieldClass} value={markingCriteria} onChange={(event) => { setMarkingCriteria(event.target.value); setMarkingSourceChanged(true); }} maxLength={2000} rows={3} placeholder={t("teacherAI.markingCriteriaPlaceholder")} /></label>
               <label className={labelClass}>{t("teacherAI.maximumMarks")}<input className={fieldClass} type="number" min={1} max={100} step={1} value={maxMarks} onChange={(event) => setMaxMarks(event.target.value)} required /></label>
             </section>}
             <label className={labelClass}>{t("teacherAI.curriculumReferenceOptional")}
