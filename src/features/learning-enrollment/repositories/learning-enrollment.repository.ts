@@ -86,6 +86,7 @@ export const learningEnrollmentRepository = {
       .select("id,student_email,student_name,class_group_id,invited_at,expires_at,email_sent_at")
       .eq("organization_id", organizationId)
       .eq("status", "pending")
+      .gt("expires_at", new Date().toISOString())
       .order("invited_at", { ascending: false });
     if (error) throw error;
     return data ?? [];
