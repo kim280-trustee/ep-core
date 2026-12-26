@@ -76,6 +76,8 @@ assert.ok(teacherPage.includes("generatedRequest?.format ?? format"), "Exports m
 assert.ok(teacherPage.includes("function cleanTeacherAiDraft(input: string): string"), "Generated Teacher AI content must pass through the shared page-level document cleaner.");
 assert.ok(teacherPage.includes("#{1,6}") && teacherPage.includes("(.*?)"), "Document cleaner must remove Markdown heading and bold markers.");
 assert.ok(teacherPage.includes("[#*|]") && teacherPage.includes("<br"), "Document cleaner must remove escaped Markdown markers and raw HTML line breaks.");
+assert.ok(teacherPage.includes("rightarrow") && teacherPage.includes("________") && teacherPage.includes("replace(/\\\\{2,}/g"), "Document cleaner must convert LaTeX arrows and repeated backslash placeholders into readable text.");
+assert.ok(teacherFunction.includes("never write LaTeX, math delimiters, backslash commands") && teacherFunction.includes("fill-in spaces as a short underline"), "Lesson plan instructions must prohibit LaTeX and backslash placeholders.");
 assert.ok(teacherPage.includes("cleanTeacherAiDraft(generate.data.draft)") && teacherPage.includes("cleanTeacherAiDraft(generate.data.draft),") && teacherPage.includes("escapeHtml(cleanTeacherAiDraft(generate.data.draft))"), "Generated preview and all copy/export outputs must use cleaned content.");
 assert.ok(teacherPage.includes("draft: cleanTeacherAiDraft(generate.data.draft)"), "Saved content-library drafts must use cleaned content.");
 
