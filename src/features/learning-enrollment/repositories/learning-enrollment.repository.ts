@@ -83,7 +83,7 @@ export const learningEnrollmentRepository = {
   async listPendingStudentInvitations(organizationId: string) {
     const { data, error } = await supabase
       .from("learning_student_invitations")
-      .select("id,student_email,student_name,class_group_id,invited_at,expires_at")
+      .select("id,student_email,student_name,class_group_id,invited_at,expires_at,email_sent_at")
       .eq("organization_id", organizationId)
       .eq("status", "pending")
       .order("invited_at", { ascending: false });
