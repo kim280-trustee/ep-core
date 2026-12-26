@@ -3106,7 +3106,7 @@ export const en = {
     differentiatedPack: "Differentiated learning pack",
     examPaper: "Exam paper",
     markingFeedback: "Marking feedback",
-    markingPrivacy: "Use anonymized work only. Remove learner names, email addresses, phone numbers, national IDs and student numbers before submitting. The suggested score is for teacher review only.",
+    markingPrivacy: "Use anonymized work only. Remove learner names, email addresses, phone numbers, national IDs and student numbers before submitting. Automated checks cannot detect every identifier, so review the text yourself. The suggested score is for teacher review only.",
     studentResponse: "Anonymous student response",
     studentResponsePlaceholder: "Paste the anonymized student answer here",
     markingCriteria: "Marking criteria (optional)",
