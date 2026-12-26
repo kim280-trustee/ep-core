@@ -16,6 +16,9 @@ export default {
     try {
       // Enforce the byte cap while streaming so oversized bodies are never fully buffered.
       const reader = req.body?.getReader();
+      if (!reader) {
+        return Response.json({ error: "A JSON request body is required." }, { status: 400 });
+      }
       const bodyChunks: Uint8Array[] = [];
       let bodyBytes = 0;
       if (reader) {
