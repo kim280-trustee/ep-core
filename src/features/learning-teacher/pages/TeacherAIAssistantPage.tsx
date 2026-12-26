@@ -201,7 +201,31 @@ export default function TeacherAIAssistantPage() {
       });
       // Do not persist the learner's source response or teacher rubric with the saved draft.
       // The generated feedback remains available for teacher review; source work is data-minimized.
-      const safeDraftContext = request;
+      // Persist only structured curriculum/request metadata. Free-text support notes and learner work stay out of the saved context.
+      const safeDraftContext = {
+        organizationId: request.organizationId,
+        subject: request.subject,
+        gradeLevel: request.gradeLevel,
+        topic: request.topic,
+        objective: request.objective,
+        format: request.format,
+        language: request.language,
+        difficulty: request.difficulty,
+        country: request.country,
+        educationSystem: request.educationSystem,
+        curriculumReference: request.curriculumReference,
+        durationMinutes: request.durationMinutes,
+        curriculumId: request.curriculumId,
+        gradeLevelId: request.gradeLevelId,
+        subjectId: request.subjectId,
+        skillId: request.skillId,
+        topicId: request.topicId,
+        objectiveId: request.objectiveId,
+        questionCount: request.questionCount,
+        totalMarks: request.totalMarks,
+        examDurationMinutes: request.examDurationMinutes,
+        maxMarks: request.maxMarks,
+      };
       try {
         await learningContentService.createVersion({
           contentItemId: content.id,
