@@ -29,29 +29,28 @@ jobs:
         id: deployment
         shell: bash
         env:
-          EVENT_NAME: ${{ github.event_name }}
           REF_TYPE: ${{ github.ref_type }}
-          GITHUB_REF: ${{ github.ref }}
-          GITHUB_SHA: ${{ github.sha }}
+          TRIGGER_REF: ${{ github.ref }}
+          TRIGGER_SHA: ${{ github.sha }}
           PRODUCTION_BRANCH: ${{ vars.CLOUDFLARE_PAGES_PRODUCTION_BRANCH }}
         run: |
           set -euo pipefail
           INTEGRATION_BRANCH="integration/paul-edna-reconciled-20261221"
           if [[ "$REF_TYPE" == "branch" ]]; then
-            if [[ "$GITHUB_REF" != "refs/heads/$INTEGRATION_BRANCH" ]]; then
+            if [[ "$TRIGGER_REF" != "refs/heads/$INTEGRATION_BRANCH" ]]; then
               echo "::error::Preview deployments are restricted to the reconciled integration branch."
               exit 1
             fi
             TARGET="preview"
             BRANCH="teacher-ai-formatting-preview"
-          elif [[ "$REF_TYPE" == "tag" && "$GITHUB_REF" == refs/tags/learning-production-* ]]; then
+          elif [[ "$REF_TYPE" == "tag" && "$TRIGGER_REF" == refs/tags/learning-production-* ]]; then
             if [[ -z "$PRODUCTION_BRANCH" ]]; then
               echo "::error::Set CLOUDFLARE_PAGES_PRODUCTION_BRANCH to the production branch configured in Cloudflare Pages."
               exit 1
             fi
-            git fetch origin "$INTEGRATION_BRANCH"
+            git fetch origin "refs/heads/$INTEGRATION_BRANCH:refs/remotes/origin/$INTEGRATION_BRANCH"
             INTEGRATION_SHA="$(git rev-parse "origin/$INTEGRATION_BRANCH")"
-            if [[ "$GITHUB_SHA" != "$INTEGRATION_SHA" ]]; then
+            if [[ "$TRIGGER_SHA" != "$INTEGRATION_SHA" ]]; then
               echo "::error::Production tags must point to the current integration branch head. Tag the validated integration commit."
               exit 1
             fi
