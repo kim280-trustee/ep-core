@@ -43,7 +43,7 @@ function cleanTeacherAiDraft(input: string): string {
     .map((line) => {
       const trimmed = line.trim();
       if (!trimmed || /^[-*_]{3,}$/.test(trimmed) || /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(trimmed)) return "";
-      return line
+      const cleanedLine = line
         .replace(/^\s{0,3}#{1,6}\s+/, "")
         .replace(/^\s*[-+]\s+/, "• ")
         .replace(/^\s*\*\s+/, "• ")
@@ -53,6 +53,9 @@ function cleanTeacherAiDraft(input: string): string {
         .replace(/(?<!\w)_(.*?)_(?!\w)/g, "$1")
         .replace(/\s*\|\s*/g, "   •   ")
         .trimEnd();
+      return line.includes("|")
+        ? cleanedLine.replace(/^\s*•\s*/, "").replace(/\s*•\s*$/, "")
+        : cleanedLine;
     })
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
