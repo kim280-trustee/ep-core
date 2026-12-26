@@ -7,7 +7,7 @@ import { supabase } from "@/core/infrastructure/supabase/client";
 import { learningTeacherService } from "../services/learning-teacher.service";
 import { learningContentService } from "@/features/learning-content";
 
-type MaterialFormat = "lesson" | "worksheet" | "quiz" | "lesson_plan" | "differentiated_pack" | "exam";
+type MaterialFormat = "lesson" | "worksheet" | "quiz" | "lesson_plan" | "differentiated_pack" | "exam" | "marking_feedback";
 type DraftRequest = {
   organizationId: string;
   subject: string;
@@ -33,6 +33,9 @@ type DraftRequest = {
   questionCount: number;
   totalMarks: number;
   examDurationMinutes: number;
+  studentResponse: string;
+  markingCriteria: string;
+  maxMarks: number;
 };
 type DraftResponse = {
   draft: string;
@@ -67,6 +70,9 @@ export default function TeacherAIAssistantPage() {
   const [questionCount, setQuestionCount] = useState("20");
   const [totalMarks, setTotalMarks] = useState("50");
   const [examDurationMinutes, setExamDurationMinutes] = useState("60");
+  const [studentResponse, setStudentResponse] = useState("");
+  const [markingCriteria, setMarkingCriteria] = useState("");
+  const [maxMarks, setMaxMarks] = useState("10");
   const [curriculumId, setCurriculumId] = useState("");
   const [gradeLevelId, setGradeLevelId] = useState("");
   const [subjectId, setSubjectId] = useState("");
@@ -241,6 +247,9 @@ export default function TeacherAIAssistantPage() {
       questionCount: Number(questionCount),
       totalMarks: Number(totalMarks),
       examDurationMinutes: Number(examDurationMinutes),
+      studentResponse: studentResponse.trim(),
+      markingCriteria: markingCriteria.trim(),
+      maxMarks: Number(maxMarks),
     });
   };
 
@@ -283,6 +292,7 @@ export default function TeacherAIAssistantPage() {
       questionCount: request?.questionCount ?? Number(questionCount),
       totalMarks: request?.totalMarks ?? Number(totalMarks),
       examDurationMinutes: request?.examDurationMinutes ?? Number(examDurationMinutes),
+      maxMarks: request?.maxMarks ?? Number(maxMarks),
       requiresTeacherReview: true as const,
     };
   };
@@ -409,7 +419,7 @@ export default function TeacherAIAssistantPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>{t("teacherAI.materialType")}
                 <select className={fieldClass} value={format} onChange={(event) => setFormat(event.target.value as MaterialFormat)}>
-                  <option value="lesson">{t("teacherAI.lesson")}</option><option value="worksheet">{t("teacherAI.worksheet")}</option><option value="quiz">{t("teacherAI.quiz")}</option><option value="lesson_plan">{t("teacherAI.lessonPlan")}</option><option value="differentiated_pack">{t("teacherAI.differentiatedPack")}</option><option value="exam">{t("teacherAI.examPaper")}</option>
+                  <option value="lesson">{t("teacherAI.lesson")}</option><option value="worksheet">{t("teacherAI.worksheet")}</option><option value="quiz">{t("teacherAI.quiz")}</option><option value="lesson_plan">{t("teacherAI.lessonPlan")}</option><option value="differentiated_pack">{t("teacherAI.differentiatedPack")}</option><option value="exam">{t("teacherAI.examPaper")}</option><option value="marking_feedback">{t("teacherAI.markingFeedback")}</option>
                 </select>
               </label>
               <label className={labelClass}>{t("teacherAI.language")}
@@ -452,6 +462,12 @@ export default function TeacherAIAssistantPage() {
               {objectiveId && !objectiveAlignments.isPending && !alignedObjectiveIds.has(objectiveId) && <p role="alert" className="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">{t("teacherAI.notAligned")}</p>}
             </section>
             {format === "exam" && <section className="grid gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 sm:grid-cols-3"><div className="sm:col-span-3"><h3 className="text-sm font-semibold text-slate-900">{t("teacherAI.examSettings")}</h3><p className="mt-1 text-xs text-slate-600">{t("teacherAI.examSettingsHelp")}</p></div><label className={labelClass}>{t("teacherAI.numberOfQuestions")}<input className={fieldClass} type="number" min={5} max={80} step={1} value={questionCount} onChange={(event) => setQuestionCount(event.target.value)} /></label><label className={labelClass}>{t("teacherAI.totalMarks")}<input className={fieldClass} type="number" min={5} max={300} step={1} value={totalMarks} onChange={(event) => setTotalMarks(event.target.value)} /></label><label className={labelClass}>{t("teacherAI.examTime")}<input className={fieldClass} type="number" min={10} max={240} step={5} value={examDurationMinutes} onChange={(event) => setExamDurationMinutes(event.target.value)} /></label></section>}
+            {format === "marking_feedback" && <section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+              <div><h3 className="text-sm font-semibold text-slate-900">{t("teacherAI.markingFeedback")}</h3><p className="text-xs leading-5 text-slate-700">{t("teacherAI.markingPrivacy")}</p></div>
+              <label className={labelClass}>{t("teacherAI.studentResponse")}<textarea className={fieldClass} value={studentResponse} onChange={(event) => setStudentResponse(event.target.value)} maxLength={6000} rows={6} placeholder={t("teacherAI.studentResponsePlaceholder")} required /></label>
+              <label className={labelClass}>{t("teacherAI.markingCriteria")}<textarea className={fieldClass} value={markingCriteria} onChange={(event) => setMarkingCriteria(event.target.value)} maxLength={2000} rows={3} placeholder={t("teacherAI.markingCriteriaPlaceholder")} /></label>
+              <label className={labelClass}>{t("teacherAI.maximumMarks")}<input className={fieldClass} type="number" min={1} max={100} step={1} value={maxMarks} onChange={(event) => setMaxMarks(event.target.value)} required /></label>
+            </section>}
             <label className={labelClass}>{t("teacherAI.curriculumReferenceOptional")}
               <input className={fieldClass} value={curriculumReference} onChange={(event) => setCurriculumReference(event.target.value)} maxLength={500} placeholder={t("teacherAI.referencePlaceholder")} />
             </label>
@@ -473,7 +489,7 @@ export default function TeacherAIAssistantPage() {
               </select>
             </label>
             {generate.isError && <div role="alert" className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"><AlertCircle size={18} className="mt-0.5 shrink-0" /><span>{generate.error.message}</span></div>}
-            <button type="button" onClick={handleGenerate} disabled={generate.isPending || !organizationId || !subject.trim() || !gradeLevel.trim() || !topic.trim() || !objective.trim()} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-700 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={handleGenerate} disabled={generate.isPending || !organizationId || !subject.trim() || !gradeLevel.trim() || !topic.trim() || !objective.trim() || (format === "marking_feedback" && (!studentResponse.trim() || !Number.isInteger(Number(maxMarks)) || Number(maxMarks) < 1 || Number(maxMarks) > 100))} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-700 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50">
               <Sparkles size={16} />{generate.isPending ? t("teacherAI.generating") : t("teacherAI.generate")}
             </button>
             <p className="text-xs leading-5 text-slate-500">{t("teacherAI.privacy")}</p>
