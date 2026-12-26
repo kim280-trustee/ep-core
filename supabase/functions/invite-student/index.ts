@@ -78,6 +78,18 @@ export default {
         }, { status: 502 });
       }
 
+      const { error: deliveryUpdateError } = await ctx.supabaseAdmin
+        .from("learning_student_invitations")
+        .update({ email_sent_at: new Date().toISOString() })
+        .eq("id", invitationId);
+      if (deliveryUpdateError) {
+        // The email is already sent; do not report a false delivery failure.
+        console.error("invite-student delivery marker update failed", {
+          code: deliveryUpdateError.code ?? null,
+          message: deliveryUpdateError.message,
+        });
+      }
+
       return Response.json({ invitationId, sent: true });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Student invitation failed";
