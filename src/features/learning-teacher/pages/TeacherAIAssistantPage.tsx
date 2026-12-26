@@ -156,7 +156,10 @@ export default function TeacherAIAssistantPage() {
       if (!user?.id || !organizationId || !generatedDraft?.trim()) {
         throw new Error(t("teacherAI.savePrerequisite"));
       }
-      const draftFormat = request?.format ?? format;
+      if (!request || request.organizationId !== organizationId) {
+        throw new Error(t("teacherAI.selectionChanged"));
+      }
+      const draftFormat = request.format;
       const draftTopic = request?.topic ?? topic.trim();
       const draftLanguage = request?.language ?? language;
       const draftObjectiveId = request?.objectiveId ?? objectiveId;
@@ -340,7 +343,7 @@ export default function TeacherAIAssistantPage() {
       "",
       `Exported: ${context.exportedAt}`,
     ].join("\n");
-    downloadTextFile(`${exportBaseName()}-${format}.md`, markdown, "text/markdown;charset=utf-8");
+    downloadTextFile(`${exportBaseName()}-${generatedRequest?.format ?? format}.md`, markdown, "text/markdown;charset=utf-8");
     setCopyMessage(t("teacherAI.draftCopiedDownload"));
   };
 
@@ -356,7 +359,7 @@ export default function TeacherAIAssistantPage() {
       "<p class=\"notice\"><strong>Teacher review required.</strong> Verify accuracy, answer keys, marking guidance and curriculum alignment before classroom use.</p>",
       "<pre>" + escapeHtml(generate.data.draft) + "</pre></body></html>",
     ].join("");
-    downloadTextFile(exportBaseName() + "-" + format + ".doc", documentHtml, "application/msword;charset=utf-8");
+    downloadTextFile(exportBaseName() + "-" + (generatedRequest?.format ?? format) + ".doc", documentHtml, "application/msword;charset=utf-8");
     setCopyMessage(t("teacherAI.wordDownloaded"));
   };
 
@@ -373,7 +376,7 @@ export default function TeacherAIAssistantPage() {
         usage: generate.data.usage ?? null,
       },
     };
-    downloadTextFile(`${exportBaseName()}-${format}.json`, JSON.stringify(pack, null, 2), "application/json;charset=utf-8");
+    downloadTextFile(`${exportBaseName()}-${generatedRequest?.format ?? format}.json`, JSON.stringify(pack, null, 2), "application/json;charset=utf-8");
     setCopyMessage(t("teacherAI.jsonDownloaded"));
   };
 
