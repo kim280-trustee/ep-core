@@ -46,7 +46,7 @@ assert.ok(teacherFunction.includes('https://api.cloudflare.com/client/v4/account
 assert.ok(teacherFunction.includes('chat_template_kwargs: { enable_thinking: false }'), "Teacher AI must disable model reasoning traces.");
 assert.ok(teacherFunction.includes("extractTeacherAiOutput"), "Teacher AI must use the tested Cloudflare/OpenAI response parser.");
 assert.ok(teacherFunction.includes("LESSON PLAN OUTPUT CONTRACT") && teacherFunction.includes("Do not append or include a separate quiz") && teacherFunction.includes("stage durations add up exactly"), "Lesson plans must be duration-bounded and must not contain a separate examination.");
-assert.ok(teacherFunction.includes("one brief formative check") && teacherFunction.includes("Do not use Markdown tables, LaTeX"), "Lesson plans must include only an in-lesson formative check and use clean, readable formatting.");
+assert.ok(teacherFunction.includes("one brief formative check") && teacherFunction.includes("Do not use Markdown tables") && teacherFunction.includes("never write LaTeX, math delimiters"), "Lesson plans must include only an in-lesson formative check and use clean, readable formatting.");
 assert.ok(teacherFunction.includes('format === "exam" ? [') && teacherFunction.includes("Exam question count:"), "Exam-specific instructions and settings must be isolated to examination requests.");
 assert.ok(teacherFunction.includes('format === "lesson_plan" ? 2600'), "Lesson plans must have sufficient bounded output space to complete the timed plan.");
 assert.ok(teacherFunction.includes("outputTruncated") && teacherFunction.includes("truncated: outputTruncated") && teacherPage.includes("generate.data.truncated") && teacherPage.includes("teacherAI.truncatedNotice"), "Truncated provider output must be flagged for teacher review.");
@@ -76,6 +76,8 @@ assert.ok(teacherPage.includes("generatedRequest?.format ?? format"), "Exports m
 assert.ok(teacherPage.includes("function cleanTeacherAiDraft(input: string): string"), "Generated Teacher AI content must pass through the shared page-level document cleaner.");
 assert.ok(teacherPage.includes("#{1,6}") && teacherPage.includes("(.*?)"), "Document cleaner must remove Markdown heading and bold markers.");
 assert.ok(teacherPage.includes("[#*|]") && teacherPage.includes("<br"), "Document cleaner must remove escaped Markdown markers and raw HTML line breaks.");
+assert.ok(teacherPage.includes("rightarrow") && teacherPage.includes("________") && teacherPage.includes("replace(/\\\\{2,}/g"), "Document cleaner must convert LaTeX arrows and repeated backslash placeholders into readable text.");
+assert.ok(teacherFunction.includes("never write LaTeX, math delimiters, backslash commands") && teacherFunction.includes("fill-in spaces as a short underline"), "Lesson plan instructions must prohibit LaTeX and backslash placeholders.");
 assert.ok(teacherPage.includes("cleanTeacherAiDraft(generate.data.draft)") && teacherPage.includes("cleanTeacherAiDraft(generate.data.draft),") && teacherPage.includes("escapeHtml(cleanTeacherAiDraft(generate.data.draft))"), "Generated preview and all copy/export outputs must use cleaned content.");
 assert.ok(teacherPage.includes("draft: cleanTeacherAiDraft(generate.data.draft)"), "Saved content-library drafts must use cleaned content.");
 
