@@ -168,9 +168,26 @@ export default function SchoolStudentAdmissionsPage() {
             {classesQuery.isPending && <p className="mb-3 text-sm text-slate-500">{t("schoolAdmin.loadingClasses")}</p>}
             {classesQuery.isError && <p role="alert" className="mb-3 text-sm text-red-700">{t("schoolAdmin.classesLoadError")}</p>}
             {!classesQuery.isPending && !classesQuery.isError && classes.length === 0 && <p className="mb-3 text-sm text-amber-800">{t("schoolAdmin.createClassFirst")}</p>}
-            <button className={buttonClass} type="submit" disabled={inviteMutation.isPending || classesQuery.isPending || !classes.length || !organizationId || !classes.some((item) => item.id === classGroupId)}>
-              {inviteMutation.isPending ? t("schoolAdmin.sendingInvitation") : pendingInvitationId ? t("schoolAdmin.retryStudentInvitation") : t("schoolAdmin.sendInvitation")}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button className={buttonClass} type="submit" disabled={inviteMutation.isPending || classesQuery.isPending || !classes.length || !organizationId || !classes.some((item) => item.id === classGroupId)}>
+                {inviteMutation.isPending ? t("schoolAdmin.sendingInvitation") : pendingInvitationId ? t("schoolAdmin.retryStudentInvitation") : t("schoolAdmin.sendInvitation")}
+              </button>
+              {pendingInvitationId && (
+                <button
+                  className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700"
+                  type="button"
+                  onClick={() => {
+                    setPendingInvitationId("");
+                    setStudentName("");
+                    setStudentEmail("");
+                    setErrorMessage("");
+                    setNotice("");
+                  }}
+                >
+                  {t("schoolAdmin.inviteStudent")}
+                </button>
+              )}
+            </div>
           </div>
         </form>
       </section>
