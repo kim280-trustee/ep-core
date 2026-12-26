@@ -26,7 +26,7 @@ OpenAI is also retained as an alternative. Set `AI_STUDENT_COACH_PROVIDER=openai
 ## Privacy and student safeguards
 
 - The function authenticates the E&P Learning user and verifies access to published learning content before making a provider request.
-- It applies the existing server-side per-student usage quota.
+- It applies the existing server-side 8 responses per student in a rolling 24-hour window.
 - Provider credentials are read only inside the Edge Function.
 - Provider error bodies are not written to application logs because they may echo submitted content.
 - The function rejects common email, phone-number and student/national-ID patterns in student questions and redacts those patterns from lesson titles and lesson context. This cannot reliably detect names or every form of personal information.
@@ -37,3 +37,8 @@ OpenAI is also retained as an alternative. Set `AI_STUDENT_COACH_PROVIDER=openai
 ## Deployment
 
 No secret is included in this repository. After an administrator has created and approved the provider account, add the secrets in Supabase Edge Function secrets and deploy the updated `learning-student-ai-coach` function. This repository change alone does not enable live AI.
+
+
+## Pilot quota
+
+The school pilot allows **8 Student AI Coach responses per student in a rolling 24-hour window**. The allowance is reserved atomically by the server and cannot be raised by client requests. Teacher AI uses a separate 20-generation rolling 24-hour allowance per teacher. Both features consume the same Cloudflare Workers AI daily account allocation, so E&P must monitor total Neurons usage across the account.
