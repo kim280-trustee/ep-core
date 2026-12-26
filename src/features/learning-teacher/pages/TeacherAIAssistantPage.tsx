@@ -160,7 +160,7 @@ export default function TeacherAIAssistantPage() {
             : details?.code === "TEACHER_AI_INVALID_PROVIDER_RESPONSE" || details?.code === "TEACHER_AI_EMPTY_PROVIDER_RESPONSE" ? t("teacherAI.providerInvalidResponse")
             : details?.code === "TEACHER_AI_PROVIDER_ERROR" || details?.code === "TEACHER_AI_GENERATION_FAILED" ? t("teacherAI.providerError")
             : null;
-          throw new Error(localizedError || details?.error || error.message || t("teacherAI.generateError"));
+          throw new Error(localizedError || t("teacherAI.generateError"));
         }
         if (!data || typeof data.draft !== "string" || !data.draft.trim()) {
           throw new Error(t("teacherAI.invalidDraft"));
