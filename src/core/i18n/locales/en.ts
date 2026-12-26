@@ -3085,6 +3085,7 @@ export const en = {
     savePrerequisite: "Save the generated resource before continuing.",
     objectiveRequired: "Enter a learning objective before generating a resource.",
     selectionChanged: "Your curriculum selection changed. Review the selected academic options and try again.",
+    draftOutOfDate: "Your resource requirements changed after this draft was generated. Generate a new draft before saving.",
     alignmentPending: "Wait for the objective alignment check to finish.",
     alignmentInvalid: "Select an objective aligned to the chosen curriculum, grade and subject.",
     copied: "Draft copied.",
