@@ -65,20 +65,70 @@ export default {
         },
         redirectTo,
       });
+
+      let deliveryMethod: "invitation" | "magic_link" = "invitation";
       if (inviteError) {
-        console.error("invite-student email delivery failed", {
-          code: inviteError.code ?? null,
-          status: inviteError.status ?? null,
-          message: inviteError.message,
-        });
-        // Preserve the pending record so email delivery can be retried without
-        // creating a duplicate invitation or losing the admission audit trail.
-        return Response.json({
-          error: `The invitation was recorded, but Supabase could not send the email: ${inviteError.message}`,
-          invitationId,
-          sent: false,
-          retryable: true,
-        }, { status: 502 });
+        const isExistingAccount =
+          inviteError.code === "email_exists" ||
+          /already been registered|already registered|user already exists/i.test(inviteError.message);
+
+        if (isExistingAccount) {
+          // A previous invite attempt may have created the Auth user before
+          // email delivery failed. Reuse that account; never create a second
+          // Auth user or a second school invitation.
+          const { data: usersPage, error: listUsersError } =
+            await ctx.supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+          if (listUsersError) throw listUsersError;
+
+          const existingUser = usersPage.users.find(
+            (user) => user.email?.toLowerCase() === studentEmail,
+          );
+          if (!existingUser) {
+            throw new Error("Supabase reported an existing account, but it could not be located safely.");
+          }
+
+          const existingMetadata =
+            existingUser.user_metadata && typeof existingUser.user_metadata === "object"
+              ? existingUser.user_metadata
+              : {};
+          const { error: metadataError } = await ctx.supabaseAdmin.auth.admin.updateUserById(
+            existingUser.id,
+            {
+              user_metadata: {
+                ...existingMetadata,
+                name: studentName,
+                student_invitation_id: invitationId,
+              },
+            },
+          );
+          if (metadataError) throw metadataError;
+
+          // Existing Auth users cannot receive inviteUserByEmail again.
+          // Send a sign-in magic link to the same account instead.
+          const { error: magicLinkError } = await ctx.supabase.auth.signInWithOtp({
+            email: studentEmail,
+            options: {
+              shouldCreateUser: false,
+              emailRedirectTo: redirectTo,
+            },
+          });
+          if (magicLinkError) throw magicLinkError;
+          deliveryMethod = "magic_link";
+        } else {
+          console.error("invite-student email delivery failed", {
+            code: inviteError.code ?? null,
+            status: inviteError.status ?? null,
+            message: inviteError.message,
+          });
+          // Preserve the pending record so email delivery can be retried without
+          // creating a duplicate invitation or losing the admission audit trail.
+          return Response.json({
+            error: `The invitation was recorded, but Supabase could not send the email: ${inviteError.message}`,
+            invitationId,
+            sent: false,
+            retryable: true,
+          }, { status: 502 });
+        }
       }
 
       const { error: deliveryUpdateError } = await ctx.supabaseAdmin
@@ -93,7 +143,7 @@ export default {
         });
       }
 
-      return Response.json({ invitationId, sent: true });
+      return Response.json({ invitationId, sent: true, deliveryMethod });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Student invitation failed";
       console.error("invite-student request failed", { message });
