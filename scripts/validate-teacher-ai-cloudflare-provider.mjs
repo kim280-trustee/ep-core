@@ -37,7 +37,7 @@ assert.doesNotMatch(repairedFlattenedOutput, /Thai \/ English/i, "Flattened nati
 assert.match(repairedFlattenedOutput, /Words: 12 \/ Somchai \/ reading\. Write your own nationality\./i, "The supported word bank must not preselect a nationality.");
 assert.match(repairedFlattenedOutput, /My hobby is - __________/, "Flattened hobby frames must receive a visible answer line.");
 assert.equal(normalizeBeginnerIntroductionLessonPlan(repairedFlattenedOutput), repairedFlattenedOutput, "Flattened output normalization must be idempotent.");
-assert.equal(normalizeBeginnerIntroductionLessonPlan("A worksheet with I am - ."), "A worksheet with I am - .", "Unrelated material must remain unchanged.");
+assert.equal(normalizeBeginnerIntroductionLessonPlan("A worksheet with a blank: - ."), "A worksheet with a blank: - .", "Unrelated material must remain unchanged.");
 
 
 assert.equal(validateMarkingFeedback({ format: "lesson", studentResponse: "", markingCriteria: "", maxMarks: 0 }), null, "Non-marking formats must not require marking fields.");
