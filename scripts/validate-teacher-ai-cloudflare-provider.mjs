@@ -14,6 +14,7 @@ assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse:
 assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "Call 0812345678", markingCriteria: "", maxMarks: 10 }), "Thai phone numbers must be rejected.");
 assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "National number 1234567890123", markingCriteria: "", maxMarks: 10 }), "Thirteen-digit national identifiers must be rejected.");
 assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "Student ID: M1-1234", markingCriteria: "", maxMarks: 10 }), "Explicit student identifiers must be rejected.");
+assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "A learner answer", markingCriteria: "Teacher contact: staff@example.com", maxMarks: 10 }), "Identifiers in marking criteria must also be rejected.");
 const [teacherFunction, teacherPage, quotaMigration, initialQuotaMigration, teacherValidation] = await Promise.all([
   read("supabase/functions/generate-teaching-material/index.ts"),
   read("src/features/learning-teacher/pages/TeacherAIAssistantPage.tsx"),
@@ -59,4 +60,4 @@ assert.ok(quotaMigration.includes('u.tenant_id = v_tenant_id'), "Quota reservati
 assert.ok(quotaMigration.includes('revoke all on function public.reserve_learning_ai_generation(uuid, text) from public, anon'), "Quota RPC must not be executable by anonymous/public roles.");
 assert.ok(initialQuotaMigration.includes('revoke all on public.learning_ai_generation_usage from anon, authenticated'), "Usage metadata must remain inaccessible to client roles.");
 
-console.log("PASS: Teacher AI Cloudflare provider, credentials, authentication, PII screening, server-side quota, teacher review, saved-draft reopening and usage display.");
+console.log("PASS: Teacher AI provider, direct marking-feedback validation, privacy safeguards, server-side quota, school scoping, draft review, save/reopen and export integrity.");
