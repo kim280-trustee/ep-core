@@ -353,7 +353,7 @@ export default function TeacherAIAssistantPage() {
   };
 
   const copyDraft = async () => {
-    if (!generate.data?.draft) return;
+    if (!generate.data?.draft || !draftMatchesCurrentRequest) return;
     try {
       await navigator.clipboard.writeText(generate.data.draft);
       setCopyMessage(t("teacherAI.copied"));
@@ -405,7 +405,7 @@ export default function TeacherAIAssistantPage() {
   };
 
   const downloadMarkdownPack = () => {
-    if (!generate.data?.draft) return;
+    if (!generate.data?.draft || !draftMatchesCurrentRequest) return;
     const context = lessonPackContext();
     const markdown = [
       `# ${context.topic}`,
@@ -434,7 +434,7 @@ export default function TeacherAIAssistantPage() {
   };
 
   const downloadWordDocument = () => {
-    if (!generate.data?.draft) return;
+    if (!generate.data?.draft || !draftMatchesCurrentRequest) return;
     const context = lessonPackContext();
     const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const documentHtml = [
@@ -450,7 +450,7 @@ export default function TeacherAIAssistantPage() {
   };
 
   const downloadJsonPack = () => {
-    if (!generate.data?.draft) return;
+    if (!generate.data?.draft || !draftMatchesCurrentRequest) return;
     const pack = {
       schemaVersion: 1,
       product: "E&P Learning",
@@ -603,7 +603,7 @@ export default function TeacherAIAssistantPage() {
         <section className="min-h-[28rem] rounded-2xl border border-slate-200 bg-white p-5 shadow-sm print:border-0 print:p-0 print:shadow-none">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><h2 className="text-base font-bold text-slate-900">{t("teacherAI.generated")}</h2><p className="mt-1 text-xs text-slate-500">{t("teacherAI.notSaved")}</p></div>
-            {generate.data && <div className="flex flex-wrap gap-2 print:hidden"><button type="button" onClick={() => void copyDraft()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Copy size={14} />{t("teacherAI.copy")}</button><button type="button" onClick={downloadMarkdownPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Download size={14} />{t("teacherAI.markdown")}</button><button type="button" onClick={downloadJsonPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><FileJson size={14} />{t("teacherAI.json")}</button><button type="button" onClick={downloadWordDocument} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.wordDocument")}</button><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.printSavePdf")}</button></div>}
+            {generate.data && <div className="flex flex-wrap gap-2 print:hidden"><button type="button" disabled={!draftMatchesCurrentRequest} onClick={() => void copyDraft()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Copy size={14} />{t("teacherAI.copy")}</button><button type="button" disabled={!draftMatchesCurrentRequest} onClick={downloadMarkdownPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Download size={14} />{t("teacherAI.markdown")}</button><button type="button" disabled={!draftMatchesCurrentRequest} onClick={downloadJsonPack} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><FileJson size={14} />{t("teacherAI.json")}</button><button type="button" disabled={!draftMatchesCurrentRequest} onClick={downloadWordDocument} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.wordDocument")}</button><button type="button" disabled={!draftMatchesCurrentRequest} onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t("teacherAI.printSavePdf")}</button></div>}
           </div>
           {copyMessage && <p role="status" className="mt-3 text-xs text-slate-600">{copyMessage}</p>}
           {generate.isPending ? <div className="mt-6 space-y-3" aria-label={t("teacherAI.generatingDraft")}><div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" /><div className="h-4 w-full animate-pulse rounded bg-slate-200" /><div className="h-4 w-5/6 animate-pulse rounded bg-slate-200" /><div className="h-32 animate-pulse rounded-xl bg-slate-100" /></div>
