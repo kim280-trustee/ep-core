@@ -1,26 +1,17 @@
 name: E&P Learning Cloudflare Pages deployment
 
 on:
-  workflow_dispatch:
-    inputs:
-      target:
-        description: Deployment target
-        required: true
-        type: choice
-        options:
-          - preview
-          - production
-      preview_branch:
-        description: Cloudflare Pages branch name for a preview deployment (ignored for production)
-        required: false
-        default: teacher-ai-formatting-preview
-        type: string
+  push:
+    branches:
+      - integration/paul-edna-reconciled-20261221
+    tags:
+      - learning-production-*
 
 permissions:
   contents: read
 
 concurrency:
-  group: ep-learning-cloudflare-pages-${{ inputs.target }}
+  group: ep-learning-cloudflare-pages
   cancel-in-progress: false
 
 jobs:
@@ -28,21 +19,59 @@ jobs:
     name: Build, validate and deploy E&P Learning
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    environment: ${{ inputs.target }}
     steps:
-      - name: Check out the selected integration ref
+      - name: Check out the triggering ref and integration history
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          fetch-depth: 0
 
-      - name: Require the reconciled integration branch
+      - name: Resolve and validate deployment target
+        id: deployment
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
+          PRODUCTION_BRANCH: ${{ vars.CLOUDFLARE_PAGES_PRODUCTION_BRANCH }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF" != "refs/heads/integration/paul-edna-reconciled-20261221" ]]; then
-            echo "::error::Deployments must be dispatched from integration/paul-edna-reconciled-20261221."
+          INTEGRATION_BRANCH="integration/paul-edna-reconciled-20261221"
+          if [[ "$REF_TYPE" == "branch" ]]; then
+            if [[ "$GITHUB_REF" != "refs/heads/$INTEGRATION_BRANCH" ]]; then
+              echo "::error::Preview deployments are restricted to the reconciled integration branch."
+              exit 1
+            fi
+            TARGET="preview"
+            BRANCH="teacher-ai-formatting-preview"
+          elif [[ "$REF_TYPE" == "tag" && "$GITHUB_REF" == refs/tags/learning-production-* ]]; then
+            if [[ -z "$PRODUCTION_BRANCH" ]]; then
+              echo "::error::Set CLOUDFLARE_PAGES_PRODUCTION_BRANCH to the production branch configured in Cloudflare Pages."
+              exit 1
+            fi
+            git fetch origin "$INTEGRATION_BRANCH"
+            INTEGRATION_SHA="$(git rev-parse "origin/$INTEGRATION_BRANCH")"
+            if [[ "$GITHUB_SHA" != "$INTEGRATION_SHA" ]]; then
+              echo "::error::Production tags must point to the current integration branch head. Tag the validated integration commit."
+              exit 1
+            fi
+            TARGET="production"
+            BRANCH="$PRODUCTION_BRANCH"
+          else
+            echo "::error::Unsupported deployment ref."
             exit 1
           fi
+          if [[ ! "$BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$ ]]; then
+            echo "::error::Cloudflare Pages branch name is invalid."
+            exit 1
+          fi
+          if [[ "$TARGET" == "preview" && -n "$PRODUCTION_BRANCH" && "$BRANCH" == "$PRODUCTION_BRANCH" ]]; then
+            echo "::error::Preview deployment branch cannot equal the configured production branch."
+            exit 1
+          fi
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "Deploy target: $TARGET; Cloudflare Pages branch: $BRANCH"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -64,35 +93,6 @@ jobs:
 
       - name: Verify Cloudflare Pages build output
         run: test -s dist/index.html
-
-      - name: Resolve and validate Cloudflare Pages deployment branch
-        id: deployment
-        shell: bash
-        env:
-          TARGET: ${{ inputs.target }}
-          PREVIEW_BRANCH: ${{ inputs.preview_branch }}
-          PRODUCTION_BRANCH: ${{ vars.CLOUDFLARE_PAGES_PRODUCTION_BRANCH }}
-        run: |
-          set -euo pipefail
-          if [[ "$TARGET" == "production" ]]; then
-            if [[ -z "$PRODUCTION_BRANCH" ]]; then
-              echo "::error::Set the CLOUDFLARE_PAGES_PRODUCTION_BRANCH repository variable to the production branch configured in Cloudflare Pages."
-              exit 1
-            fi
-            BRANCH="$PRODUCTION_BRANCH"
-          else
-            BRANCH="$PREVIEW_BRANCH"
-            if [[ -z "$BRANCH" || ! "$BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$ ]]; then
-              echo "::error::The preview branch name is empty or invalid."
-              exit 1
-            fi
-            if [[ -n "$PRODUCTION_BRANCH" && "$BRANCH" == "$PRODUCTION_BRANCH" ]]; then
-              echo "::error::A preview deployment cannot use the configured production branch."
-              exit 1
-            fi
-          fi
-          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
-          echo "Deploying target '$TARGET' to Cloudflare Pages branch '$BRANCH'."
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
