@@ -6,11 +6,10 @@ legacy `develop` branch.
 
 ## Deployment flow
 
-- Every push to `integration/paul-edna-reconciled-20261221` builds and validates the
-  application, then publishes a Cloudflare Pages preview deployment on the
-  `teacher-ai-formatting-preview` branch.
-- A production deployment is triggered only by pushing a tag named
-  `learning-production-*`.
+- The connected Cloudflare GitHub App automatically builds PR previews and reports
+  their preview URLs in pull-request comments.
+- A production deployment through this repository's release workflow is triggered
+  only by pushing a tag named `learning-production-*`.
 - The production tag must point to the exact current HEAD of the integration branch.
   This prevents deploying an old or unrelated commit.
 - The workflow runs the Teacher AI provider/privacy/quota validator, production build,
@@ -52,8 +51,8 @@ integration HEAD; otherwise the production job stops before deployment.
 ## Safety boundaries
 
 - The workflow never merges the integration branch into `develop`.
-- Preview deployments cannot use the configured production branch.
-- Production deploys use only the configured Cloudflare Pages production branch.
+- Pull-request previews are handled by the existing Cloudflare GitHub integration.
+- The release workflow deploys only to the configured Cloudflare Pages production branch.
 - Deployments are serialized to prevent overlapping publishes.
 - The workflow does not alter Cloudflare project settings, GitHub secrets, Supabase
   secrets, database schema, or Edge Functions.
