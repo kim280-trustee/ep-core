@@ -50,6 +50,7 @@ assert.match(studentFunction, /https:\/\/api\.groq\.com\/openai\/v1\/chat\/compl
 assert.match(studentFunction, /Deno\.env\.get\("OPENAI_API_KEY"\)/, "Student AI must retain OpenAI as an alternative provider.");
 
 assert.match(teacherFunction, /reserve_learning_ai_generation/, "Teacher AI must reserve a server-enforced quota.");
+assert.match(teacherFunction, /STUDENT_IDENTIFIER_PATTERNS\.some/, "Teacher AI must reject common direct identifiers in marking responses.");
 assert.match(teacherFunction, /ALLOWED_FORMATS/, "Teacher AI must validate supported output formats.");
 assert.match(teacherFunction, /requiresTeacherReview:\s*true/, "Teacher AI output must remain a review-required draft.");
 assert.match(teacherPage, /createVersion\(/, "Teacher AI must save generated content as a versioned draft.");
