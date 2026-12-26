@@ -200,6 +200,7 @@ export default {
             ],
             max_tokens: maxOutputTokens,
             temperature: 0.35,
+            chat_template_kwargs: { enable_thinking: false },
           }
         : { model, instructions, input, max_output_tokens: maxOutputTokens, store: false };
 
