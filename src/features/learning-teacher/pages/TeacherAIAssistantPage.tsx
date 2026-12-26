@@ -167,8 +167,10 @@ export default function TeacherAIAssistantPage() {
         setQuotaUsage(draftResponse.usage);
         return draftResponse;
       } finally {
-        // The Edge Function has received the source text; do not retain it in the request ref.
+        // The Edge Function has received the source text; clear every short-lived client copy.
         markingInputRef.current = null;
+        setStudentResponse("");
+        setMarkingCriteria("");
       }
     },
   });
