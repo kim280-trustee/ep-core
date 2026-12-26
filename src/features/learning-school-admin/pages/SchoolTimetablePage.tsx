@@ -77,7 +77,7 @@ export default function SchoolTimetablePage() {
       const [classes, subjects, eligibleUsers] = await Promise.all([
         learningAcademicService.listClassGroups(activeOrganizationId),
         learningAcademicService.listSubjects(),
-        learningSchoolAdminService.listEligibleUsers(activeOrganizationId, user!.tenantId),
+        learningSchoolAdminService.listEligibleUsers(activeOrganizationId),
       ]);
       return { classes, subjects, eligibleUsers };
     },

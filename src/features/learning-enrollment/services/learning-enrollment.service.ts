@@ -9,5 +9,7 @@ export const learningEnrollmentService = {
   updateMember: learningEnrollmentRepository.updateMember,
   removeMember: learningEnrollmentRepository.removeMember,
   inviteStudent: learningEnrollmentRepository.inviteStudent,
+  listPendingStudentInvitations: learningEnrollmentRepository.listPendingStudentInvitations,
+  retryStudentInvitation: (invitationId: string) => learningEnrollmentRepository.inviteStudent({ invitationId }),
   acceptStudentInvitation: learningEnrollmentRepository.acceptStudentInvitation,
 };

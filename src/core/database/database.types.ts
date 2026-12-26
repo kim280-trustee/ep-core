@@ -2978,6 +2978,86 @@ export type Database = {
           },
         ]
       }
+      learning_student_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          class_group_id: string
+          email_sent_at: string | null
+          expires_at: string
+          id: string
+          invited_at: string
+          invited_by: string
+          organization_id: string
+          status: string
+          student_email: string
+          student_name: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          class_group_id: string
+          email_sent_at?: string | null
+          expires_at?: string
+          id?: string
+          invited_at?: string
+          invited_by: string
+          organization_id: string
+          status?: string
+          student_email: string
+          student_name: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          class_group_id?: string
+          email_sent_at?: string | null
+          expires_at?: string
+          id?: string
+          invited_at?: string
+          invited_by?: string
+          organization_id?: string
+          status?: string
+          student_email?: string
+          student_name?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_student_invitations_organization_id_class_group_id_fkey"
+            columns: ["organization_id", "class_group_id"]
+            isOneToOne: false
+            referencedRelation: "learning_class_groups"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "learning_student_invitations_tenant_id_accepted_by_fkey"
+            columns: ["tenant_id", "accepted_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "learning_student_invitations_tenant_id_invited_by_fkey"
+            columns: ["tenant_id", "invited_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "learning_student_invitations_tenant_id_organization_id_fkey"
+            columns: ["tenant_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       learning_question_evaluation_keys: {
         Row: {
           created_at: string
@@ -5629,6 +5709,10 @@ export type Database = {
       learning_can_manage_academic_records: {
         Args: { target_organization_id: string }
         Returns: boolean
+      }
+      list_learning_school_eligible_accounts: {
+        Args: { p_organization_id: string }
+        Returns: { email: string; id: string; name: string }[]
       }
       learning_current_user_id: { Args: never; Returns: string }
       learning_teacher_can_view_student: {
