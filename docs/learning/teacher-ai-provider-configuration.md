@@ -5,6 +5,7 @@ Teacher AI uses Cloudflare Workers AI for the E&P school pilot. It shares the ex
 ## Pilot configuration
 
 - Provider: Cloudflare Workers AI
+- Feature gate: `AI_TEACHER_ASSISTANT_ENABLED=true` must remain enabled by an authorized administrator; `AI_TEACHER_ASSISTANT_DISABLED=true` is the emergency pause switch
 - Model: `@cf/google/gemma-4-26b-a4b-it`
 - Teacher allowance: **20 generations per teacher in a rolling 24-hour window**
 - Student allowance: **8 Student AI Coach responses per student in a rolling 24-hour window**
@@ -25,7 +26,7 @@ OpenAI remains available only when `AI_TEACHER_ASSISTANT_PROVIDER=openai` and a 
 ## Security and workflow
 
 - Requests require an authenticated E&P user and an active teacher assignment in the selected school.
-- The database atomically enforces 20 generation attempts per teacher in a rolling 24-hour window; client-supplied limits are ignored.
+- The database atomically enforces 20 generation attempts per teacher in a rolling 24-hour window; client-supplied limits are ignored. A reserved attempt is counted even if the provider times out or fails, preventing unlimited retries from bypassing the cap.
 - Usage records contain minimal metadata only, not prompts or generated drafts.
 - Provider error response bodies are never written to logs.
 - Marking-feedback requests reject common direct identifiers in learner responses. Teachers must anonymize student work before sending it to an external provider.
