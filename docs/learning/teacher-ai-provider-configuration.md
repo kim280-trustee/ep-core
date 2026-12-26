@@ -30,6 +30,7 @@ OpenAI remains available only when `AI_TEACHER_ASSISTANT_PROVIDER=openai` and a 
 - Usage records contain minimal metadata only, not prompts or generated drafts.
 - Provider error response bodies are never written to logs.
 - The Teacher AI interface includes a marking-feedback workflow with anonymous response, optional criteria and maximum marks. Marking-feedback requests reject common direct identifiers in learner responses. Teachers must anonymize student work before sending it to an external provider; suggested marks and feedback are never automatic final grades.
+- Marking-feedback validation is shared between the Edge Function and automated tests. Saved draft context excludes the learner's original response and marking criteria; only the generated feedback is retained for teacher review.
 - Generated material remains a draft marked for teacher review. Saving, editing and publishing remain separate teacher actions.
 - Keep provider credentials server-side. Never add them to frontend variables, source control or browser requests.
 - The teacher and student features share Cloudflare's daily free allocation of 10,000 Neurons. It is account-wide, not reserved per feature. On the Workers Free plan, requests beyond the allocation are blocked until reset; they do not automatically become paid overage. Monitor usage and do not upgrade without approval.
