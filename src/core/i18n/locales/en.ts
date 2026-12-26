@@ -2704,6 +2704,7 @@ export const en = {
     pendingStudentInvitations: "Pending student invitations",
     pendingStudentInvitationsDescription: "Review invitations awaiting student acceptance. Invitations with an unsent email can be retried here.",
     studentInvitationEmailSent: "Email sent · awaiting student acceptance",
+    studentInvitationExpired: "Invitation expired · create a new invitation below",
     pendingStudentInvitationsLoadError: "Pending invitations could not be loaded. Refresh the page and try again.",
     noPendingStudentInvitations: "There are no pending student invitations.",
     invitationExpires: "Expires",
