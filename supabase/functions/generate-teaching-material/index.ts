@@ -131,7 +131,7 @@ export default {
 
       if (!quota.allowed) {
         return Response.json({
-          error: `Daily AI draft limit reached (${quota.daily_limit} requests per 24 hours). Try again after ${quota.reset_at}.`,
+          error: `Teacher AI generation limit reached (${quota.daily_limit} attempts in a rolling 24-hour window). Try again after ${quota.reset_at}.`,
           code: "TEACHER_AI_QUOTA_EXCEEDED",
           usage: {
             usedLast24Hours: quota.used_last_24_hours,
