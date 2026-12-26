@@ -66,7 +66,9 @@ export const learningSchoolAdminRoutes: RouteObject[] = [
   { path: "school-admin/analytics", element: <SchoolAdminPortal><SchoolAnalyticsPage /></SchoolAdminPortal> },
   { path: "school-admin/parents", element: <SchoolAdminPortal><SchoolParentLinksPage /></SchoolAdminPortal> },
   { path: "school-admin/admissions", element: <SchoolAdminPortal><SchoolStudentAdmissionsPage /></SchoolAdminPortal> },
-  { path: "student/invite", element: <SchoolAdminPortal><StudentInvitationPage /></SchoolAdminPortal> },
+  // Invitation acceptance must be reachable by a newly authenticated student
+  // before an E&P profile or class membership exists.
+  { path: "student/invite", element: <StudentInvitationPage /> },
   { path: "school-admin/timetable", element: <SchoolAdminPortal><SchoolTimetablePage /></SchoolAdminPortal> },
   { path: "school-admin/staff", element: <SchoolAdminPortal><SchoolStaffAdministrationPage /></SchoolAdminPortal> },
   { path: "school-admin/attendance-report", element: <SchoolAdminPortal><SchoolAttendanceReportPage /></SchoolAdminPortal> },
