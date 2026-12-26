@@ -2,8 +2,6 @@ name: E&P Learning Cloudflare Pages deployment
 
 on:
   push:
-    branches:
-      - integration/paul-edna-reconciled-20261221
     tags:
       - learning-production-*
 
@@ -36,14 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           INTEGRATION_BRANCH="integration/paul-edna-reconciled-20261221"
-          if [[ "$REF_TYPE" == "branch" ]]; then
-            if [[ "$TRIGGER_REF" != "refs/heads/$INTEGRATION_BRANCH" ]]; then
-              echo "::error::Preview deployments are restricted to the reconciled integration branch."
-              exit 1
-            fi
-            TARGET="preview"
-            BRANCH="teacher-ai-formatting-preview"
-          elif [[ "$REF_TYPE" == "tag" && "$TRIGGER_REF" == refs/tags/learning-production-* ]]; then
+          if [[ "$REF_TYPE" == "tag" && "$TRIGGER_REF" == refs/tags/learning-production-* ]]; then
             if [[ -z "$PRODUCTION_BRANCH" ]]; then
               echo "::error::Set CLOUDFLARE_PAGES_PRODUCTION_BRANCH to the production branch configured in Cloudflare Pages."
               exit 1
@@ -62,10 +53,6 @@ jobs:
           fi
           if [[ ! "$BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$ ]]; then
             echo "::error::Cloudflare Pages branch name is invalid."
-            exit 1
-          fi
-          if [[ "$TARGET" == "preview" && -n "$PRODUCTION_BRANCH" && "$BRANCH" == "$PRODUCTION_BRANCH" ]]; then
-            echo "::error::Preview deployment branch cannot equal the configured production branch."
             exit 1
           fi
           echo "target=$TARGET" >> "$GITHUB_OUTPUT"
