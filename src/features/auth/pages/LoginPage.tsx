@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { authService, useAuth } from "@/core/auth";
 import type { LoginDestination } from "@/core/auth";
@@ -27,6 +27,29 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { refreshUser } = useAuth();
+
+  // Supabase can complete a one-time email sign-in while the browser returns
+  // to the generic login URL (for example, when an email template or redirect
+  // allow-list overrides the requested path). An invitation-tagged session
+  // must resume onboarding, not leave a profile-less student at the login form.
+  useEffect(() => {
+    let active = true;
+
+    void authService.getSession().then((session) => {
+      if (
+        active &&
+        session?.user.user_metadata?.student_invitation_id
+      ) {
+        navigate("/student/invite", { replace: true });
+      }
+    }).catch(() => {
+      // Keep the normal login page available if session restoration fails.
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
   const { t, language, changeLanguage } = useTranslation();
   const locationState = location.state as LoginLocationState | null;
   const requestedPath = locationState?.from;
