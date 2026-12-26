@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AlertCircle, Copy, Download, FileJson, Sparkles } from "lucide-react";
 import { useAuth } from "@/core/auth";
 import { useTranslation } from "@/core/i18n/useTranslation";
@@ -33,8 +33,6 @@ type DraftRequest = {
   questionCount: number;
   totalMarks: number;
   examDurationMinutes: number;
-  studentResponse: string;
-  markingCriteria: string;
   maxMarks: number;
 };
 type DraftResponse = {
@@ -81,6 +79,8 @@ export default function TeacherAIAssistantPage() {
   const [objectiveId, setObjectiveId] = useState("");
 
   const [copyMessage, setCopyMessage] = useState("");
+  // Keep learner work out of React Query mutation variables/cache; send it only in the request body.
+  const markingInputRef = useRef<{ studentResponse: string; markingCriteria: string } | null>(null);
 
   const classes = useQuery({
     queryKey: ["learning", "teacher-ai-classes", user?.id],
@@ -132,18 +132,29 @@ export default function TeacherAIAssistantPage() {
 
   const generate = useMutation({
     mutationFn: async (request: DraftRequest): Promise<DraftResponse> => {
-      const { data, error } = await supabase.functions.invoke("generate-teaching-material", {
-        body: request,
-      });
-      if (error) {
-        const context = (error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
-        const details = await context?.json?.().catch(() => null);
-        throw new Error(details?.error || error.message || t("teacherAI.generateError"));
+      try {
+        const privateMarkingInput = markingInputRef.current;
+        const body = request.format === "marking_feedback"
+          ? {
+              ...request,
+              studentResponse: privateMarkingInput?.studentResponse ?? "",
+              markingCriteria: privateMarkingInput?.markingCriteria ?? "",
+            }
+          : request;
+        const { data, error } = await supabase.functions.invoke("generate-teaching-material", { body });
+        if (error) {
+          const context = (error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
+          const details = await context?.json?.().catch(() => null);
+          throw new Error(details?.error || error.message || t("teacherAI.generateError"));
+        }
+        if (!data || typeof data.draft !== "string" || !data.draft.trim()) {
+          throw new Error(t("teacherAI.invalidDraft"));
+        }
+        return data as DraftResponse;
+      } finally {
+        // The Edge Function has received the source text; do not retain it in the request ref.
+        markingInputRef.current = null;
       }
-      if (!data || typeof data.draft !== "string" || !data.draft.trim()) {
-        throw new Error(t("teacherAI.invalidDraft"));
-      }
-      return data as DraftResponse;
     },
   });
 
@@ -189,9 +200,7 @@ export default function TeacherAIAssistantPage() {
       });
       // Do not persist the learner's source response or teacher rubric with the saved draft.
       // The generated feedback remains available for teacher review; source work is data-minimized.
-      const { studentResponse, markingCriteria, ...safeDraftContext } = request;
-      void studentResponse;
-      void markingCriteria;
+      const safeDraftContext = request;
       try {
         await learningContentService.createVersion({
           contentItemId: content.id,
@@ -226,10 +235,14 @@ export default function TeacherAIAssistantPage() {
     saveDraft.reset();
     setCopyMessage("");
     if (!organizationId) {
+      markingInputRef.current = null;
       generate.reset();
       return;
     }
     if (!subject.trim() || !gradeLevel.trim() || !topic.trim() || !objective.trim()) return;
+    markingInputRef.current = format === "marking_feedback"
+      ? { studentResponse: studentResponse.trim(), markingCriteria: markingCriteria.trim() }
+      : null;
     generate.mutate({
       organizationId,
       subject: subject.trim(),
@@ -255,8 +268,6 @@ export default function TeacherAIAssistantPage() {
       questionCount: Number(questionCount),
       totalMarks: Number(totalMarks),
       examDurationMinutes: Number(examDurationMinutes),
-      studentResponse: studentResponse.trim(),
-      markingCriteria: markingCriteria.trim(),
       maxMarks: Number(maxMarks),
     });
   };

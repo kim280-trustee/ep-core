@@ -50,8 +50,9 @@ assert.ok(teacherPage.includes('createVersion('), "Teacher AI must save generate
 assert.ok(teacherPage.includes('requiresTeacherReview: true'), "Saved AI content must require teacher review.");
 assert.ok(teacherPage.includes('/teacher/content/'), "Teachers must be able to reopen saved AI content.");
 assert.ok(teacherPage.includes('generate.data.usage.remainingRequests'), "Teachers must see remaining daily generations.");
-assert.ok(teacherPage.includes('"marking_feedback"') && teacherPage.includes('studentResponse: studentResponse.trim()'), "Teacher UI must expose marking feedback and submit anonymized work.");
-assert.ok(teacherPage.includes('markingCriteria: markingCriteria.trim()') && teacherPage.includes('maxMarks: Number(maxMarks)'), "Teacher UI must submit optional marking criteria and maximum marks.");
+assert.ok(teacherPage.includes('"marking_feedback"') && teacherPage.includes('studentResponse: privateMarkingInput?.studentResponse'), "Teacher UI must submit marking source text only from its short-lived private ref.");
+assert.ok(teacherPage.includes('markingCriteria: privateMarkingInput?.markingCriteria') && teacherPage.includes('maxMarks: Number(maxMarks)'), "Teacher UI must submit optional marking criteria and maximum marks.");
+assert.ok(teacherPage.includes("markingInputRef.current = null") && teacherPage.includes("const safeDraftContext = request"), "Learner source text must be cleared after the request and excluded from saved mutation context.");
 assert.ok(teacherPage.includes('teacherAI.markingPrivacy') && teacherPage.includes('teacherAI.studentResponse'), "Teacher UI must show the anonymization warning and response field.");
 assert.ok(teacherPage.includes('aiDraftContext: safeDraftContext') && teacherPage.includes('...safeDraftContext'), "Saved marking drafts must not retain the learner's source response or marking criteria.");
 assert.ok(teacherPage.includes("request.organizationId !== organizationId"), "A generated draft must not be saved into a different selected school.");
