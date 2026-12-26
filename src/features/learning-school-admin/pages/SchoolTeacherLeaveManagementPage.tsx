@@ -88,7 +88,7 @@ export default function SchoolTeacherLeaveManagementPage() {
       const classIds = classGroups.filter((classGroup) => classGroup.status === "active").map((classGroup) => classGroup.id);
       const [classMemberships, eligibleUsers] = await Promise.all([
         learningEnrollmentService.listClassMembersByClassGroupIds(classIds),
-        learningSchoolAdminService.listEligibleUsers(organizationId, organization!.tenantId),
+        learningSchoolAdminService.listEligibleUsers(organizationId),
       ]);
       const teacherMemberships = classMemberships.filter((membership) => membership.membershipType === "teacher" && membership.status === "active");
       const userIds = [...new Set([
