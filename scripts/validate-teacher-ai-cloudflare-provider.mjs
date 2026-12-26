@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { validateMarkingFeedback } from "../supabase/functions/_shared/teacher-ai-validation.mjs";
+import { extractTeacherAiOutput, validateMarkingFeedback } from "../supabase/functions/_shared/teacher-ai-validation.mjs";
 
 const read = (path) => readFile(resolve(process.cwd(), path), "utf8");
 
 assert.equal(validateMarkingFeedback({ format: "lesson", studentResponse: "", markingCriteria: "", maxMarks: 0 }), null, "Non-marking formats must not require marking fields.");
+assert.equal(extractTeacherAiOutput("cloudflare", { choices: [{ message: { content: "  generated draft  " } }] }), "generated draft", "Cloudflare chat-completion text must be parsed and trimmed.");
+assert.equal(extractTeacherAiOutput("cloudflare", { choices: [{ message: { content: null } }] }), "", "Missing Cloudflare text must return an empty draft.");
+assert.equal(extractTeacherAiOutput("openai", { output: [{ type: "reasoning" }, { type: "message", content: [{ type: "output_text", text: "first" }, { type: "refusal", text: "ignored" }] }, { type: "message", content: [{ type: "output_text", text: "second" }] }] }), "first\\nsecond", "OpenAI Responses output text must be combined without exposing non-text items.");
+assert.equal(extractTeacherAiOutput("unsupported", {}), "", "Unsupported providers must not produce output.");
 assert.equal(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "A learner answer", markingCriteria: "", maxMarks: 10 }), null, "An anonymized response and valid maximum must pass.");
 assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "", markingCriteria: "", maxMarks: 10 }), "Marking feedback must require a learner response.");
 assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "A learner answer", markingCriteria: "", maxMarks: 10.5 }), "Fractional maximum marks must be rejected.");
@@ -34,7 +38,7 @@ assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_API_TOKEN")'), "Tea
 assert.ok(teacherFunction.includes('@cf/google/gemma-4-26b-a4b-it'), "Teacher AI must default to the free-tier Gemma model.");
 assert.ok(teacherFunction.includes('https://api.cloudflare.com/client/v4/accounts/'), "Teacher AI must call the account-scoped Cloudflare endpoint.");
 assert.ok(teacherFunction.includes('chat_template_kwargs: { enable_thinking: false }'), "Teacher AI must disable model reasoning traces.");
-assert.ok(teacherFunction.includes('result.choices?.[0]?.message?.content'), "Teacher AI must parse chat-completion responses.");
+assert.ok(teacherFunction.includes("extractTeacherAiOutput"), "Teacher AI must use the tested Cloudflare/OpenAI response parser.");
 assert.ok(teacherFunction.includes("validateMarkingFeedback") && teacherFunction.includes("markingValidationError"), "Marking feedback must use the shared tested validation helper.");
 assert.ok(teacherFunction.includes('reserve_learning_ai_generation'), "Teacher AI must reserve usage server-side.");
 assert.ok(teacherFunction.includes('requiresTeacherReview: true'), "Generated material must remain a teacher-reviewed draft.");
