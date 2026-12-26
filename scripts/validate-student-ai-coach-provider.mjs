@@ -3,9 +3,10 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const read = (path) => readFile(resolve(process.cwd(), path), "utf8");
-const [studentFunction, studentPage, quotaMigration] = await Promise.all([
+const [studentFunction, studentPage, quotaMigration, initialQuotaMigration] = await Promise.all([
   read("supabase/functions/learning-student-ai-coach/index.ts"),
   read("src/features/learning-dashboard/pages/LearningAICoachPage.tsx"),
+  read("supabase/migrations/20261223100000_increase_student_ai_coach_quota_to_8.sql"),
   read("supabase/migrations/20261018030000_learning_student_ai_coach.sql"),
 ]);
 
@@ -27,7 +28,7 @@ assert.doesNotMatch(studentFunction, /console\.error\([^\n]*(?:question|referenc
 assert.match(studentPage, /SpeechRecognition|webkitSpeechRecognition/, "Speech input must remain available.");
 assert.match(studentPage, /speechSynthesis\.speak/, "Read-aloud must remain available.");
 assert.match(studentPage, /en-US[\s\S]*th-TH/, "English and Thai speech options must remain available.");
-assert.match(quotaMigration, /v_limit constant integer := 5/, "Student AI must retain its five-request rolling quota.");
+assert.match(quotaMigration, /v_limit constant integer := 8/, "Student AI must enforce eight responses per rolling 24 hours.");
 assert.match(quotaMigration, /pg_advisory_xact_lock/, "Concurrent quota reservations must be serialized.");
 assert.match(quotaMigration, /revoke all on public\.learning_student_ai_coach_usage from anon, authenticated/i, "Usage metadata must remain inaccessible to client roles.");
 
