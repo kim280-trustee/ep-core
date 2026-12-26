@@ -37,7 +37,7 @@ type DraftRequest = {
 };
 function cleanTeacherAiDraft(input: string): string {
   return input
-    .replace(/\\?<br\\s*\\/?\\s*>/gi, "\n")
+    .replace(/\\?<br\s*\/?\s*>/gi, "\n")
     .replace(/\\([#*|])/g, "$1")
     .split(/\r?\n/)
     .map((line) => {
