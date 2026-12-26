@@ -49,7 +49,7 @@ assert.ok(teacherFunction.includes('console.error("AI material generation provid
 assert.ok(teacherPage.includes('createVersion('), "Teacher AI must save generated content as a versioned draft.");
 assert.ok(teacherPage.includes('requiresTeacherReview: true'), "Saved AI content must require teacher review.");
 assert.ok(teacherPage.includes('/teacher/content/'), "Teachers must be able to reopen saved AI content.");
-assert.ok(teacherPage.includes('generate.data.usage.remainingRequests'), "Teachers must see remaining daily generations.");
+assert.ok(teacherPage.includes('generate.data.usage.remainingRequests') && teacherPage.includes('generate.data.usage.resetAt'), "Teachers must see rolling 24-hour remaining generations and the quota reset time.");
 assert.ok(teacherPage.includes('"marking_feedback"') && teacherPage.includes('studentResponse: privateMarkingInput?.studentResponse'), "Teacher UI must submit marking source text only from its short-lived private ref.");
 assert.ok(teacherPage.includes('markingCriteria: privateMarkingInput?.markingCriteria') && teacherPage.includes('maxMarks: Number(maxMarks)'), "Teacher UI must submit optional marking criteria and maximum marks.");
 assert.ok(teacherPage.includes("markingInputRef.current = null") && teacherPage.includes("const safeDraftContext = request"), "Learner source text must be cleared after the request and excluded from saved mutation context.");
