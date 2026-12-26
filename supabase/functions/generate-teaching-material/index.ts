@@ -1,5 +1,5 @@
 import { withSupabase } from "npm:@supabase/server";
-import { extractTeacherAiOutput, validateMarkingFeedback } from "../_shared/teacher-ai-validation.mjs";
+import { extractTeacherAiOutput, normalizeBeginnerIntroductionLessonPlan, validateMarkingFeedback } from "../_shared/teacher-ai-validation.mjs";
 
 const ALLOWED_FORMATS = new Set(["lesson", "worksheet", "quiz", "lesson_plan", "differentiated_pack", "exam", "marking_feedback"]);
 const ALLOWED_LANGUAGES = new Set(["English", "Thai", "English and Thai"]);
@@ -290,7 +290,14 @@ export default {
         console.error("AI material generation provider returned invalid JSON", provider);
         return Response.json({ error: "The AI service returned an invalid response. Your attempt has been counted; please try again later.", code: "TEACHER_AI_INVALID_PROVIDER_RESPONSE", usage: reservedUsage }, { status: 502 });
       }
-      const outputText = extractTeacherAiOutput(provider, result);
+      let outputText = extractTeacherAiOutput(provider, result);
+      if (
+        format === "lesson_plan" &&
+        difficulty === "beginner" &&
+        /introduc(?:e|ing) yourself|self-introduction/i.test(topic)
+      ) {
+        outputText = normalizeBeginnerIntroductionLessonPlan(outputText);
+      }
 
       if (!outputText) {
         return Response.json({ error: "The AI service returned an empty draft. Your attempt has been counted; please try again.", code: "TEACHER_AI_EMPTY_PROVIDER_RESPONSE", usage: reservedUsage }, { status: 502 });
