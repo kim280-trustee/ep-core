@@ -550,6 +550,7 @@ export default function TeacherAIAssistantPage() {
               </select>
             </label>
             {generate.isError && <div role="alert" className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"><AlertCircle size={18} className="mt-0.5 shrink-0" /><span>{generate.error.message}</span></div>}
+            {generate.isError && currentUsage && <p className="text-xs text-slate-500" role="status">{t("teacherAI.aiUsage")} {currentUsage.usedLast24Hours} {t("teacherAI.of")} {currentUsage.dailyLimit} {t("teacherAI.used")} · {currentUsage.remainingRequests} {t("teacherAI.remaining")}{currentUsage.resetAt && <> · {t("teacherAI.resets")} {new Date(currentUsage.resetAt).toLocaleString()}</>}</p>}
             <button type="button" onClick={handleGenerate} disabled={
                 generate.isPending || !organizationId || !subject.trim() || !gradeLevel.trim() || !topic.trim() || !objective.trim() ||
                 !Number.isInteger(Number(durationMinutes)) || Number(durationMinutes) < 5 || Number(durationMinutes) > 240 ||
