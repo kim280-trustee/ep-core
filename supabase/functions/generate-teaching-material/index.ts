@@ -4,6 +4,16 @@ const ALLOWED_FORMATS = new Set(["lesson", "worksheet", "quiz", "lesson_plan", "
 const ALLOWED_LANGUAGES = new Set(["English", "Thai", "English and Thai"]);
 const ALLOWED_DIFFICULTIES = new Set(["beginner", "developing", "on_level", "stretch"]);
 
+// Marking feedback may contain learner work. Reject common direct identifiers before
+// any learner response is sent to an external AI provider.
+const STUDENT_IDENTIFIER_PATTERNS = [
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i,
+  /(?:\\+?66|0)[ -]?(?:[0-9][ -]?){8,9}/,
+  /\\b[0-9](?:[ -]?[0-9]){12}\\b/,
+  /\\b(?:student|school|national)\\s*(?:id|number|no\\.?)\\s*[:#-]?\\s*[A-Z0-9-]{3,}\\b/i,
+];
+
+
 export default {
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
     if (req.method !== "POST") {
@@ -56,6 +66,10 @@ export default {
         (format === "marking_feedback" && (!studentResponse || !Number.isFinite(maxMarks) || maxMarks <= 0 || maxMarks > 100))
       ) {
         return Response.json({ error: "Choose a supported material type, language and difficulty." }, { status: 400 });
+      }
+
+      if (format === "marking_feedback" && STUDENT_IDENTIFIER_PATTERNS.some((pattern) => pattern.test(studentResponse))) {
+        return Response.json({ error: "Remove names, email addresses, phone numbers and student identifiers from the response before requesting AI marking feedback." }, { status: 400 });
       }
 
       const { data: authData, error: authError } = await ctx.supabase.auth.getUser();
