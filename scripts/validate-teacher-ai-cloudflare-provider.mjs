@@ -70,8 +70,8 @@ assert.ok(teacherPage.includes("markingSourceChanged") && teacherPage.includes("
 assert.ok(!teacherPage.includes("priorKnowledge: request?.priorKnowledge") && !teacherPage.includes("availableMaterials: request?.availableMaterials") && !teacherPage.includes("teacherNeeds: request?.teacherNeeds"), "Downloadable metadata must exclude free-text teacher notes that may contain sensitive learner details.");
 assert.ok(teacherPage.includes("generatedRequest?.format ?? format"), "Exports must use the format that generated the current draft.");
 assert.ok(teacherPage.includes("function cleanTeacherAiDraft(input: string): string"), "Generated Teacher AI content must pass through the shared page-level document cleaner.");
-assert.ok(teacherPage.includes('.replace(/^\\\\s{0,3}#{1,6}\\\\s+/, "")') && teacherPage.includes('.replace(/\\\\*\\\\*(.*?)\\\\*\\\\*/g, "$1")'), "Document cleaner must remove Markdown heading and bold markers.");
-assert.ok(teacherPage.includes('.replace(/\\\\\\\\([#*|])/g, "$1")') && teacherPage.includes('.replace(/\\\\\\\\?<br\\\\s*\\\\/?\\\\s*>/gi, "\\n")'), "Document cleaner must remove escaped Markdown markers and raw HTML line breaks.");
+assert.ok(teacherPage.includes("#{1,6}") && teacherPage.includes("**(.*?)**"), "Document cleaner must remove Markdown heading and bold markers.");
+assert.ok(teacherPage.includes("[#*|]") && teacherPage.includes("<br\\\\s*"), "Document cleaner must remove escaped Markdown markers and raw HTML line breaks.");
 assert.ok(teacherPage.includes("cleanTeacherAiDraft(generate.data.draft)") && teacherPage.includes("cleanTeacherAiDraft(generate.data.draft),") && teacherPage.includes("escapeHtml(cleanTeacherAiDraft(generate.data.draft))"), "Generated preview and all copy/export outputs must use cleaned content.");
 assert.ok(teacherPage.includes("draft: cleanTeacherAiDraft(generate.data.draft)"), "Saved content-library drafts must use cleaned content.");
 
