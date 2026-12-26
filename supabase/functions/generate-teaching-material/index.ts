@@ -200,7 +200,7 @@ export default {
           "Include one brief formative check (about 3–5 minutes) as part of the timed lesson stages. It must be a quick exit ticket, oral check, or short learner demonstration, not a separate examination.",
           "Include measurable objectives, success criteria, materials, prior-knowledge assumptions, clear teacher actions, learner activities, checks for understanding, and practical differentiation.",
           "For language lessons, include useful model language, short examples, pair/group practice, likely errors and corrections, and classroom phrases when useful.",
-          "Use clear section headings and concise bullet lists. Do not use Markdown tables, LaTeX, escaped symbols, or decorative formatting. Keep the output complete but concise enough to finish without truncation.",
+          "Use clear section headings and concise bullet lists. Use plain classroom-ready text only: never write LaTeX, math delimiters, backslash commands, escaped characters, raw HTML, or decorative symbols. Write arrows as ordinary words such as 'becomes' or 'answer:'; write fill-in spaces as a short underline (______). Do not use Markdown tables, bold markers, asterisks, or heading hash marks. Keep the output complete but concise enough to finish without truncation.",
           "Respect the selected difficulty exactly as supplied. Do not silently relabel or change Beginner, Developing, On level, or Stretch."
         ] : []),
         ...(format === "lesson" ? ["For lessons, explain the concept, give worked examples, and include a short learner practice section."] : []),
