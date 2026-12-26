@@ -81,14 +81,17 @@ export default {
       }
 
       // Cloudflare Workers AI is the pilot default and shares credentials with Student AI Coach.
-      const provider = (Deno.env.get("AI_TEACHER_ASSISTANT_PROVIDER") || "cloudflare").toLowerCase();
+      const provider = (Deno.env.get("AI_TEACHER_ASSISTANT_PROVIDER") || "cloudflare").trim().toLowerCase();
       if (provider !== "cloudflare" && provider !== "openai") {
         return Response.json({ error: "The configured Teacher AI provider is not supported." }, { status: 503 });
       }
-      const cloudflareAccountId = provider === "cloudflare" ? Deno.env.get("CLOUDFLARE_ACCOUNT_ID") : null;
-      const apiKey = provider === "cloudflare"
+      const cloudflareAccountId = provider === "cloudflare"
+        ? Deno.env.get("CLOUDFLARE_ACCOUNT_ID")?.trim() || null
+        : null;
+      const configuredApiKey = provider === "cloudflare"
         ? Deno.env.get("CLOUDFLARE_API_TOKEN")
         : Deno.env.get("OPENAI_API_KEY");
+      const apiKey = configuredApiKey?.trim() || null;
       if (!apiKey || (provider === "cloudflare" && !cloudflareAccountId)) {
         const required = provider === "cloudflare"
           ? "CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN"
@@ -97,8 +100,8 @@ export default {
       }
 
       const model = provider === "cloudflare"
-        ? (Deno.env.get("CLOUDFLARE_AI_MODEL") || "@cf/google/gemma-4-26b-a4b-it")
-        : (Deno.env.get("OPENAI_MODEL") || "gpt-5.5");
+        ? (Deno.env.get("CLOUDFLARE_AI_MODEL")?.trim() || "@cf/google/gemma-4-26b-a4b-it")
+        : (Deno.env.get("OPENAI_MODEL")?.trim() || "gpt-5.5");
       // The database RPC maps auth.uid() to public.users.id, verifies active teacher membership
       // in this organization, and atomically reserves a slot in the server-enforced rolling quota.
       const { data: quotaRows, error: quotaError } = await ctx.supabase.rpc(

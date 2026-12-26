@@ -38,6 +38,7 @@ assert.ok(teacherFunction.includes('Your attempt has been counted') && teacherFu
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_PROVIDER'), "Teacher AI provider selection must remain server-side.");
 assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_ACCOUNT_ID")'), "Teacher AI must read the Cloudflare account ID server-side.");
 assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_API_TOKEN")'), "Teacher AI must read the Cloudflare token server-side.");
+assert.ok(teacherFunction.includes('configuredApiKey?.trim() || null') && teacherFunction.includes('Deno.env.get("CLOUDFLARE_ACCOUNT_ID")?.trim() || null'), "Provider credentials must be trimmed and blank values rejected.");
 assert.ok(teacherFunction.includes('@cf/google/gemma-4-26b-a4b-it'), "Teacher AI must default to the free-tier Gemma model.");
 assert.ok(teacherFunction.includes('https://api.cloudflare.com/client/v4/accounts/'), "Teacher AI must call the account-scoped Cloudflare endpoint.");
 assert.ok(teacherFunction.includes('chat_template_kwargs: { enable_thinking: false }'), "Teacher AI must disable model reasoning traces.");
