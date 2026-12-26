@@ -11,7 +11,10 @@ const [teacherFunction, teacherPage, quotaMigration, initialQuotaMigration] = aw
 ]);
 
 assert.ok(teacherFunction.includes('withSupabase({ auth: "user" }'), "Teacher AI must require an authenticated E&P user.");
+assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_ENABLED') && teacherFunction.includes('!== "true"'), "Teacher AI must preserve the administrator-controlled enable gate.");
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_DISABLED') && teacherFunction.includes('=== "true"'), "Teacher AI must retain its emergency pause.");
+assert.ok(teacherFunction.includes('AbortSignal.timeout(45_000)'), "Provider requests must have a bounded timeout.");
+assert.ok(teacherFunction.includes('Your attempt has been counted'), "Provider failures must explain that the reserved attempt is consumed.");
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_PROVIDER'), "Teacher AI provider selection must remain server-side.");
 assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_ACCOUNT_ID")'), "Teacher AI must read the Cloudflare account ID server-side.");
 assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_API_TOKEN")'), "Teacher AI must read the Cloudflare token server-side.");
@@ -29,6 +32,11 @@ assert.ok(teacherPage.includes('/teacher/content/'), "Teachers must be able to r
 assert.ok(teacherPage.includes('generate.data.usage.remainingRequests'), "Teachers must see remaining daily generations.");
 assert.ok(quotaMigration.includes('v_limit constant integer := 20'), "Teachers must receive 20 generations per rolling 24 hours.");
 assert.ok(quotaMigration.includes('pg_advisory_xact_lock'), "Concurrent teacher quota reservations must be serialized.");
+assert.ok(quotaMigration.includes('auth.uid()'), "Quota reservations must require an authenticated user.");
+assert.ok(quotaMigration.includes("cm.membership_type = 'teacher'") && quotaMigration.includes("cm.status = 'active'"), "Quota reservations must require active teacher membership.");
+assert.ok(quotaMigration.includes("u.created_at >= now() - interval '24 hours'"), "Quota must use a rolling 24-hour window.");
+assert.ok(quotaMigration.includes('cm.organization_id = p_organization_id'), "Teacher membership must be checked against the requested school.");
+assert.ok(quotaMigration.includes('u.tenant_id = v_tenant_id'), "Quota reservations must remain tenant-scoped.");
 assert.ok(quotaMigration.includes('revoke all on function public.reserve_learning_ai_generation(uuid, text) from public, anon'), "Quota RPC must not be executable by anonymous/public roles.");
 assert.ok(initialQuotaMigration.includes('revoke all on public.learning_ai_generation_usage from anon, authenticated'), "Usage metadata must remain inaccessible to client roles.");
 
