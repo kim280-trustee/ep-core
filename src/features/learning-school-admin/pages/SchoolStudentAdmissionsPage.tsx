@@ -211,11 +211,7 @@ export default function SchoolStudentAdmissionsPage() {
                     {" · "}{t("schoolAdmin.invitationExpires")} {new Date(invitation.expires_at).toLocaleDateString()}
                   </p>
                 </div>
-                {new Date(invitation.expires_at).getTime() <= Date.now() ? (
-                  <span className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
-                    {t("schoolAdmin.studentInvitationExpired")}
-                  </span>
-                ) : invitation.email_sent_at ? (
+                {invitation.email_sent_at ? (
                   <span className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">
                     {t("schoolAdmin.studentInvitationEmailSent")}
                   </span>
