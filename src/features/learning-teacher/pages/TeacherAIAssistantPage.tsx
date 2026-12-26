@@ -184,6 +184,11 @@ export default function TeacherAIAssistantPage() {
         languageCode: draftLanguage === "Thai" ? "th" : "en",
         createdBy: user.id,
       });
+      // Do not persist the learner's source response or teacher rubric with the saved draft.
+      // The generated feedback remains available for teacher review; source work is data-minimized.
+      const { studentResponse, markingCriteria, ...safeDraftContext } = request;
+      void studentResponse;
+      void markingCriteria;
       try {
         await learningContentService.createVersion({
           contentItemId: content.id,
@@ -192,7 +197,7 @@ export default function TeacherAIAssistantPage() {
           createdBy: user.id,
           body: {
             sections: [{ type: "text", title: "AI-generated draft", body: generatedDraft }],
-            aiDraftContext: request,
+            aiDraftContext: safeDraftContext,
             requiresTeacherReview: true,
           },
         });
