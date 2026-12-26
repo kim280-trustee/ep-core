@@ -180,7 +180,7 @@ export default function TeacherAIAssistantPage() {
         organizationId,
         code,
         title: title.slice(0, 180),
-        contentType: draftFormat === "worksheet" ? "worksheet" : draftFormat === "quiz" || draftFormat === "exam" ? "other" : "lesson",
+        contentType: draftFormat === "worksheet" ? "worksheet" : draftFormat === "quiz" || draftFormat === "exam" || draftFormat === "marking_feedback" ? "other" : "lesson",
         languageCode: draftLanguage === "Thai" ? "th" : "en",
         createdBy: user.id,
       });
