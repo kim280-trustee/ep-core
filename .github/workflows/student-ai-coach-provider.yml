@@ -6,6 +6,7 @@ on:
       - "supabase/functions/learning-student-ai-coach/**"
       - "src/features/learning-dashboard/pages/LearningAICoachPage.tsx"
       - "supabase/migrations/20261018030000_learning_student_ai_coach.sql"
+      - "supabase/migrations/20261223100000_increase_student_ai_coach_quota_to_8.sql"
       - "scripts/validate-student-ai-coach-provider.mjs"
       - ".github/workflows/student-ai-coach-provider.yml"
   push:
