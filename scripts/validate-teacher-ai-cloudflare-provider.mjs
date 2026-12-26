@@ -34,7 +34,7 @@ assert.ok(teacherFunction.includes('withSupabase({ auth: "user" }'), "Teacher AI
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_ENABLED') && teacherFunction.includes('!== "true"'), "Teacher AI must preserve the administrator-controlled enable gate.");
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_DISABLED') && teacherFunction.includes('=== "true"'), "Teacher AI must retain its emergency pause.");
 assert.ok(teacherFunction.includes('AbortSignal.timeout(45_000)'), "Provider requests must have a bounded timeout.");
-assert.ok(teacherFunction.includes('Your attempt has been counted'), "Provider failures must explain that the reserved attempt is consumed.");
+assert.ok(teacherFunction.includes('Your attempt has been counted') && teacherFunction.includes("quotaReserved = true"), "Every failure after quota reservation must explain that the reserved attempt is consumed.");
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_PROVIDER'), "Teacher AI provider selection must remain server-side.");
 assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_ACCOUNT_ID")'), "Teacher AI must read the Cloudflare account ID server-side.");
 assert.ok(teacherFunction.includes('Deno.env.get("CLOUDFLARE_API_TOKEN")'), "Teacher AI must read the Cloudflare token server-side.");

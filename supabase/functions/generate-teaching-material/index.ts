@@ -11,6 +11,7 @@ export default {
       return Response.json({ error: "Method not allowed" }, { status: 405 });
     }
 
+    let quotaReserved = false;
     try {
       const body = await req.json();
       const organizationId = typeof body.organizationId === "string" ? body.organizationId.trim() : "";
@@ -135,6 +136,7 @@ export default {
           },
         }, { status: 429 });
       }
+      quotaReserved = true;
 
       const instructions = [
         "You are an assistant for a professional school teacher.",
@@ -219,7 +221,7 @@ export default {
       if (!response.ok) {
         // Provider response bodies may echo prompts; log only provider and status.
         console.error("AI material generation provider error", provider, response.status);
-        return Response.json({ error: "The AI service could not generate a draft right now. Try again later." }, { status: 502 });
+        return Response.json({ error: "The AI service could not generate a draft right now. Your attempt has been counted; try again later." }, { status: 502 });
       }
 
       let result: Record<string, any>;
@@ -232,7 +234,7 @@ export default {
       const outputText = extractTeacherAiOutput(provider, result);
 
       if (!outputText) {
-        return Response.json({ error: "The AI service returned an empty draft. Please try again." }, { status: 502 });
+        return Response.json({ error: "The AI service returned an empty draft. Your attempt has been counted; please try again." }, { status: 502 });
       }
       const outputTruncated = provider === "cloudflare"
         ? result.choices?.[0]?.finish_reason === "length"
@@ -252,7 +254,9 @@ export default {
       });
     } catch {
       console.error("AI material generation request failed");
-      return Response.json({ error: "The draft could not be generated. Check the request and try again." }, { status: 400 });
+      return quotaReserved
+        ? Response.json({ error: "The draft could not be generated. Your attempt has been counted; try again later." }, { status: 502 })
+        : Response.json({ error: "The draft could not be generated. Check the request and try again." }, { status: 400 });
     }
   }),
 };

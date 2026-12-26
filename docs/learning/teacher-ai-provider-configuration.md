@@ -26,7 +26,7 @@ OpenAI remains available only when `AI_TEACHER_ASSISTANT_PROVIDER=openai` and a 
 ## Security and workflow
 
 - Requests require an authenticated E&P user and an active teacher assignment in the selected school.
-- The database atomically enforces 20 generation attempts per teacher in a rolling 24-hour window; client-supplied limits are ignored. A reserved attempt is counted even if the provider times out or fails, preventing unlimited retries from bypassing the cap.
+- The database atomically enforces 20 generation attempts per teacher in a rolling 24-hour window; client-supplied limits are ignored. A reserved attempt is counted even if the provider times out, fails, returns invalid JSON or produces an empty response; the interface explains when an attempt has been consumed.
 - Usage records contain minimal metadata only, not prompts or generated drafts.
 - Provider error response bodies are never written to logs.
 - The Teacher AI interface includes a marking-feedback workflow with anonymous response, optional criteria and maximum marks. Server-side checks reject common direct identifiers in both response and criteria, including email addresses, Thai phone numbers, 13-digit identifiers, and common English/Thai student-ID or name labels. Pattern checks cannot guarantee that all identifying information is detected; teachers must still review and anonymize student work before sending it to an external provider. Suggested marks and feedback are never automatic final grades.
