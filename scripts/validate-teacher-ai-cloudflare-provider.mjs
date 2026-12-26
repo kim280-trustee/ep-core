@@ -1,8 +1,19 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { validateMarkingFeedback } from "../supabase/functions/_shared/teacher-ai-validation.mjs";
 
 const read = (path) => readFile(resolve(process.cwd(), path), "utf8");
+
+assert.equal(validateMarkingFeedback({ format: "lesson", studentResponse: "", markingCriteria: "", maxMarks: 0 }), null, "Non-marking formats must not require marking fields.");
+assert.equal(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "A learner answer", markingCriteria: "", maxMarks: 10 }), null, "An anonymized response and valid maximum must pass.");
+assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "", markingCriteria: "", maxMarks: 10 }), "Marking feedback must require a learner response.");
+assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "A learner answer", markingCriteria: "", maxMarks: 10.5 }), "Fractional maximum marks must be rejected.");
+assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "A learner answer", markingCriteria: "", maxMarks: 101 }), "Maximum marks above 100 must be rejected.");
+assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "Contact me at learner@example.com", markingCriteria: "", maxMarks: 10 }), "Email addresses must be rejected.");
+assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "Call 0812345678", markingCriteria: "", maxMarks: 10 }), "Thai phone numbers must be rejected.");
+assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "National number 1234567890123", markingCriteria: "", maxMarks: 10 }), "Thirteen-digit national identifiers must be rejected.");
+assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "Student ID: M1-1234", markingCriteria: "", maxMarks: 10 }), "Explicit student identifiers must be rejected.");
 const [teacherFunction, teacherPage, quotaMigration, initialQuotaMigration] = await Promise.all([
   read("supabase/functions/generate-teaching-material/index.ts"),
   read("src/features/learning-teacher/pages/TeacherAIAssistantPage.tsx"),
@@ -22,7 +33,7 @@ assert.ok(teacherFunction.includes('@cf/google/gemma-4-26b-a4b-it'), "Teacher AI
 assert.ok(teacherFunction.includes('https://api.cloudflare.com/client/v4/accounts/'), "Teacher AI must call the account-scoped Cloudflare endpoint.");
 assert.ok(teacherFunction.includes('chat_template_kwargs: { enable_thinking: false }'), "Teacher AI must disable model reasoning traces.");
 assert.ok(teacherFunction.includes('result.choices?.[0]?.message?.content'), "Teacher AI must parse chat-completion responses.");
-assert.ok(teacherFunction.includes('STUDENT_IDENTIFIER_PATTERNS.some') && teacherFunction.includes('markingCriteria'), "Marking feedback must reject common direct identifiers.");
+assert.ok(teacherFunction.includes("validateMarkingFeedback") && teacherFunction.includes("markingValidationError"), "Marking feedback must use the shared tested validation helper.");
 assert.ok(teacherFunction.includes('reserve_learning_ai_generation'), "Teacher AI must reserve usage server-side.");
 assert.ok(teacherFunction.includes('requiresTeacherReview: true'), "Generated material must remain a teacher-reviewed draft.");
 assert.ok(teacherFunction.includes('console.error("AI material generation provider error", provider, response.status)') && teacherFunction.includes('console.error("AI material generation request failed")'), "Provider errors must not log response bodies.");
