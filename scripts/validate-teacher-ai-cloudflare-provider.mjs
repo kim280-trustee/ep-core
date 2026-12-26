@@ -18,15 +18,15 @@ const faultyBeginnerIntroductionOutput = [
   "• My name is - .",
   "[Pack 3: Stretch]",
   "• My favorite color is - .",
-].join("\\n");
+].join("\n");
 const repairedBeginnerIntroductionOutput = normalizeBeginnerIntroductionLessonPlan(faultyBeginnerIntroductionOutput);
-assert.match(repairedBeginnerIntroductionOutput, /Hello, my name is \\[Name\\]\\. I am \\[Age\\] years old\\./, "The warm-up model must ask learners for their age, not repeat their name.");
-assert.match(repairedBeginnerIntroductionOutput, /My name is - __________\\./, "Name frames must contain a visible answer line.");
-assert.match(repairedBeginnerIntroductionOutput, /I am - __________ years old\\./, "Age frames must retain the years-old suffix and contain a visible answer line.");
-assert.match(repairedBeginnerIntroductionOutput, /I am - __________\\. \\(Write your own nationality\\.\\)/, "Nationality frames must ask for the learner's own nationality.");
-assert.doesNotMatch(repairedBeginnerIntroductionOutput, /Thai \\/ English/i, "Nationality must not be offered as interchangeable choices.");
-assert.match(repairedBeginnerIntroductionOutput, /My hobby is - __________\\. \\(e\\.g\\., playing football \\/ reading\\)/, "Hobby frames must retain their examples and provide an answer line.");
-assert.match(repairedBeginnerIntroductionOutput, /My favorite color is - __________\\./, "Stretch frames must also contain visible answer lines.");
+assert.match(repairedBeginnerIntroductionOutput, /Hello, my name is \[Name\]\. I am \[Age\] years old\./, "The warm-up model must ask learners for their age, not repeat their name.");
+assert.match(repairedBeginnerIntroductionOutput, /My name is - __________\./, "Name frames must contain a visible answer line.");
+assert.match(repairedBeginnerIntroductionOutput, /I am - __________ years old\./, "Age frames must retain the years-old suffix and contain a visible answer line.");
+assert.match(repairedBeginnerIntroductionOutput, /I am - __________\. \(Write your own nationality\.\)/, "Nationality frames must ask for the learner's own nationality.");
+assert.doesNotMatch(repairedBeginnerIntroductionOutput, /Thai \/ English/i, "Nationality must not be offered as interchangeable choices.");
+assert.match(repairedBeginnerIntroductionOutput, /My hobby is - __________\. \(e\.g\., playing football \/ reading\)/, "Hobby frames must retain their examples and provide an answer line.");
+assert.match(repairedBeginnerIntroductionOutput, /My favorite color is - __________\./, "Stretch frames must also contain visible answer lines.");
 assert.equal(normalizeBeginnerIntroductionLessonPlan(repairedBeginnerIntroductionOutput), repairedBeginnerIntroductionOutput, "Output normalization must be idempotent.");
 assert.equal(normalizeBeginnerIntroductionLessonPlan("A worksheet with I am - ."), "A worksheet with I am - .", "Unrelated material must remain unchanged.");
 
