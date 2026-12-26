@@ -14,11 +14,33 @@ export default {
     let quotaReserved = false;
     let reservedUsage: { usedLast24Hours: number; dailyLimit: number; remainingRequests: number; resetAt: string | null } | null = null;
     try {
-      // Bound request memory before parsing; learner work is accepted only within the field limits below.
-      const requestBody = await req.text();
-      if (new TextEncoder().encode(requestBody).byteLength > 64 * 1024) {
-        return Response.json({ error: "The request is too large. Shorten the teaching material request and try again.", code: "TEACHER_AI_REQUEST_TOO_LARGE" }, { status: 413 });
+      // Enforce the byte cap while streaming so oversized bodies are never fully buffered.
+      const reader = req.body?.getReader();
+      const bodyChunks: Uint8Array[] = [];
+      let bodyBytes = 0;
+      if (reader) {
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            bodyBytes += value.byteLength;
+            if (bodyBytes > 64 * 1024) {
+              await reader.cancel();
+              return Response.json({ error: "The request is too large. Shorten the teaching material request and try again.", code: "TEACHER_AI_REQUEST_TOO_LARGE" }, { status: 413 });
+            }
+            bodyChunks.push(value);
+          }
+        } finally {
+          reader.releaseLock();
+        }
       }
+      const bodyBytesBuffer = new Uint8Array(bodyBytes);
+      let bodyOffset = 0;
+      for (const chunk of bodyChunks) {
+        bodyBytesBuffer.set(chunk, bodyOffset);
+        bodyOffset += chunk.byteLength;
+      }
+      const requestBody = new TextDecoder().decode(bodyBytesBuffer);
       const body = JSON.parse(requestBody);
       const organizationId = typeof body.organizationId === "string" ? body.organizationId.trim() : "";
       const subject = typeof body.subject === "string" ? body.subject.trim() : "";
