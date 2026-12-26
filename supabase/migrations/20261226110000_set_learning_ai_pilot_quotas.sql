@@ -1,7 +1,7 @@
 begin;
 
--- Update the pilot quotas without editing historical migrations.
--- Both reservations remain authenticated, membership-checked and serialized.
+-- Update pilot quotas without editing historical migrations.
+-- Reservations remain authenticated, membership-checked and serialized.
 create or replace function public.reserve_learning_ai_generation(
   p_organization_id uuid,
   p_model text
@@ -89,8 +89,6 @@ $function$;
 revoke all on function public.reserve_learning_ai_generation(uuid, text) from public, anon;
 grant execute on function public.reserve_learning_ai_generation(uuid, text) to authenticated;
 
-commit;
-
 create or replace function public.reserve_learning_student_ai_coach(
   p_organization_id uuid,
   p_model text
@@ -177,7 +175,5 @@ $function$;
 
 revoke all on function public.reserve_learning_student_ai_coach(uuid, text) from public, anon;
 grant execute on function public.reserve_learning_student_ai_coach(uuid, text) to authenticated;
-
-commit;
 
 commit;
