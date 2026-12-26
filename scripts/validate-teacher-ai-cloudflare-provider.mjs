@@ -19,10 +19,10 @@ assert.ok(teacherFunction.includes('@cf/google/gemma-4-26b-a4b-it'), "Teacher AI
 assert.ok(teacherFunction.includes('https://api.cloudflare.com/client/v4/accounts/'), "Teacher AI must call the account-scoped Cloudflare endpoint.");
 assert.ok(teacherFunction.includes('chat_template_kwargs: { enable_thinking: false }'), "Teacher AI must disable model reasoning traces.");
 assert.ok(teacherFunction.includes('result.choices?.[0]?.message?.content'), "Teacher AI must parse chat-completion responses.");
-assert.ok(teacherFunction.includes('STUDENT_IDENTIFIER_PATTERNS.some'), "Marking feedback must reject common direct identifiers.");
+assert.ok(teacherFunction.includes('STUDENT_IDENTIFIER_PATTERNS.some') && teacherFunction.includes('markingCriteria'), "Marking feedback must reject common direct identifiers.");
 assert.ok(teacherFunction.includes('reserve_learning_ai_generation'), "Teacher AI must reserve usage server-side.");
 assert.ok(teacherFunction.includes('requiresTeacherReview: true'), "Generated material must remain a teacher-reviewed draft.");
-assert.ok(teacherFunction.includes('console.error("AI material generation provider error", provider, response.status)'), "Provider errors must not log response bodies.");
+assert.ok(teacherFunction.includes('console.error("AI material generation provider error", provider, response.status)') && teacherFunction.includes('console.error("AI material generation request failed")'), "Provider errors must not log response bodies.");
 assert.ok(teacherPage.includes('createVersion('), "Teacher AI must save generated content as a versioned draft.");
 assert.ok(teacherPage.includes('requiresTeacherReview: true'), "Saved AI content must require teacher review.");
 assert.ok(teacherPage.includes('/teacher/content/'), "Teachers must be able to reopen saved AI content.");
