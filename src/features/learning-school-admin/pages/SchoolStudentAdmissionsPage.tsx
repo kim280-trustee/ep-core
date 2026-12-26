@@ -24,6 +24,7 @@ export default function SchoolStudentAdmissionsPage() {
   const [studentEmail, setStudentEmail] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [notice, setNotice] = useState("");
+  const [pendingInvitationId, setPendingInvitationId] = useState("");
 
   const organizationsQuery = useQuery({
     queryKey: ["school-admin", "organizations", user?.id],
@@ -50,10 +51,12 @@ export default function SchoolStudentAdmissionsPage() {
         classGroupId,
         studentName: studentName.trim(),
         studentEmail: studentEmail.trim().toLowerCase(),
+        ...(pendingInvitationId ? { invitationId: pendingInvitationId } : {}),
       });
     },
     onSuccess: async (result) => {
       setErrorMessage("");
+      setPendingInvitationId("");
       setNotice(result.sent
         ? t("schoolAdmin.studentInvitationSent")
         : t("schoolAdmin.studentInvitationUnconfirmed"));
@@ -63,7 +66,9 @@ export default function SchoolStudentAdmissionsPage() {
     },
     onError: (error) => {
       setNotice("");
-      setErrorMessage(error instanceof Error && error.message ? error.message : t("admissionsUi.invitationFailed"));
+      const invitationError = error as Error & { invitationId?: string };
+      if (invitationError.invitationId) setPendingInvitationId(invitationError.invitationId);
+      setErrorMessage(invitationError.message || t("admissionsUi.invitationFailed"));
     },
   });
 
@@ -86,6 +91,7 @@ export default function SchoolStudentAdmissionsPage() {
       </header>
 
       {errorMessage && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errorMessage}</div>}
+      {pendingInvitationId && <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">{t("schoolAdmin.studentInvitationRetryDescription")}</div>}
       {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{notice}</div>}
       {organizationsQuery.isError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{t("schoolAdmin.schoolListError")} {t("schoolAdmin.refreshAndRetry")}</div>}
 
@@ -94,29 +100,29 @@ export default function SchoolStudentAdmissionsPage() {
         <p className="mt-1 text-sm text-slate-500">{t("schoolAdmin.invitationExpiry")}</p>
         <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); setErrorMessage(""); setNotice(""); void inviteMutation.mutateAsync().catch(() => undefined); }}>
           <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.schoolOrganization")}
-            <select className={fieldClass} value={organizationId} onChange={(event) => { setSelectedOrganizationId(event.target.value); setClassGroupId(""); setErrorMessage(""); setNotice(""); }} required>
+            <select className={fieldClass} value={organizationId} disabled={Boolean(pendingInvitationId)} onChange={(event) => { setSelectedOrganizationId(event.target.value); setClassGroupId(""); setErrorMessage(""); setNotice(""); }} required>
               <option value="">{t("schoolAdmin.selectSchool")}</option>
               {organizations.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </label>
           <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.class")}
-            <select className={fieldClass} value={classGroupId} onChange={(event) => setClassGroupId(event.target.value)} required>
+            <select className={fieldClass} value={classGroupId} disabled={Boolean(pendingInvitationId)} onChange={(event) => setClassGroupId(event.target.value)} required>
               <option value="">{t("schoolAdmin.selectActiveClass")}</option>
               {classes.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </label>
           <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.studentFullName")}
-            <input className={fieldClass} value={studentName} onChange={(event) => setStudentName(event.target.value)} maxLength={120} autoComplete="name" required />
+            <input className={fieldClass} value={studentName} readOnly={Boolean(pendingInvitationId)} onChange={(event) => setStudentName(event.target.value)} maxLength={120} autoComplete="name" required />
           </label>
           <label className="text-sm font-medium text-slate-700">{t("schoolAdmin.studentEmail")}
-            <input className={fieldClass} type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} maxLength={254} autoComplete="email" required />
+            <input className={fieldClass} type="email" value={studentEmail} readOnly={Boolean(pendingInvitationId)} onChange={(event) => setStudentEmail(event.target.value)} maxLength={254} autoComplete="email" required />
           </label>
           <div className="sm:col-span-2">
             {classesQuery.isPending && <p className="mb-3 text-sm text-slate-500">{t("schoolAdmin.loadingClasses")}</p>}
             {classesQuery.isError && <p role="alert" className="mb-3 text-sm text-red-700">{t("schoolAdmin.classesLoadError")}</p>}
             {!classesQuery.isPending && !classesQuery.isError && classes.length === 0 && <p className="mb-3 text-sm text-amber-800">{t("schoolAdmin.createClassFirst")}</p>}
             <button className={buttonClass} type="submit" disabled={inviteMutation.isPending || classesQuery.isPending || !classes.length || !organizationId || !classes.some((item) => item.id === classGroupId)}>
-              {inviteMutation.isPending ? t("schoolAdmin.sendingInvitation") : t("schoolAdmin.sendInvitation")}
+              {inviteMutation.isPending ? t("schoolAdmin.sendingInvitation") : pendingInvitationId ? t("schoolAdmin.retryStudentInvitation") : t("schoolAdmin.sendInvitation")}
             </button>
           </div>
         </form>

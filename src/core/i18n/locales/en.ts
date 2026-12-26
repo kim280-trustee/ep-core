@@ -2699,6 +2699,8 @@ export const en = {
     studentFullName: "Student full name",
     studentInvitationSent: "Student invitation sent.",
     studentInvitationUnconfirmed: "The student invitation was created, but delivery could not be confirmed.",
+    retryStudentInvitation: "Retry invitation email",
+    studentInvitationRetryDescription: "The student invitation is saved, but the email was not delivered. Retry to send the same invitation without creating a duplicate.",
     suspended: "Suspended",
     teacher: "Teacher",
     teachersAssigned: "Teachers assigned",

@@ -116,22 +116,35 @@ export const learningSchoolAdminRepository = {
   },
 
   async listEligibleUsers(organizationId: string, tenantId: string): Promise<SchoolAdminUser[]> {
-    const memberships = await fetchAllPages(supabase
-      .from("organization_memberships")
-      .select("user_id")
-      .eq("organization_id", organizationId)
-      .eq("status", "active"));
+    const [memberships, profiles] = await Promise.all([
+      fetchAllPages(supabase
+        .from("organization_memberships")
+        .select("organization_id,user_id")
+        .eq("tenant_id", tenantId)
+        .eq("status", "active")),
+      fetchAllPages(supabase
+        .from("users")
+        .select("id,name,email,auth_user_id")
+        .eq("tenant_id", tenantId)
+        .not("auth_user_id", "is", null)
+        .order("name", { ascending: true })),
+    ]);
 
-    const userIds = [...new Set((memberships ?? []).map((item) => item.user_id))];
-    if (!userIds.length) return [];
+    const organizationsByUser = new Map<string, Set<string>>();
+    for (const membership of memberships) {
+      const organizations = organizationsByUser.get(membership.user_id) ?? new Set<string>();
+      organizations.add(membership.organization_id);
+      organizationsByUser.set(membership.user_id, organizations);
+    }
 
-    const data = await fetchByIdBatches(userIds, (batch) => fetchAllPages(supabase
-      .from("users")
-      .select("id,name,email")
-      .eq("tenant_id", tenantId)
-      .in("id", batch)
-      .order("name", { ascending: true })));
-    return (data as UserRow[]).map(mapUser);
+    // Include accounts attached to this school and authenticated accounts not
+    // yet attached to any organization. Exclude accounts assigned elsewhere.
+    return (profiles as UserRow[])
+      .filter((profile) => {
+        const organizations = organizationsByUser.get(profile.id);
+        return !organizations?.size || organizations.has(organizationId);
+      })
+      .map(mapUser);
   },
 
   async setStaffMembershipStatus(membershipId: string, status: SchoolStaffMembershipStatus): Promise<boolean> {

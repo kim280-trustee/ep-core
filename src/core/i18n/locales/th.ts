@@ -2696,6 +2696,8 @@ export const th = {
     studentFullName: "ชื่อและนามสกุลนักเรียน",
     studentInvitationSent: "ส่งคำเชิญนักเรียนแล้ว",
     studentInvitationUnconfirmed: "สร้างคำเชิญนักเรียนแล้ว แต่ยังไม่สามารถยืนยันการส่งได้",
+    retryStudentInvitation: "ลองส่งอีเมลคำเชิญอีกครั้ง",
+    studentInvitationRetryDescription: "บันทึกคำเชิญนักเรียนแล้ว แต่อีเมลยังไม่ถูกส่ง โปรดลองส่งคำเชิญเดิมอีกครั้งโดยไม่สร้างรายการซ้ำ",
     suspended: "ระงับการใช้งาน",
     teacher: "ครู",
     teachersAssigned: "ครูที่ได้รับมอบหมาย",

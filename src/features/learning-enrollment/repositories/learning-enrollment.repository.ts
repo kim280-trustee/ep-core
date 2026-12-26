@@ -80,11 +80,28 @@ export const learningEnrollmentRepository = {
     const { error } = await supabase.from("learning_class_memberships").update({status:"inactive"}).eq("id",id);
     if (error) throw error;
   },
-  async inviteStudent(input: { organizationId: string; classGroupId: string; studentEmail: string; studentName: string }) {
+  async inviteStudent(input: { organizationId?: string; classGroupId?: string; studentEmail?: string; studentName?: string; invitationId?: string }) {
     const { data, error } = await supabase.functions.invoke("invite-student", { body: input });
-    if (error) throw error;
-    if (data?.error) throw new Error(data.error);
-    return data as { invitationId: string; sent: boolean };
+    if (error) {
+      const context = (error as Error & { context?: unknown }).context;
+      let payload: { error?: string; invitationId?: string } = {};
+      if (context instanceof Response) {
+        try {
+          payload = await context.clone().json() as typeof payload;
+        } catch {
+          // Fall back to the Supabase Functions error when no JSON body exists.
+        }
+      }
+      const failure = new Error(payload.error || error.message || "Student invitation failed") as Error & { invitationId?: string };
+      if (payload.invitationId) failure.invitationId = payload.invitationId;
+      throw failure;
+    }
+    if (data?.error) {
+      const failure = new Error(String(data.error)) as Error & { invitationId?: string };
+      if (typeof data.invitationId === "string") failure.invitationId = data.invitationId;
+      throw failure;
+    }
+    return data as { invitationId: string; sent: boolean; retryable?: boolean };
   },
   async acceptStudentInvitation(invitationId: string) {
     const { data, error } = await supabase.rpc("accept_learning_student_invitation", { p_invitation_id: invitationId });
