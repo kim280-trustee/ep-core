@@ -66,7 +66,7 @@ export default {
         return Response.json({ error: "Choose a supported material type, language and difficulty." }, { status: 400 });
       }
 
-      if (format === "marking_feedback" && STUDENT_IDENTIFIER_PATTERNS.some((pattern) => pattern.test(studentResponse))) {
+      if (format === "marking_feedback" && STUDENT_IDENTIFIER_PATTERNS.some((pattern) => pattern.test(`${studentResponse}\n${markingCriteria}`))) {
         return Response.json({ error: "Remove names, email addresses, phone numbers and student identifiers from the response before requesting AI marking feedback." }, { status: 400 });
       }
 
@@ -245,8 +245,8 @@ export default {
           resetAt: typeof quota.reset_at === "string" ? quota.reset_at : null,
         },
       });
-    } catch (error) {
-      console.error("AI material generation request failed", error);
+    } catch {
+      console.error("AI material generation request failed");
       return Response.json({ error: "The draft could not be generated. Check the request and try again." }, { status: 400 });
     }
   }),
