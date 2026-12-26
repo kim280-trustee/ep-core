@@ -115,36 +115,16 @@ export const learningSchoolAdminRepository = {
     return [...profiles.values()].sort((a, b) => a.name.localeCompare(b.name));
   },
 
-  async listEligibleUsers(organizationId: string, tenantId: string): Promise<SchoolAdminUser[]> {
-    const [memberships, profiles] = await Promise.all([
-      fetchAllPages(supabase
-        .from("organization_memberships")
-        .select("organization_id,user_id")
-        .eq("tenant_id", tenantId)
-        .eq("status", "active")),
-      fetchAllPages(supabase
-        .from("users")
-        .select("id,name,email,auth_user_id")
-        .eq("tenant_id", tenantId)
-        .not("auth_user_id", "is", null)
-        .order("name", { ascending: true })),
-    ]);
-
-    const organizationsByUser = new Map<string, Set<string>>();
-    for (const membership of memberships) {
-      const organizations = organizationsByUser.get(membership.user_id) ?? new Set<string>();
-      organizations.add(membership.organization_id);
-      organizationsByUser.set(membership.user_id, organizations);
-    }
-
-    // Include accounts attached to this school and authenticated accounts not
-    // yet attached to any organization. Exclude accounts assigned elsewhere.
-    return (profiles as UserRow[])
-      .filter((profile) => {
-        const organizations = organizationsByUser.get(profile.id);
-        return !organizations?.size || organizations.has(organizationId);
-      })
-      .map(mapUser);
+  async listEligibleUsers(organizationId: string): Promise<SchoolAdminUser[]> {
+    const { data, error } = await supabase.rpc("list_learning_school_eligible_accounts", {
+      p_organization_id: organizationId,
+    });
+    if (error) throw error;
+    return (data ?? []).map((row) => ({
+      id: row.id,
+      name: row.name || "Unnamed user",
+      email: row.email || "",
+    }));
   },
 
   async setStaffMembershipStatus(membershipId: string, status: SchoolStaffMembershipStatus): Promise<boolean> {

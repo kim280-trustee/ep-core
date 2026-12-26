@@ -5630,6 +5630,10 @@ export type Database = {
         Args: { target_organization_id: string }
         Returns: boolean
       }
+      list_learning_school_eligible_accounts: {
+        Args: { p_organization_id: string }
+        Returns: { email: string; id: string; name: string }[]
+      }
       learning_current_user_id: { Args: never; Returns: string }
       learning_teacher_can_view_student: {
         Args: { target_user_id: string }
