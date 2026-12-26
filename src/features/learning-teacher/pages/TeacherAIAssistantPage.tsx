@@ -154,6 +154,7 @@ export default function TeacherAIAssistantPage() {
             : details?.code === "TEACHER_AI_DISABLED" || details?.code === "TEACHER_AI_PAUSED" ? t("teacherAI.disabled")
             : details?.code === "TEACHER_AI_NOT_CONFIGURED" || details?.code === "TEACHER_AI_PROVIDER_UNSUPPORTED" ? t("teacherAI.notConfigured")
             : details?.code === "TEACHER_ASSIGNMENT_REQUIRED" ? t("teacherAI.teacherAccessRequired")
+            : details?.code === "TEACHER_AI_REQUEST_TOO_LARGE" ? t("teacherAI.requestTooLarge")
             : details?.code === "TEACHER_AI_PROVIDER_TIMEOUT" ? t("teacherAI.providerTimeout")
             : details?.code === "TEACHER_AI_INVALID_PROVIDER_RESPONSE" || details?.code === "TEACHER_AI_EMPTY_PROVIDER_RESPONSE" ? t("teacherAI.providerInvalidResponse")
             : details?.code === "TEACHER_AI_PROVIDER_ERROR" || details?.code === "TEACHER_AI_GENERATION_FAILED" ? t("teacherAI.providerError")
