@@ -19,6 +19,9 @@ assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse:
 assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "National number 1234567890123", markingCriteria: "", maxMarks: 10 }), "Thirteen-digit national identifiers must be rejected.");
 assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "Student ID: M1-1234", markingCriteria: "", maxMarks: 10 }), "Explicit student identifiers must be rejected.");
 assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "A learner answer", markingCriteria: "Teacher contact: staff@example.com", maxMarks: 10 }), "Identifiers in marking criteria must also be rejected.");
+assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "ชื่อ-นามสกุล: สมชาย ใจดี", markingCriteria: "", maxMarks: 10 }), "Thai learner-name labels must be rejected.");
+assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "รหัสนักเรียน: M1-1234", markingCriteria: "", maxMarks: 10 }), "Thai student-ID labels must be rejected.");
+assert.ok(validateMarkingFeedback({ format: "marking_feedback", studentResponse: "   ", markingCriteria: "", maxMarks: 10 }), "Whitespace-only learner responses must be rejected.");
 const [teacherFunction, teacherPage, quotaMigration, initialQuotaMigration, teacherValidation] = await Promise.all([
   read("supabase/functions/generate-teaching-material/index.ts"),
   read("src/features/learning-teacher/pages/TeacherAIAssistantPage.tsx"),
