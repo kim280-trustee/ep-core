@@ -15,3 +15,22 @@ export function validateMarkingFeedback({ format, studentResponse, markingCriter
   }
   return null;
 }
+export function extractTeacherAiOutput(provider, result) {
+  if (provider === "cloudflare") {
+    return typeof result?.choices?.[0]?.message?.content === "string"
+      ? result.choices[0].message.content.trim()
+      : "";
+  }
+  if (provider === "openai") {
+    return Array.isArray(result?.output)
+      ? result.output
+          .filter((item) => item?.type === "message")
+          .flatMap((item) => item.content ?? [])
+          .filter((item) => item?.type === "output_text")
+          .map((item) => typeof item.text === "string" ? item.text : "")
+          .join("\n")
+          .trim()
+      : "";
+  }
+  return "";
+}
