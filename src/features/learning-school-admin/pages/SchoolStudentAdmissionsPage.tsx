@@ -171,14 +171,20 @@ export default function SchoolStudentAdmissionsPage() {
                     {" · "}{t("schoolAdmin.invitationExpires")} {new Date(invitation.expires_at).toLocaleDateString()}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  className={buttonClass}
-                  disabled={retryInvitationMutation.isPending}
-                  onClick={() => retryInvitationMutation.mutate(invitation.id)}
-                >
-                  {retryInvitationMutation.isPending ? t("schoolAdmin.sendingInvitation") : t("schoolAdmin.retryStudentInvitation")}
-                </button>
+                {invitation.email_sent_at ? (
+                  <span className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">
+                    {t("schoolAdmin.studentInvitationEmailSent")}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className={buttonClass}
+                    disabled={retryInvitationMutation.isPending}
+                    onClick={() => retryInvitationMutation.mutate(invitation.id)}
+                  >
+                    {retryInvitationMutation.isPending ? t("schoolAdmin.sendingInvitation") : t("schoolAdmin.retryStudentInvitation")}
+                  </button>
+                )}
               </div>
             ))}
           </div>
