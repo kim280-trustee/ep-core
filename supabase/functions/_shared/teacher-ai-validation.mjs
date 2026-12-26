@@ -52,20 +52,20 @@ export function normalizeBeginnerIntroductionLessonPlan(input) {
     (_line, newline, indentation, starter, rawRemainder) => {
       const remainder = String(rawRemainder ?? "").trim();
       if (/^(?:\.\s*)?\((?:Nationality|Thai|English)(?:\s*\/\s*(?:Thai|English))*\)/i.test(remainder)) {
-        return newline + indentation + starter + " - __________. (Write your own nationality.)";
+        return newline + indentation + starter.trimEnd() + " - __________. (Write your own nationality.)";
       }
       if (!remainder || remainder === "." || /^years old\b/i.test(remainder) || /^\./.test(remainder) || /^\(/.test(remainder)) {
         const suffix = remainder.replace(/^\.\s*/, "");
-        return newline + indentation + starter + " - __________" +
+        return newline + indentation + starter.trimEnd() + " - __________" +
           (/^years old\b/i.test(suffix) ? " " + suffix : suffix ? ". " + suffix : ".");
       }
-      return newline + indentation + starter + " - " + remainder;
+      return newline + indentation + starter.trimEnd() + " - " + remainder;
     },
   );
 
   output = output.replace(
     /(Hello,\s*my name is\s+)(\[[^\]]+\]|[A-Z][A-Za-z'-]*)(\.\s*)I am\s+\2\./gi,
-    "$1$2.$3I am [Age] years old.",
+    "$1$2$3I am [Age] years old.",
   );
 
   return output;
