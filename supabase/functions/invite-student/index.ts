@@ -24,12 +24,15 @@ export default {
       if (requestedInvitationId) {
         const { data: invitation, error: invitationError } = await ctx.supabase
           .from("learning_student_invitations")
-          .select("id, student_email, student_name, status")
+          .select("id, student_email, student_name, status, expires_at")
           .eq("id", requestedInvitationId)
           .maybeSingle();
         if (invitationError) throw invitationError;
         if (!invitation || invitation.status !== "pending") {
           throw new Error("This student invitation is no longer pending. Create a new invitation.");
+        }
+        if (new Date(invitation.expires_at).getTime() <= Date.now()) {
+          throw new Error("This student invitation has expired. Create a new invitation.");
         }
         invitationId = invitation.id;
         studentEmail = String(invitation.student_email).trim().toLowerCase();
