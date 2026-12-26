@@ -1,9 +1,35 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { extractTeacherAiOutput, validateMarkingFeedback } from "../supabase/functions/_shared/teacher-ai-validation.mjs";
+import { extractTeacherAiOutput, normalizeBeginnerIntroductionLessonPlan, validateMarkingFeedback } from "../supabase/functions/_shared/teacher-ai-validation.mjs";
 
 const read = (path) => readFile(resolve(process.cwd(), path), "utf8");
+
+const faultyBeginnerIntroductionOutput = [
+  "1. Warm-up: Name Toss (5 minutes)",
+  '• Teacher Action: Model the introduction: "Hello, my name is [Name]. I am [Name]."',
+  "• My name is - .",
+  "• I am -  years old.",
+  "• I am - . (Nationality)",
+  "• My hobby is - . (e.g., playing football / reading)",
+  "[Pack 1: Supported]",
+  "• I am - . (Thai / English)",
+  "[Pack 2: Core]",
+  "• My name is - .",
+  "[Pack 3: Stretch]",
+  "• My favorite color is - .",
+].join("\\n");
+const repairedBeginnerIntroductionOutput = normalizeBeginnerIntroductionLessonPlan(faultyBeginnerIntroductionOutput);
+assert.match(repairedBeginnerIntroductionOutput, /Hello, my name is \\[Name\\]\\. I am \\[Age\\] years old\\./, "The warm-up model must ask learners for their age, not repeat their name.");
+assert.match(repairedBeginnerIntroductionOutput, /My name is - __________\\./, "Name frames must contain a visible answer line.");
+assert.match(repairedBeginnerIntroductionOutput, /I am - __________ years old\\./, "Age frames must retain the years-old suffix and contain a visible answer line.");
+assert.match(repairedBeginnerIntroductionOutput, /I am - __________\\. \\(Write your own nationality\\.\\)/, "Nationality frames must ask for the learner's own nationality.");
+assert.doesNotMatch(repairedBeginnerIntroductionOutput, /Thai \\/ English/i, "Nationality must not be offered as interchangeable choices.");
+assert.match(repairedBeginnerIntroductionOutput, /My hobby is - __________\\. \\(e\\.g\\., playing football \\/ reading\\)/, "Hobby frames must retain their examples and provide an answer line.");
+assert.match(repairedBeginnerIntroductionOutput, /My favorite color is - __________\\./, "Stretch frames must also contain visible answer lines.");
+assert.equal(normalizeBeginnerIntroductionLessonPlan(repairedBeginnerIntroductionOutput), repairedBeginnerIntroductionOutput, "Output normalization must be idempotent.");
+assert.equal(normalizeBeginnerIntroductionLessonPlan("A worksheet with I am - ."), "A worksheet with I am - .", "Unrelated material must remain unchanged.");
+
 
 assert.equal(validateMarkingFeedback({ format: "lesson", studentResponse: "", markingCriteria: "", maxMarks: 0 }), null, "Non-marking formats must not require marking fields.");
 assert.equal(extractTeacherAiOutput("cloudflare", { choices: [{ message: { content: "  generated draft  " } }] }), "generated draft", "Cloudflare chat-completion text must be parsed and trimmed.");
@@ -47,6 +73,8 @@ assert.ok(teacherFunction.includes('chat_template_kwargs: { enable_thinking: fal
 assert.ok(teacherFunction.includes("extractTeacherAiOutput"), "Teacher AI must use the tested Cloudflare/OpenAI response parser.");
 assert.ok(teacherFunction.includes("LESSON PLAN OUTPUT CONTRACT") && teacherFunction.includes("Do not append or include a separate quiz") && teacherFunction.includes("stage durations add up exactly"), "Lesson plans must be duration-bounded and must not contain a separate examination.");
 assert.ok(teacherFunction.includes("one brief formative check") && teacherFunction.includes("Do not use Markdown tables") && teacherFunction.includes("never write LaTeX, math delimiters"), "Lesson plans must include only an in-lesson formative check and use clean, readable formatting.");
+assert.ok(teacherFunction.includes("normalizeBeginnerIntroductionLessonPlan(outputText)") && teacherFunction.includes("difficulty === \"beginner\""), "Beginner introduction output must be normalized server-side before it reaches the teacher.");
+assert.ok(teacherValidation.includes("export function normalizeBeginnerIntroductionLessonPlan"), "The deterministic beginner-introduction output normalizer must be shared and testable.");
 assert.ok(teacherFunction.includes("spaced dash after each starter") && teacherFunction.includes("My name is - __________.") && teacherFunction.includes("exit-ticket sentence frames"), "Beginner personal-introduction sentence frames must include dash separators and answer lines.");
 assert.ok(teacherFunction.includes("do not assume every learner is 12") && teacherFunction.includes("do not present nationalities as interchangeable choices") && teacherFunction.includes("My hobby is play football"), "Personal-introduction guidance must support flexible ages, accurate nationality statements and correct hobby grammar.");
 assert.ok(teacherFunction.includes("teacher observation check of each learner speaking") && teacherFunction.includes("at least five connected sentences") && teacherFunction.includes("Your Turn instruction"), "Personal-introduction pair work and stretch tasks must include oral observation and a complete writing extension.");
