@@ -4,6 +4,14 @@ const ALLOWED_FORMATS = new Set(["lesson", "worksheet", "quiz", "lesson_plan", "
 const ALLOWED_LANGUAGES = new Set(["English", "Thai", "English and Thai"]);
 const ALLOWED_DIFFICULTIES = new Set(["beginner", "developing", "on_level", "stretch"]);
 
+// Marking feedback must use anonymized learner work before external processing.
+const STUDENT_IDENTIFIER_PATTERNS = [
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
+  /(?:\+?66|0)[ -]?(?:[0-9][ -]?){8,9}/,
+  /\b[0-9](?:[ -]?[0-9]){12}\b/,
+  /\b(?:student|school|national)\s*(?:id|number|no\.?)\s*[:#-]?\s*[A-Z0-9-]{3,}\b/i,
+];
+
 export default {
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
     if (req.method !== "POST") {
@@ -58,22 +66,40 @@ export default {
         return Response.json({ error: "Choose a supported material type, language and difficulty." }, { status: 400 });
       }
 
+      if (format === "marking_feedback" && STUDENT_IDENTIFIER_PATTERNS.some((pattern) => pattern.test(studentResponse))) {
+        return Response.json({ error: "Remove names, email addresses, phone numbers and student identifiers from the response before requesting AI marking feedback." }, { status: 400 });
+      }
+
       const { data: authData, error: authError } = await ctx.supabase.auth.getUser();
       const authenticatedUser = authData.user;
       if (authError || !authenticatedUser) {
         return Response.json({ error: "Sign in again before generating teaching material." }, { status: 401 });
       }
 
-      if (Deno.env.get("AI_TEACHER_ASSISTANT_ENABLED") !== "true") {
-        return Response.json({ error: "AI drafting is currently disabled by the school administrator." }, { status: 503 });
+      // Explicit deployment-wide emergency pause; otherwise enabled when provider credentials exist.
+      if (Deno.env.get("AI_TEACHER_ASSISTANT_DISABLED") === "true") {
+        return Response.json({ error: "AI drafting is temporarily disabled by deployment configuration. Please try again later." }, { status: 503 });
       }
 
-      const apiKey = Deno.env.get("OPENAI_API_KEY");
-      if (!apiKey) {
-        return Response.json({ error: "AI generation is not configured yet. An administrator must add the OPENAI_API_KEY secret to Supabase Functions." }, { status: 503 });
+      // Cloudflare Workers AI is the pilot default and shares credentials with Student AI Coach.
+      const provider = (Deno.env.get("AI_TEACHER_ASSISTANT_PROVIDER") || "cloudflare").toLowerCase();
+      if (provider !== "cloudflare" && provider !== "openai") {
+        return Response.json({ error: "The configured Teacher AI provider is not supported." }, { status: 503 });
+      }
+      const cloudflareAccountId = provider === "cloudflare" ? Deno.env.get("CLOUDFLARE_ACCOUNT_ID") : null;
+      const apiKey = provider === "cloudflare"
+        ? Deno.env.get("CLOUDFLARE_API_TOKEN")
+        : Deno.env.get("OPENAI_API_KEY");
+      if (!apiKey || (provider === "cloudflare" && !cloudflareAccountId)) {
+        const required = provider === "cloudflare"
+          ? "CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN"
+          : "OPENAI_API_KEY";
+        return Response.json({ error: `Teacher AI is not configured. An administrator must add the server-side ${required} configuration.` }, { status: 503 });
       }
 
-      const model = Deno.env.get("OPENAI_MODEL") || "gpt-5.5";
+      const model = provider === "cloudflare"
+        ? (Deno.env.get("CLOUDFLARE_AI_MODEL") || "@cf/google/gemma-4-26b-a4b-it")
+        : (Deno.env.get("OPENAI_MODEL") || "gpt-5.5");
       // The database RPC maps auth.uid() to public.users.id, verifies active teacher membership
       // in this organization, and atomically reserves a slot in the server-enforced rolling quota.
       const { data: quotaRows, error: quotaError } = await ctx.supabase.rpc(
@@ -157,37 +183,52 @@ export default {
         "Keep teacher-facing guidance, learner-facing material and answer keys clearly separated where applicable. Include a brief assumptions and local-verification note. Never invent a curriculum standard, endorsement, student data or unavailable audio capability."
       ].join("\n");
 
-      const response = await fetch("https://api.openai.com/v1/responses", {
+      const maxOutputTokens = format === "exam" ? 4500 : format === "marking_feedback" ? 1600 : format === "differentiated_pack" ? 3000 : 1800;
+      const providerUrl = provider === "cloudflare"
+        ? `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(cloudflareAccountId!)}/ai/v1/chat/completions`
+        : "https://api.openai.com/v1/responses";
+      const providerPayload = provider === "cloudflare"
+        ? {
+            model,
+            messages: [
+              { role: "system", content: instructions },
+              { role: "user", content: input },
+            ],
+            max_tokens: maxOutputTokens,
+            temperature: 0.35,
+            chat_template_kwargs: { enable_thinking: false },
+          }
+        : { model, instructions, input, max_output_tokens: maxOutputTokens, store: false };
+
+      const response = await fetch(providerUrl, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          model,
-          instructions,
-          input,
-          max_output_tokens: format === "exam" ? 4500 : format === "marking_feedback" ? 1600 : format === "differentiated_pack" ? 3000 : 1800,
-          store: false,
-        }),
+        body: JSON.stringify(providerPayload),
       });
 
       if (!response.ok) {
-        const detail = await response.text().catch(() => "");
-        console.error("AI material generation provider error", response.status, detail.slice(0, 500));
+        // Provider response bodies may echo prompts; log only provider and status.
+        console.error("AI material generation provider error", provider, response.status);
         return Response.json({ error: "The AI service could not generate a draft right now. Try again later." }, { status: 502 });
       }
 
       const result = await response.json();
-      const outputText = Array.isArray(result.output)
-        ? result.output
-            .filter((item: { type?: string }) => item?.type === "message")
-            .flatMap((item: { content?: Array<{ type?: string; text?: string }> }) => item.content ?? [])
-            .filter((item: { type?: string }) => item?.type === "output_text")
-            .map((item: { text?: string }) => item.text ?? "")
-            .join("\n")
-            .trim()
-        : "";
+      const outputText = provider === "cloudflare"
+        ? (typeof result.choices?.[0]?.message?.content === "string"
+            ? result.choices[0].message.content.trim()
+            : "")
+        : (Array.isArray(result.output)
+            ? result.output
+                .filter((item: { type?: string }) => item?.type === "message")
+                .flatMap((item: { content?: Array<{ type?: string; text?: string }> }) => item.content ?? [])
+                .filter((item: { type?: string }) => item?.type === "output_text")
+                .map((item: { text?: string }) => item.text ?? "")
+                .join("\n")
+                .trim()
+            : "");
 
       if (!outputText) {
         return Response.json({ error: "The AI service returned an empty draft. Please try again." }, { status: 502 });
