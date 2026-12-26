@@ -234,9 +234,13 @@ export default {
       if (!outputText) {
         return Response.json({ error: "The AI service returned an empty draft. Please try again." }, { status: 502 });
       }
+      const outputTruncated = provider === "cloudflare"
+        ? result.choices?.[0]?.finish_reason === "length"
+        : result.status === "incomplete" || result.incomplete_details?.reason === "max_output_tokens";
 
       return Response.json({
         draft: outputText,
+        truncated: outputTruncated,
         model: typeof result.model === "string" ? result.model : model,
         requiresTeacherReview: true,
         usage: {

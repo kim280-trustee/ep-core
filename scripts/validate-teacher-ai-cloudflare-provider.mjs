@@ -42,6 +42,7 @@ assert.ok(teacherFunction.includes('@cf/google/gemma-4-26b-a4b-it'), "Teacher AI
 assert.ok(teacherFunction.includes('https://api.cloudflare.com/client/v4/accounts/'), "Teacher AI must call the account-scoped Cloudflare endpoint.");
 assert.ok(teacherFunction.includes('chat_template_kwargs: { enable_thinking: false }'), "Teacher AI must disable model reasoning traces.");
 assert.ok(teacherFunction.includes("extractTeacherAiOutput"), "Teacher AI must use the tested Cloudflare/OpenAI response parser.");
+assert.ok(teacherFunction.includes("outputTruncated") && teacherFunction.includes("truncated: outputTruncated") && teacherPage.includes("generate.data.truncated") && teacherPage.includes("teacherAI.truncatedNotice"), "Truncated provider output must be flagged for teacher review.");
 assert.ok(teacherFunction.includes("validateMarkingFeedback") && teacherFunction.includes("markingValidationError"), "Marking feedback must use the shared tested validation helper.");
 assert.ok(teacherFunction.includes('reserve_learning_ai_generation'), "Teacher AI must reserve usage server-side.");
 assert.ok(teacherFunction.includes('requiresTeacherReview: true'), "Generated material must remain a teacher-reviewed draft.");

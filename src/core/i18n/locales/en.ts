@@ -3162,6 +3162,7 @@ export const en = {
     generatingDraft: "Generating draft…",
     review: "Review required:",
     draftNotValidated: "AI-generated content may contain errors. Check accuracy, suitability and curriculum alignment before using it.",
+    truncatedNotice: "The provider stopped at its output limit. This draft may be incomplete; review it and generate a shorter section if needed.",
     aiUsage: "AI generations used in the last 24 hours:",
     resets: "Quota resets:",
     of: "of",
