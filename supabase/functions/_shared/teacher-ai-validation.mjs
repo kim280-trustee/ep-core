@@ -71,16 +71,16 @@ export function normalizeBeginnerIntroductionLessonPlan(input) {
   // Provider output is sometimes flattened into a single paragraph. Repair
   // only known empty sentence-frame patterns without consuming the paragraph.
   output = output.replace(
-    /\bI am\s*-\s*(?!_+)(?:\.\s*)?(?:\((?:Nationality|Thai\s*\/\s*English)\))?(?!\s*years old\b)/gi,
-    "I am - __________. (Write your own nationality.)",
+    /\bI am\s*-\s*(?!_+)\.?\s*?(?:\((?:Nationality|Thai\s*\/\s*English)\))?(\s*)(?!years old\b)/gi,
+    (_match, trailingSpace) => "I am - __________. (Write your own nationality.)" + trailingSpace,
   );
   output = output.replace(
     /(Words:\s*)Thai\s*\/\s*(12\s*\/\s*Somchai\s*\/\s*reading)/gi,
     "$1$2. Write your own nationality.",
   );
   output = output.replace(
-    /\b(My name is|My hobby is|My favorite [^:\n.]+)\s*-\s*(?!_+)(?:\.\s*)?/gi,
-    (_match, starter) => starter + " - __________.",
+    /\b(My name is|My hobby is|My favorite [^:\n.]+)\s*-\s*(?!_+)\.?\s*(\s*)/gi,
+    (_match, starter, trailingSpace) => starter + " - __________." + trailingSpace,
   );
   output = output.replace(
     /\b(I am)\s*-\s*(?!_+)(?=years old\b)/gi,
