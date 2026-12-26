@@ -10,12 +10,14 @@ const [
   studentPage,
   teacherQuota,
   studentQuota,
+  pilotQuota,
 ] = await Promise.all([
   read("supabase/functions/generate-teaching-material/index.ts"),
   read("supabase/functions/learning-student-ai-coach/index.ts"),
   read("src/features/learning-teacher/pages/TeacherAIAssistantPage.tsx"),
   read("src/features/learning-dashboard/pages/LearningAICoachPage.tsx"),
-  read("supabase/migrations/20261226110000_set_learning_ai_pilot_quotas.sql"),
+  read("supabase/migrations/20261018020000_learning_ai_usage_limits.sql"),
+  read("supabase/migrations/20261018030000_learning_student_ai_coach.sql"),
   read("supabase/migrations/20261226110000_set_learning_ai_pilot_quotas.sql"),
 ]);
 
@@ -32,9 +34,9 @@ for (const [name, source, flag] of [
 assert.match(teacherFunction, /AI_TEACHER_ASSISTANT_PROVIDER/, "Teacher AI must support provider selection.");
 assert.match(teacherFunction, /CLOUDFLARE_API_TOKEN/, "Teacher AI must use a server-side Cloudflare token.");
 assert.match(teacherFunction, /CLOUDFLARE_ACCOUNT_ID/, "Teacher AI must require the Cloudflare account identifier.");
-assert.match(teacherFunction, /api\\.cloudflare\\.com\\/client\\/v4\\/accounts\\//, "Teacher AI must call Cloudflare Workers AI server-side.");
-assert.match(teacherFunction, /@cf\\/google\\/gemma-4-26b-a4b-it/, "Teacher AI must default to the pilot model.");
-assert.match(teacherFunction, /store:\\s*false/, "Optional OpenAI fallback must not store responses.");
+assert.match(teacherFunction, /api\.cloudflare\.com\/client\/v4\/accounts\//, "Teacher AI must call Cloudflare Workers AI server-side.");
+assert.match(teacherFunction, /@cf\/google\/gemma-4-26b-a4b-it/, "Teacher AI must default to the pilot model.");
+assert.match(teacherFunction, /store:\s*false/, "Optional OpenAI fallback must not store responses.");
 assert.match(studentFunction, /AI_STUDENT_COACH_PROVIDER/, "Student AI must allow central provider selection.");
 assert.match(studentFunction, /CLOUDFLARE_API_TOKEN/, "Student AI must support a server-side Cloudflare token.");
 assert.match(studentFunction, /CLOUDFLARE_ACCOUNT_ID/, "Student AI must require the Cloudflare account identifier.");
@@ -61,10 +63,10 @@ assert.match(studentPage, /SpeechRecognition|webkitSpeechRecognition/, "Student 
 assert.match(studentPage, /speechSynthesis\.speak/, "Student AI Coach must retain browser read-aloud.");
 assert.match(studentPage, /en-US[\s\S]*th-TH/, "Student AI Coach must offer English and Thai speech options.");
 
-assert.match(teacherQuota, /v_limit constant integer := 20/, "Teacher AI must enforce 20 generations per rolling 24 hours.");
-assert.match(teacherQuota, /pg_advisory_xact_lock/, "Teacher AI quota reservations must serialize concurrent requests.");
-assert.match(studentQuota, /v_limit constant integer := 8/, "Student AI Coach must enforce 8 responses per rolling 24 hours.");
-assert.match(studentQuota, /pg_advisory_xact_lock/, "Student AI quota reservations must serialize concurrent requests.");
+assert.match(pilotQuota, /v_limit constant integer := 20/, "Teacher AI must enforce 20 generations per rolling 24 hours.");
+assert.match(pilotQuota, /pg_advisory_xact_lock/, "AI quota reservations must serialize concurrent requests.");
+assert.match(pilotQuota, /v_limit constant integer := 8/, "Student AI Coach must enforce 8 responses per rolling 24 hours.");
+assert.match(pilotQuota, /pg_advisory_xact_lock/, "Student AI quota reservations must serialize concurrent requests.");
 assert.match(teacherQuota, /revoke all on public\.learning_ai_generation_usage from anon, authenticated/i, "Teacher AI usage metadata must not be directly readable by clients.");
 assert.match(studentQuota, /revoke all on public\.learning_student_ai_coach_usage from anon, authenticated/i, "Student AI usage metadata must not be directly readable by clients.");
 
