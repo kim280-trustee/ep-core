@@ -2701,7 +2701,6 @@ export const th = {
     pendingStudentInvitations: "คำเชิญนักเรียนที่รอดำเนินการ",
     pendingStudentInvitationsDescription: "ตรวจสอบคำเชิญที่รอให้นักเรียนตอบรับ โดยสามารถลองส่งใหม่ได้เฉพาะรายการที่ยังไม่ได้ส่งอีเมล",
     studentInvitationEmailSent: "ส่งอีเมลแล้ว · รอนักเรียนตอบรับ",
-    studentInvitationExpired: "คำเชิญหมดอายุ · สร้างคำเชิญใหม่ด้านล่าง",
     pendingStudentInvitationsLoadError: "ไม่สามารถโหลดรายการคำเชิญได้ โปรดรีเฟรชหน้าแล้วลองอีกครั้ง",
     noPendingStudentInvitations: "ไม่มีคำเชิญนักเรียนที่รอดำเนินการ",
     invitationExpires: "หมดอายุ",
