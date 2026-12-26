@@ -48,25 +48,23 @@ export function normalizeBeginnerIntroductionLessonPlan(input) {
   if (typeof input !== "string") return "";
 
   let output = input.replace(
-    /(^|\\n)([ \\t]*(?:[•*-]\\s*)?)(My name is|I am|My hobby is|My favorite [^:\\n]+)\\s*-\\s*(.*)$/gim,
+    /(^|\n)([ \t]*(?:[•*-]\s*)?)(My name is|I am|My hobby is|My favorite [^:\n]+)\s*-\s*(.*)$/gim,
     (_line, newline, indentation, starter, rawRemainder) => {
       const remainder = String(rawRemainder ?? "").trim();
-      if (/^\\((?:Thai|English)(?:\\s*\\/\\s*(?:Thai|English))*\\)$/i.test(remainder)) {
+      if (/^(?:\.\s*)?\((?:Nationality|Thai|English)(?:\s*\/\s*(?:Thai|English))*\)/i.test(remainder)) {
         return newline + indentation + starter + " - __________. (Write your own nationality.)";
       }
-      if (!remainder || remainder === "." || /^years old\\b/i.test(remainder) || /^\\./.test(remainder) || /^\\(/.test(remainder)) {
-        const suffix = remainder
-          .replace(/^\\.\\s*/, "")
-          .replace(/^\\((?:Thai|English)(?:\\s*\\/\\s*(?:Thai|English))*\\)\\s*/i, "Write your own nationality. ");
+      if (!remainder || remainder === "." || /^years old\b/i.test(remainder) || /^\./.test(remainder) || /^\(/.test(remainder)) {
+        const suffix = remainder.replace(/^\.\s*/, "");
         return newline + indentation + starter + " - __________" +
-          (/^years old\\b/i.test(suffix) ? " " + suffix : suffix ? ". " + suffix : ".");
+          (/^years old\b/i.test(suffix) ? " " + suffix : suffix ? ". " + suffix : ".");
       }
       return newline + indentation + starter + " - " + remainder;
     },
   );
 
   output = output.replace(
-    /(Hello,\\s*my name is\\s+)(\\[[^\\]]+\\]|[A-Z][A-Za-z'-]*)(\\.\\s*)I am\\s+\\2\\./gi,
+    /(Hello,\s*my name is\s+)(\[[^\]]+\]|[A-Z][A-Za-z'-]*)(\.\s*)I am\s+\2\./gi,
     "$1$2.$3I am [Age] years old.",
   );
 
