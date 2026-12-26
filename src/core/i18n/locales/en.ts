@@ -3077,6 +3077,7 @@ export const en = {
     disabled: "The AI Teaching Assistant is currently disabled by the administrator.",
     notConfigured: "The AI Teaching Assistant is not configured. Contact your school administrator.",
     teacherAccessRequired: "An active teacher assignment in this school is required to use the AI Teaching Assistant.",
+    requestTooLarge: "The request is too large. Shorten the teaching material request and try again.",
     providerTimeout: "The AI service did not respond in time. Your generation attempt has been counted; please try again later.",
     providerInvalidResponse: "The AI service returned an invalid or empty draft. Your generation attempt has been counted; please try again later.",
     providerError: "The AI service could not generate a draft. Your generation attempt has been counted; please try again later.",
