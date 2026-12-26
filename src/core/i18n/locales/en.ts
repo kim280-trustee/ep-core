@@ -3071,6 +3071,15 @@ export const en = {
 
   teacherAI: {
     generateError: "The learning resource could not be generated. Check your access and try again.",
+    markingPrivacyError: "Remove learner names, contact details and identifiers from the response and criteria before submitting.",
+    markingInputError: "Enter a non-empty learner response and a whole-number maximum mark from 1 to 100.",
+    quotaReached: "You have used all 20 Teacher AI generations in the last 24 hours. Try again after the quota reset.",
+    disabled: "The AI Teaching Assistant is currently disabled by the administrator.",
+    notConfigured: "The AI Teaching Assistant is not configured. Contact your school administrator.",
+    teacherAccessRequired: "An active teacher assignment in this school is required to use the AI Teaching Assistant.",
+    providerTimeout: "The AI service did not respond in time. Your generation attempt has been counted; please try again later.",
+    providerInvalidResponse: "The AI service returned an invalid or empty draft. Your generation attempt has been counted; please try again later.",
+    providerError: "The AI service could not generate a draft. Your generation attempt has been counted; please try again later.",
     invalidDraft: "The generated draft is incomplete or invalid.",
     savePrerequisite: "Save the generated resource before continuing.",
     objectiveRequired: "Enter a learning objective before generating a resource.",

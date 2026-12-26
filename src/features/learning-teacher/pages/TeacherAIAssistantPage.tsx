@@ -144,9 +144,19 @@ export default function TeacherAIAssistantPage() {
           : request;
         const { data, error } = await supabase.functions.invoke("generate-teaching-material", { body });
         if (error) {
-          const context = (error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
+          const context = (error as { context?: { json?: () => Promise<{ error?: string; code?: string }> } }).context;
           const details = await context?.json?.().catch(() => null);
-          throw new Error(details?.error || error.message || t("teacherAI.generateError"));
+          const localizedError = details?.code === "MARKING_FEEDBACK_PRIVACY" ? t("teacherAI.markingPrivacyError")
+            : details?.code === "MARKING_FEEDBACK_INVALID" ? t("teacherAI.markingInputError")
+            : details?.code === "TEACHER_AI_QUOTA_EXCEEDED" ? t("teacherAI.quotaReached")
+            : details?.code === "TEACHER_AI_DISABLED" || details?.code === "TEACHER_AI_PAUSED" ? t("teacherAI.disabled")
+            : details?.code === "TEACHER_AI_NOT_CONFIGURED" || details?.code === "TEACHER_AI_PROVIDER_UNSUPPORTED" ? t("teacherAI.notConfigured")
+            : details?.code === "TEACHER_ASSIGNMENT_REQUIRED" ? t("teacherAI.teacherAccessRequired")
+            : details?.code === "TEACHER_AI_PROVIDER_TIMEOUT" ? t("teacherAI.providerTimeout")
+            : details?.code === "TEACHER_AI_INVALID_PROVIDER_RESPONSE" || details?.code === "TEACHER_AI_EMPTY_PROVIDER_RESPONSE" ? t("teacherAI.providerInvalidResponse")
+            : details?.code === "TEACHER_AI_PROVIDER_ERROR" || details?.code === "TEACHER_AI_GENERATION_FAILED" ? t("teacherAI.providerError")
+            : null;
+          throw new Error(localizedError || details?.error || error.message || t("teacherAI.generateError"));
         }
         if (!data || typeof data.draft !== "string" || !data.draft.trim()) {
           throw new Error(t("teacherAI.invalidDraft"));

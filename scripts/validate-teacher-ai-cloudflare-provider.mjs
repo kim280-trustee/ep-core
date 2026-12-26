@@ -31,7 +31,7 @@ const [teacherFunction, teacherPage, quotaMigration, initialQuotaMigration, teac
 ]);
 
 assert.ok(teacherFunction.includes('withSupabase({ auth: "user" }'), "Teacher AI must require an authenticated E&P user.");
-assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_ENABLED') && teacherFunction.includes('!== "true"'), "Teacher AI must preserve the administrator-controlled enable gate.");
+assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_ENABLED') && teacherFunction.includes('!== "true"') && teacherFunction.includes('code: "TEACHER_AI_DISABLED"'), "Teacher AI must preserve the administrator-controlled enable gate and return a stable error code.");
 assert.ok(teacherFunction.includes('AI_TEACHER_ASSISTANT_DISABLED') && teacherFunction.includes('=== "true"'), "Teacher AI must retain its emergency pause.");
 assert.ok(teacherFunction.includes('AbortSignal.timeout(45_000)'), "Provider requests must have a bounded timeout.");
 assert.ok(teacherFunction.includes('Your attempt has been counted') && teacherFunction.includes("quotaReserved = true"), "Every failure after quota reservation must explain that the reserved attempt is consumed.");
@@ -52,6 +52,7 @@ assert.ok(teacherPage.includes('createVersion('), "Teacher AI must save generate
 assert.ok(teacherPage.includes('requiresTeacherReview: true'), "Saved AI content must require teacher review.");
 assert.ok(teacherPage.includes('/teacher/content/'), "Teachers must be able to reopen saved AI content.");
 assert.ok(teacherPage.includes('generate.data.usage.remainingRequests') && teacherPage.includes('generate.data.usage.resetAt'), "Teachers must see rolling 24-hour remaining generations and the quota reset time.");
+assert.ok(teacherPage.includes('details?.code === "TEACHER_AI_QUOTA_EXCEEDED"') && teacherPage.includes('t("teacherAI.quotaReached")') && teacherPage.includes('t("teacherAI.providerError")'), "Teacher AI provider and quota errors must be localized in the selected portal language.");
 assert.ok(teacherPage.includes('"marking_feedback"') && teacherPage.includes('studentResponse: privateMarkingInput?.studentResponse'), "Teacher UI must submit marking source text only from its short-lived private ref.");
 assert.ok(teacherPage.includes('markingCriteria: privateMarkingInput?.markingCriteria') && teacherPage.includes('maxMarks: Number(maxMarks)'), "Teacher UI must submit optional marking criteria and maximum marks.");
 assert.ok(teacherPage.includes("markingInputRef.current = null") && teacherPage.includes("const safeDraftContext = request"), "Learner source text must be cleared after the request and excluded from saved mutation context.");
