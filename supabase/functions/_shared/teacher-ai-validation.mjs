@@ -71,17 +71,17 @@ export function normalizeBeginnerIntroductionLessonPlan(input) {
   // Provider output is sometimes flattened into a single paragraph. Repair
   // only known empty sentence-frame patterns without consuming the paragraph.
   output = output.replace(
-    /\b(My name is|I am|My hobby is|My favorite [^:\n.]+)\s*-\s*(?:\.\s*)?(?:\((Nationality|Thai\s*\/\s*English)\))?/gi,
+    /\b(My name is|I am|My hobby is|My favorite [^:\n.]+)\s*-\s*(?!_+)(?:\.\s*)?(?:\((Nationality|Thai\s*\/\s*English)\))?/gi,
     (match, starter, nationalityChoice) => nationalityChoice
       ? starter + " - __________. (Write your own nationality.)"
       : starter + " - __________",
   );
   output = output.replace(
-    /\b(I am)\s*-\s*(?=years old\b)/gi,
+    /\b(I am)\s*-\s*(?!_+)(?=years old\b)/gi,
     "$1 - __________ ",
   );
   output = output.replace(
-    /\b(My hobby is|My favorite [^:\n.]+)\s*-\s*(?=\()/gi,
+    /\b(My hobby is|My favorite [^:\n.]+)\s*-\s*(?!_+)(?=\()/gi,
     "$1 - __________ ",
   );
 
