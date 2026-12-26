@@ -86,10 +86,5 @@ export function normalizeBeginnerIntroductionLessonPlan(input) {
     /\b(I am)\s*-(?!\s*_+)\s*(?=years old\b)/gi,
     "$1 - __________ ",
   );
-  output = output.replace(
-    /\b(My hobby is|My favorite [^:\n.]+)\s*-\s*(?!_+)(?=\()/gi,
-    "$1 - __________ ",
-  );
-
   return output;
 }
