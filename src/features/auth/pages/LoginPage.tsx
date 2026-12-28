@@ -124,6 +124,30 @@ export function LoginPage() {
     }
   }
 
+  async function handleStudentInvitationSignInLink() {
+    const invitedEmail = email.trim();
+    if (!invitedEmail) {
+      setError(t("auth.login.invitationEmailRequired"));
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setNotice("");
+    try {
+      const { error: linkError } = await authService.requestInvitationSignInLink(
+        invitedEmail,
+        `${window.location.origin}/student/invite`,
+      );
+      if (linkError) throw linkError;
+      setNotice(t("auth.login.invitationLinkSent").replace("{email}", invitedEmail));
+    } catch {
+      setError(t("auth.login.invitationLinkFailed"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handleInvitationSignInLink() {
     const invitedEmail = email.trim();
     if (!invitedEmail) {
@@ -293,6 +317,15 @@ export function LoginPage() {
             className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("auth.login.parentInvitationLink")}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleStudentInvitationSignInLink()}
+            disabled={loading || !email.trim()}
+            className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {language === "th" ? "ได้รับเชิญเป็นนักเรียน? ส่งลิงก์เข้าสู่ระบบให้ฉัน" : "Student invited? Email me a sign-in link"}
           </button>
 
           <p className="text-center text-sm leading-5 text-slate-500">
