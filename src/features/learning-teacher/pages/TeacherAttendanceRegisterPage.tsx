@@ -106,7 +106,7 @@ export default function TeacherAttendanceRegisterPage() {
   const reopenSubmittedRegister = async () => {
     const reason = reopenReason.trim();
     if (!registerQuery.data?.register.sessionId || reason.length < 10) {
-      setReopenError("Enter a correction reason of at least 10 characters.");
+      setReopenError(t("teacherAttendance.correctionReasonRequired"));
       return;
     }
     setIsReopening(true);
@@ -121,10 +121,10 @@ export default function TeacherAttendanceRegisterPage() {
       });
       if (error) throw error;
       setReopenReason("");
-      setNotice("Register reopened. Review every student and submit the corrected register.");
+      setNotice(t("teacherAttendance.reopened"));
       await queryClient.invalidateQueries({ queryKey: ["learning", "teacher-attendance-register", user?.id, classGroupId, attendanceDate] });
     } catch (error) {
-      setReopenError(error instanceof Error ? error.message : "The register could not be reopened.");
+      setReopenError(error instanceof Error ? error.message : t("teacherAttendance.reopenError"));
     } finally {
       setIsReopening(false);
     }
@@ -165,12 +165,12 @@ export default function TeacherAttendanceRegisterPage() {
       {locked && <div className="mt-4 space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-sm font-medium text-amber-900">{t("teacherAttendance.locked")}</p>
         {canReopenRegister && <div className="space-y-2">
-          <p className="text-sm text-amber-900">Authorized school administrators can reopen this register for a documented correction. The existing entries will be snapshotted in the audit log.</p>
-          <label className="block text-sm font-semibold text-slate-800">Correction reason
-            <textarea value={reopenReason} onChange={(event) => setReopenReason(event.target.value)} minLength={10} maxLength={500} rows={3} placeholder="Explain why this submitted register needs correction." className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+          <p className="text-sm text-amber-900">{t("teacherAttendance.reopenHelp")}</p>
+          <label className="block text-sm font-semibold text-slate-800">{t("teacherAttendance.correctionReason")}
+            <textarea value={reopenReason} onChange={(event) => setReopenReason(event.target.value)} minLength={10} maxLength={500} rows={3} placeholder="{t("teacherAttendance.correctionReasonPlaceholder")}" className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
           </label>
           {reopenError && <p role="alert" className="text-sm text-red-700">{reopenError}</p>}
-          <button type="button" disabled={isReopening || reopenReason.trim().length < 10} onClick={() => void reopenSubmittedRegister()} className="rounded-lg bg-amber-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{isReopening ? "Reopening…" : "Reopen register for correction"}</button>
+          <button type="button" disabled={isReopening || reopenReason.trim().length < 10} onClick={() => void reopenSubmittedRegister()} className="rounded-lg bg-amber-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{isReopening ? t("teacherAttendance.reopening") : t("teacherAttendance.reopenRegister")}</button>
         </div>}
       </div>}
       {notice && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
