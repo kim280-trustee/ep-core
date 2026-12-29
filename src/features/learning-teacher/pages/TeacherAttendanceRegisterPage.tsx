@@ -112,7 +112,10 @@ export default function TeacherAttendanceRegisterPage() {
     setIsReopening(true);
     setReopenError("");
     try {
-      const { error } = await supabase.rpc("reopen_learning_attendance_register", {
+      const rpcClient = supabase as unknown as {
+        rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+      };
+      const { error } = await rpcClient.rpc("reopen_learning_attendance_register", {
         p_session_id: registerQuery.data.register.sessionId,
         p_reason: reason,
       });
