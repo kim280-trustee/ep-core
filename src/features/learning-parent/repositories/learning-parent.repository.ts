@@ -6,6 +6,7 @@ import type { LearningParentAttendanceSummary, LearningParentOverview, LearningP
 type GradeRow={class_subject_id:string;term_id:string;score:number|string;letter_grade:string|null;status:string;finalized_at:string|null};
 type AssignmentRow={id:string;title:string;due_at:string|null;status:string};
 type ProgressRow={assignment_id:string;status:string;completed_at:string|null;updated_at?:string};
+type AssignmentGradeRow={assignment_id:string;score:number|string|null;max_score:number|string|null;percentage:number|string|null;comment:string|null;recorded_at:string;status:string};
 type TargetRow={assignment_id:string;student_user_id:string|null;class_group_id:string|null;status:string;due_at:string|null};
 type SubjectRef={id:string;subject_id:string};
 type Subject={id:string;name:string};
@@ -210,13 +211,16 @@ export const learningParentRepository={
 
     const targets=[...(directTargets??[]),...(classTargets??[]).filter((row)=>!row.student_user_id||row.student_user_id===studentUserId)].filter((row,index,array)=>array.findIndex(x=>x.assignment_id===row.assignment_id&&x.student_user_id===row.student_user_id&&x.class_group_id===row.class_group_id)===index) as TargetRow[];
     const assignmentIds=[...new Set(targets.map(x=>x.assignment_id))];
-    const[{data:assignments,error:assignmentError},{data:progress,error:progressError}]=await Promise.all([
+    const[{data:assignments,error:assignmentError},{data:progress,error:progressError},{data:assignmentGradeRows,error:assignmentGradeError}]=await Promise.all([
       assignmentIds.length?supabase.from("learning_assignments").select("id,title,due_at,available_from,status").in("id",assignmentIds).eq("status","published").or(`available_from.is.null,available_from.lte.${new Date().toISOString()}`):Promise.resolve({data:[],error:null}),
       assignmentIds.length?supabase.from("learning_assignment_progress").select("assignment_id,status,completed_at,updated_at").eq("student_user_id",studentUserId).in("assignment_id",assignmentIds):Promise.resolve({data:[],error:null}),
+      assignmentIds.length?supabase.from("learning_gradebook_entries").select("assignment_id,score,max_score,percentage,comment,recorded_at,status").eq("student_user_id",studentUserId).in("assignment_id",assignmentIds).not("score","is",null).in("status",["graded","finalized"]).order("recorded_at",{ascending:false}):Promise.resolve({data:[],error:null}),
     ]);
-    if(assignmentError)throw assignmentError;if(progressError)throw progressError;
+    if(assignmentError)throw assignmentError;if(progressError)throw progressError;if(assignmentGradeError)throw assignmentGradeError;
     const assignmentMap=new Map(((assignments??[]) as AssignmentRow[]).map(x=>[x.id,x]));
     const progressMap=new Map<string,ProgressRow>();
+    const assignmentGradeMap=new Map<string,AssignmentGradeRow>();
+    for(const row of (assignmentGradeRows??[]) as AssignmentGradeRow[]){if(!assignmentGradeMap.has(row.assignment_id))assignmentGradeMap.set(row.assignment_id,row);}
     const progressPriority=(status:string)=>status==="completed"?0:status==="in_progress"?1:2;
     for(const row of(progress??[]) as ProgressRow[]){
       const current=progressMap.get(row.assignment_id);
@@ -230,7 +234,7 @@ export const learningParentRepository={
     return{
       student:{id:student.id,name:student.name??"Student",email:student.email},
       subjectGrades:gradeRows.map(row=>({subjectName:subjectMap.get(classSubjectMap.get(row.class_subject_id)??"")??"Subject",score:Number(row.score),grade:row.letter_grade,termName:termMap.get(row.term_id)??"Term",finalizedAt:row.finalized_at})),
-      assignments:[...assignmentMap.values()].map(a=>{const p=progressMap.get(a.id);const target=targets.find(x=>x.assignment_id===a.id);return{id:a.id,title:a.title,dueAt:target?.due_at??a.due_at,status:a.status,progressStatus:p?.status??"not_started",completedAt:p?.completed_at??null};}).sort((a,b)=>(a.dueAt??"9999").localeCompare(b.dueAt??"9999")),
+      assignments:[...assignmentMap.values()].map(a=>{const p=progressMap.get(a.id);const target=targets.find(x=>x.assignment_id===a.id);const grade=assignmentGradeMap.get(a.id);const score=grade?.score===null||grade?.score===undefined?null:Number(grade.score);const maxScore=grade?.max_score===null||grade?.max_score===undefined?null:Number(grade.max_score);const percentage=grade?.percentage===null||grade?.percentage===undefined?(score!==null&&maxScore!==null&&maxScore>0?Math.round((score/maxScore)*1000)/10:null):Number(grade.percentage);return{id:a.id,title:a.title,dueAt:target?.due_at??a.due_at,status:a.status,progressStatus:p?.status??"not_started",completedAt:p?.completed_at??null,gradeScore:score,gradeMaxScore:maxScore,gradePercentage:percentage,gradeFeedback:grade?.comment??null,gradedAt:grade?.recorded_at??null};}).sort((a,b)=>(a.dueAt??"9999").localeCompare(b.dueAt??"9999")),
       mastery:masteryRows.map(row=>{const o=objectiveMap.get(row.objective_id);return{objectiveId:row.objective_id,objectiveName:o?.name??"Learning objective",objectiveDescription:o?.description??null,score:Number(row.mastery_score),state:row.state};}),
       comments:commentRows.map(row=>({text:row.comment??"",recordedAt:row.recorded_at,subjectName:subjectMap.get(commentSubjectMap.get(row.class_subject_id)??"")??null,termName:termMap.get(row.term_id)??null})),
       recommendations:recommendationRows.map(row=>({id:row.id,type:row.recommendation_type,objectiveName:row.objective_id?objectiveMap.get(row.objective_id)?.name??null:null,reason:reasonText(row.reason),priority:row.priority,generatedAt:row.generated_at})),

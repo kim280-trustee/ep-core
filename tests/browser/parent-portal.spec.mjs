@@ -16,6 +16,7 @@ const unrelatedStudent = {
   email: "unlinked@example.test",
 };
 const organizationId = "99999999-9999-4999-8999-999999999999";
+const gradedAssignmentId = "aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa";
 let announcementRead = false;
 let notificationRead = false;
 let schoolAnnouncementPreference = true;
@@ -292,6 +293,19 @@ async function mockParentSupabase(page) {
       if (table === "user_roles") rows = [{ role_id: "role-parent" }];
       if (table === "roles") rows = [{ id: "role-parent", name: "PARENT" }];
       if (table === "organizations") rows = [{ id: organizationId, tenant_id: organizationId, name: "Pilot School", status: "active" }];
+      if (table === "learning_assignment_targets") {
+        rows = [{ id: "target-1", assignment_id: gradedAssignmentId, student_user_id: student.id, class_group_id: null, status: "active", due_at: null }];
+      }
+      if (table === "learning_assignments") {
+        rows = [{ id: gradedAssignmentId, title: "Speaking practice", due_at: null, available_from: null, status: "published" }];
+      }
+      if (table === "learning_assignment_progress") {
+        rows = [{ assignment_id: gradedAssignmentId, status: "completed", completed_at: "2026-12-28T08:33:00.000Z", updated_at: "2026-12-28T08:33:00.000Z" }];
+      }
+      if (table === "learning_gradebook_entries") {
+        rows = [{ assignment_id: gradedAssignmentId, score: 8, max_score: 10, percentage: 80, comment: "Good introduction. Keep practising!", recorded_at: "2026-12-28T08:33:00.000Z", status: "graded" }];
+      }
+
       if (table === "learning_class_memberships") {
         const requestedUser = url.searchParams.get("user_id") ?? "";
         const requestedOrganization = url.searchParams.get("organization_id") ?? "";
@@ -341,6 +355,15 @@ test.describe("Parent Portal end-to-end acceptance", () => {
     await expect(page.getByRole("heading", { name: "Attendance (last 30 submitted sessions)" })).toBeVisible();
     await expect(page.getByText("Practice accuracy")).toBeVisible();
     expect(runtimeErrors).toEqual([]);
+  });
+
+  test("shows graded assignment scores and feedback without presenting them as finalized term grades", async ({ page }) => {
+    await signInParent(page);
+    await expect(page.getByRole("heading", { name: student.name })).toBeVisible();
+    await expect(page.getByText("No finalized grades")).toBeVisible();
+    await expect(page.getByText("Speaking practice", { exact: true })).toBeVisible();
+    await expect(page.getByText("Score: 8/10 · 80.0%")).toBeVisible();
+    await expect(page.getByText("Teacher feedback: Good introduction. Keep practising!")).toBeVisible();
   });
 
   test("shows parent announcements and persists the read receipt", async ({ page }) => {
