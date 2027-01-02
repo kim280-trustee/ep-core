@@ -126,8 +126,10 @@ async function mockParentSupabase(page) {
       }
       if (rpc === "get_learning_parent_attendance_summary") {
         return reply([{
-          sessions_count: 2,
-          present_count: 1,
+          // Synthetic correction scenario: one additional submitted register
+          // increases the present total from one to two.
+          sessions_count: 3,
+          present_count: 2,
           absent_count: 0,
           late_count: 1,
           excused_count: 0,
@@ -360,7 +362,8 @@ test.describe("Parent Portal end-to-end acceptance", () => {
     await expect(attendanceSection.getByText("Absent", { exact: true })).toBeVisible();
     await expect(attendanceSection.getByText("Late", { exact: true })).toBeVisible();
     await expect(attendanceSection.getByText("Excused", { exact: true })).toBeVisible();
-    await expect(attendanceSection.getByText("2", { exact: true })).toBeVisible();
+    await expect(attendanceSection.getByText("3", { exact: true })).toBeVisible();
+    await expect(attendanceSection.getByText("Present", { exact: true }).locator("xpath=../..").getByText("2", { exact: true })).toBeVisible();
     await expect(page.getByText("Practice accuracy")).toBeVisible();
     expect(runtimeErrors).toEqual([]);
   });
