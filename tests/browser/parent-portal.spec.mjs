@@ -352,10 +352,9 @@ test.describe("Parent Portal end-to-end acceptance", () => {
     await expect(page.getByRole("heading", { name: student.name })).toBeVisible();
     await expect(page.getByText(unrelatedStudent.name)).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Dictionary progress" })).toBeVisible();
-    const attendanceSection = page.locator("section").filter({
-      has: page.getByRole("heading", { name: "Attendance (last 30 submitted sessions)" }),
-    });
-    await expect(attendanceSection.getByRole("heading", { name: "Attendance (last 30 submitted sessions)" })).toBeVisible();
+    const attendanceHeading = page.getByRole("heading", { name: "Attendance (last 30 submitted sessions)" });
+    const attendanceSection = attendanceHeading.locator("xpath=ancestor::section[1]");
+    await expect(attendanceHeading).toBeVisible();
     await expect(attendanceSection.getByText("Submitted sessions")).toBeVisible();
     await expect(attendanceSection.getByText("Present", { exact: true })).toBeVisible();
     await expect(attendanceSection.getByText("Absent", { exact: true })).toBeVisible();
