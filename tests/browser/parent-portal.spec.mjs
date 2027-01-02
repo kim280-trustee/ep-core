@@ -357,7 +357,7 @@ test.describe("Parent Portal end-to-end acceptance", () => {
     const attendanceHeading = page.getByRole("heading", { name: "Attendance (last 30 submitted sessions)" });
     const attendanceSection = attendanceHeading.locator("xpath=ancestor::section[1]");
     await expect(attendanceHeading).toBeVisible();
-    await expect(attendanceSection.getByText("Submitted sessions")).toBeVisible();
+    await expect(attendanceSection.getByText("Submitted sessions", { exact: true })).toBeVisible();
     await expect(attendanceSection.getByText("Present", { exact: true })).toBeVisible();
     await expect(attendanceSection.getByText("Absent", { exact: true })).toBeVisible();
     await expect(attendanceSection.getByText("Late", { exact: true })).toBeVisible();
