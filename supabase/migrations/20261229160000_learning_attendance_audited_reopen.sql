@@ -79,11 +79,7 @@ begin
       and om.organization_id = v_session.organization_id
       and om.status = 'active'
       and upper(trim(r.name)) in ('OWNER', 'MANAGER')
-      and exists (
-        select 1
-        from public.get_current_user_permissions() permission
-        where permission.permission_code = 'learning.academic.manage'
-      )
+      and public.learning_can_manage_academic_records(v_session.organization_id)
   ) then
     raise exception 'You do not have permission to reopen attendance registers';
   end if;
