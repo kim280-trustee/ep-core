@@ -167,7 +167,7 @@ export default function TeacherAttendanceRegisterPage() {
         {canReopenRegister && <div className="space-y-2">
           <p className="text-sm text-amber-900">{t("teacherAttendance.reopenHelp")}</p>
           <label className="block text-sm font-semibold text-slate-800">{t("teacherAttendance.correctionReason")}
-            <textarea value={reopenReason} onChange={(event) => setReopenReason(event.target.value)} minLength={10} maxLength={500} rows={3} placeholder="{t("teacherAttendance.correctionReasonPlaceholder")}" className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+            <textarea value={reopenReason} onChange={(event) => setReopenReason(event.target.value)} minLength={10} maxLength={500} rows={3} placeholder={t("teacherAttendance.correctionReasonPlaceholder")} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
           </label>
           {reopenError && <p role="alert" className="text-sm text-red-700">{reopenError}</p>}
           <button type="button" disabled={isReopening || reopenReason.trim().length < 10} onClick={() => void reopenSubmittedRegister()} className="rounded-lg bg-amber-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{isReopening ? t("teacherAttendance.reopening") : t("teacherAttendance.reopenRegister")}</button>
