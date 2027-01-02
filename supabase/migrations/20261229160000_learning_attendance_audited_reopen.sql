@@ -237,4 +237,68 @@ end;
 $function$;
 revoke all on function public.learning_guard_attendance_session_update() from public, anon, authenticated;
 
+-- Assert the audited correction path remains protected and connected to the
+-- existing submitted-only Parent Portal attendance summary.
+do $verification$
+declare
+  v_reopen_definition text;
+  v_guard_definition text;
+  v_parent_summary_definition text;
+begin
+  if not exists (
+    select 1 from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relname = 'learning_attendance_register_reopen_audit'
+      and c.relrowsecurity
+  ) then
+    raise exception 'Attendance reopen audit table must have row-level security enabled';
+  end if;
+
+  if has_table_privilege('anon', 'public.learning_attendance_register_reopen_audit', 'SELECT')
+     or has_table_privilege('authenticated', 'public.learning_attendance_register_reopen_audit', 'SELECT') then
+    raise exception 'Attendance reopen audit snapshots must not be readable by client roles';
+  end if;
+
+  if not has_function_privilege('authenticated', 'public.reopen_learning_attendance_register(uuid,text)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.reopen_learning_attendance_register(uuid,text)', 'EXECUTE') then
+    raise exception 'Attendance reopen RPC grants are not restricted to authenticated users';
+  end if;
+
+  select pg_get_functiondef('public.reopen_learning_attendance_register(uuid,text)'::regprocedure)
+    into v_reopen_definition;
+  if v_reopen_definition not like '%learning_can_manage_academic_records%'
+     or v_reopen_definition not like '%OWNER%'
+     or v_reopen_definition not like '%MANAGER%' then
+    raise exception 'Attendance reopen RPC must enforce organization-scoped academic permission and OWNER/MANAGER role';
+  end if;
+
+  select pg_get_functiondef('public.learning_guard_attendance_session_update()'::regprocedure)
+    into v_guard_definition;
+  if v_guard_definition not like '%learning_attendance_register_reopen_audit%'
+     or v_guard_definition not like '%transaction_timestamp()%' then
+    raise exception 'Attendance session guard must require the current transaction audit record for reopening';
+  end if;
+
+  if not exists (
+    select 1 from pg_trigger t
+    join pg_class c on c.oid = t.tgrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relname = 'learning_attendance_sessions'
+      and t.tgname = 'learning_attendance_session_integrity'
+      and not t.tgisinternal
+  ) then
+    raise exception 'Attendance session integrity trigger is missing';
+  end if;
+
+  select pg_get_functiondef('public.get_learning_parent_attendance_summary(uuid,integer)'::regprocedure)
+    into v_parent_summary_definition;
+  if v_parent_summary_definition not like '%submitted%'
+     or v_parent_summary_definition not like '%learning_parent_student_links%' then
+    raise exception 'Parent attendance summary must remain limited to submitted registers and active parent links';
+  end if;
+end;
+$verification$;
+
 commit;
