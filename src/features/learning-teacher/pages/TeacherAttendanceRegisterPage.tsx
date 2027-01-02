@@ -9,6 +9,7 @@ import { learningEnrollmentService } from "@/features/learning-enrollment/servic
 import { learningAttendanceService } from "@/features/learning-school-admin/services/learning-attendance.service";
 import type { LearningAttendanceStatus } from "@/features/learning-school-admin/types/learning-attendance.types";
 import { learningTeacherService } from "../services/learning-teacher.service";
+import { useAuthorization } from "@/features/auth/authorization/useAuthorization";
 
 function localDateKey(date: Date) {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
@@ -20,12 +21,17 @@ export default function TeacherAttendanceRegisterPage() {
   const { classGroupId = "" } = useParams();
   const { user } = useAuth();
   const { t } = useTranslation();
+  const authorization = useAuthorization();
+  const canReopenRegister = authorization.hasPermission("learning.academic.manage");
   const queryClient = useQueryClient();
   const [attendanceDate, setAttendanceDate] = useState(localDateKey(new Date()));
   const [statusOverrides, setStatusOverrides] = useState<Record<string, LearningAttendanceStatus>>({});
   const [noteOverrides, setNoteOverrides] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
   const [formError, setFormError] = useState("");
+  const [reopenReason, setReopenReason] = useState("");
+  const [reopenError, setReopenError] = useState("");
+  const [isReopening, setIsReopening] = useState(false);
 
   const registerQuery = useQuery({
     queryKey: ["learning", "teacher-attendance-register", user?.id, classGroupId, attendanceDate],
@@ -97,6 +103,33 @@ export default function TeacherAttendanceRegisterPage() {
     },
   });
 
+  const reopenSubmittedRegister = async () => {
+    const reason = reopenReason.trim();
+    if (!registerQuery.data?.register.sessionId || reason.length < 10) {
+      setReopenError(t("teacherAttendance.correctionReasonRequired"));
+      return;
+    }
+    setIsReopening(true);
+    setReopenError("");
+    try {
+      const rpcClient = supabase as unknown as {
+        rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+      };
+      const { error } = await rpcClient.rpc("reopen_learning_attendance_register", {
+        p_session_id: registerQuery.data.register.sessionId,
+        p_reason: reason,
+      });
+      if (error) throw error;
+      setReopenReason("");
+      setNotice(t("teacherAttendance.reopened"));
+      await queryClient.invalidateQueries({ queryKey: ["learning", "teacher-attendance-register", user?.id, classGroupId, attendanceDate] });
+    } catch (error) {
+      setReopenError(error instanceof Error ? error.message : t("teacherAttendance.reopenError"));
+    } finally {
+      setIsReopening(false);
+    }
+  };
+
   if (!user) return <Message text={t("teacherAttendance.signIn")} />;
   if (registerQuery.isPending) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
   if (registerQuery.isError || !registerQuery.data) return <Message text={registerQuery.error instanceof Error ? registerQuery.error.message : t("teacherAttendance.loadError")} />;
@@ -129,7 +162,17 @@ export default function TeacherAttendanceRegisterPage() {
         <Count label={t("teacherAttendance.late")} value={counts.late} />
         <Count label={t("teacherAttendance.excused")} value={counts.excused} />
       </div>
-      {locked && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800">{t("teacherAttendance.locked")}</p>}
+      {locked && <div className="mt-4 space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+        <p className="text-sm font-medium text-amber-900">{t("teacherAttendance.locked")}</p>
+        {canReopenRegister && <div className="space-y-2">
+          <p className="text-sm text-amber-900">{t("teacherAttendance.reopenHelp")}</p>
+          <label className="block text-sm font-semibold text-slate-800">{t("teacherAttendance.correctionReason")}
+            <textarea value={reopenReason} onChange={(event) => setReopenReason(event.target.value)} minLength={10} maxLength={500} rows={3} placeholder={t("teacherAttendance.correctionReasonPlaceholder")} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+          </label>
+          {reopenError && <p role="alert" className="text-sm text-red-700">{reopenError}</p>}
+          <button type="button" disabled={isReopening || reopenReason.trim().length < 10} onClick={() => void reopenSubmittedRegister()} className="rounded-lg bg-amber-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{isReopening ? t("teacherAttendance.reopening") : t("teacherAttendance.reopenRegister")}</button>
+        </div>}
+      </div>}
       {notice && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
       {formError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{formError}</p>}
     </section>
